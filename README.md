@@ -19,7 +19,7 @@ Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C.
 - At widths up to `62em`, the Menu button opens the navigation and social links. Keep the breakpoint in `css/site.css` and `js/getheader.js` in sync. With JavaScript disabled, the page links remain visible.
 - `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`.
 - To add a project, copy a similar article in `projects.html`, assign a unique and stable ID, and describe your contribution, the result and any limitations. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
-- `js/analytics.js` limits analytics to the production hostnames. Keep site previews and automated tests off those hostnames.
+- The site runs without analytics, tracking cookies or third-party scripts. Keep executable dependencies local and check network activity on every route.
 
 ## Check before release
 
