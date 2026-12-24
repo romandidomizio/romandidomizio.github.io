@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Curiosity rover anomaly detection in Python | Roman Di Domizio</title>
+    <meta name="description" content="I compared four classifiers on 6,100 NASA rover readings. A random forest flagged all seven test windows from one event, with one false alert.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/curiosity.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
+    <meta property="og:description" content="I compared four classifiers on 6,100 NASA rover readings. A random forest flagged all seven test windows from one event, with one false alert.">
+    <meta property="og:url" content="https://romandidomizio.com/curiosity.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
+    <meta name="twitter:description" content="I compared four classifiers on 6,100 NASA rover readings. A random forest flagged all seven test windows from one event, with one false alert.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
+    <meta name="twitter:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/curiosity.html#page",
+      "url": "https://romandidomizio.com/curiosity.html",
+      "name": "Curiosity rover anomaly detection in Python | Roman Di Domizio",
+      "description": "I compared four classifiers on 6,100 NASA rover readings. A random forest flagged all seven test windows from one event, with one false alert.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/curiosity.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://romandidomizio.com/projects.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Detecting power anomalies on Curiosity",
+            "item": "https://romandidomizio.com/curiosity.html"
+          }
+        ]
+      },
+      "mainEntity": {
+        "@id": "https://romandidomizio.com/curiosity.html#study"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://romandidomizio.com/curiosity.html#study",
+      "headline": "Detecting power anomalies on Curiosity",
+      "url": "https://romandidomizio.com/curiosity.html",
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://romandidomizio.com/curiosity.html#page"
+      },
+      "description": "I compared four classifiers on 6,100 NASA rover readings. A random forest flagged all seven test windows from one event, with one false alert.",
+      "image": "https://romandidomizio.com/img/share/curiosity.jpg",
+      "inLanguage": "en-US",
+      "articleSection": "Engineering case studies",
+      "citation": "https://arxiv.org/abs/1802.04431"
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/site.css">
+    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/studies.css">
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header id="header-placeholder">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <nav class="nav-buttons" aria-label="Main">
+                <a href="/experience.html" class="hdr-btn">Experience</a>
+                <a href="/projects.html" class="hdr-btn">Projects</a>
+                <a href="/#skills" class="hdr-btn">Skills</a>
+                <a href="/education.html" class="hdr-btn">Education</a>
+                <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                <a href="/about.html" class="hdr-btn">About</a>
+                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main" tabindex="-1">
+        <article class="study" aria-labelledby="study-title">
+            <header class="hm-page-header">
+                <p class="hm-eyebrow"><a href="/projects.html#curiosity">Projects</a> / Case study</p>
+                <h1 id="study-title">Detecting power anomalies on Curiosity</h1>
+                <p class="hm-page-sub">I compared four classifiers on 6,100 readings from NASA’s Curiosity rover. My random forest caught all seven labeled test windows and raised one false alert.</p>
+                <p class="hm-entry-meta"><span>Machine learning coursework</span> <span>November to December 2025</span></p>
+                <div class="study-actions">
+                    <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
+                    <a class="hm-arrow" href="https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection">Notebook and data <span aria-hidden="true">→</span></a>
+                </div>
+            </header>
+            <div class="study-columns">
+                <section>
+                    <h2>Finding a change in the signal</h2>
+                    <p>Only <strong>131 of 6,100 readings</strong> were labeled anomalous. A model could call every reading normal and still be right almost 98% of the time. I wanted to know whether a model could put the unusual parts of the signal first for review.</p>
+                    <p>I used Python, NumPy, pandas and SciPy to move a 50-reading window along the P-10 power channel in steps of five. Each window became 23 features, including the slope, the largest jump between readings and the signal energy in three frequency bands.</p>
+                    <h2>Choosing when to raise an alert</h2>
+                    <p>I compared logistic regression, a support vector machine, a random forest and gradient boosting in scikit-learn. I used 60% of the windows for training, 20% for validation and 20% for testing, keeping the proportion of labeled windows similar in each split.</p>
+                    <p>The 200-tree forest ranked highest on validation. To catch at least 80% of the labeled validation windows while keeping false alerts low, I chose the cutoff with the best precision at that level of recall. It took <strong>31 votes out of 200</strong> to raise an alert.</p>
+                </section>
+                <aside class="study-aside" aria-labelledby="result-title">
+                    <p class="hm-eyebrow">243 test windows</p>
+                    <h2 id="result-title">What crossed the cutoff?</h2>
+                    <dl class="result-list">
+                        <div><dt>Labeled windows flagged</dt><dd>7 of 7</dd></div>
+                        <div><dt>False alerts</dt><dd>1</dd></div>
+                        <div><dt>Precision at 31 votes</dt><dd>87.5%</dd></div>
+                        <div><dt>Average precision</dt><dd>1.0</dd></div>
+                    </dl>
+                    <p>Average precision measures ranking across cutoffs. All seven labeled windows ranked above the 236 normal ones. At my chosen cutoff, one normal window also got enough votes to trigger an alert.</p>
+                    <a class="hm-arrow" href="/telemetry.html?start=3550">Inspect that false alert <span aria-hidden="true">→</span></a>
+                </aside>
+            </div>
+            <section class="study-close">
+                <h2>What I’d test next</h2>
+                <p>The 131 readings all came from <a href="https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv#L61">one recorded event</a>. Adjacent windows shared 45 readings, and even the test windows overlapped the training set. The result tells me how well the forest recognized that event.</p>
+                <p>For a stronger test, I’d gather more events, reserve entire events for testing, and learn all preprocessing limits on the training set. I’d measure how early the system flags a new event and how many false alerts a reviewer has to check.</p>
+                <p>I built the <a href="/telemetry.html">interactive lab</a> as a follow-up. A second agent checks the forest’s decisions and retrieves examples when it disagrees. You can change the cutoff, resolve the disagreements and see how the results change.</p>
+                <p class="study-source">Data from the NASA/JPL Mars Science Laboratory P-10 series, published by <a href="https://arxiv.org/abs/1802.04431">Hundman et al. (2018)</a>.</p>
+            </section>
+        </article>
+        <nav class="study-next" aria-label="More projects">
+            <a href="/projects.html">All projects</a>
+            <a class="hm-arrow" href="/sugar.html">Sugar food marketplace <span aria-hidden="true">→</span></a>
+        </nav>
+    </main>
+
+    <div id="footer-placeholder">
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <a class="hm-inline-link" href="/">Home</a>
+                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

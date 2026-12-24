@@ -27,6 +27,12 @@ Edit the public copy in `_tools/resume.html`, then run `python3 _tools/print_res
 
 The homepage offers a readable email link and an optional clipboard action in `js/contact.js`. With JavaScript disabled the link stays visible. A denied clipboard request selects the address and shows manual copy instructions.
 
+## Update page titles and share previews
+
+Edit the title and meta description in the relevant HTML file. Run `python3 _tools/site_meta.py` to synchronize the canonical URL, Open Graph and social tags, JSON-LD and sitemap. The `--check` flag detects drift. Add new indexable pages to `PAGES` and the share image definitions. Redirects and error pages remain outside the sitemap.
+
+The 1200 × 630 previews live in `img/share/`. Update their headlines and visuals in `_tools/render_share.py` and the layout in `_tools/share.html`. Run `python3 _tools/render_share.py` with Python Playwright and Chromium to render the cards. These tools are for editing only. Production serves the resulting files directly.
+
 ## Reproduce the telemetry demo
 
 Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a detector with a two-agent workflow. The static site loads the models only here. Inference runs locally, and the site never sends review decisions to a server. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.

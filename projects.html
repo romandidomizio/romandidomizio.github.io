@@ -3,15 +3,87 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Engineering projects | Roman Di Domizio</title>
-    <meta name="description" content="Explore my Curiosity rover telemetry analysis, the Sugar food marketplace, local AI hardware research, and software projects in data science, graphics, and automation.">
+    <title>Engineering projects and AI demo | Roman Di Domizio</title>
+    <meta name="description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/projects.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Engineering projects | Roman Di Domizio">
-    <meta property="og:description" content="Explore my Curiosity rover telemetry analysis, the Sugar food marketplace, local AI hardware research, and software projects in data science, graphics, and automation.">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Engineering projects and AI demo | Roman Di Domizio">
+    <meta property="og:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
     <meta property="og:url" content="https://romandidomizio.com/projects.html">
-    <meta property="og:image" content="https://romandidomizio.com/img/headshot.jpg">
-    <meta property="og:image:alt" content="Roman Di Domizio">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/projects.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering projects and AI demo | Roman Di Domizio">
+    <meta name="twitter:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/projects.jpg">
+    <meta name="twitter:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://romandidomizio.com/projects.html#page",
+      "url": "https://romandidomizio.com/projects.html",
+      "name": "Engineering projects and AI demo | Roman Di Domizio",
+      "description": "Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/projects.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "name": "Featured projects",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "url": "https://romandidomizio.com/curiosity.html",
+            "name": "Curiosity rover telemetry"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "url": "https://romandidomizio.com/sugar.html",
+            "name": "Sugar food marketplace"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/site.css">
@@ -38,49 +110,42 @@
         <header class="hm-page-header">
             <p class="hm-eyebrow">Projects</p>
             <h1 class="hm-page-title">Selected projects</h1>
-            <p class="hm-page-sub">I analyzed <a href="#curiosity">Curiosity’s power readings</a> and led development of <a href="#sugar">a local food marketplace</a>. My <a href="#in-progress">current projects</a> include designing a system to run AI agents on my own hardware.</p>
+            <p class="hm-page-sub">I build tools for evaluating AI decisions and apps that solve everyday problems. Explore two case studies, my <a href="#in-progress">current work</a> and <a href="#more-projects">earlier projects</a>.</p>
         </header>
 
-        <div class="hm-entries">
+        <div class="hm-grid hm-grid-2 study-cards">
             <article id="curiosity" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/MSL.png" width="270" height="197" alt="Mars Science Laboratory mission patch">
+                    <img class="hm-study-logo" src="/img/MSL.png" width="270" height="197" alt="">
                     <div>
-                        <h2 class="hm-entry-title">Detecting power anomalies on Curiosity</h2>
-                        <p class="hm-entry-org">Machine learning with NASA telemetry</p>
+                        <h2 class="hm-entry-title">Curiosity rover telemetry</h2>
+                        <p class="hm-entry-org">Machine learning with NASA data</p>
                         <p class="hm-entry-meta">November to December 2025</p>
                     </div>
                 </div>
-                <p>I compared four models for detecting anomalies in <strong>6,100 power readings</strong> from NASA’s Curiosity rover. One event accounted for all 131 readings labeled anomalous, about 2% of the data.</p>
-                <p>For each window of 50 readings, I calculated 23 features, including how quickly the signal changed, how much it varied, and its energy in three frequency bands.</p>
-                <p>A 200-tree random forest ranked <strong>all seven anomalous test windows</strong> above the 236 normal ones, giving it an average precision of <strong>1.0 on this test split</strong>. At the threshold I chose using validation data, it caught all seven with one false alarm.</p>
-                <p>Next I’d train on several events and reserve others for testing. I’d measure how early the model detects each new anomaly and how often it raises a false alarm.</p>
-                <details>
-                    <summary>How I built and evaluated the models</summary>
-                    <p>I used Python, NumPy, pandas, SciPy, and scikit-learn. I split the windows into training (60%), validation (20%), and test (20%) sets with similar proportions of anomalous windows.</p>
-                    <p>I moved the window forward five readings at a time, so adjacent windows shared 45 readings from the same series. The score reflects how well the model recognized patterns within one event. Average precision measures ranking across thresholds. The false alarm count depends on where I set the threshold.</p>
-                </details>
-                <a class="hm-arrow" href="/telemetry.html">Try the two-agent demo <span aria-hidden="true">→</span></a>
-                <a class="hm-arrow" href="https://github.com/romandidomizio/space-autonomy/tree/main/AegisNav-Anomaly-Detection">View the notebook and data on GitHub <span aria-hidden="true">→</span></a>
+                <p>I tested four classifiers on <strong>6,100 power readings</strong>. My random forest flagged all seven test windows from one event, with one false alert.</p>
+                <p>In the interactive demo, you can change the alert cutoff and review disagreements between two agents.</p>
+                <div class="study-links">
+                    <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
+                    <a href="/curiosity.html" aria-label="Read case study on Curiosity rover telemetry">Read case study</a>
+                </div>
             </article>
 
             <article id="sugar" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/sugar.png" alt="" width="1697" height="887" loading="lazy">
+                    <img class="hm-study-logo" src="/img/sugar.png" alt="" width="1697" height="887">
                     <div>
-                        <h2 class="hm-entry-title">Sugar, a local marketplace for surplus food</h2>
-                        <p class="hm-entry-org">CU Boulder capstone · Technical lead</p>
+                        <h2 class="hm-entry-title">Sugar food marketplace</h2>
+                        <p class="hm-entry-org">CU Boulder capstone</p>
                         <p class="hm-entry-meta">September 2024 to May 2025</p>
                     </div>
                 </div>
-                <p>I co-founded Sugar so neighbors could sell or give away surplus food. I led our six-person Agile team from a Figma prototype to a working mobile app, designed its architecture, and used AI coding assistants to implement features. Live demos and user tests helped me prioritize changes.</p>
-                <p>For a gardener giving away tomatoes, <strong>a price of zero had to be valid</strong>. Our React Native form sent the price to our Node.js API, which accepted zero and rejected negative prices. The home screen grouped free listings separately so neighbors could find them.</p>
-                <p>Our team built the API with Express. Sellers could send a description, quantity, and optional photo in one request. The API uploaded photos to Cloudinary and stored each listing in MongoDB with the signed-in seller’s ID and the photo URL.</p>
-                <details>
-                    <summary>From browsing to the cart</summary>
-                    <p>The app showed the newest listings first. Adding the same item twice increased its quantity in the cart. I’d test whether a first-time user could find a free item and add it to the cart without help.</p>
-                </details>
-                <a class="hm-arrow" href="https://github.com/romandidomizio/Sugar">View Sugar on GitHub <span aria-hidden="true">→</span></a>
+                <p>As co-founder and technical lead, I took a <strong>six-person team</strong> from a Figma prototype to a React Native app we tested with users.</p>
+                <p>To let neighbors give food away, we had to handle a price of zero all the way from the listing form to the cart.</p>
+                <div class="study-links">
+                    <a class="hm-btn hm-btn-ghost" href="/sugar.html" aria-label="Read case study on Sugar">Read case study <span aria-hidden="true">→</span></a>
+                    <a href="https://github.com/romandidomizio/Sugar" aria-label="View Sugar on GitHub">View on GitHub</a>
+                </div>
             </article>
         </div>
 
@@ -121,7 +186,7 @@
             <p class="hm-ventures">I’m exploring LLM Feed for AI development workflows and Memcamel for AI memory. Both are early ideas.</p>
         </section>
 
-        <h2 class="hm-subhead">More projects</h2>
+        <h2 class="hm-subhead" id="more-projects">Earlier projects</h2>
         <div class="hm-entries">
             <article class="hm-entry hm-project" id="mancala">
                 <div>

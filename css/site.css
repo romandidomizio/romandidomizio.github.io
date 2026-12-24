@@ -505,6 +505,27 @@ video.hm-entry-media {
 }
 .hm-media-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 
+/* Featured studies */
+.hm-study { display: flex; flex-direction: column; }
+.study-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1.25rem;
+    margin-top: auto;
+    padding-top: 1.45rem;
+}
+.study-links .hm-btn { padding: 0.72rem 1rem; font-size: 0.97rem; }
+.study-links a:not(.hm-btn) { padding-block: 0.65rem; font-size: 0.96rem; font-weight: 550; }
+@media (max-width: 900px) {
+    .study-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .study-links { padding-top: 1rem; gap: 0.4rem 0.9rem; }
+    .study-links .hm-btn { padding-inline: 0.72rem; gap: 0.42rem; font-size: 0.93rem; }
+    .study-links a:not(.hm-btn) { font-size: 0.92rem; }
+}
+
 /* Experience */
 .hm-work-history .hm-entry > h3, .hm-courses dt {
     font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
