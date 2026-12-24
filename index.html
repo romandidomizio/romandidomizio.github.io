@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Roman Di Domizio | Software Engineering, Cybersecurity, &amp; Applied AI</title>
     <meta name="description" content="I review satellite ground software and build AI tools at Lockheed Martin Space. Explore my engineering experience, projects, skills and résumé.">
@@ -91,24 +93,46 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css">
-    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=c2145aeb7cb7">
+    <script defer src="/js/navigation.js"></script>
     <script defer src="/js/contact.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <header id="header-placeholder">
+    <header class="site-header">
         <div class="header-container">
-            <a href="/" class="myname" aria-current="page">Roman Di Domizio</a>
-            <nav class="nav-buttons" aria-label="Main">
-                <a href="/experience.html" class="hdr-btn">Experience</a>
-                <a href="/projects.html" class="hdr-btn">Projects</a>
-                <a href="/#skills" class="hdr-btn">Skills</a>
-                <a href="/education.html" class="hdr-btn">Education</a>
-                <a href="/certifications.html" class="hdr-btn">Certifications</a>
-                <a href="/about.html" class="hdr-btn">About</a>
-                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
-            </nav>
+            <a href="/" aria-current="page" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -130,7 +154,7 @@
                         <a href="/projects.html" class="hm-btn hm-btn-ghost">See my projects</a>
                     </div>
                 </div>
-                <img src="/img/headshot.jpg" alt="Roman Di Domizio" class="hm-portrait" width="552" height="875" fetchpriority="high">
+                <img src="/img/web/headshot-552.webp" srcset="/img/web/headshot-320.webp 320w, /img/web/headshot-552.webp 552w" sizes="(max-width: 600px) 160px, (max-width: 768px) 190px, 260px" alt="Roman Di Domizio" class="hm-portrait" width="552" height="875" fetchpriority="high">
             </div>
         </section>
 
@@ -264,8 +288,8 @@
                     </svg>
                     Download résumé (PDF)
                 </a>
-                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener" class="hm-btn hm-btn-ghost">GitHub</a>
-                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener" class="hm-btn hm-btn-ghost">LinkedIn</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer" class="hm-btn hm-btn-ghost">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer" class="hm-btn hm-btn-ghost">LinkedIn</a>
             </div>
             <nav id="explore" class="hm-explore-actions" aria-label="Explore pages">
                 <a href="/experience.html">Experience</a>
@@ -277,13 +301,10 @@
         </section>
     </main>
 
-    <div id="footer-placeholder" class="hm-home-footer">
-        <footer class="site-footer">
-            <div class="site-footer-inner">
-                <a class="hm-inline-link" href="/">Home</a>
-                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer hm-home-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+        </div>
+    </footer>
 </body>
 </html>

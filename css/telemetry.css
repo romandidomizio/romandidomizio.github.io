@@ -11,9 +11,13 @@
 #lab :where(button, select, input) { font: inherit; color: inherit; cursor: pointer; }
 #lab :where(select, input, .lab-scroll):focus-visible { outline: 3px solid var(--hm-accent-2); outline-offset: 4px; }
 #lab :where(p, summary) { font-size: 0.975rem; line-height: 1.55; }
-#lab .hm-btn { border: 1px solid #4b637e; padding: 0.64rem 0.95rem; font-size: 1rem; font-weight: 650; }
+#lab .hm-btn { border: 1px solid var(--hm-control-border); padding: 0.64rem 0.95rem; font-size: 1rem; font-weight: 650; }
 #lab .hm-btn { background: transparent; }
 #lab .hm-btn:hover { border-color: var(--hm-accent); color: var(--hm-accent); }
+#lab :is(.lab-presets, #lab-choice) button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+}
 #lab .hm-btn[aria-pressed="true"] {
     color: var(--hm-bg-0);
     background: linear-gradient(110deg, var(--hm-accent), var(--hm-accent-2));
@@ -53,7 +57,7 @@
 #lab-window, .lab-presets button {
     min-width: 0;
     background: #0a1526;
-    border: 1px solid #38516c;
+    border: 1px solid var(--hm-control-border);
     border-radius: 8px;
     min-height: 42px;
     padding: 0.5rem 0.7rem;

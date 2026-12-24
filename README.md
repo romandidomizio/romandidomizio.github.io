@@ -10,16 +10,31 @@ From this directory, run
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C. Serve the repository root over HTTP because links start at the domain root and shared components load with fetch. The local server does not emulate GitHub Pages error handling. Open `/404.html` directly, or use a test server that returns that file with status 404 at an unknown nested path.
+Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C. Serve the repository root over HTTP because links start at the domain root and the telemetry lab loads its local data over HTTP. The local server does not emulate GitHub Pages error handling. Open `/404.html` directly, or use a test server that returns that file with status 404 at an unknown nested path.
 
 ## Edit the site
 
 - The six main pages are `index.html`, `experience.html`, `projects.html`, `education.html`, `certifications.html` and `about.html`. The old `training.html` route redirects to Certifications.
-- `headerContainer.html` and `footerContainer.html` hold the shared navigation. Each page includes fallback links for offline scripts or failed requests. Keep the fallback links in sync when changing destinations. `js/getheader.js` loads each component independently and marks the current page.
-- At widths up to `62em`, the Menu button opens the navigation and social links. Keep the breakpoint in `css/site.css` and `js/getheader.js` in sync. With JavaScript disabled, the page links remain visible.
-- `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`.
+- The shared navigation and footer are part of each page. Edit `_tools/header.html` and `_tools/footer.html`, then run `python3 _tools/navigation.py` to update the static copies, including the active menu link. Use `--check` to check for drift.
+- At widths up to `62rem`, the native Menu disclosure shows the page links and profiles. With JavaScript the menu overlays the page, closes on Escape, outside focus, link activation or a breakpoint change, and stays within the available screen height. A ResizeObserver in `js/navigation.js` also handles changes to the text size.
+- Responsive photos, logos, screenshots and posters live in `img/web`. Regenerate from the original files with `sh _tools/optimize_images.sh` using ImageMagick 7 with WebP support. Check intrinsic sizes, responsive image choices, quality, and file sizes after replacing an original.
+- `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`. The two Roboto Mono files use the Fontsource 5.3.1 Latin subset. U+00A0 uses a simple empty glyph with the original advance width to avoid an empty composite warning in Firefox.
 - To add a project, copy a similar article in `projects.html`, assign a unique and stable ID, and describe your contribution, the result and any limitations. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
 - The site runs without analytics, tracking cookies or third-party scripts. Keep executable dependencies local and check network activity on every route.
+
+## Security and hosting
+
+GitHub Pages enforces HTTPS for the custom domain. It does not support arbitrary response headers from this repository. The first tags after the character encoding set a Content Security Policy and a no-referrer policy. The default is to deny resource loads. Scripts, styles, fonts and images stay on this origin. Only the alert lab needs to fetch data, and only Projects needs media. Keep the policies in `_tools/site_meta.py` in sync with the pages. Avoid inline event handlers, arbitrary HTML injection and third-party embeds.
+
+If an HTTP edge with header controls is added, send these protections as **response headers** on every HTML route, including errors. Preserve the page policies and test the résumé download and clipboard action. Set HSTS only after checking HTTPS for the full lifetime of that policy.
+
+```http
+Content-Security-Policy: frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Strict-Transport-Security: max-age=31536000
+```
 
 ## Update the public résumé
 
@@ -29,7 +44,7 @@ The homepage offers a readable email link and an optional clipboard action in `j
 
 ## Update page titles and share previews
 
-Edit the title and meta description in the relevant HTML file. Run `python3 _tools/site_meta.py` to synchronize the canonical URL, Open Graph and social tags, JSON-LD and sitemap. The `--check` flag detects drift. Add new indexable pages to `PAGES` and the share image definitions. Redirects and error pages remain outside the sitemap.
+Edit the title and meta description in the relevant HTML file. After editing styles or metadata, run `python3 _tools/site_meta.py` to synchronize the canonical URL, Open Graph and social tags, JSON-LD, sitemap and stylesheet version URLs. The `--check` flag detects drift. Add new indexable pages to `PAGES` and the share image definitions. Redirects and error pages remain outside the sitemap.
 
 The 1200 × 630 previews live in `img/share/`. Update their headlines and visuals in `_tools/render_share.py` and the layout in `_tools/share.html`. Run `python3 _tools/render_share.py` with Python Playwright and Chromium to render the cards. These tools are for editing only. Production serves the resulting files directly.
 
@@ -50,9 +65,9 @@ The notebook split has overlapping windows from one event. Its outlier bounds us
 
 ## Check before release
 
-1. Run `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
+1. Run `python3 _tools/check_site.py` to verify navigation, links, image attributes, local resources and metadata, then `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
 2. Test keyboard navigation, skip links, expandable sections, videos, focus visibility, reduced motion and 200% zoom. Check phone and desktop layouts at 320, 390, 768 and 1440 pixels.
 3. Follow direct links to `/#skills`, `/#explore`, `/#contact`, `/projects.html#curiosity` and `/projects.html#sugar`. Try browser Back and Forward.
-4. Disable JavaScript and fail each shared component request separately. Check that the fallback navigation and nested 404 recovery links work. Verify the local preview sends no analytics requests.
+4. Disable JavaScript and delay the navigation script in a separate test. Check that the native menu and nested 404 recovery links work. Verify the local preview sends no analytics requests.
 
 GitHub Pages serves the root of `main` at the custom domain in `CNAME`. Changes merged into that branch can publish automatically.

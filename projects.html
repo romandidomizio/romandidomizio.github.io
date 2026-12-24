@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'; media-src 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Engineering projects and AI demo | Roman Di Domizio</title>
     <meta name="description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
@@ -86,23 +88,45 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css">
-    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=c2145aeb7cb7">
+    <script defer src="/js/navigation.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <header id="header-placeholder">
+    <header class="site-header">
         <div class="header-container">
             <a href="/" class="myname">Roman Di Domizio</a>
-            <nav class="nav-buttons" aria-label="Main">
-                <a href="/experience.html" class="hdr-btn">Experience</a>
-                <a href="/projects.html" class="hdr-btn" aria-current="page">Projects</a>
-                <a href="/#skills" class="hdr-btn">Skills</a>
-                <a href="/education.html" class="hdr-btn">Education</a>
-                <a href="/certifications.html" class="hdr-btn">Certifications</a>
-                <a href="/about.html" class="hdr-btn">About</a>
-                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
-            </nav>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" aria-current="page" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -116,7 +140,7 @@
         <div class="hm-grid hm-grid-2 study-cards">
             <article id="curiosity" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/MSL.png" width="270" height="197" alt="">
+                    <img class="hm-study-logo" src="/img/web/MSL.webp" width="192" height="140" alt="">
                     <div>
                         <h2 class="hm-entry-title">Curiosity rover telemetry</h2>
                         <p class="hm-entry-org">Machine learning with NASA data</p>
@@ -133,7 +157,7 @@
 
             <article id="sugar" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/sugar.png" alt="" width="1697" height="887">
+                    <img class="hm-study-logo" src="/img/web/sugar.webp" alt="" width="192" height="100">
                     <div>
                         <h2 class="hm-entry-title">Sugar food marketplace</h2>
                         <p class="hm-entry-org">CU Boulder capstone</p>
@@ -202,7 +226,7 @@
                     </div>
                     <a class="hm-arrow" href="https://github.com/lugo7099/Mancala">Mancala agents source <span aria-hidden="true">→</span></a>
                 </div>
-                <img class="hm-entry-media" src="/img/mancala.png" alt="Notebook output for the two 100-game runs against a random opponent." width="1606" height="664" loading="lazy">
+                <img class="hm-entry-media" src="/img/web/mancala.webp" alt="Notebook output for the two 100-game runs against a random opponent." width="1200" height="496" loading="lazy">
             </article>
 
             <article class="hm-entry hm-project" id="ufo">
@@ -218,7 +242,7 @@
                     </div>
                     <a class="hm-arrow" href="https://github.com/romandidomizio/3D-UFO-Adventure">3D UFO Adventure source <span aria-hidden="true">→</span></a>
                 </div>
-                <video class="hm-entry-media" controls playsinline preload="none" aria-label="3D UFO Adventure demo" aria-describedby="ufo-description" width="426" height="240" poster="/img/ufo-preview.jpg">
+                <video class="hm-entry-media" controls playsinline preload="none" aria-label="3D UFO Adventure demo" aria-describedby="ufo-description" width="426" height="240" poster="/img/web/ufo-preview.webp">
                     <source src="/videos/DemoVideo.webm" type="video/webm">
                     <track kind="captions" src="/videos/DemoVideo.vtt" srclang="en" label="English">
                     <a href="/videos/DemoVideo.webm">Open the 3D UFO Adventure demo</a>
@@ -238,7 +262,7 @@
                     </div>
                     <a class="hm-arrow" href="https://github.com/romandidomizio/Data-Science-Property-Predictor">Property Predictor source <span aria-hidden="true">→</span></a>
                 </div>
-                <img class="hm-entry-media" src="/img/newplot.png" alt="Adding roof type to floor area reduced validation error. Adding the age of the home changed it very little." width="680" height="360" loading="lazy">
+                <img class="hm-entry-media" src="/img/web/newplot.webp" alt="Adding roof type to floor area reduced validation error. Adding the age of the home changed it very little." width="680" height="360" loading="lazy">
             </article>
 
             <article class="hm-entry hm-project" id="hike">
@@ -254,7 +278,7 @@
                     </div>
                     <a class="hm-arrow" href="https://github.com/romandidomizio/Hike-Planner">Mountain Hike Planner source <span aria-hidden="true">→</span></a>
                 </div>
-                <img class="hm-entry-media" src="/img/MHP.png" alt="Trail selection with elevation, estimated time and a customizable gear list." width="3024" height="1890" loading="lazy">
+                <img class="hm-entry-media" src="/img/web/MHP.webp" alt="Trail selection with elevation, estimated time and a customizable gear list." width="1200" height="750" loading="lazy">
             </article>
 
             <article class="hm-entry hm-project" id="love-letter">
@@ -270,7 +294,7 @@
                         <span class="hm-tag">JavaScript</span>
                     </div>
                 </div>
-                <video class="hm-entry-media" controls playsinline preload="none" aria-label="A Love Letter to Love Letter demo" aria-describedby="love-letter-description" width="1920" height="1080" poster="/img/card-game-preview.jpg">
+                <video class="hm-entry-media" controls playsinline preload="none" aria-label="A Love Letter to Love Letter demo" aria-describedby="love-letter-description" width="1920" height="1080" poster="/img/web/card-game-preview.webp">
                     <source src="/videos/game_demo.mp4" type="video/mp4">
                     <track kind="captions" src="/videos/game_demo.vtt" srclang="en" label="English">
                     <a href="/videos/game_demo.mp4">Open the A Love Letter to Love Letter demo</a>
@@ -290,8 +314,8 @@
                     <a class="hm-arrow" href="https://github.com/romandidomizio/Dungeon-Escape-Game">Dungeon Escape source <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="hm-media-pair">
-                    <img class="hm-entry-media" src="/img/Dungeon1.png" alt="Dungeon map and command menu." width="1306" height="1182" loading="lazy">
-                    <img class="hm-entry-media" src="/img/Dungeon2.png" alt="Party, inventory and room status." width="1306" height="1266" loading="lazy">
+                    <img class="hm-entry-media" src="/img/web/Dungeon1.webp" alt="Dungeon map and command menu." width="800" height="724" loading="lazy">
+                    <img class="hm-entry-media" src="/img/web/Dungeon2.webp" alt="Party, inventory and room status." width="800" height="775" loading="lazy">
                 </div>
             </article>
 
@@ -308,18 +332,21 @@
                     </div>
                     <a class="hm-arrow" href="https://github.com/romandidomizio/romandidomizio.github.io">Personal website source <span aria-hidden="true">→</span></a>
                 </div>
-                <img class="hm-entry-media" src="/img/site.png" alt="An earlier version of my portfolio with hockey portraits and cyan headings." width="3024" height="1714" loading="lazy">
+                <img class="hm-entry-media" src="/img/web/site.webp" alt="An earlier version of my portfolio with hockey portraits and cyan headings." width="1200" height="680" loading="lazy">
             </article>
         </div>
     </main>
 
-    <div id="footer-placeholder">
-        <footer class="site-footer">
-            <div class="site-footer-inner">
-                <a class="hm-inline-link" href="/">Home</a>
-                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>

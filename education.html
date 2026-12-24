@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Computer science at CU Boulder | Roman Di Domizio</title>
     <meta name="description" content="My B.S. in Computer Science at the University of Colorado Boulder, with courses in AI, software engineering, data science and entrepreneurship.">
@@ -68,23 +70,45 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css">
-    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=c2145aeb7cb7">
+    <script defer src="/js/navigation.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <header id="header-placeholder">
+    <header class="site-header">
         <div class="header-container">
             <a href="/" class="myname">Roman Di Domizio</a>
-            <nav class="nav-buttons" aria-label="Main">
-                <a href="/experience.html" class="hdr-btn">Experience</a>
-                <a href="/projects.html" class="hdr-btn">Projects</a>
-                <a href="/#skills" class="hdr-btn">Skills</a>
-                <a href="/education.html" class="hdr-btn" aria-current="page">Education</a>
-                <a href="/certifications.html" class="hdr-btn">Certifications</a>
-                <a href="/about.html" class="hdr-btn">About</a>
-                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
-            </nav>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" aria-current="page" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -96,7 +120,7 @@
                 <p class="hm-school">University of Colorado Boulder</p>
                 <p class="hm-entry-meta">Graduated May 2025 · GPA 3.36</p>
             </div>
-            <img src="/img/culogo.png" alt="" width="104" height="104" class="hm-school-mark">
+            <img src="/img/web/culogo.webp" alt="" width="104" height="104" class="hm-school-mark">
         </header>
 
         <section class="hm-grad-plans" aria-labelledby="plans">
@@ -179,13 +203,16 @@
         </section>
     </main>
 
-    <div id="footer-placeholder">
-        <footer class="site-footer">
-            <div class="site-footer-inner">
-                <a class="hm-inline-link" href="/">Home</a>
-                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>

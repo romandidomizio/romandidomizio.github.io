@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About Roman Di Domizio | AI, aerospace and hockey</title>
     <meta name="description" content="How I went from college hockey and small AI projects to building multi-agent systems, and why I want to work on mission software and human spaceflight.">
@@ -91,23 +93,45 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css">
-    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=c2145aeb7cb7">
+    <script defer src="/js/navigation.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <header id="header-placeholder">
+    <header class="site-header">
         <div class="header-container">
             <a href="/" class="myname">Roman Di Domizio</a>
-            <nav class="nav-buttons" aria-label="Main">
-                <a href="/experience.html" class="hdr-btn">Experience</a>
-                <a href="/projects.html" class="hdr-btn">Projects</a>
-                <a href="/#skills" class="hdr-btn">Skills</a>
-                <a href="/education.html" class="hdr-btn">Education</a>
-                <a href="/certifications.html" class="hdr-btn">Certifications</a>
-                <a href="/about.html" class="hdr-btn" aria-current="page">About</a>
-                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
-            </nav>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" aria-current="page" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -125,7 +149,7 @@
                 <p>I loved the variety in computer science. One class had me figuring out how to keep a camera behind a moving UFO. In another, I watched people try to list food on my capstone team’s app.</p>
                 <p>I still love getting on the ice. Living in Colorado also means I can spend a weekend snowboarding, hiking, or biking in the mountains around Boulder.</p>
             </div>
-            <img src="/img/HockeyPic.jpg" alt="Roman in his CU Boulder hockey uniform on the ice" class="hm-photo" width="1638" height="1638">
+            <img src="/img/web/hockey-840.webp" srcset="/img/web/hockey-420.webp 420w, /img/web/hockey-840.webp 840w" sizes="(max-width: 768px) min(92vw, 370px), min(30vw, 346px)" alt="Roman in his CU Boulder hockey uniform on the ice" class="hm-photo" width="840" height="840">
         </section>
 
         <section class="hm-about-section" aria-labelledby="work">
@@ -157,13 +181,16 @@
         </section>
     </main>
 
-    <div id="footer-placeholder">
-        <footer class="site-footer">
-            <div class="site-footer-inner">
-                <a class="hm-inline-link" href="/">Home</a>
-                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>

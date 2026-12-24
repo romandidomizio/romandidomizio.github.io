@@ -1,4 +1,5 @@
-"""Synchronize static metadata, breadcrumbs, crawler rules and the canonical sitemap."""
+"""Synchronize document policies, static metadata, breadcrumbs, crawler rules and the canonical sitemap."""
+from hashlib import sha256
 from html import escape, unescape
 import json
 from pathlib import Path
@@ -26,6 +27,40 @@ ICONS = '''    <meta name="theme-color" content="#060913">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">'''
+
+
+def secure_document(slug, body):
+    """Set policies before the first resource or redirect, including on the 404 page."""
+    rules = [
+        "default-src 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
+        "img-src 'self'", "style-src 'self'", "font-src 'self'",
+        "trusted-types 'none'", "require-trusted-types-for 'script'"
+    ]
+    if slug != 'training':
+        rules.append("script-src 'self'")
+    if slug == 'telemetry':
+        rules.append("connect-src 'self'")
+    if slug == 'projects':
+        rules.append("media-src 'self'")
+    policy = '; '.join(rules)
+    head = '    <meta charset="utf-8">'
+    lines = [head, f'    <meta http-equiv="Content-Security-Policy" content="{policy}">',
+             '    <meta name="referrer" content="no-referrer">']
+    body = re.sub(r'    <meta (?:http-equiv="Content-Security-Policy"|name="referrer") [^>]+>\n',
+                  '', body)
+    if body.count(head) != 1:
+        raise ValueError(f'Expected one character encoding in {slug}')
+    return body.replace(head, '\n'.join(lines))
+
+
+def version_styles(body):
+    """Do not pair updated navigation markup with a cached stylesheet."""
+    def with_version(match):
+        url = match[1]
+        version = sha256((ROOT / url[1:]).read_bytes()).hexdigest()[:12]
+        return f'href="{url}?v={version}"'
+
+    return re.sub(r'href="(/css/[a-z-]+\.css)(?:\?v=[a-f0-9]+)?"', with_version, body)
 
 
 def address(slug):
@@ -129,14 +164,14 @@ def save(path, content):
 if __name__ == '__main__':
     for slug in PAGES:
         path = ROOT / (slug + '.html')
-        body = path.read_text()
+        body = version_styles(secure_document(slug, path.read_text()))
         # Only replace the generated region between the description and font preloads.
         start = body.index('\n', body.index('<meta name="description"')) + 1
         end = body.index('    <link rel="preload"')
         save(path, body[:start] + metadata(slug, body) + '\n' + body[end:])
     for slug in ('404', 'training'):
         path = ROOT / (slug + '.html')
-        body = path.read_text()
+        body = version_styles(secure_document(slug, path.read_text()))
         noindex = '    <meta name="robots" content="noindex">'
         save(path, body.replace('\n' + ICONS, '').replace(noindex, noindex + '\n' + ICONS))
     urls = '\n'.join(f'    <url><loc>{address(page)}</loc></url>' for page in PAGES)
