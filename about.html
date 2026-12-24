@@ -1,89 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Roman Di Domizio - About</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="About Roman Di Domizio: AI and cybersecurity engineer focused on secure infrastructure, LLM workflows, automation, and technical product development.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About Roman Di Domizio | Engineering and hockey</title>
+    <meta name="description" content="Roman Di Domizio on hockey at CU Boulder, building multi-agent systems, and how his work in applied AI connects to startups, aerospace, and human spaceflight.">
     <link rel="canonical" href="https://romandidomizio.com/about.html">
-    <link rel="stylesheet" href="css/site.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
-    <script src="js/getheader.js"></script>
-    
-    <!-- Matomo -->
-    <script>
-      var _paq = window._paq = window._paq || [];
-      /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
-      _paq.push(["setDocumentTitle", document.domain + "/" + document.title]);
-      _paq.push(["setCookieDomain", "*.romandidomizio.com"]);
-      _paq.push(["setDomains", ["*.romandidomizio.com","*.romandidomizio.com","*.www.romandidomizio.com"]]);
-      _paq.push(["enableCrossDomainLinking"]);
-      _paq.push(['trackPageView']);
-      _paq.push(['enableLinkTracking']);
-      (function() {
-        var u="https://matomo.romandid.xyz/";
-        _paq.push(['setTrackerUrl', u+'matomo.php']);
-        _paq.push(['setSiteId', '3']);
-        var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
-        g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
-      })();
-    </script>
-    <!-- End Matomo Code -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="About Roman Di Domizio | Engineering and hockey">
+    <meta property="og:description" content="Roman Di Domizio on hockey at CU Boulder, building multi-agent systems, and how his work in applied AI connects to startups, aerospace, and human spaceflight.">
+    <meta property="og:url" content="https://romandidomizio.com/about.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/headshot.jpg">
+    <meta property="og:image:alt" content="Roman Di Domizio">
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/site.css">
+    <script defer src="/js/getheader.js"></script>
+    <script defer src="/js/analytics.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <div id="header-placeholder"></div>
+    <header id="header-placeholder">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <nav class="nav-buttons" aria-label="Main">
+                <a href="/experience.html" class="hdr-btn">Experience</a>
+                <a href="/projects.html" class="hdr-btn">Projects</a>
+                <a href="/#skills" class="hdr-btn">Skills</a>
+                <a href="/education.html" class="hdr-btn">Education</a>
+                <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                <a href="/about.html" class="hdr-btn" aria-current="page">About</a>
+                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+            </nav>
+        </div>
+    </header>
 
-    <main id="main" class="hm-main">
+    <main id="main" class="hm-main" tabindex="-1">
         <header class="hm-page-header">
             <p class="hm-eyebrow">About</p>
             <h1 class="hm-page-title">Roman Di Domizio</h1>
-            <p class="hm-page-sub">Engineer, builder, and entrepreneur working at the edge of secure AI systems.</p>
+            <p class="hm-page-sub">I’m a cybersecurity engineer, a lifelong hockey player, and a computer science graduate of the University of Colorado Boulder.</p>
         </header>
 
-        <div class="hm-media-split hm-about-section" style="margin-top: 0;">
-            <div class="hm-split-text hm-prose">
-                <h2 class="hm-h2">What I do</h2>
-                <p>I'm an AI and cybersecurity engineer focused on secure infrastructure, LLM workflows, automation, and technical product development. I'm also a lifetime hockey player and athlete, and I stay active in Colorado through skiing, hiking, and biking. My goal is to build systems that are secure by default, observable in production, and useful to the people operating them.</p>
+        <section class="hm-media-split hm-about-section" aria-labelledby="boulder">
+            <div>
+                <h2 id="boulder" class="hm-h2">Life in Boulder</h2>
+                <p>For three seasons at CU, I spent more than 20 hours a week playing ACHA Division I hockey for the Buffs. The rest of my schedule had to fit around practices, games, and a computer science degree. I learned to plan ahead and to be someone my teammates could count on.</p>
+                <p>I loved the variety in computer science. One class had me figuring out how to keep a camera behind a moving UFO. In another, I watched people try to list food on my capstone team’s app.</p>
+                <p>I still love getting on the ice. Living in Colorado also means I can spend a weekend snowboarding, hiking, or biking in the mountains around Boulder.</p>
             </div>
-            <img src="img/HockeyPic.jpg" alt="Roman Di Domizio in a CU Boulder ice hockey uniform on the ice" class="hm-photo" width="1638" height="1638" loading="eager">
-        </div>
+            <img src="/img/HockeyPic.jpg" alt="Roman in his CU Boulder hockey uniform on the ice" class="hm-photo" width="1638" height="1638">
+        </section>
 
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">Lockheed Martin Space</h2>
-            <p>After 10 weeks as a Cyber Security Engineer Intern at <strong>Lockheed Martin Space</strong>, I transitioned into a full-time role as a <strong>Cyber Systems Security Engineer Associate</strong>. I now support cybersecurity, software assurance, accreditation, and AI-powered automation for satellite systems. Day to day, that means security-related work, software product assessments, STIG-based configuration review, and exploring where automation can reduce manual effort without adding risk.</p>
-            <p>I keep the scope of my Lockheed Martin work limited to what is public and non-sensitive, with no classified details, internal program names, or nonpublic launch information.</p>
-        </div>
+        <section class="hm-about-section" aria-labelledby="work">
+            <h2 class="hm-h2" id="work">How I learned to build multi-agent systems</h2>
+            <p>One of my first AI projects fit on a <a href="/projects.html#mancala">Mancala board</a>. I took classes in artificial intelligence and programming with large language models at CU. For Mancala, I wrote two Python agents. The fun part was getting one to skip entire branches of the search without changing its move.</p>
+            <p>At <a href="/experience.html#walkxr">The Verse</a>, the challenge was getting agents to work together. I built WalkXR’s first retrieval pipeline and designed a multi-agent system in LangGraph, deciding what each agent needed to know and what to pass along to the next one.</p>
+            <p>I went on to deploy and run <a href="/experience.html#weownnet">WeOwnNet’s</a> production AI platform on Kubernetes. Connecting models to tools and evaluating the cost of hosting them got me interested in the infrastructure behind each request.</p>
+            <p>I use AI coding assistants to build my <a href="/projects.html#in-progress">side projects</a> and keep experimenting with AI features of my own. I’m designing a <a href="/projects.html#local-ai">local AI system</a> with shared memory so my agents can pick up a project after a week away and remember why I made a decision.</p>
+        </section>
 
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">Building AI platforms</h2>
-            <p>Before Lockheed, I worked as an <strong>AI Platform Engineer at WeOwnNet</strong>, where I built self-hosted AI infrastructure on <strong>Docker, Kubernetes, and DigitalOcean</strong>. The stack included <strong>PostgreSQL with PGVector, Infisical for secrets, OpenRouter for inference, MCP integrations, GitHub Actions for CI, and Braintrust for LLM observability</strong>.</p>
-            <p>I also researched and documented a migration path to <strong>vLLM and LiteLLM</strong> projected to cut inference costs significantly. It taught me as much about total cost of ownership as it did about model serving.</p>
-        </div>
+        <section class="hm-about-section" aria-labelledby="reviews">
+            <h2 class="hm-h2" id="reviews">Putting AI to work in software reviews</h2>
+            <p>When I joined <a href="/experience.html#assurance">Lockheed Martin Space</a> as an intern, my team encouraged me to use that AI experience to make our work more efficient. Reviewing software myself, I saw how much time it took to find the engineering record behind a single security finding.</p>
+            <p>Today I work on three projects as a Cyber Systems Security Engineering Associate. On one of them, I lead a six-person team building an application that checks security findings against those records.</p>
+            <p>That application is one of two AI tools I designed that received funding. The other is a Python reporting pipeline I built. One agent drafts each section and another checks it against the sources. The agents revise and verify the draft before an engineer reviews the report.</p>
+        </section>
 
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">Product, agents, and leadership</h2>
-            <p>Through <strong>The Verse, HackCU, and independent projects</strong>, I've led work on <strong>agentic systems, RAG pipelines, LLM simulation tools, AI product development, and full-stack applications</strong>. That range, from prototype demos to production infrastructure, taught me how to move between technical execution and product strategy quickly, and how to ship work that a team can actually maintain.</p>
-        </div>
+        <section class="hm-about-section" aria-labelledby="products">
+            <h2 class="hm-h2" id="products">Building products with a team</h2>
+            <p>On <a href="/projects.html#sugar">Sugar</a>, I went from designing how our app would talk to the database to watching people try to list groceries. At <a href="/experience.html#hackcu">HackCU</a>, I coordinated a website launch with the people organizing the event.</p>
+            <p>That short distance between building something and seeing someone use it is what draws me to startups and entrepreneurship. I like picking a problem I run into myself, making an early version, and using it long enough to find out what I got wrong.</p>
+        </section>
 
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">What's next</h2>
-            <p>I'm turning this growing AI engineering skill set into <strong>useful products and businesses</strong>. Two ventures are currently in early development: <strong>an AI developer tool</strong> focused on making LLM-powered engineering faster and more reliable, and <strong>a structured AI consulting practice</strong> that helps teams adopt AI with real engineering discipline. Neither is announced yet.</p>
-        </div>
-
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">Foundations</h2>
-            <p>I hold a <strong>B.S. in Computer Science from the University of Colorado Boulder</strong>. While there, I also competed as an <strong>ACHA Division I hockey player</strong> for the CU Buffs. Playing at that level shaped how I approach teamwork, leadership, discipline, and competition. The same habits carry over to building in high-stakes technical environments.</p>
-        </div>
-
-        <div class="hm-about-section hm-prose">
-            <h2 class="hm-h2">Beyond the screen</h2>
-            <p>When I'm not working, I'm usually on the ice, snowboarding, hiking, biking, or in the mountains around Boulder. The physical side keeps the technical side sane.</p>
-        </div>
+        <section class="hm-about-section" id="interests" aria-labelledby="interests-heading">
+            <h2 class="hm-h2" id="interests-heading">Where I’d like to take this work</h2>
+            <p>I’d love to take what I’ve learned about retrieval to a big tech company and build developer tools that trace answers back to specific files in an unfamiliar codebase. At an AI lab, I’d like to study when a second agent catches a mistake and when it simply repeats it.</p>
+            <p>In national defense and aerospace, I want to bring that same focus on evidence to autonomous systems and mission software. My <a href="/projects.html#curiosity">analysis of Curiosity’s power readings</a> raised a question I’d like to explore in human spaceflight. When a spacecraft flags an unusual reading, what information would help the crew and flight controllers decide what to do next?</p>
+            <p>I’m <a href="/education.html#plans">applying to master’s programs in aerospace engineering and space systems engineering</a> to better understand the hardware and mission operations behind those decisions.</p>
+        </section>
     </main>
 
-    <div id="footer-placeholder"></div>
+    <div id="footer-placeholder">
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <a class="hm-inline-link" href="/">Home</a>
+                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>

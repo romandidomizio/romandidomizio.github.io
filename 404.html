@@ -1,33 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Page Not Found - Roman Di Domizio</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page not found | Roman Di Domizio</title>
+    <meta name="description" content="Find Roman Di Domizio’s homepage, projects or contact information.">
     <meta name="robots" content="noindex">
-    <meta name="description" content="This page could not be found. Navigate to the homepage or main sections of Roman Di Domizio's website.">
-    <link rel="stylesheet" href="css/site.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
-    <script src="js/getheader.js"></script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/site.css">
+    <script defer src="/js/getheader.js"></script>
 </head>
 <body>
-    <div id="header-placeholder"></div>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header id="header-placeholder">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <nav class="nav-buttons" aria-label="Main">
+                <a href="/experience.html" class="hdr-btn">Experience</a>
+                <a href="/projects.html" class="hdr-btn">Projects</a>
+                <a href="/#skills" class="hdr-btn">Skills</a>
+                <a href="/education.html" class="hdr-btn">Education</a>
+                <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                <a href="/about.html" class="hdr-btn">About</a>
+                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+            </nav>
+        </div>
+    </header>
 
-    <main class="hm-main">
+    <main id="main" class="hm-main" tabindex="-1">
         <section class="hm-error" aria-labelledby="error-heading">
-            <p class="hm-error-code hm-rise" aria-hidden="true">404</p>
-            <h1 id="error-heading" class="hm-h1 hm-rise">Page not found</h1>
-            <p class="hm-rise-2">The page you were looking for doesn't exist or has moved. Try one of these instead.</p>
-            <div class="hm-hero-cta hm-rise-3">
-                <a href="index.html" class="hm-btn hm-btn-primary">Back Home</a>
-                <a href="about.html" class="hm-btn hm-btn-ghost">About</a>
-                <a href="projects.html" class="hm-btn hm-btn-ghost">Projects</a>
+            <p class="hm-error-code" aria-hidden="true">404</p>
+            <h1 id="error-heading" class="hm-page-title">Page not found</h1>
+            <p>That page has moved or the address is incorrect.</p>
+            <div class="hm-hero-cta">
+                <a href="/" class="hm-btn hm-btn-primary">Home</a>
+                <a href="/projects.html" class="hm-btn hm-btn-ghost">Projects</a>
+                <a href="/#contact" class="hm-btn hm-btn-ghost">Contact</a>
             </div>
         </section>
     </main>
 
-    <div id="footer-placeholder"></div>
+    <div id="footer-placeholder">
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <a class="hm-inline-link" href="/">Home</a>
+                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>
