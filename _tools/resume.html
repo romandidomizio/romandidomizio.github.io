@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roman Di Domizio | Engineering Resume</title>
+<style>
+    @font-face {
+        font-family: Space;
+        src: url("../fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+        font-weight: 300 700;
+    }
+    @page { size: letter; margin: 0; }
+    * { box-sizing: border-box; }
+    body {
+        width: 8.5in;
+        margin: 0 auto;
+        padding: .5in .55in;
+        font: 10.5pt/1.3 'Liberation Sans', Arial, sans-serif;
+        color: #172938;
+        background: white;
+        print-color-adjust: exact;
+    }
+    h1, h2, h3, ul, p { margin: 0; }
+    h1, h2, h3, b { color: #10253d; }
+    h1, h2, h3 { font-family: Space, sans-serif; }
+    h1 { font-size: 25pt; line-height: 1.1; letter-spacing: -.035em; }
+    h2 {
+        font-size: 11.5pt;
+        margin: 10pt 0 5pt;
+        padding-bottom: 2pt;
+        color: #035b71;
+        border-bottom: 1px solid #8fadb6;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+    }
+    h3 { font-size: 11pt; line-height: 1.25; letter-spacing: -.012em; }
+    h3 span { font-weight: 500; }
+    .role { display: flex; align-items: baseline; justify-content: space-between; gap: 6pt; }
+    .role + ul { margin-top: 2pt; }
+    .dates { color: #384f61; white-space: nowrap; font-size: 10pt; }
+    article + article { margin-top: 8pt; }
+    ul { padding-left: 13pt; }
+    li, p { text-wrap: pretty; }
+    li + li, p + p { margin-top: 2.5pt; }
+    li::marker { color: #005d72; }
+    a { color: #005d72; text-decoration: underline; text-underline-offset: 2px; }
+    address {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 10.5pt;
+        font-style: normal;
+        margin: 6pt 0 8pt;
+    }
+    .skills b { margin-right: 4pt; }
+</style>
+</head>
+<body>
+<header>
+    <h1>Roman Di Domizio</h1>
+    <address>
+        <span>Boulder, CO</span>
+        <a href="mailto:didomizio214@gmail.com">didomizio214@gmail.com</a>
+        <a href="https://romandidomizio.com/">romandidomizio.com</a>
+        <a href="https://github.com/romandidomizio">GitHub</a>
+        <a href="https://www.linkedin.com/in/roman-di-domizio">LinkedIn</a>
+    </address>
+    <p>I build Python tools and lead a team automating software security reviews at Lockheed Martin Space. I’ve also deployed and operated a production AI platform on Kubernetes.</p>
+</header>
+<main>
+    <section>
+        <h2>Experience</h2>
+        <article>
+            <div class="role">
+                <h3>Lockheed Martin Space <span> | Cyber Systems Security Engineering Associate</span></h3>
+                <p class="dates">Aug 2026 - Present</p>
+            </div>
+            <ul>
+                <li>Lead a six-person team building a Python app that cut verification of 366 Red Hat Enterprise Linux 8 STIG rules from <b>about 30 hours to 3 hours</b>, including human review.</li>
+                <li>Cut scan comparison time from about 50 minutes to 3 minutes by running independent checks in parallel.</li>
+                <li>Delivered accreditation packages covering <b>4,000+ security checks and static analysis findings</b> for satellite ground software. Designed three AI tools, two of which received prototype funding.</li>
+                <li>Built a Python pipeline where AI agents draft, verify and revise each report section against source records, producing a full assessment report in about two hours before peer review.</li>
+            </ul>
+        </article>
+        <article>
+            <div class="role">
+                <h3>Lockheed Martin Space <span> | Cyber Security Engineer Intern</span></h3>
+                <p class="dates">May 2026 - Aug 2026</p>
+            </div>
+            <ul>
+                <li>Led a three-person team that built an AI prototype for security reviews in three weeks. The project ranked in the <b>top 10 of 50+ intern projects</b>. Retained all three internship projects upon joining full time.</li>
+            </ul>
+        </article>
+        <article>
+            <div class="role">
+                <h3>WeOwnNet <span> | AI Platform Engineer</span></h3>
+                <p class="dates">Jul 2025 - Jun 2026</p>
+            </div>
+            <ul>
+                <li>Deployed and operated a production AI platform on <b>DigitalOcean Kubernetes</b> with Docker and Helm. Connected model APIs through OpenRouter and integrated tools via Model Context Protocol (MCP).</li>
+                <li>Migrated retrieval storage to PostgreSQL with pgvector, automated credential rotation with Infisical and built GitHub Actions workflows for branch checks and security scans.</li>
+            </ul>
+        </article>
+        <article>
+            <div class="role">
+                <h3>The Verse <span> | AI Project Management Intern</span></h3>
+                <p class="dates">Mar 2025 - Jul 2025</p>
+            </div>
+            <ul>
+                <li>Cut storyboard testing time by <b>about 90%</b> with an automated simulator and led weekly engineering sprints.</li>
+                <li>Built the first retrieval pipeline with LlamaIndex, ChromaDB and Ollama. Designed a multi-agent architecture in LangGraph to share context and coordinate handoffs.</li>
+            </ul>
+        </article>
+        <article>
+            <div class="role">
+                <h3>HackCU <span> | Tech Director, volunteer</span></h3>
+                <p class="dates">Aug 2024 - Mar 2025</p>
+            </div>
+            <ul>
+                <li>Led a three-person Scrum team from Figma to a React website launch in five months. Hackathon attendance rose 58% that cycle.</li>
+            </ul>
+        </article>
+    </section>
+    <section>
+        <h2>Selected projects</h2>
+        <p><b><a href="https://romandidomizio.com/projects.html#curiosity">Curiosity rover telemetry</a></b> &nbsp; Compared four classifiers on 6,100 NASA power readings in Python. Engineered 23 sliding-window features and examined how overlapping samples affected evaluation.</p>
+        <p><b><a href="https://romandidomizio.com/projects.html#sugar">Sugar</a></b> &nbsp; Led a six-person team building a surplus food marketplace. Designed the mobile architecture and tested the React Native prototype with users. The team built the API with Node.js and MongoDB.</p>
+    </section>
+    <section class="skills">
+        <h2>Technical skills</h2>
+        <p><b>Programming and AI</b> Python, C++, C, SQL, Bash, scikit-learn, multi-agent workflows, RAG, MCP, n8n</p>
+        <p><b>Infrastructure and security</b> Linux, Docker, Kubernetes, Helm, DigitalOcean, PostgreSQL, GitHub Actions</p>
+        <p><b>Project management</b> Jira, Agile, Scrum, sprint planning, requirements analysis, acceptance criteria</p>
+    </section>
+    <section>
+        <h2>Education and credentials</h2>
+        <div class="role">
+            <h3>University of Colorado Boulder <span> | B.S. in Computer Science</span></h3>
+            <p class="dates">May 2025</p>
+        </div>
+        <p>CompTIA Security+ (valid through July 2029) &nbsp; | &nbsp; NASA Open Science 101 (May 2026)</p>
+    </section>
+</main>
+</body>
+</html>
