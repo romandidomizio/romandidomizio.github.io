@@ -2,35 +2,132 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'; media-src 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Engineering projects | Roman Di Domizio</title>
-    <meta name="description" content="Explore my Curiosity rover telemetry analysis, the Sugar food marketplace, local AI hardware research, and software projects in data science, graphics, and automation.">
+    <title>Engineering projects and AI demo | Roman Di Domizio</title>
+    <meta name="description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/projects.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Engineering projects | Roman Di Domizio">
-    <meta property="og:description" content="Explore my Curiosity rover telemetry analysis, the Sugar food marketplace, local AI hardware research, and software projects in data science, graphics, and automation.">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Engineering projects and AI demo | Roman Di Domizio">
+    <meta property="og:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
     <meta property="og:url" content="https://romandidomizio.com/projects.html">
-    <meta property="og:image" content="https://romandidomizio.com/img/headshot.jpg">
-    <meta property="og:image:alt" content="Roman Di Domizio">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/projects.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering projects and AI demo | Roman Di Domizio">
+    <meta name="twitter:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/projects.jpg">
+    <meta name="twitter:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://romandidomizio.com/projects.html#page",
+      "url": "https://romandidomizio.com/projects.html",
+      "name": "Engineering projects and AI demo | Roman Di Domizio",
+      "description": "Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/projects.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "name": "Featured projects",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "url": "https://romandidomizio.com/curiosity.html",
+            "name": "Curiosity rover telemetry"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "url": "https://romandidomizio.com/sugar.html",
+            "name": "Sugar food marketplace"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css">
-    <script defer src="/js/getheader.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
+    <script defer src="/js/navigation.js"></script>
+    <script defer src="/js/projects.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
-    <header id="header-placeholder">
+    <header class="site-header">
         <div class="header-container">
             <a href="/" class="myname">Roman Di Domizio</a>
-            <nav class="nav-buttons" aria-label="Main">
-                <a href="/experience.html" class="hdr-btn">Experience</a>
-                <a href="/projects.html" class="hdr-btn" aria-current="page">Projects</a>
-                <a href="/#skills" class="hdr-btn">Skills</a>
-                <a href="/education.html" class="hdr-btn">Education</a>
-                <a href="/certifications.html" class="hdr-btn">Certifications</a>
-                <a href="/about.html" class="hdr-btn">About</a>
-                <a href="/#contact" class="hdr-btn contact-link">Contact</a>
-            </nav>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" aria-current="page" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -38,222 +135,215 @@
         <header class="hm-page-header">
             <p class="hm-eyebrow">Projects</p>
             <h1 class="hm-page-title">Selected projects</h1>
-            <p class="hm-page-sub">I analyzed <a href="#curiosity">Curiosity’s power readings</a> and led development of <a href="#sugar">a local food marketplace</a>. My <a href="#in-progress">current projects</a> include designing a system to run AI agents on my own hardware.</p>
+            <p class="hm-page-sub">Review a rover alert with two AI agents or see how my team built a food marketplace. You can also explore my <a href="#in-progress">current work</a> and <a href="#more-projects">earlier projects</a>.</p>
         </header>
 
-        <div class="hm-entries">
+        <div class="hm-grid hm-grid-2 study-cards">
             <article id="curiosity" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/MSL.png" width="270" height="197" alt="Mars Science Laboratory mission patch">
+                    <img class="hm-study-logo" src="/img/web/MSL.webp" width="192" height="140" alt="">
                     <div>
-                        <h2 class="hm-entry-title">Detecting power anomalies on Curiosity</h2>
-                        <p class="hm-entry-org">Machine learning with NASA telemetry</p>
+                        <h2 class="hm-entry-title">Curiosity rover telemetry</h2>
+                        <p class="hm-entry-org">Machine learning with NASA data</p>
                         <p class="hm-entry-meta">November to December 2025</p>
                     </div>
                 </div>
-                <p>I compared four models for detecting anomalies in <strong>6,100 power readings</strong> from NASA’s Curiosity rover. One event accounted for all 131 readings labeled anomalous, about 2% of the data.</p>
-                <p>For each window of 50 readings, I calculated 23 features, including how quickly the signal changed, how much it varied, and its energy in three frequency bands.</p>
-                <p>A 200-tree random forest ranked <strong>all seven anomalous test windows</strong> above the 236 normal ones, giving it an average precision of <strong>1.0 on this test split</strong>. At the threshold I chose using validation data, it caught all seven with one false alarm.</p>
-                <p>Next I’d train on several events and reserve others for testing. I’d measure how early the model detects each new anomaly and how often it raises a false alarm.</p>
-                <details>
-                    <summary>How I built and evaluated the models</summary>
-                    <p>I used Python, NumPy, pandas, SciPy, and scikit-learn. I split the windows into training (60%), validation (20%), and test (20%) sets with similar proportions of anomalous windows.</p>
-                    <p>I moved the window forward five readings at a time, so adjacent windows shared 45 readings from the same series. The score reflects how well the model recognized patterns within one event. Average precision measures ranking across thresholds. The false alarm count depends on where I set the threshold.</p>
-                </details>
-                <a class="hm-arrow" href="https://github.com/romandidomizio/space-autonomy/tree/main/AegisNav-Anomaly-Detection">View the notebook and data on GitHub <span aria-hidden="true">→</span></a>
+                <p>I compared four classifiers on <strong>6,100 power readings</strong>. Across 243 test windows, the random forest flagged all seven that overlapped one event and raised one false alert.</p>
+                <p>In the interactive demo, you can change the alert cutoff and review disagreements between two agents.</p>
+                <div class="study-links">
+                    <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
+                    <a href="/curiosity.html" aria-label="Read case study on Curiosity rover telemetry">Read case study</a>
+                </div>
             </article>
 
             <article id="sugar" class="hm-entry hm-study">
                 <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/sugar.png" alt="" width="1697" height="887" loading="lazy">
+                    <img class="hm-study-logo" src="/img/web/sugar.webp" alt="" width="192" height="100">
                     <div>
-                        <h2 class="hm-entry-title">Sugar, a local marketplace for surplus food</h2>
-                        <p class="hm-entry-org">CU Boulder capstone · Technical lead</p>
+                        <h2 class="hm-entry-title">Sugar food marketplace</h2>
+                        <p class="hm-entry-org">CU Boulder capstone</p>
                         <p class="hm-entry-meta">September 2024 to May 2025</p>
                     </div>
                 </div>
-                <p>I co-founded Sugar so neighbors could sell or give away surplus food. I led our six-person Agile team from a Figma prototype to a working mobile app, designed its architecture, and used AI coding assistants to implement features. Live demos and user tests helped me prioritize changes.</p>
-                <p>For a gardener giving away tomatoes, <strong>a price of zero had to be valid</strong>. Our React Native form sent the price to our Node.js API, which accepted zero and rejected negative prices. The home screen grouped free listings separately so neighbors could find them.</p>
-                <p>Our team built the API with Express. Sellers could send a description, quantity, and optional photo in one request. The API uploaded photos to Cloudinary and stored each listing in MongoDB with the signed-in seller’s ID and the photo URL.</p>
-                <details>
-                    <summary>From browsing to the cart</summary>
-                    <p>The app showed the newest listings first. Adding the same item twice increased its quantity in the cart. I’d test whether a first-time user could find a free item and add it to the cart without help.</p>
-                </details>
-                <a class="hm-arrow" href="https://github.com/romandidomizio/Sugar">View Sugar on GitHub <span aria-hidden="true">→</span></a>
+                <p>As co-founder and technical lead, I took a <strong>six-person team</strong> from a Figma prototype to a React Native app we tested with users.</p>
+                <p>To let neighbors give food away, we had to handle a price of zero all the way from the listing form to the cart.</p>
+                <div class="study-links">
+                    <a class="hm-btn hm-btn-ghost" href="/sugar.html" aria-label="Read case study on Sugar">Read case study <span aria-hidden="true">→</span></a>
+                    <a href="https://github.com/romandidomizio/Sugar" aria-label="View Sugar on GitHub">View on GitHub</a>
+                </div>
             </article>
         </div>
 
         <section class="hm-section hm-in-progress" id="in-progress" aria-labelledby="progress-heading">
             <div class="hm-section-head">
                 <h2 class="hm-h2" id="progress-heading">In progress</h2>
-                <p class="hm-section-sub">Each of these projects has its own AI features. I make the product and architecture decisions and use AI coding assistants to build and refine the software.</p>
+                <p class="hm-section-sub">I design the AI features and architecture for these four projects. I use <strong>AI coding assistants</strong> to prototype and refine the software, then review the changes myself.</p>
             </div>
             <article id="local-ai" class="hm-entry">
-                <p class="hm-eyebrow">Private · Hardware research and software design</p>
+                <p class="hm-eyebrow">Private · Research and design</p>
                 <h3 class="hm-entry-title">A local AI system for my projects</h3>
-                <p>I’m researching how to run some of the largest open-weight models on hardware I control. I’m comparing a workstation with several high-memory NVIDIA GPUs, a Mac Studio with unified memory, and a private cloud built from local machines.</p>
-                <p>I’m starting with the models I want to run and estimating how much GPU memory (VRAM), system memory, and storage they’ll need. I want to see how much capacity is left for long conversations and several agents working at once. That will help me decide whether a single machine can handle the workload or whether to distribute it across machines.</p>
-                <p>I’m designing a software layer to connect those agents to my files, notes, and project history. An orchestrator would assign work to each agent. Shared memory would let one agent pick up another’s work with the decisions and context intact.</p>
-                <p>My goal is for the agents to turn a business idea into working software, handle routine business operations autonomously, and keep my side projects moving between sessions.</p>
+                <div class="hm-grid hm-grid-2 hm-design">
+                    <div>
+                        <h4>Hardware for large models</h4>
+                        <p>I’m comparing a workstation with several high-memory NVIDIA GPUs, a Mac Studio with unified memory, and a private cloud of local machines.</p>
+                        <p>I’m estimating how much VRAM, system memory, and storage the largest open-weight models need for long conversations with multiple agents. That will help me decide whether to distribute the workload.</p>
+                    </div>
+                    <div>
+                        <h4>Agent orchestration and memory</h4>
+                        <p>I’m designing an orchestrator to assign tasks and connect agents to my files and project history. Shared memory would let one agent pick up another’s work with earlier decisions intact.</p>
+                        <p>My goal is to turn business ideas into working software, automate routine operations, and keep side projects moving between sessions.</p>
+                    </div>
+                </div>
                 <a class="hm-arrow" href="mailto:didomizio214@gmail.com?subject=Local%20AI%20system%20repository%20request" aria-label="Repository available on request for Local AI system">Repository available on request <span aria-hidden="true">→</span></a>
             </article>
             <div class="hm-grid hm-private-grid">
                 <article id="rangebook" class="hm-card">
                     <p class="hm-eyebrow">Private · In progress</p>
                     <h3>Rangebook</h3>
-                    <p>I’m building a tool for comparing real estate options. I decide what makes two properties worth comparing and how to present the differences. I use coding assistants to turn those decisions into working versions of the app and its AI features.</p>
+                    <p>I’m building a real estate comparison tool. I’m working out which properties make useful comparisons and how to show the differences side by side.</p>
                     <a class="hm-arrow" href="mailto:didomizio214@gmail.com?subject=Rangebook%20repository%20request" aria-label="Repository available on request for Rangebook">Repository available on request <span aria-hidden="true">→</span></a>
                 </article>
                 <article id="research" class="hm-card">
                     <p class="hm-eyebrow">Private · In progress</p>
                     <h3>Security research</h3>
-                    <p>I’m designing a private workspace for my own AI-assisted security research. I define what I want to investigate and use coding assistants to prototype the workflow, then review the results myself.</p>
+                    <p>I’m designing a private workspace for AI-assisted security research. I choose the questions to investigate, prototype a research workflow, and check the results myself.</p>
                     <a class="hm-arrow" href="mailto:didomizio214@gmail.com?subject=Security%20research%20repository%20request" aria-label="Repository available on request for Security research">Repository available on request <span aria-hidden="true">→</span></a>
                 </article>
                 <article id="tracker" class="hm-card">
                     <p class="hm-eyebrow">Private · In progress</p>
                     <h3>Application tracker</h3>
-                    <p>I’m building an AI-assisted workspace that connects listings with résumés, application questions, and follow-up notes. I’m using coding assistants to work through how to refresh a listing while preserving the notes and edits I’ve made myself.</p>
+                    <p>I’m linking job listings to résumés, application questions, and follow-up notes. The challenge is keeping a listing current while preserving my edits.</p>
                     <a class="hm-arrow" href="mailto:didomizio214@gmail.com?subject=Application%20tracker%20repository%20request" aria-label="Repository available on request for Application tracker">Repository available on request <span aria-hidden="true">→</span></a>
                 </article>
             </div>
             <p class="hm-ventures">I’m exploring LLM Feed for AI development workflows and Memcamel for AI memory. Both are early ideas.</p>
         </section>
 
-        <h2 class="hm-subhead">More projects</h2>
-        <div class="hm-entries">
-            <article class="hm-entry hm-project" id="mancala">
-                <div>
-                    <p class="hm-eyebrow">Artificial intelligence</p>
-                    <h3 class="hm-entry-title">Mancala agents</h3>
-                    <p id="mancala-description">I built two Python agents that look five moves ahead, weighing banked stones, stones in play, and potential captures.</p>
-                    <p>Minimax considers both players’ best moves. Alpha-beta pruning skips branches that can’t affect the choice. Against a random opponent, minimax won <strong>97 of 100 games</strong> and the pruned version won <strong>99 of 100</strong>. Players took turns going first, and ties counted as losses.</p>
-                    <p>To see how much work pruning saves, I’d count the positions each agent explores from the same starting boards.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">Python</span>
-                        <span class="hm-tag">Minimax</span>
-                        <span class="hm-tag">Alpha-beta pruning</span>
+        <section class="hm-archive" aria-labelledby="more-projects">
+            <h2 class="hm-subhead" id="more-projects">Earlier projects</h2>
+            <div class="hm-archive-list">
+                <details class="hm-archive-item" id="mancala">
+                    <summary>
+                        <span class="hm-archive-title">Mancala agents</span>
+                        <span class="hm-archive-result">In separate 100-game runs against a random player, minimax won 97 games and the pruned version won 99.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="mancala-description">I built two Python agents that search five moves ahead. Both weigh banked stones, stones in play, and potential captures. Alpha-beta pruning skips branches that can’t change the chosen move.</p>
+                            <p>The players alternated who went first, and I counted ties as losses. To measure the work saved by pruning, I’d count positions visited from identical boards.</p>
+                            <a class="hm-arrow" href="https://github.com/lugo7099/Mancala">Mancala agents source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <img class="hm-entry-media" src="/img/web/mancala.webp" alt="Notebook output for the two 100-game runs against a random opponent." width="1200" height="496" loading="lazy">
                     </div>
-                    <a class="hm-arrow" href="https://github.com/lugo7099/Mancala">Mancala agents source <span aria-hidden="true">→</span></a>
-                </div>
-                <img class="hm-entry-media" src="/img/mancala.png" alt="Notebook output for the two 100-game runs against a random opponent." width="1606" height="664" loading="lazy">
-            </article>
-
-            <article class="hm-entry hm-project" id="ufo">
-                <div>
-                    <p class="hm-eyebrow">Computer graphics</p>
-                    <h3 class="hm-entry-title">3D UFO Adventure</h3>
-                    <p id="ufo-description">I built this 3D scene in C and OpenGL. The silent demo follows a UFO past glowing rings, towers, and textured surfaces. W and S move it forward and back, A and D move it sideways, and arrow keys control altitude and turning.</p>
-                    <p>I used the sine and cosine of the UFO’s heading to translate keystrokes into movement. The same calculation keeps the camera above and behind the craft through turns.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">C</span>
-                        <span class="hm-tag">OpenGL</span>
-                        <span class="hm-tag">GLUT</span>
+                </details>
+                <details class="hm-archive-item" id="property">
+                    <summary>
+                        <span class="hm-archive-title">Property Predictor</span>
+                        <span class="hm-archive-result">I compared home-price models using 204,792 Cook County sales.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="property-description">I trained Python regression models with pandas and scikit-learn, reserving 20% of sales for validation. I converted log prices back to dollars to measure root mean squared error.</p>
+                            <p>Adding roof material to floor area lowered validation error from <strong>about $255,500 to $247,400</strong>. Grouping homes by age made little difference. I also checked the models with five-fold cross-validation.</p>
+                            <a class="hm-arrow" href="https://github.com/romandidomizio/Data-Science-Property-Predictor">Property Predictor source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <img class="hm-entry-media" src="/img/web/newplot.webp" alt="Adding roof type to floor area reduced validation error. Adding the age of the home changed it very little." width="680" height="360" loading="lazy">
                     </div>
-                    <a class="hm-arrow" href="https://github.com/romandidomizio/3D-UFO-Adventure">3D UFO Adventure source <span aria-hidden="true">→</span></a>
-                </div>
-                <video class="hm-entry-media" controls playsinline preload="none" aria-label="3D UFO Adventure demo" aria-describedby="ufo-description" width="426" height="240" poster="/img/ufo-preview.jpg">
-                    <source src="/videos/DemoVideo.webm" type="video/webm">
-                    <track kind="captions" src="/videos/DemoVideo.vtt" srclang="en" label="English">
-                    <a href="/videos/DemoVideo.webm">Open the 3D UFO Adventure demo</a>
-                </video>
-            </article>
-
-            <article class="hm-entry hm-project" id="property">
-                <div>
-                    <p class="hm-eyebrow">Data science</p>
-                    <h3 class="hm-entry-title">Property Predictor</h3>
-                    <p id="property-description">I trained regression models on Cook County home sales, holding out 20% of <strong>204,792 records</strong> for validation. I predicted log sale prices and converted them back to dollars to measure root mean squared error.</p>
-                    <p>Adding roof material to a model based on floor area cut validation error from about <strong>$255,500 to $247,400</strong>. Grouping homes by age in decades made little difference. I also checked the results with five-fold cross-validation.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">Python</span>
-                        <span class="hm-tag">pandas</span>
-                        <span class="hm-tag">scikit-learn</span>
+                </details>
+                <details class="hm-archive-item" id="hike">
+                    <summary>
+                        <span class="hm-archive-title">Mountain Hike Planner</span>
+                        <span class="hm-archive-result">A JavaFX app tailors a packing list to each trail’s difficulty.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="hike-description">For a course project, a teammate and I used Jackson to load trail data from JSON. Separate Java classes generate gear suggestions for each difficulty level, from water and a first aid kit to emergency shelter.</p>
+                            <p>The interface updates whenever hikers add or remove gear.</p>
+                            <a class="hm-arrow" href="https://github.com/romandidomizio/Hike-Planner">Mountain Hike Planner source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <img class="hm-entry-media" src="/img/web/MHP.webp" alt="Trail selection with elevation, estimated time and a customizable gear list." width="1200" height="750" loading="lazy">
                     </div>
-                    <a class="hm-arrow" href="https://github.com/romandidomizio/Data-Science-Property-Predictor">Property Predictor source <span aria-hidden="true">→</span></a>
-                </div>
-                <img class="hm-entry-media" src="/img/newplot.png" alt="Adding roof type to floor area reduced validation error. Adding the age of the home changed it very little." width="680" height="360" loading="lazy">
-            </article>
-
-            <article class="hm-entry hm-project" id="hike">
-                <div>
-                    <p class="hm-eyebrow">Team coursework</p>
-                    <h3 class="hm-entry-title">Mountain Hike Planner</h3>
-                    <p id="hike-description">A teammate and I built a JavaFX app that recommends gear by trail difficulty. Jackson loads trail data from JSON. Separate Java classes generate packing lists for each level.</p>
-                    <p>The app suggests water and a first aid kit for basic trails and emergency shelter for expert routes. The checklist notifies the interface whenever hikers add or remove items.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">Java</span>
-                        <span class="hm-tag">JavaFX</span>
-                        <span class="hm-tag">Jackson</span>
+                </details>
+                <details class="hm-archive-item" id="love-letter">
+                    <summary>
+                        <span class="hm-archive-title">A Love Letter to Love Letter</span>
+                        <span class="hm-archive-result">A multiplayer Flask game lets players join a room by code.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="love-letter-description">My classmates and I built this course project with Python, Flask, PostgreSQL, and JavaScript. The demo shows one player creating a room and a second joining in another browser window.</p>
+                            <p>Both players see the discards, while each sees only their own hand face up. Stars mark round wins, and completed games appear in the match history.</p>
+                        </div>
+                        <video class="hm-entry-media" controls playsinline preload="none" aria-label="A Love Letter to Love Letter demo" aria-describedby="love-letter-description" width="1920" height="1080" poster="/img/web/card-game-preview.webp">
+                            <source src="/videos/game_demo.mp4" type="video/mp4">
+                            <track kind="captions" src="/videos/game_demo.vtt" srclang="en" label="English">
+                            <a href="/videos/game_demo.mp4">Open the A Love Letter to Love Letter demo</a>
+                        </video>
                     </div>
-                    <a class="hm-arrow" href="https://github.com/romandidomizio/Hike-Planner">Mountain Hike Planner source <span aria-hidden="true">→</span></a>
-                </div>
-                <img class="hm-entry-media" src="/img/MHP.png" alt="Trail selection with elevation, estimated time and a customizable gear list." width="3024" height="1890" loading="lazy">
-            </article>
-
-            <article class="hm-entry hm-project" id="love-letter">
-                <div>
-                    <p class="hm-eyebrow">Team coursework</p>
-                    <h3 class="hm-entry-title">A Love Letter to Love Letter</h3>
-                    <p id="love-letter-description">Our team built a multiplayer game with Python, Flask, PostgreSQL, and JavaScript. The demo follows two players in separate browser windows as one creates a room and the other joins by code.</p>
-                    <p>Both players see the discard piles, but each sees only their own hand face up. Stars mark round wins. Completed games appear in the match history.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">Python</span>
-                        <span class="hm-tag">Flask</span>
-                        <span class="hm-tag">PostgreSQL</span>
-                        <span class="hm-tag">JavaScript</span>
+                </details>
+                <details class="hm-archive-item" id="ufo">
+                    <summary>
+                        <span class="hm-archive-title">3D UFO Adventure</span>
+                        <span class="hm-archive-result">A chase camera follows a UFO through a 3D scene in OpenGL.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="ufo-description">I built the scene in C with OpenGL and GLUT. The silent demo follows the craft past glowing rings, towers, and textured surfaces. I used the sine and cosine of its heading to keep the camera behind it through turns.</p>
+                            <p>W and S move the craft forward and back. A and D move it sideways. The arrow keys control altitude and turning.</p>
+                            <a class="hm-arrow" href="https://github.com/romandidomizio/3D-UFO-Adventure">3D UFO Adventure source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <video class="hm-entry-media" controls playsinline preload="none" aria-label="3D UFO Adventure demo" aria-describedby="ufo-description" width="426" height="240" poster="/img/web/ufo-preview.webp">
+                            <source src="/videos/DemoVideo.webm" type="video/webm">
+                            <track kind="captions" src="/videos/DemoVideo.vtt" srclang="en" label="English">
+                            <a href="/videos/DemoVideo.webm">Open the 3D UFO Adventure demo</a>
+                        </video>
                     </div>
-                </div>
-                <video class="hm-entry-media" controls playsinline preload="none" aria-label="A Love Letter to Love Letter demo" aria-describedby="love-letter-description" width="1920" height="1080" poster="/img/card-game-preview.jpg">
-                    <source src="/videos/game_demo.mp4" type="video/mp4">
-                    <track kind="captions" src="/videos/game_demo.vtt" srclang="en" label="English">
-                    <a href="/videos/game_demo.mp4">Open the A Love Letter to Love Letter demo</a>
-                </video>
-            </article>
-
-            <article class="hm-entry hm-project" id="dungeon">
-                <div>
-                    <p class="hm-eyebrow">Game development</p>
-                    <h3 class="hm-entry-title">Dungeon Escape</h3>
-                    <p id="dungeon-description">My C++ terminal game tracks a party’s health, inventory, and progress through a fixed dungeon map. Dice rolls determine combat outcomes and when players find keys or treasure.</p>
-                    <p>Solving a merchant’s riddle lets players trade treasure for gold. I used GDB to trace game state between rooms and encounters.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">C++</span>
-                        <span class="hm-tag">GDB</span>
+                </details>
+                <details class="hm-archive-item" id="dungeon">
+                    <summary>
+                        <span class="hm-archive-title">Dungeon Escape</span>
+                        <span class="hm-archive-result">A C++ terminal game tracks health, inventory, and encounters across rooms.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="dungeon-description">Dice rolls determine combat outcomes and when the party finds keys or treasure. Solving a merchant’s riddle lets players trade treasure for gold.</p>
+                            <p>I used GDB to trace how the party’s state changed as players moved through the dungeon.</p>
+                            <a class="hm-arrow" href="https://github.com/romandidomizio/Dungeon-Escape-Game">Dungeon Escape source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <div class="hm-media-pair">
+                            <img class="hm-entry-media" src="/img/web/Dungeon1.webp" alt="Dungeon map and command menu." width="800" height="724" loading="lazy">
+                            <img class="hm-entry-media" src="/img/web/Dungeon2.webp" alt="Party, inventory and room status." width="800" height="775" loading="lazy">
+                        </div>
                     </div>
-                    <a class="hm-arrow" href="https://github.com/romandidomizio/Dungeon-Escape-Game">Dungeon Escape source <span aria-hidden="true">→</span></a>
-                </div>
-                <div class="hm-media-pair">
-                    <img class="hm-entry-media" src="/img/Dungeon1.png" alt="Dungeon map and command menu." width="1306" height="1182" loading="lazy">
-                    <img class="hm-entry-media" src="/img/Dungeon2.png" alt="Party, inventory and room status." width="1306" height="1266" loading="lazy">
-                </div>
-            </article>
-
-            <article class="hm-entry hm-project" id="website">
-                <div>
-                    <p class="hm-eyebrow">Web development</p>
-                    <h3 class="hm-entry-title">Personal website</h3>
-                    <p id="website-description">I built this portfolio with static HTML, shared CSS, and JavaScript. The header and footer load independently. If either request fails, the page’s original links still work.</p>
-                    <p>The loader checks HTTP status and response structure before replacing links and preserves keyboard focus. I tested these cases with automated browser checks. The screenshot shows an earlier design.</p>
-                    <div class="hm-tags">
-                        <span class="hm-tag">HTML</span>
-                        <span class="hm-tag">CSS</span>
-                        <span class="hm-tag">JavaScript</span>
+                </details>
+                <details class="hm-archive-item" id="website">
+                    <summary>
+                        <span class="hm-archive-title">Personal website</span>
+                        <span class="hm-archive-result">This portfolio serves its main pages without JavaScript and runs the AI demo in the browser.</span>
+                    </summary>
+                    <div class="hm-project">
+                        <div>
+                            <p id="website-description">I use Python to keep navigation, structured data, and social previews in sync across static HTML pages. The native phone menu works while scripts load.</p>
+                            <p>I tested delayed scripts, keyboard navigation, and enlarged text in multiple browsers. The screenshot shows an earlier design.</p>
+                            <a class="hm-arrow" href="https://github.com/romandidomizio/romandidomizio.github.io">Personal website source <span aria-hidden="true">→</span></a>
+                        </div>
+                        <img class="hm-entry-media" src="/img/web/site.webp" alt="An earlier version of my portfolio with hockey portraits and cyan headings." width="1200" height="680" loading="lazy">
                     </div>
-                    <a class="hm-arrow" href="https://github.com/romandidomizio/romandidomizio.github.io">Personal website source <span aria-hidden="true">→</span></a>
-                </div>
-                <img class="hm-entry-media" src="/img/site.png" alt="An earlier version of my portfolio with hockey portraits and cyan headings." width="3024" height="1714" loading="lazy">
-            </article>
-        </div>
+                </details>
+            </div>
+        </section>
     </main>
 
-    <div id="footer-placeholder">
-        <footer class="site-footer">
-            <div class="site-footer-inner">
-                <a class="hm-inline-link" href="/">Home</a>
-                <a class="hm-inline-link" href="mailto:didomizio214@gmail.com">Email Roman</a>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>

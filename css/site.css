@@ -30,6 +30,7 @@
     --hm-bg-1: #0b1120;
     --hm-panel: rgba(15, 23, 42, 0.66);
     --hm-border: rgba(148, 181, 211, 0.2);
+    --hm-control-border: #6784a4;
     --hm-border-strong: rgba(56, 189, 248, 0.52);
     --hm-text: #edf3fc;
     --hm-muted: #b1bfd1;
@@ -53,6 +54,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
+    container: page / inline-size;
     margin: 0;
     min-height: 100vh;
     min-height: 100svh;
@@ -119,12 +121,12 @@ a:hover { color: var(--hm-accent-2); }
 .hm-skip-link:focus { left: 0.75rem; color: var(--hm-bg-0); }
 
 /* Header and footer */
-#header-placeholder {
+.site-header {
     border-bottom: 1px solid var(--hm-border);
     background: rgba(6, 9, 19, 0.86);
 }
 .header-container, .site-footer-inner {
-    max-width: 1240px;
+    max-width: max(1240px, 77.5rem);
     margin: 0 auto;
     padding: 1.1rem var(--hm-gutter);
     display: flex;
@@ -162,7 +164,7 @@ a:hover { color: var(--hm-accent-2); }
 .header-container a:hover, .hm-explore-actions a:hover, .site-footer-links a:hover {
     color: var(--hm-accent-2);
 }
-.hdr-btn:hover, .hdr-btn[aria-current="page"] {
+.hdr-btn:hover, .hdr-btn[aria-current] {
     color: var(--hm-accent);
     border-color: var(--hm-border-strong);
     background: rgba(56, 189, 248, 0.07);
@@ -170,12 +172,13 @@ a:hover { color: var(--hm-accent-2); }
 .social-links { gap: 1rem; flex-wrap: nowrap; }
 .social-icon { width: 24px; height: 24px; display: block; opacity: 0.8; }
 .social-links a:hover img { opacity: 1; }
-.social-links span, .menu-toggle { display: none; }
+.social-links span, .site-menu { display: none; }
 #site-navigation { display: contents; }
-#footer-placeholder { margin-top: auto; }
-.site-footer { border-top: 1px solid var(--hm-border); }
+.site-footer { margin-top: auto; border-top: 1px solid var(--hm-border); }
 .site-footer-inner { padding-block: 1.8rem; flex-wrap: wrap; }
 .site-footer-copy { font-size: 0.875rem; }
+/* The homepage already has the full contact section just above its footer. */
+.hm-home-footer .site-footer-inner { justify-content: center; }
 .site-footer-links, .hm-explore-actions { gap: 0.4rem 1.4rem; }
 .site-footer-links a, .hm-explore-actions a { padding-block: 0.35rem; }
 
@@ -266,7 +269,7 @@ a:hover { color: var(--hm-accent-2); }
     box-shadow: 0 7px 22px rgba(56, 189, 248, 0.18);
 }
 .hm-btn-primary:hover { box-shadow: 0 7px 30px rgba(56, 189, 248, 0.34); }
-.hm-btn-ghost { border: 1px solid #4b637e; color: var(--hm-text); }
+.hm-btn-ghost { border: 1px solid var(--hm-control-border); color: var(--hm-text); }
 .hm-btn-ghost:hover { border-color: var(--hm-accent); background-color: var(--hm-panel); }
 .hm-tags {
     display: flex;
@@ -386,8 +389,66 @@ details[open] summary { margin-bottom: 0.75rem; }
 .hm-skill-card { display: flex; flex-direction: column; }
 .hm-skill-card .hm-tags { margin-top: auto; padding-top: 1rem; }
 .hm-contact { border-top: 1px solid var(--hm-border); padding-top: 3rem; text-align: center; }
-.hm-contact .hm-section-sub { margin-inline: auto; }
-.hm-contact-actions, .hm-explore-actions { justify-content: center; margin-top: 1.6rem; }
+.hm-contact-actions, .hm-explore-actions { justify-content: center; margin-top: 1.5rem; }
+.hm-email-row, #copy-email:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hm-email-row { flex-wrap: wrap; gap: 0.4rem 0.85rem; margin-top: 0.85rem; }
+#contact-email {
+    font-size: var(--hm-intro-size);
+    padding-block: 0.55rem;
+    user-select: all;
+}
+#copy-email {
+    min-height: 44px;
+    min-width: 6.25rem;
+    padding: 0.45rem 0.75rem;
+    gap: 0.45rem;
+    background: var(--hm-panel);
+    color: var(--hm-text);
+    border: 1px solid var(--hm-control-border);
+    border-radius: 8px;
+    cursor: pointer;
+    font: 600 0.9375rem/1.4 var(--hm-font-body);
+}
+#copy-email:hover { border-color: var(--hm-accent); }
+.hm-copy-help { font-size: 0.95rem; margin-top: 0.5rem; }
+.hm-experience-head .hm-resume { margin-top: 1rem; }
+.hm-resume svg { flex: none; }
+@media (min-width: 62em) {
+    .hm-experience-head {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: var(--hm-divider-gap);
+        align-items: center;
+    }
+    .hm-experience-head > :not(.hm-resume) { grid-column: 1; }
+    .hm-experience-head .hm-resume {
+        grid-area: 1 / 2 / 4 / 3;
+        margin-top: 0;
+    }
+}
+@media (max-width: 600px) {
+    .hm-contact-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 22rem;
+        margin-inline: auto;
+        gap: 0.75rem;
+    }
+    .hm-contact-actions .hm-resume { grid-column: 1 / -1; }
+    .hm-contact-actions .hm-btn, .hm-experience-head .hm-btn { padding: 0.75rem; }
+    .site-footer-links { gap: 0.35rem 1rem; }
+    .site-footer-links a, .hm-explore-actions a { padding-block: 0.7rem; }
+}
+@media (max-width: 360px) {
+    .site-footer-links { display: grid; grid-template-columns: repeat(2, auto); }
+    #copy-email { min-width: 4.65rem; padding-inline: 0.45rem; }
+    #copy-email svg { display: none; }
+    .hm-email-row { column-gap: 0.5rem; }
+}
 
 /* Roles, course groups and projects */
 .hm-entries { display: grid; gap: var(--hm-entry-gap); }
@@ -444,13 +505,35 @@ video.hm-entry-media {
 }
 .hm-media-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 
+/* Featured studies */
+.hm-study { display: flex; flex-direction: column; }
+.study-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1.25rem;
+    margin-top: auto;
+    padding-top: 1.45rem;
+}
+.study-links .hm-btn { padding: 0.72rem 1rem; font-size: 0.97rem; }
+.study-links a:not(.hm-btn) { padding-block: 0.65rem; font-size: 0.96rem; font-weight: 550; }
+@media (max-width: 900px) {
+    .study-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .study-links { padding-top: 1rem; gap: 0.4rem 0.9rem; }
+    .study-links .hm-btn { padding-inline: 0.72rem; gap: 0.42rem; font-size: 0.93rem; }
+    .study-links a:not(.hm-btn) { font-size: 0.92rem; }
+}
+
 /* Experience */
-.hm-work-history .hm-entry > h3, .hm-courses dt {
+.hm-role-work h3, .hm-design h4, .hm-courses dt {
     font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
     font-weight: 650;
     letter-spacing: -0.015em;
 }
-.hm-work-history .hm-entry > h3 { margin: 1.5rem 0 0.5rem; }
+.hm-role-work h3, .hm-design h4 { margin: 0 0 0.5rem; }
+.hm-role-work p + h3 { margin-top: 1.35rem; }
 
 /* Education */
 .hm-degree {
@@ -524,11 +607,6 @@ video.hm-entry-media {
     * { transition: none !important; }
     .hm-arrow:hover span, .hm-btn:hover span { transform: none; }
 }
-@media (max-width: 62em) {
-    .header-container { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem; padding-block: 1rem 0.75rem; }
-    .nav-buttons { grid-area: 2 / 1 / 3 / 3; }
-    .social-links { grid-area: 1 / 2; }
-}
 @media (max-width: 900px) {
     .hm-private-grid { grid-template-columns: 1fr; }
     .hm-media-split { gap: 1.65rem; }
@@ -556,12 +634,9 @@ video.hm-entry-media {
     .hm-hero { padding-bottom: 2.65rem; }
     .hm-section { margin-top: 3.3rem; }
     .hm-selected { margin-top: 2rem; }
-    .nav-buttons { gap: 0.12rem; }
-    .hdr-btn { padding: 0.5rem 0.56rem; font-size: 0.875rem; }
     .site-footer-inner { flex-direction: column; gap: 0.75rem; text-align: center; }
 }
 @media (max-width: 640px) {
-    .header-container:not(.has-menu) .nav-buttons { max-width: 23rem; justify-self: center; }
     .hm-entry-meta { flex-direction: column; row-gap: 0.125rem; }
     .hm-entry-meta span + span::before { content: none; }
 }
@@ -569,7 +644,6 @@ video.hm-entry-media {
     .hm-main { padding-bottom: 3rem; }
     .header-container { gap: 0.6rem; }
     .header-container .myname { font-size: 1rem; }
-    .social-links { gap: 0.8rem; }
     .hm-lead { margin: 1rem 0 1.3rem; }
     .hm-hero-cta { gap: 0.65rem; }
     .hm-hero-cta .hm-btn {
@@ -590,62 +664,87 @@ video.hm-entry-media {
     :root { --hm-entry-inset: 1rem; }
     .hm-entry-logo, .hm-study-logo { width: 36px; height: 36px; }
     .header-container .myname { font-size: 0.92rem; }
-    .hdr-btn { font-size: 0.825rem; padding: 0.45rem 0.4rem; }
     .hm-hero-cta .hm-btn { flex-basis: 100%; }
 }
 @media (max-width: 350px) {
     .hm-school-mark { width: 2.5rem; }
-    .hdr-btn { padding-inline: 0.25rem; }
     .hm-benchmarks dd { font-size: 0.8125rem; }
 }
 
-/* Keep the full link list as the fallback when scripts are unavailable. */
-@media (max-width: 62em) {
-    .header-container.has-menu {
+/* If container queries are unavailable, allow the full list to wrap. */
+@supports not (container-type: inline-size) {
+    .header-container { flex-wrap: wrap; }
+    .header-container .myname { white-space: normal; }
+}
+body:has(.site-menu.enhanced[open]) { overflow: hidden; }
+
+/* On phones, the same links are controlled by the native Menu disclosure.
+   The base layout stays in flow, so it also works without script assistance. */
+@container page (width <= 62rem) {
+    .header-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 0.75rem;
         position: relative;
-        display: flex;
         min-height: calc(3.5rem - 1px);
         padding-block: 0;
+        container: navigation / inline-size;
+        padding-inline: min(var(--hm-gutter), 6vw);
     }
-    .has-menu .myname, .menu-toggle {
+    .site-menu {
+        display: block;
+        margin: 0;
+        border: 0;
+        padding: 0;
+    }
+    .header-container .myname, .site-menu .menu-toggle {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
+        width: fit-content;
+        max-width: 100%;
     }
-    .menu-toggle {
+    .header-container .myname { white-space: normal; text-wrap: balance; }
+    .site-menu .menu-toggle {
         gap: 0.6rem;
         padding: 0;
-        background: none;
-        border: 0;
+        margin: 0;
+        list-style: none;
         color: var(--hm-text);
         font: 600 0.9375rem/1.2 var(--hm-font-body);
-        cursor: pointer;
     }
+    .menu-toggle::-webkit-details-marker { display: none; }
     .menu-toggle svg { color: var(--hm-accent); }
-    .menu-toggle[aria-expanded="false"] path:last-child,
-    .menu-toggle[aria-expanded="true"] path:first-child,
-    .menu-toggle[aria-expanded="false"] + #site-navigation { display: none; }
-    body:has(.menu-toggle[aria-expanded="true"]) { overflow: hidden; }
-    #header-placeholder:has(.menu-toggle[aria-expanded="true"]) {
+    .site-menu:not([open]) :is(span:nth-child(2), path:last-child),
+    .site-menu[open] :is(span:first-child, path:first-child),
+    .site-menu:not([open]) + #site-navigation { display: none; }
+    #site-navigation {
+        display: block;
+        grid-column: 1 / -1;
+        padding-block: 0.375rem env(safe-area-inset-bottom, 0px);
+    }
+    .site-header:has(.site-menu.enhanced[open]) {
         position: relative;
         z-index: 2;
     }
-    #header-placeholder:has(.menu-toggle[aria-expanded="true"])::before {
+    .site-header:has(.site-menu.enhanced[open])::before {
         content: "";
         position: fixed;
-        inset: 3.5rem 0 0;
+        inset: 0;
         background: rgba(2, 7, 15, 0.72);
+        cursor: pointer;
+        touch-action: manipulation;
     }
-    #site-navigation {
-        display: block;
+    .site-menu.enhanced + #site-navigation {
         position: absolute;
         z-index: 1;
+        grid-column: auto;
         inset: calc(100% + 1px) 0 auto;
-        max-height: calc(100vh - 3.5rem);
-        max-height: calc(100dvh - 3.5rem);
+        max-height: calc(100vh - 100% - 1px);
+        max-height: calc(100dvh - 100% - 1px);
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0.375rem var(--hm-gutter) env(safe-area-inset-bottom, 0px);
+        padding-inline: var(--hm-gutter);
         background: #090f1c;
         border-bottom: 1px solid var(--hm-border);
         box-shadow: 0 14px 40px rgba(1, 5, 14, 0.68);
@@ -676,7 +775,8 @@ video.hm-entry-media {
     #site-navigation .hdr-btn[aria-current] { font-weight: 700; }
     #site-navigation .social-links {
         justify-content: flex-start;
-        gap: 1.625rem;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.625rem;
         min-height: 3.9375rem;
         border-top: 1px solid var(--hm-border);
         font-size: 0.875rem;
@@ -684,4 +784,105 @@ video.hm-entry-media {
     .social-links a { display: flex; align-items: center; min-height: 44px; gap: 0.5625rem; }
     .social-links span { display: inline; }
     .social-icon { width: 20px; height: 20px; opacity: 1; }
+}
+
+/* At enlarged text sizes, keep enough room for whole words in the name.
+   The summary keeps its accessible name even when only the icon fits. */
+@container navigation (width < 16rem) {
+    .site-menu .menu-toggle { min-width: 44px; justify-content: flex-end; }
+    .menu-toggle span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .menu-toggle svg { width: 1em; height: 1em; min-width: 22px; min-height: 22px; }
+}
+
+@container page (width < 20rem) {
+    .hm-main, #site-navigation {
+        --hm-gutter: 5.6vw;
+        --hm-entry-inset: 4.5vw;
+    }
+    .hm-card { padding: var(--hm-entry-inset); }
+    .hm-entry-head { flex-wrap: wrap; }
+    .hm-contact-actions { grid-template-columns: minmax(0, 1fr); }
+    .hm-entry-meta, h1, h2, h3 { hyphens: auto; }
+    .hm-location svg { flex-shrink: 0; }
+}
+
+@media (forced-colors: active) {
+    .menu-toggle svg { color: ButtonText; stroke: ButtonText; }
+}
+
+/* Measured outcomes and supporting details */
+.hm-role-layout { display: grid; gap: 1.35rem; margin-top: 1rem; }
+.hm-role-results { margin: 0; }
+.hm-design { margin-block: 1.25rem 0.5rem; column-gap: 2.5rem; }
+@container page (width >= 60rem) {
+    .hm-role-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 31%);
+        column-gap: 2.25rem;
+    }
+    .hm-role-results {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: start;
+        gap: 1.5rem;
+    }
+    .hm-role-results dd { font-size: 0.95rem; margin-top: 0.4rem; }
+}
+.hm-role-scope { max-width: var(--hm-reading-width); }
+.hm-role-scope summary { min-height: 44px; padding-block: 0.65rem; }
+.hm-early-roles .hm-entry-logo { width: 2.75rem; height: 2.75rem; }
+.hm-early-roles .hm-entry-meta { flex-direction: column; }
+.hm-early-roles .hm-entry-meta span + span::before { content: none; }
+.hm-skill-card .hm-arrow { align-self: flex-start; }
+
+/* Earlier projects share a compact list, with notes and media behind each summary. */
+.hm-archive-list { border-block: 1px solid var(--hm-border); }
+.hm-archive-item { margin: 0; padding: 0; border: none; }
+.hm-archive-item + .hm-archive-item { border-top: 1px solid var(--hm-border); }
+.hm-archive-item > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) 1rem;
+    width: 100%;
+    gap: 0.4rem var(--hm-entry-gap);
+    align-items: center;
+    padding: 1.2rem 0.5rem;
+    margin: 0;
+    list-style: none;
+}
+.hm-archive-item > summary::-webkit-details-marker { display: none; }
+.hm-archive-title { color: var(--hm-text); font-size: 1.1rem; line-height: 1.35; }
+.hm-archive-result { color: var(--hm-muted); font-size: 1rem; font-weight: 400; line-height: 1.55; }
+.hm-archive-item > summary::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    justify-self: center;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translate(-15%, -15%);
+}
+.hm-archive-item[open] > summary::after { transform: rotate(225deg) translate(-15%, -15%); }
+.hm-archive-item[open] .hm-archive-title, .hm-archive-item > summary:hover .hm-archive-title,
+.hm-archive-item:target .hm-archive-title { color: var(--hm-accent-2); }
+.hm-archive-item .hm-project {
+    background: var(--hm-panel);
+    padding: var(--hm-entry-inset);
+    margin-bottom: 1.25rem;
+    border-radius: var(--hm-radius);
+}
+.hm-archive-item .hm-arrow { min-height: 44px; margin-top: 0.65rem; }
+@container page (width < 48rem) {
+    .hm-archive-item > summary {
+        grid-template-columns: minmax(0, 1fr) 1rem;
+        padding: 1rem 0;
+        column-gap: 0.5rem;
+    }
+    .hm-archive-result { grid-area: 2 / 1 / 3 / 3; }
+    .hm-archive-item > summary::after { grid-area: 1 / 2; }
+    .hm-archive-item .hm-project { grid-template-columns: minmax(0, 1fr); }
 }

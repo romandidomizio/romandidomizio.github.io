@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'; connect-src 'self'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Curiosity alert lab | Interactive AI demo by Roman Di Domizio</title>
+    <meta name="description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/telemetry.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Curiosity alert lab | Interactive AI demo by Roman Di Domizio">
+    <meta property="og:description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta property="og:url" content="https://romandidomizio.com/telemetry.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/telemetry.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Curiosity alert lab, an interactive two-agent review of a rover signal">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Curiosity alert lab | Interactive AI demo by Roman Di Domizio">
+    <meta name="twitter:description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/telemetry.jpg">
+    <meta name="twitter:image:alt" content="Curiosity alert lab, an interactive two-agent review of a rover signal">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/telemetry.html#page",
+      "url": "https://romandidomizio.com/telemetry.html",
+      "name": "Curiosity alert lab | Interactive AI demo by Roman Di Domizio",
+      "description": "Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/telemetry.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://romandidomizio.com/projects.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Curiosity alert lab",
+            "item": "https://romandidomizio.com/telemetry.html"
+          }
+        ]
+      },
+      "mainEntity": {
+        "@type": "LearningResource",
+        "name": "Curiosity alert lab",
+        "url": "https://romandidomizio.com/telemetry.html",
+        "learningResourceType": "Interactive demonstration",
+        "isAccessibleForFree": true,
+        "author": {
+          "@id": "https://romandidomizio.com/#roman"
+        },
+        "isBasedOn": "https://romandidomizio.com/curiosity.html",
+        "teaches": "How two classifiers route conflicting telemetry alerts for human review"
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
+    <script defer src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/telemetry.css?v=ddc7bfd6284f">
+    <script type="module" src="/js/telemetry.js"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" aria-current="location" class="hdr-btn">Projects</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main" tabindex="-1">
+        <header class="hm-page-header lab-intro">
+            <p class="hm-eyebrow"><a href="/projects.html#curiosity">Projects</a> / AI demo</p>
+            <h1 class="hm-page-title">Curiosity alert lab</h1>
+            <p class="hm-page-sub">Should this signal trigger an alert? I built two agents to review NASA’s Curiosity rover telemetry. Change the cutoff and decide what to do when they disagree.</p>
+        </header>
+
+        <div id="lab-fallback" class="hm-card">
+            <h2>One event, two opinions</h2>
+            <p>In 243 test windows, the detector caught all seven windows that overlapped the labeled event and raised one false alert. The reviewer disagreed on four windows, including that false alert. I route those disagreements to a person.</p>
+            <p id="lab-status" role="status">The interactive version requires JavaScript and a small local model file. You can also <a href="/curiosity.html">read the study</a>.</p>
+        </div>
+
+        <section id="lab" hidden aria-label="Curiosity telemetry review">
+            <div class="lab-console">
+                <div class="lab-signal">
+                    <div class="lab-bar">
+                        <h2>Signal window</h2>
+                        <select aria-label="Choose a test window by sample index" id="lab-window"></select>
+                    </div>
+                    <div id="lab-presets" class="lab-presets" role="group" aria-label="Example windows">
+                        <button type="button" data-start="4625">Rebound</button>
+                        <button type="button" data-start="3550">Small shifts</button>
+                        <button type="button" data-start="4580">Steep drop</button>
+                        <button type="button" data-start="4715">Event edge</button>
+                    </div>
+                    <figure class="signal-figure">
+                        <div class="signal-key"><span>P-10 · Normalized</span><span>Selected window</span></div>
+                        <svg id="signal-chart" role="img" aria-labelledby="signal-description"></svg>
+                        <figcaption id="signal-description" class="hm-sr-only"></figcaption>
+                        <p class="signal-caption">Five readings per point, 50 in the shaded window. The vertical scale adjusts to each signal.</p>
+                    </figure>
+                    <div class="lab-threshold">
+                        <div class="lab-bar">
+                            <label for="lab-cutoff">Alert cutoff</label>
+                            <span class="lab-value" id="lab-votes"></span>
+                        </div>
+                        <input id="lab-cutoff" type="range" min="1" max="200" step="1" value="31" aria-describedby="cutoff-help">
+                        <p class="hm-sr-only" id="cutoff-help">The minimum number of trees needed for an alert. A higher cutoff flags fewer windows. Changing it starts a new review.</p>
+                        <div class="lab-bar cutoff-links">
+                            <button type="button" data-votes="10">Sensitive</button>
+                            <button type="button" data-votes="31">Original</button>
+                            <button type="button" data-votes="130">Strict</button>
+                        </div>
+                        <p class="lab-cutoff-summary" id="cutoff-summary"></p>
+                    </div>
+                </div>
+
+                <div class="lab-decision">
+                    <div class="lab-bar">
+                        <h2>Agent decisions</h2>
+                        <button type="button" id="lab-reset" class="lab-link">Reset demo</button>
+                    </div>
+                    <ol class="lab-agents">
+                        <li>
+                            <div class="lab-bar"><h3>Detector</h3><strong id="lab-detect"></strong></div>
+                            <p id="detector-note"></p>
+                        </li>
+                        <li>
+                            <div class="lab-bar"><h3>Reviewer</h3><strong id="lab-review"></strong></div>
+                            <p id="reviewer-note"></p>
+                        </li>
+                    </ol>
+                    <div class="lab-verdict">
+                        <h3 id="lab-verdict"></h3>
+                        <p id="lab-explain"></p>
+                        <details id="lab-evidence">
+                            <summary>Inspect three similar windows</summary>
+                            <p>On disagreement, the reviewer retrieves the closest training examples. A smaller distance means a closer match. These examples share no readings with this window or each other.</p>
+                            <div class="lab-scroll" role="region" aria-label="Training examples">
+                                <table>
+                                    <caption class="hm-sr-only">Nearest non-overlapping examples by distance in feature space</caption>
+                                    <thead><tr><th scope="col">Start</th><th scope="col">Distance</th><th scope="col">Label</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </details>
+                        <div id="lab-choice" role="group" aria-label="Decide how to label this window">
+                            <button type="button" class="hm-btn hm-btn-ghost" data-choice="alert">Flag signal</button>
+                            <button type="button" class="hm-btn hm-btn-ghost" data-choice="clear">Clear signal</button>
+                        </div>
+                        <p id="lab-answer"></p>
+                        <button type="button" class="lab-link" id="next-review">Next disagreement <span aria-hidden="true">→</span></button>
+                    </div>
+                </div>
+            </div>
+            <p class="hm-sr-only" role="status" id="lab-announcement" aria-atomic="true"></p>
+            <section aria-labelledby="outcomes-heading" class="lab-outcomes">
+                <h2 id="outcomes-heading">Results across 243 windows</h2>
+                <p>Seven windows overlap a single labeled event. A hit flags one of those windows. Pending cases count as neither hits nor misses until you decide.</p>
+                <div class="lab-scroll" role="region" aria-label="Window counts by workflow">
+                    <table id="lab-results" aria-labelledby="outcomes-heading">
+                        <thead>
+                            <tr><th scope="col">Workflow</th><th scope="col">Hits</th><th scope="col">False alerts</th><th scope="col">Misses</th><th scope="col">Pending</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p id="lab-impact"></p>
+                <p class="lab-challenge">Can both agents miss the same signal? <a href="/telemetry.html?start=4635&amp;votes=130" id="lab-challenge">Try a stricter cutoff at sample 4,635</a>.</p>
+                <div class="lab-bar lab-tools">
+                    <button class="lab-link" type="button" id="lab-export">Download decisions (JSON)</button>
+                    <a href="#method">How it works</a>
+                </div>
+            </section>
+        </section>
+
+        <section id="method" aria-labelledby="method-heading" class="lab-method">
+            <h2 id="method-heading">How the agents work</h2>
+            <p>I trained both models in Python and wrote the browser code that coordinates their decisions. The models and the retrieval tool run on your device. Your choices stay on this page and reset when you change the cutoff.</p>
+            <details>
+                <summary>From signal to human review</summary>
+                <p>The detector counts votes from 200 decision trees. I set the original cutoff at 31 votes using validation data. A separate reviewer uses logistic regression on the same 23 signal features with a fixed 0.5 cutoff. The two scores use different scales and neither is a calibrated probability of failure.</p>
+                <p>When the agents disagree, the reviewer searches 726 training windows by Euclidean distance in standardized feature space. It skips overlapping windows and brings back three examples for a human decision. Only after routing does the evaluator compare each decision with the test labels.</p>
+            </details>
+            <details>
+                <summary>What the experiment can tell us</summary>
+                <p>All 131 labeled readings come from one interval, indices 4,590 through 4,720. Consecutive windows share 45 of 50 readings. Every test window shares at least 35 readings with a training window. The original notebook also uses the full series to set outlier bounds.</p>
+                <p>This demonstration shows how to route conflicting predictions on a recorded event. To test detection on future events, I’d separate events before training and fit all preprocessing on the training set.</p>
+            </details>
+            <details>
+                <summary>Source data and reproducible code</summary>
+                <p>NASA/JPL Mars Science Laboratory, channel P-10. I used the normalized signal and <a href="https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv#L61">published interval</a> from the <a href="https://arxiv.org/abs/1802.04431">Hundman et al. study</a>. The chart shows sample indices and five-reading means. Its scale adjusts to the signal. The source omits physical units and timestamps.</p>
+                <p>This independent demonstration extends my coursework. The browser implementation adds the review policy and human decisions. You can <a href="https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection">inspect the original notebook</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io#reproduce-the-telemetry-demo">rebuild the models and run the tests</a>.</p>
+            </details>
+            <a class="hm-arrow" href="/curiosity.html">Read the Curiosity case study <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

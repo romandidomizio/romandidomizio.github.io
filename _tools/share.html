@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio share image</title>
+<style>
+@font-face { font-family: Display; src: url(/fonts/orbitron-latin-wght-normal.woff2); font-weight: 400 900; }
+@font-face { font-family: Space; src: url(/fonts/space-grotesk-latin-wght-normal.woff2); font-weight: 300 700; }
+@font-face { font-family: Mono; src: url(/fonts/roboto-mono-latin-500-normal.woff2); }
+* { box-sizing: border-box; }
+body {
+    margin: 0; width: 1200px; height: 630px; padding: 61px 70px;
+    background: radial-gradient(ellipse 68% 130% at 92% 28%, #12466985, transparent 91%),
+      linear-gradient(#62b8fa0c 1px,transparent 1px) 0 0 / 56px 56px,
+      linear-gradient(90deg,#62b8fa0c 1px,transparent 1px) 0 0 / 56px 56px,
+      #060c18;
+    color: #f1f6ff;
+    font-family: Space;
+    display: grid; grid-template-rows: auto 1fr auto;
+}
+header,footer,main { display: flex; justify-content: space-between; align-items: center; }
+header { font: 650 30px/1.2 Display; letter-spacing: -0.02em; }
+header span { display: flex; align-items: center; gap: 18px; }
+header img { width: 55px; border: 1px solid #3b5670; border-radius: 12px; }
+header small { font: 500 22px/1.4 Mono; text-transform: uppercase; color: #62d8ff; letter-spacing: 0.09em; }
+h1 {
+    margin: 0; max-width: 705px; font: 680 71px/1.08 Space; letter-spacing: -0.048em;
+    white-space: nowrap;
+}
+h1 b { font-weight: inherit; color: #5cd9f5; }
+footer { padding-top: 21px; border-top: 1px solid #34536b; font: 500 25px Mono; color: #adbdce; }
+footer span { color: #e6f4ff; font: 550 27px Space; }
+aside { width: 340px; display: grid; justify-items: center; align-items: center; }
+aside img { display: block; width: 300px; height: 330px; border-radius: 28px; object-fit: cover; object-position: 50% 0%; }
+aside img.hockey { width: 324px; height: 324px; }
+aside svg { width: 330px; max-height: 290px; }
+.benchmark { font: 650 60px Space; letter-spacing: -0.04em; }
+.caption { margin-top: 12px; color: #9de9fd; font: 500 23px Mono; }
+.price { color: #98ece5; font: 650 106px Space; letter-spacing: -0.07em; }
+</style>
+</head>
+<body>
+<header><span><img src="/favicon.svg" alt="">Roman Di Domizio</span><small>{{category}}</small></header>
+<main><h1>{{title}}<br><b>{{highlight}}</b></h1><aside>{{visual}}</aside></main>
+<footer>romandidomizio.com<span>{{footer}}</span></footer>
+</body>
+</html>

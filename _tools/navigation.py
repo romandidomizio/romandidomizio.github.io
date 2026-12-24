@@ -1,0 +1,49 @@
+"""Inline the shared navigation before publishing. No client-side HTML fetches."""
+from pathlib import Path
+import re
+import sys
+from textwrap import indent
+
+TOOLS = Path(__file__).resolve().parent
+HEADER = (TOOLS / 'header.html').read_text().rstrip()
+FOOTER = (TOOLS / 'footer.html').read_text().rstrip()
+PROJECT_PAGES = {'curiosity', 'sugar', 'telemetry'}
+
+
+def components(slug):
+    header = HEADER
+    footer = FOOTER
+    if slug == 'index':
+        footer = footer.replace('class="site-footer"', 'class="site-footer hm-home-footer"')
+        footer = re.sub(r'\n        <nav .*?</nav>', '', footer, flags=re.DOTALL)
+    if slug != '404':
+        route = '/' if slug == 'index' else f'/{slug}.html'
+        current = 'page'
+        if slug in PROJECT_PAGES:
+            route, current = '/projects.html', 'location'
+        href = f'href="{route}"'
+        if header.count(href) != 1:
+            raise ValueError(f'No unique menu item for {slug}')
+        header = header.replace(href, f'{href} aria-current="{current}"')
+    return header, footer
+
+
+def update(page):
+    original = page.read_text()
+    content = original
+    for tag, fragment in zip(('header', 'footer'), components(page.stem)):
+        # Restrict to the shared elements, leaving page and article headers alone.
+        pattern = rf'^    <{tag} class="site-{tag}[^"]*">.*?^    </{tag}>'
+        content, count = re.subn(pattern, indent(fragment, '    '), content, flags=re.M | re.S)
+        if count != 1:
+            raise ValueError(f'Expected one site {tag} on {page.name}')
+    if content != original:
+        if '--check' in sys.argv:
+            raise SystemExit(f'Regenerate navigation for {page.name}')
+        page.write_text(content)
+
+
+if __name__ == '__main__':
+    for page in TOOLS.parent.glob('*.html'):
+        if page.stem != 'training':
+            update(page)

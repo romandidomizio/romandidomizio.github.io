@@ -1,0 +1,94 @@
+"""Render social preview templates from local site assets. No external requests."""
+from html import escape
+import json
+from pathlib import Path
+from shutil import which
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+from site_meta import PAGES, ROOT
+
+SHARE = ROOT / 'img/share'
+TEMPLATE = (ROOT / '_tools/share.html').read_text()
+
+
+def signal(start):
+    means = json.loads((ROOT / 'data/curiosity.json').read_text())['means']
+    series = means[start // 5 - 22:start // 5 + 32]
+    points = ' '.join(f'{10+i*6},{118-90*y:.1f}' for i, y in enumerate(series))
+    return f'''<svg viewBox="0 0 340 235" fill="none">
+        <path d="M0 28H340M0 118H340M0 208H340" stroke="#5081a0" stroke-dasharray="3 5"/>
+        <rect x="139" y="12" width="60" height="215" fill="#1e7896" opacity=".38"/>
+        <path d="M139 12V227M199 12V227" stroke="#57d4fc" stroke-dasharray="5 5"/>
+        <polyline points="{points}" stroke="#5ee8e9" stroke-linejoin="round" stroke-width="5"/>
+        </svg>'''
+
+
+def illustration(path):
+    return f'''<svg viewBox="0 0 300 300" fill="none" stroke-width="7" stroke-linecap="round"
+        stroke-linejoin="round"><circle cx="150" cy="150" r="146" stroke-width="2" stroke="#4bacdc" opacity=".4"/>
+        <circle cx="150" cy="150" r="126" stroke-width="1.5" stroke="#4bacdc" stroke-dasharray="3 8"/>
+        {path}</svg>'''
+
+
+code = illustration('''<path d="M108 100l-54 50 54 50m84-100 54 50-54 50" stroke="#59dbef"/>
+                     <path d="M170 79l-40 142" stroke="#eef8ff"/>''')
+degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stroke="#59dbef"/>
+                       <path d="M86 160v36q64 46 128 0v-36" stroke="#eef8ff"/>''')
+check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
+                      <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
+cards = {
+    'index': ('Engineering portfolio', 'Software engineering,<br>cybersecurity,', '& applied AI',
+              '<img src="/img/headshot.jpg" alt="">', 'Boulder, Colorado'),
+    'experience': ('Work experience', 'Software assurance', '& AI platforms',
+                   '<div class="benchmark">30 h to 3 h</div><div class="caption">366 security rules</div>',
+                   'Lockheed Martin Space and WeOwnNet'),
+    'about': ('About me', 'From college hockey', 'to engineering',
+              '<img class="hockey" src="/img/HockeyPic.jpg" alt="">', 'My path to building AI systems'),
+    'education': ('Education', 'Computer science', 'at CU Boulder', degree, 'Degree and coursework'),
+    'certifications': ('Credentials', 'CompTIA Security+', '& open science', check, 'Certifications and training'),
+    'projects': ('Selected work', 'Engineering projects', '& interactive AI', code, 'Machine learning and mobile apps'),
+    'curiosity': ('Case study', 'Detecting anomalies', 'on Curiosity', signal(4580), '6,100 rover readings'),
+    'sugar': ('Case study', 'Sugar, a local', 'food marketplace',
+              '<div class="price">$0.00</div><div class="caption">A free listing</div>', 'React Native, Node.js and MongoDB'),
+    'telemetry': ('Interactive demo', 'Curiosity', 'alert lab', signal(4625), 'Review a signal with two AI agents'),
+}
+
+
+def serve(route):
+    path = (ROOT / urlparse(route.request.url).path.lstrip('/')).resolve()
+    if path.is_file() and path.suffix in {'.woff2', '.svg', '.jpg', '.webp'} and ROOT in path.parents:
+        route.fulfill(path=path)
+    else:
+        route.abort()
+
+
+def render(page, slug):
+    category, title, highlight, visual, footer = cards[slug]
+    html = TEMPLATE.replace('{{category}}', category).replace('{{title}}', title)
+    html = html.replace('{{highlight}}', escape(highlight)).replace('{{visual}}', visual)
+    html = html.replace('{{footer}}', escape(footer))
+    page.route('https://cards.test/', lambda r: r.fulfill(body=html, content_type='text/html'), times=1)
+    page.goto('https://cards.test/')
+    page.evaluate('document.fonts.ready')
+    page.evaluate('''() => {
+        const title = document.querySelector('h1');
+        let size = 71;
+        while (title.scrollWidth > 690 && size > 56) title.style.fontSize = --size + 'px';
+    }''')
+    assert page.evaluate('''() => Array.from(document.images).every(i => i.naturalWidth) &&
+        document.body.scrollWidth === 1200 && document.body.scrollHeight === 630 &&
+        document.querySelector("h1").scrollWidth <= 705'''), slug
+    page.screenshot(path=SHARE / (slug + '.jpg'), quality=92)
+
+
+if __name__ == '__main__':
+    assert set(cards) == set(PAGES)
+    SHARE.mkdir(exist_ok=True)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=which('chromium'))
+        page = browser.new_page(viewport={'width': 1200, 'height': 630})
+        page.route('**/*', serve)
+        for slug in cards:
+            render(page, slug)
+        browser.close()
