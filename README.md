@@ -1,24 +1,31 @@
-# Roman Di Domizio - Personal Website
+# Roman Di Domizio’s portfolio
 
-Welcome to my personal website! This project showcases my work, education, and experience in computer science and project management. It also includes links to my projects and social profiles.
+[romandidomizio.com](https://romandidomizio.com/) is a static HTML, CSS and JavaScript site. It has no build step.
 
-## Technologies Used
+## Preview locally
 
-- **HTML5**: For structuring the content of the website.
-- **CSS3**: For styling the website to match the futuristic and neon theme.
-- **JavaScript**: For adding interactive elements and dynamic content.
-- **GitHub Pages**: For hosting the website.
+From this directory, run
 
-## Features
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
 
-- **Responsive Design**: Optimized for both desktop and mobile devices.
-- **Neon Theme**: A sci-fi design that aligns with my favorite theme.
-- **Project Portfolio**: A showcase of my coding projects with descriptions, technologies used, GitHub repositories, and video demos.
-- **Education and Experience**: A detailed view of my academic journey and work experience.
-- **Contact Links**: Links to my GitHub, and LinkedIn.
+Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C. Serve the repository root over HTTP because links start at the domain root and shared components load with fetch. The local server does not emulate GitHub Pages error handling. Open `/404.html` directly, or use a test server that returns that file with status 404 at an unknown nested path.
 
-## Deployment
+## Edit the site
 
-This website is hosted on GitHub Pages. 
+- The six main pages are `index.html`, `experience.html`, `projects.html`, `education.html`, `certifications.html` and `about.html`. The old `training.html` route redirects to Certifications.
+- `headerContainer.html` and `footerContainer.html` hold the shared navigation. Each page includes fallback links for offline scripts or failed requests. Keep the fallback links in sync when changing destinations. `js/getheader.js` loads each component independently and marks the current page.
+- At widths up to `62em`, the Menu button opens the navigation and social links. Keep the breakpoint in `css/site.css` and `js/getheader.js` in sync. With JavaScript disabled, the page links remain visible.
+- `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`.
+- To add a project, copy a similar article in `projects.html`, assign a unique and stable ID, and describe your contribution, the result and any limitations. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
+- `js/analytics.js` limits analytics to the production hostnames. Keep site previews and automated tests off those hostnames.
 
-Visit the live website here: [Roman Di Domizio - Personal Website](https://romandidomizio.com)
+## Check before release
+
+1. Run `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
+2. Test keyboard navigation, skip links, expandable sections, videos, focus visibility, reduced motion and 200% zoom. Check phone and desktop layouts at 320, 390, 768 and 1440 pixels.
+3. Follow direct links to `/#skills`, `/#explore`, `/#contact`, `/projects.html#curiosity` and `/projects.html#sugar`. Try browser Back and Forward.
+4. Disable JavaScript and fail each shared component request separately. Check that the fallback navigation and nested 404 recovery links work. Verify the local preview sends no analytics requests.
+
+GitHub Pages serves the root of `main` at the custom domain in `CNAME`. Changes merged into that branch can publish automatically.
