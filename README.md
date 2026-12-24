@@ -19,7 +19,7 @@ Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C.
 - At widths up to `62rem`, the native Menu disclosure shows the page links and profiles. With JavaScript the menu overlays the page, closes on Escape, outside focus, link activation or a breakpoint change, and stays within the available screen height. A ResizeObserver in `js/navigation.js` also handles changes to the text size.
 - Responsive photos, logos, screenshots and posters live in `img/web`. Regenerate from the original files with `sh _tools/optimize_images.sh` using ImageMagick 7 with WebP support. Check intrinsic sizes, responsive image choices, quality, and file sizes after replacing an original.
 - `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`. The two Roboto Mono files use the Fontsource 5.3.1 Latin subset. U+00A0 uses a simple empty glyph with the original advance width to avoid an empty composite warning in Firefox.
-- To add a project, copy a similar article in `projects.html`, assign a unique and stable ID, and describe your contribution, the result and any limitations. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
+- Add a featured project as an article in `projects.html`. For earlier work, use a native `details` entry with a short result in its summary. Keep the ID on the outer element so `js/projects.js` can open old bookmarks. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
 - The site runs without analytics, tracking cookies or third-party scripts. Keep executable dependencies local and check network activity on every route.
 
 ## Security and hosting
@@ -67,7 +67,7 @@ The notebook split has overlapping windows from one event. Its outlier bounds us
 
 1. Run `python3 _tools/check_site.py` to verify navigation, links, image attributes, local resources and metadata, then `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
 2. Test keyboard navigation, skip links, expandable sections, videos, focus visibility, reduced motion and 200% zoom. Check phone and desktop layouts at 320, 390, 768 and 1440 pixels.
-3. Follow direct links to `/#skills`, `/#explore`, `/#contact`, `/projects.html#curiosity` and `/projects.html#sugar`. Try browser Back and Forward.
+3. Follow direct links to `/#skills`, `/#explore`, `/#contact`, `/projects.html#curiosity`, `/projects.html#sugar` and `/projects.html#mancala`. Try browser Back and Forward. Confirm closing a project pauses its video.
 4. Disable JavaScript and delay the navigation script in a separate test. Check that the native menu and nested 404 recovery links work. Verify the local preview sends no analytics requests.
 
 GitHub Pages serves the root of `main` at the custom domain in `CNAME`. Changes merged into that branch can publish automatically.

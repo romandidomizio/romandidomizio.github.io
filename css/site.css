@@ -527,12 +527,13 @@ video.hm-entry-media {
 }
 
 /* Experience */
-.hm-work-history .hm-entry > h3, .hm-courses dt {
+.hm-role-work h3, .hm-design h4, .hm-courses dt {
     font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
     font-weight: 650;
     letter-spacing: -0.015em;
 }
-.hm-work-history .hm-entry > h3 { margin: 1.5rem 0 0.5rem; }
+.hm-role-work h3, .hm-design h4 { margin: 0 0 0.5rem; }
+.hm-role-work p + h3 { margin-top: 1.35rem; }
 
 /* Education */
 .hm-degree {
@@ -814,4 +815,74 @@ body:has(.site-menu.enhanced[open]) { overflow: hidden; }
 
 @media (forced-colors: active) {
     .menu-toggle svg { color: ButtonText; stroke: ButtonText; }
+}
+
+/* Measured outcomes and supporting details */
+.hm-role-layout { display: grid; gap: 1.35rem; margin-top: 1rem; }
+.hm-role-results { margin: 0; }
+.hm-design { margin-block: 1.25rem 0.5rem; column-gap: 2.5rem; }
+@container page (width >= 60rem) {
+    .hm-role-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 31%);
+        column-gap: 2.25rem;
+    }
+    .hm-role-results {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: start;
+        gap: 1.5rem;
+    }
+    .hm-role-results dd { font-size: 0.95rem; margin-top: 0.4rem; }
+}
+.hm-role-scope { max-width: var(--hm-reading-width); }
+.hm-role-scope summary { min-height: 44px; padding-block: 0.65rem; }
+.hm-early-roles .hm-entry-logo { width: 2.75rem; height: 2.75rem; }
+.hm-early-roles .hm-entry-meta { flex-direction: column; }
+.hm-early-roles .hm-entry-meta span + span::before { content: none; }
+.hm-skill-card .hm-arrow { align-self: flex-start; }
+
+/* Earlier projects share a compact list, with notes and media behind each summary. */
+.hm-archive-list { border-block: 1px solid var(--hm-border); }
+.hm-archive-item { margin: 0; padding: 0; border: none; }
+.hm-archive-item + .hm-archive-item { border-top: 1px solid var(--hm-border); }
+.hm-archive-item > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) 1rem;
+    width: 100%;
+    gap: 0.4rem var(--hm-entry-gap);
+    align-items: center;
+    padding: 1.2rem 0.5rem;
+    margin: 0;
+    list-style: none;
+}
+.hm-archive-item > summary::-webkit-details-marker { display: none; }
+.hm-archive-title { color: var(--hm-text); font-size: 1.1rem; line-height: 1.35; }
+.hm-archive-result { color: var(--hm-muted); font-size: 1rem; font-weight: 400; line-height: 1.55; }
+.hm-archive-item > summary::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    justify-self: center;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translate(-15%, -15%);
+}
+.hm-archive-item[open] > summary::after { transform: rotate(225deg) translate(-15%, -15%); }
+.hm-archive-item[open] .hm-archive-title, .hm-archive-item > summary:hover .hm-archive-title,
+.hm-archive-item:target .hm-archive-title { color: var(--hm-accent-2); }
+.hm-archive-item .hm-project {
+    background: var(--hm-panel);
+    padding: var(--hm-entry-inset);
+    margin-bottom: 1.25rem;
+    border-radius: var(--hm-radius);
+}
+.hm-archive-item .hm-arrow { min-height: 44px; margin-top: 0.65rem; }
+@container page (width < 48rem) {
+    .hm-archive-item > summary {
+        grid-template-columns: minmax(0, 1fr) 1rem;
+        padding: 1rem 0;
+        column-gap: 0.5rem;
+    }
+    .hm-archive-result { grid-area: 2 / 1 / 3 / 3; }
+    .hm-archive-item > summary::after { grid-area: 1 / 2; }
+    .hm-archive-item .hm-project { grid-template-columns: minmax(0, 1fr); }
 }
