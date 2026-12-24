@@ -27,6 +27,21 @@ Edit the public copy in `_tools/resume.html`, then run `python3 _tools/print_res
 
 The homepage offers a readable email link and an optional clipboard action in `js/contact.js`. With JavaScript disabled the link stays visible. A denied clipboard request selects the address and shows manual copy instructions.
 
+## Reproduce the telemetry demo
+
+Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a detector with a two-agent workflow. The static site loads the models only here. Inference runs locally, and the site never sends review decisions to a server. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
+
+The data source is [NASA/JPL MSL P-10, Hundman et al. (2018)](https://arxiv.org/abs/1802.04431). Use [the pinned project revision](https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection/data) with `test/P-10.npy` and `labeled_anomalies.csv` in a separate directory. The exporter checks both source hashes. To reproduce the checked-in artifact, use Python 3.12 with NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0.
+
+```sh
+python3 _tools/build_telemetry.py ../space-autonomy/AegisNav-Anomaly-Detection/data --check --reference ../reference.json
+PYTHON_REFERENCE=../reference.json node --test _tools/telemetry.test.mjs
+```
+
+Omit `--check` to regenerate `data/curiosity.json`. Review any numerical differences across platforms. The Node parity test compares all 243 windows with the Python models. Only derived features, training labels, fitted parameters and five-sample means ship to the browser. The chart uses sample indices and normalized values.
+
+The notebook split has overlapping windows from one event. Its outlier bounds use the full series and the scaler uses the training partition. This reproduces the original experiment for inspection. Performance does not establish generalization to new events. The JavaScript workflow adds a logistic review step at a fixed 0.5 cutoff and retrieves three non-overlapping training examples for each disagreement. Evaluation applies test annotations after routing. Decisions stay in memory unless a visitor downloads a JSON report.
+
 ## Check before release
 
 1. Run `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
