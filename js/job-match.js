@@ -80,6 +80,24 @@ function resolvePriority(groups) {
     if (groups.includes('required') && groups.includes('preferred')) return 'clarify';
     return order.find(x => groups.includes(x)) ?? 'stated';
 }
+
+// A generic “degree in CS” can belong to a master's. Only accept an explicit
+// bachelor’s alternative. A field on either side may constrain both options.
+function degreeChoice(text) {
+    if (!/ or /i.test(text)) return null;
+    const options = text.toLowerCase()
+        .replace(/^(?:we (?:require|prefer)|(?:you |candidates? )?must (?:have|hold)) /, '')
+        .replace(/^either /, '')
+        .replace(/(?: (?:is |are )?(?:required|preferred|mandatory|optional|needed))?\.?$/, '')
+        .replace(/( in (?:cs|computer science)) or (?:a )?related field$/, '$1')
+        .split(' or ').map(option => option.replace(/^an? /, '').split(' in '));
+    if (options.length !== 2 ||
+        !options.some(([name]) => /^(?:bachelor(?:['’]?s)?|bs|b\.s\.?|bsc)(?: degree)?$/.test(name)) ||
+        !options.some(([name]) => /^(?:master(?:['’]?s)?|ms|m\.s\.?|m\.?sc)(?: degree)?$/.test(name))) return null;
+    return options.every(parts => parts.length === 1 ||
+        (parts.length === 2 && /^(?:cs|computer science)$/.test(parts[1]))) ? 'bachelor' : 'review';
+}
+
 // A broad category can have several useful examples. For an explicitly
 // named tool, only a source that mentions it can be offered as direct evidence.
 const names = {
@@ -238,7 +256,8 @@ export function compareJob(raw, index) {
             hidden++;
             continue;
         }
-        const recognized = requirements.filter(r => r.test.test(clause.text));
+        const choice = degreeChoice(clause.text);
+        const recognized = requirements.filter(r => r.test.test(clause.text) && !(choice === 'bachelor' && r.id === 'graduate'));
         const credential = recognized.some(r => r.id === 'other-cert') &&
             (namedCredential.test(clause.text) || !securityPlus.test(clause.text));
         const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
@@ -268,6 +287,12 @@ export function compareJob(raw, index) {
         }
         for (const rule of matches) {
             const v = fields(rule, clause, index);
+            if (choice === 'bachelor' && rule.id === 'degree') {
+                v.boundary = 'The evidence covers the bachelor’s option only. A graduate degree is not documented.';
+            } else if (choice === 'review' && rule.id === 'graduate') {
+                v.title = 'Degree options';
+                v.boundary = 'Check whether the B.S. in Computer Science meets the full requirement. A graduate degree is not documented.';
+            }
             const id = rowId(rule, clause.text);
             if (!map.has(id)) map.set(id, { ...v, id, parts: [] });
             const old = map.get(id);

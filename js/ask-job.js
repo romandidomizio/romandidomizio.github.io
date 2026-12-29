@@ -11,7 +11,7 @@ export function match(text, index) {
 function separateTab(anchor) {
     anchor.target = '_blank';
     anchor.rel = 'noopener noreferrer';
-    anchor.append(el('span', { 'aria-hidden': 'true' }, ' ↗'),
+    anchor.append(el('span', { class: 'ask-source-arrow', 'aria-hidden': 'true' }, '↑'),
         el('span', { class: 'hm-sr-only' }, ' (opens in a new tab)'));
     return anchor;
 }

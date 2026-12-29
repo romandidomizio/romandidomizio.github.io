@@ -78,6 +78,14 @@
 .job-row :is(p, summary) { margin-block: 0.5rem; }
 .job-row .excerpt { margin: 0; padding: 0.1rem 0 0.1rem 1.1rem; color: var(--hm-muted); overflow-wrap: anywhere; }
 .job-row .excerpt li + li { margin-top: 0.35rem; }
+/* Use the up arrow supplied by the local body font even on devices
+   without a diagonal arrow in their fallback font. */
+.ask-source-arrow {
+    display: inline-block;
+    margin-inline-start: 0.25em;
+    font: 600 1em/1 var(--hm-font-body);
+    rotate: 45deg;
+}
 #job-detail h3 { margin-top: 1.4rem; }
 #job-detail .ask-question + .ask-question { margin-top: 1rem; }
 .ask-page #direct details p + p { margin-top: 0.9rem; }

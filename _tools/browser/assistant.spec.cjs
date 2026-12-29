@@ -151,6 +151,29 @@ test('a technical skill does not satisfy a publication or certification request'
     await expect(page.locator('#answer-body')).toContainText('publication');
 });
 
+test('the bachelor’s alternative cites education without claiming a graduate degree', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/ask.html?mode=job');
+    const detail = page.locator('#answer-body');
+    await submit(page, 'Required: a B.S. or M.S. in computer science');
+    const row = detail.locator('.job-row');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Required · Direct evidence');
+    await expect(row).toContainText('bachelor’s option only');
+    await expect(row).toContainText('A graduate degree is not documented');
+    const source = row.locator('a');
+    await expect(source).toHaveAttribute('href', '/education.html');
+    await expect(source).toHaveAccessibleName(/opens in a new tab/);
+    const arrow = source.locator('.ask-source-arrow[aria-hidden=true]');
+    await expect(arrow).toHaveText('↑');
+    await expect(arrow).toHaveCSS('rotate', '45deg');
+    await page.locator('#again').click();
+    await submit(page, 'Required: a master’s degree in computer science');
+    await expect(row).toContainText('Required · Evidence gap');
+    await expect(row).not.toContainText('Direct evidence');
+    await expect(row).toContainText('A graduate degree is not documented');
+});
+
 test('opening a source keeps the job comparison in memory without retaining the posting', async ({ page, context }) => {
     const text = 'SampleRoleFoxtrot\nRequired: Python and a CS degree\nPreferred: Terraform';
     await page.goto('/ask.html?mode=job');

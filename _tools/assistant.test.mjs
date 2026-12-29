@@ -197,6 +197,50 @@ test('Close and stretch roles preserve evidence level, title-only mode and prefe
     assert.ok(mandates.rows.every(r => r.group === 'required'));
 });
 
+test('An explicit bachelor’s alternative can satisfy a degree requirement on its own', () => {
+    for (const text of ['A B.S. or M.S. in computer science', 'A bachelor’s or master’s degree in CS',
+        "a master's degree or a bachelor's degree in computer science", 'M.S. or B.S. in CS',
+        'either a BS or an MS', 'BSc or MSc in CS or a related field']) {
+        const job = analyze('Required: ' + text);
+        assert.deepEqual(job.rows.map(r => [r.id, r.kind, r.group]), [['degree', 'direct', 'required']], text);
+        assert.equal(job.strongest.fact, 'degree');
+        assert.equal(job.strongest.parts[0].text, text);
+        assert.match(job.strongest.boundary, /bachelor’s option/);
+        assert.equal(job.ramp.length, 0);
+        assert.deepEqual(jobInput(job).requirements[0].direct, ['degree']);
+        const select = fact => applyJob({ matches: [{ id: 'degree', fact }] }, job);
+        assert.equal(select('degree').strongest.fact, 'degree');
+        assert.throws(() => select('plans'));
+    }
+    const mixed = analyze('Required: Python\nPreferred: BS or MS in CS');
+    assert.equal(find(mixed, 'python').group, 'required');
+    assert.equal(find(mixed, 'degree').group, 'preferred');
+    assert.equal(find(analyze('A BS or MS in CS is preferred.'), 'degree').group, 'preferred');
+});
+
+test('Graduate requirements, unrelated degrees and uncertain fields cannot borrow the B.S.', () => {
+    for (const text of ['M.S. or Ph.D. in CS', 'Master’s degree in computer science',
+        'BS or MS in aerospace engineering', 'B.S. in physics or M.S. in CS',
+        'M.S. in CS or B.S. in physics', 'BS or MS in a related field', 'BS/MS in CS',
+        'BS or MS in CS with a required PhD', 'Associate or master’s degree in CS']) {
+        const job = analyze('Required: ' + text);
+        assert.equal(job.strongest, null, text);
+        assert.equal(find(job, 'graduate').kind, 'gap', text);
+        assert.ok(jobInput(job).requirements.every(row => !row.direct.length && !row.adjacent.length), text);
+    }
+    const unclear = find(analyze('B.S. in physics or M.S. in CS'), 'graduate');
+    assert.equal(unclear.title, 'Degree options');
+    assert.match(unclear.boundary, /Check whether/);
+    for (const [text, group] of [['Required: BS and MS in CS', 'required'],
+        ['Required: BS or MS in CS\nPreferred: a master’s degree', 'preferred']]) {
+        const job = analyze(text);
+        assert.equal(find(job, 'degree').fact, 'degree');
+        assert.equal(find(job, 'graduate').group, group);
+        assert.equal(find(job, 'graduate').fact, null);
+        assert.throws(() => applyJob({ matches: job.rows.map(r => ({ id: r.id, fact: 'degree' })) }, job));
+    }
+});
+
 test('Mixed lists, explicit tools, degree fields and gaps keep their scope', () => {
     const job = analyze('We require Python, Docker and SQL, but prefer AWS, Terraform and Kafka.');
     for (const key of ['python', 'docker', 'database']) assert.equal(find(job, key).group, 'required');
