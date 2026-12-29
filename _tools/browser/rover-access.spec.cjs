@@ -338,3 +338,23 @@ for (const viewport of [
         await expect(page.locator('#lab-choice')).toBeInViewport({ ratio: 1 });
     });
 }
+
+test('the chart has an accessible name before the first size notification', async ({ page }) => {
+    await page.addInitScript(() => {
+        const Observer = window.ResizeObserver;
+        window.ResizeObserver = class extends Observer {
+            observe(target, options) {
+                if (target.id !== 'signal-chart') return super.observe(target, options);
+                window.observeSignal = () => super.observe(target, options);
+            }
+        };
+    });
+    await page.goto('/telemetry.html?start=4635&votes=117');
+    await expect(page.locator('#lab-window')).toHaveValue('4635');
+    const signal = page.locator('#signal-chart');
+    await expect(signal.locator('polyline')).toHaveCount(0);
+    await expect(signal).toHaveAccessibleName(/Normalized P-10 signal.*five readings/);
+    await page.evaluate(() => window.observeSignal());
+    await expect(signal.locator('polyline')).toBeVisible();
+    await expect(signal).toHaveAccessibleName(/5-reading means from 4635 through 4684.*First 0\.15, last 0\.69/);
+});
