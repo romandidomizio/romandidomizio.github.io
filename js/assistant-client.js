@@ -1,4 +1,5 @@
 const enabled = false;
+import { withDeadline } from './lab-ui.js';
 // A separately configured service is optional. There is no service discovery,
 // inference, fallback to a second provider or billable retry in the static build.
 let session;
@@ -70,14 +71,14 @@ export function liveClient() {
     async function bounded(ms, fn) {
         cancel();
         const controller = active = new AbortController();
-        const timer = setTimeout(() => controller.abort(), ms);
-        const check = () => requireMatch(active === controller && !controller.signal.aborted);
         try {
-            const value = await fn(controller.signal, check);
-            check();
-            return value;
+            return await withDeadline(async signal => {
+                const check = () => requireMatch(active === controller && !signal.aborted);
+                const value = await fn(signal, check);
+                check();
+                return value;
+            }, controller.signal, ms);
         } finally {
-            clearTimeout(timer);
             if (controller === active) active = undefined;
         }
     }

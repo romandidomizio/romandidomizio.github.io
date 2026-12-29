@@ -82,3 +82,49 @@ test('local provider fixture rejects unverified wording and ignores a late cance
     expect(draft.execution).toMatch(/synthetic fixture replay.*local revision \(3 of 3\)/i);
     expect(submissions).toEqual(Array(3).fill({ task: 'report', method: 'POST', fields: ['revision', 'statements'] }));
 });
+
+test('a provider that ignores cancellation cannot hold the report or publish a late result', async ({ page }) => {
+    const source = file => readFileSync(join(process.env.SITE_ROOT, file), 'utf8');
+    const mock = {
+        v: 1, provider: 'openai', model: 'hosted-fixture',
+        corpus: JSON.parse(source('data/evidence.json')).version
+    };
+    await page.clock.install();
+    await page.route('/js/assistant-client.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: source('js/assistant-client.js').replace('const enabled = false;',
+            'const enabled = location.hostname === "127.0.0.1";')
+    }));
+    await page.route('/api/health', route => route.fulfill({
+        headers: { 'X-Portfolio-Fixture': '1' }, json: { ...mock, ready: true }
+    }));
+    await page.addInitScript(mock => {
+        const fetch = window.fetch;
+        window.tries = 0;
+        window.fetch = (url, options) => {
+            if (new URL(url, location.href).pathname !== '/api/assist') return fetch(url, options);
+            window.tries++;
+            const { input, requestId, task } = JSON.parse(options.body);
+            const result = { revision: input.revision, ids: input.statements.map(s => s.variant.id) };
+            const reply = new Response(JSON.stringify({ ...mock, requestId, task, mode: 'live', result }),
+                { headers: { 'Content-Type': 'application/json', 'X-Portfolio-Fixture': '1' } });
+            if (window.tries > 1) return Promise.resolve(reply);
+            return new Promise(resolve => { window.finishLate = () => resolve(reply); });
+        };
+    }, mock);
+    await page.goto('/report.html');
+    await page.locator('#live summary').press('Enter');
+    const submit = page.locator('#redraft');
+    const status = page.locator('#provider-result');
+    await submit.press('Enter');
+    await page.waitForFunction(() => Boolean(window.finishLate));
+    await page.clock.fastForward(27_000);
+    await expect(status).toContainText('No verified draft');
+    await expect(submit).toBeEnabled();
+    await page.evaluate(() => window.finishLate());
+    await expect(status).toContainText('No verified draft');
+    expect(await page.evaluate(() => window.tries)).toBe(1);
+    await submit.press('Enter');
+    await expect(status).toContainText('Draft rechecked');
+    expect(await page.evaluate(() => window.tries)).toBe(2);
+});
