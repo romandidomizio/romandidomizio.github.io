@@ -1,6 +1,6 @@
 import { byId, download, el, fmt, table, dollars } from './lab-ui.js';
 import { labs, missions } from './lab-catalog.js';
-import { changes } from './scenarios.js';
+import { changes, planInfo, resultInfo } from './scenarios.js';
 
 export const names = {
     verification: 'Check evidence', report: 'Draft report',
@@ -21,10 +21,14 @@ export function settings(p) {
 
 export function showSetup(current, previous) {
     const { plan, choices } = current;
-    const m = missions[plan.preset];
-    byId('source').textContent = m.origin;
-    byId('question').textContent = plan.steps.length > 1 ? m.question : 'What evidence reaches the next step?';
-    byId('explain').textContent = {
+    const info = planInfo(plan);
+    byId('source').textContent = info.origin;
+    byId('question').textContent = info.question ?? info.title;
+    byId('explain').textContent = plan.steps.length === 1 ? {
+        audit: 'Check the location and password records. Inspect which facts support each result.',
+        rover: 'Use the original P-10 models to check the route at the selected cutoff.',
+        capacity: 'Retrieve the current worker limit and see which records the coordinator can use.'
+    }[plan.preset] : {
         audit: 'Two records support different claims. Check the records before drafting a report.',
         rover: 'Use the original P-10 models. Check the route before writing an incident summary.',
         capacity: 'The brief asks for more workers. Retrieve the current limit before choosing a recovery plan.'
@@ -33,9 +37,9 @@ export function showSetup(current, previous) {
     byId('preview').replaceChildren(...choices.map((c, i) =>
         el('p', {}, el('strong', {}, i ? 'Compare · ' : 'Run · '), settings(c))),
         ...(delta.length ? [el('p', { class: 'lab-muted' }, 'Changed · ' + delta.join(', '))] : []));
-    byId('limits').textContent = m.execution + ' · No data submitted · $0 API cost. ' +
+    byId('limits').textContent = info.execution + ' · No data submitted · $0 API cost. ' +
         plan.steps.length + (plan.steps.length === 2 ? ' steps' : ' step') + ' · 10 s limit per step. ' +
-        (plan.preset === 'capacity' ? 'Seed ' + plan.seed + '. ' : '') + m.limits;
+        (plan.preset === 'capacity' ? 'Seed ' + plan.seed + '. ' : '') + info.limits;
     byId('steps').replaceChildren(...plan.steps.map(step => el('li', {}, names[step])));
 }
 
@@ -75,7 +79,7 @@ function packetView(packet) {
 }
 
 function file(row, plan) {
-    const button = el('button', { type: 'button' }, 'Save handoff (JSON)');
+    const button = el('button', { type: 'button' }, plan.steps.length === 1 ? 'Save output (JSON)' : 'Save handoff (JSON)');
     button.setAttribute('aria-label', button.textContent + ' · ' + settings(plan));
     button.addEventListener('click', () => download('handoff-' + row.step + '.json', row.output));
     return button;
@@ -145,12 +149,13 @@ export function showOutcome(current) {
         return settings(choices[i]) + '. ' + result.replace(/\.$/, '') + '.';
     }).join(' ');
     byId('outcome').replaceWith(el('h2', { id: 'outcome', tabindex: -1, 'aria-describedby': 'outcome-text' }, heading));
+    const info = resultInfo(current);
     byId('outcome-lead').textContent = (plan.compare ? m.alternative + '. ' : '') +
-        (status === 'gate' ? 'Inspect the evidence before continuing.' : m.origin + ' · ' + m.execution);
+        (status === 'gate' ? 'Inspect the evidence before continuing.' : info.origin + ' · ' + info.execution);
     byId('comparison').replaceChildren(...event.rows.map((row, i) => card(row, i, current)));
     const previous = byId('handoff').querySelector('details');
     const packets = events[0].rows;
-    const title = 'Inspect the handoff · ' + m.handoff;
+    const title = (plan.steps.length === 1 ? 'Inspect the output · ' : 'Inspect the handoff · ') + m.handoff;
     const details = el('details', { open: previous?.open ?? false },
         el('summary', {}, title),
         el('p', {}, 'The exact step outputs stay local. This view lists decision fields. The JSON button saves the full demo record for that run.'),

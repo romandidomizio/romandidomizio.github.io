@@ -126,3 +126,32 @@ test('a missing model or retrieval file leaves a recovery path', async ({ page, 
     await page.locator('#retry').click();
     await expect(page.locator('#memory-result')).toContainText('lexical');
 });
+
+test('shortened missions agree on the preview, result, settings and trace', async ({ page }) => {
+    const scripts = [];
+    page.on('request', request => scripts.push(new URL(request.url()).pathname));
+    for (const preset of ['audit', 'rover', 'capacity']) {
+        await page.goto('/operations.html?mission=' + preset);
+        await page.locator('#build-own').click();
+        await page.locator('#step-select').selectOption('one');
+        await page.locator('#apply').click();
+        await expect(page.locator('#steps li')).toHaveCount(1);
+        await expect(page.locator('#limits')).not.toHaveText(/draft|summary|queue|two recovery/i);
+        await page.locator('#advance').click();
+        await expect(page.locator('#progress')).toContainText('Run finished');
+        await page.locator('#save summary').click();
+        const scenario = JSON.parse(await download(page.locator('#export')));
+        await expect(page.locator('#source')).toHaveText(scenario.origin);
+        await expect(page.locator('#limits')).toContainText(scenario.execution);
+        await expect(page.locator('#outcome-lead')).toContainText(scenario.execution);
+        await expect(page.locator('#handoff summary')).toContainText('output');
+        await page.locator('#inspector summary').click();
+        await expect(page.locator('#inspector .lab-component')).not.toContainText(/draft|summary|queue|two recovery/i);
+        const trace = JSON.parse(await download(page.getByRole('button', { name: 'Export trace (JSON)' })));
+        expect(trace.origin).toBe(scenario.origin);
+        expect(trace.execution).toBe(scenario.execution);
+        expect(trace.events.map(row => row.execution)).toEqual([scenario.execution, scenario.execution]);
+    }
+    expect(scripts).not.toContain('/js/report-engine.js');
+    expect(scripts).not.toContain('/js/inference-engine.js');
+});

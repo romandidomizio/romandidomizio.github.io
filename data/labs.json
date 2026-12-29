@@ -27,6 +27,7 @@
         "evidence": "missing"
       },
       "alternative": "Change only the location evidence",
+      "firstLimits": "Two checks on fictional records. A missing record stays unresolved.",
       "limits": "Two checks. A draft cannot authorize deployment.",
       "test": "_tools/scenarios.test.mjs"
     },
@@ -62,6 +63,7 @@
         "votes": 116
       },
       "alternative": "Change only the forest cutoff by one vote",
+      "firstLimits": "Four recorded windows. One labeled event. No physical diagnosis.",
       "limits": "Four recorded windows. One labeled event. No physical diagnosis.",
       "test": "_tools/scenarios.test.mjs"
     },
@@ -95,6 +97,7 @@
         "memory": "shared"
       },
       "alternative": "Switch only memory visibility",
+      "firstLimits": "Four scripted roles use stored vectors. The coordinator needs a cited, current worker limit.",
       "limits": "Two recovery plans on identical synthetic demand. No infrastructure changes.",
       "test": "_tools/scenarios.test.mjs"
     }

@@ -63,10 +63,23 @@ export function importPlan(text) {
     return checked;
 }
 
-// Keep file labels separate from the run contract. Derive them from the
-// allowlisted path on every import, including a shortened one-step plan.
+// A saved plan describes the selected steps. Results and traces describe
+// only those that produced output, even at a checkpoint in a longer plan.
+export function planInfo(checked, count = checked.steps.length) {
+    const mission = missions[checked.preset];
+    return count < 2 ? { ...labs[checked.steps[0]], limits: mission.firstLimits } : mission;
+}
+
+export function resultInfo({ plan, events }) {
+    const info = planInfo(plan, events.length);
+    if (events.length === 2 && plan.preset === 'capacity' && events[1].rows.every(r => r.state === 'blocked')) {
+        return { ...info, execution: 'Vector retrieval · Simulation withheld' };
+    }
+    return info;
+}
+
 function file(checked) {
-    const info = checked.steps.length === 1 ? labs[checked.steps[0]] : missions[checked.preset];
+    const info = planInfo(checked);
     return { ...checked, schema: 'decision-scenario-file/1', origin: info.origin,
         execution: info.execution, purpose: 'Independent portfolio demo · Settings only' };
 }

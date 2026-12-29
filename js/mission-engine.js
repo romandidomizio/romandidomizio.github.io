@@ -1,5 +1,5 @@
-import { missions } from './lab-catalog.js';
-import { stepTimeout, validatePlan, variant } from './scenarios.js';
+import { labs, missions } from './lab-catalog.js';
+import { stepTimeout, validatePlan, variant, resultInfo } from './scenarios.js';
 import { freeze } from './verification-format.js';
 import { loadJSON } from './lab-ui.js';
 
@@ -54,8 +54,8 @@ export async function execute(value, index, packet, read, signal) {
             explanation = output.status + '. ' + output.summary.at(-1).split('. ')[0] + '.';
         }
     } else if (preset === 'capacity') {
-        const [library, { runMemory, memoryDefaults }, { applyCapacity }] = await Promise.all([
-            read('/data/memory/library.json', signal), import('./memory-engine.js'), import('./memory-capacity.js')
+        const [library, { runMemory, memoryDefaults }] = await Promise.all([
+            read('/data/memory/library.json', signal), import('./memory-engine.js')
         ]);
         check();
         const config = { ...memoryDefaults, seed, memory: controls.memory, handoffs: false };
@@ -68,6 +68,8 @@ export async function execute(value, index, packet, read, signal) {
         } else {
             expect(packet.config && Reflect.ownKeys(packet.config).length === Object.keys(config).length &&
                 Object.entries(config).every(([key, value]) => Object.hasOwn(packet.config, key) && packet.config[key] === value));
+            const { applyCapacity } = await import('./memory-capacity.js');
+            check();
             output = applyCapacity(library, packet, controls.replicas);
             state = output.status === 'blocked' ? 'blocked' : 'complete';
             explanation = output.reason;
@@ -163,7 +165,8 @@ const stages = {
 export function missionTrace(snapshot) {
     const { id, plan, events, retry, status, accepted } = snapshot;
     const m = missions[plan.preset];
-    const run = { id, lab: 'operations', origin: m.origin, mode: m.execution };
+    const info = resultInfo(snapshot);
+    const run = { id, lab: 'operations', origin: info.origin, mode: events.length ? info.execution : 'No completed steps' };
     const steps = [];
     // Keep evidence and parent references within a single comparison column.
     // Measured wall times may overlap when both branches share a data load.
@@ -175,8 +178,10 @@ export function missionTrace(snapshot) {
         const state = row?.state ?? (status === 'failed' ? 'failed' : 'cancelled');
         const reasons = { complete: 'validated-output', review: 'review-required', blocked: 'blocked-by-evidence',
             failed: 'step-unavailable', cancelled: 'operator-canceled' };
-        steps.push({ id: key + suffix, parent: index ? plan.steps[0] + suffix : null, name, description, failure,
-            assumption: m.limits, sources: row?.sources ?? [], ms: row?.ms, retry,
+        const mode = !row ? 'No verified output' : key === 'incident' ? 'Local incident summary' :
+            key === 'inference' && state === 'blocked' ? 'Simulation withheld' : labs[key].execution;
+        steps.push({ id: key + suffix, mode, parent: index ? plan.steps[0] + suffix : null, name, description, failure,
+            assumption: index ? m.limits : m.firstLimits, sources: row?.sources ?? [], ms: row?.ms, retry,
             input: ref(index ? m.handoff : m.input) + suffix,
             output: row ? ref(index ? m.output : m.handoff) + suffix : 'none',
             outputText: row?.explanation, status: state, reason: reasons[state],

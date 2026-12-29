@@ -191,3 +191,44 @@ test('saved scenarios carry the origin and mode for the actual step count and re
         }
     }
 });
+
+test('a one-step result describes only the executed lab in both comparison modes', async () => {
+    for (const m of Object.values(missions)) {
+        for (const compare of [true, false]) {
+            const short = plan(m.id, undefined, { chain: false, compare });
+            const file = JSON.parse(exportPlan(short));
+            const one = createMission(short, { read });
+            await one.advance();
+            const final = one.snapshot();
+            assert.equal(final.status, 'complete');
+            const trace = tracePacket(...missionTrace(final));
+            assert.equal(trace.origin, file.origin, m.id);
+            assert.equal(trace.execution, file.execution, m.id);
+            assert.equal(trace.events.length, compare ? 2 : 1);
+            for (const step of trace.events) {
+                assert.equal(step.execution, file.execution);
+                assert.equal(step.outputRef.split('.').slice(0, 2).join('/'), m.handoff);
+                assert.equal(step.parent, null);
+            }
+            const full = createMission(plan(m.id, undefined, { compare }), { read });
+            await full.advance();
+            const gate = tracePacket(...missionTrace(full.snapshot()));
+            assert.equal(gate.execution, file.execution);
+            await full.advance({ accept: true });
+            const both = tracePacket(...missionTrace(full.snapshot()));
+            assert.equal(both.execution, m.execution);
+            assert.equal(both.events[0].execution, file.execution);
+            assert.notEqual(both.events.at(-1).execution, file.execution);
+        }
+    }
+});
+
+test('withheld queue simulations are identifiable in a trace', async () => {
+    const run = createMission(plan('capacity', { replicas: 5, memory: 'private' },
+        { compare: false, review: false }), { read });
+    await run.advance({ all: true });
+    const trace = tracePacket(...missionTrace(run.snapshot()));
+    assert.equal(trace.events.at(-1).status, 'blocked');
+    assert.match(trace.execution, /withheld/i);
+    assert.match(trace.events.at(-1).execution, /withheld/i);
+});
