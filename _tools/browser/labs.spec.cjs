@@ -208,6 +208,7 @@ test('memory keeps a missing constraint out of the plan and replays a seeded ret
     await expect(result).toContainText('3 of 3');
     await page.locator('[data-example=ranking]').click();
     await expect(result).toContainText('lexical');
+    await expect(page.locator('#example-note')).toContainText('p95 definition second and the revised budget fourth');
     await page.locator('#comparison-table button').last().click();
     await expect(result).toContainText('vector');
     const comparison = JSON.parse(await download(page.locator('#save')));
@@ -342,4 +343,23 @@ test('a permanent outage explains requests that never started and points to the 
     await page.locator('#outage').click();
     await expect(total).toContainText('60 done · 0 failed');
     await expect(page.locator('#interesting')).toBeDisabled();
+});
+
+test('search off distinguishes an attached conflict from a retrieved source', async ({ page }) => {
+    await page.goto('/memory.html?memory=shared');
+    await page.locator('#tune').click();
+    await page.locator('#opt-retrieval').selectOption('off');
+    await page.locator('#opt-scenario').selectOption('irrelevant');
+    await page.locator('#apply').click();
+    const role = page.locator('#role-detail');
+    await expect(role).toContainText('No query ran');
+    await expect(page.locator('#memory-result')).toContainText('asks about cover art');
+    await expect(role).not.toContainText('alternate.v2');
+    await page.locator('#tune').click();
+    await page.locator('#opt-scenario').selectOption('conflict');
+    await page.locator('#apply').click();
+    await expect(role).toContainText('alternate.v2 · Attached');
+    await expect(role).toContainText('no direct search results');
+    await expect(role).toContainText('permitted attachments');
+    await expect(page.locator('#memory-result')).toContainText('handoffs off');
 });

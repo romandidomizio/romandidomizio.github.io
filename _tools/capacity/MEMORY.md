@@ -16,7 +16,7 @@ Use the defaults unless a row says otherwise. Each comparison holds the seed fix
 | Private notes with handoffs off | Turn handoffs on | Direct search finds two of the three sources. The explicit handoff restores the third and lets the plan pass. |
 | Shared notes, 160 context tokens | Reduce the limit to 40 | Search still finds all three updates. Only one fits in the retained prefix. |
 | Conflicting versions | Select the corrected record | Two version 2 notes disagree. A version 3 correction replaces both and restores a supported limit. |
-| Seed 1,000, lexical, updated | Switch to vector retrieval | A glossary entry outranks the budget in lexical search. The latent ranking finds the three sources. |
+| Seed 1,000, lexical, updated | Switch to vector retrieval | Lexical search ranks the p95 definition (`latency.v1`) second and the revised budget (`budget.v2`) fourth. With three results, only the latent ranking finds all three sources. |
 | Seed 1,000, vector, corrected | Increase k from 3 to 4 | The correction ranks fourth. Increasing k brings it into context. |
 | Updated, verified | Turn off citations | The numbers still reach the coordinator. The uncited proposal cannot drive a simulation. |
 

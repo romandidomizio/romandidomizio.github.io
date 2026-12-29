@@ -14,7 +14,7 @@ const examples = {
     correction: [{ scenario: 'conflict' }, { scenario: 'corrected' },
         'Two version 2 notes disagree. A version 3 correction resolves the conflict.'],
     ranking: [{ seed: 1000, retrieval: 'lexical' }, { retrieval: 'vector' },
-        'At seed 1,000, a glossary entry outranks the budget in lexical search. This controlled example illustrates a difference in ranking.']
+        'At seed 1,000, lexical search ranks the p95 definition second and the revised budget fourth. The top three miss the budget.']
 };
 const roles = { planner: 'Planner', researcher: 'Researcher', reviewer: 'Reviewer', coordinator: 'Coordinator' };
 const claims = { maxReplicas: 'Workers', budgetUsd: 'Budget (USD)', targetMs: 'p95 limit (ms)' };
@@ -64,7 +64,7 @@ function showRole(id) {
     details.replaceChildren(heading, el('p', { role: 'status' }, step.summary),
         el('p', { class: 'lab-muted' }, active.model),
         el('p', { class: 'lab-muted' }, step.role === 'planner' ? 'The planner starts with the supplied brief.' :
-            'Query · ' + active.query),
+            active.config.retrieval === 'off' ? 'Search disabled. No query ran.' : 'Query · ' + active.query),
         sourceView, el('h4', {}, 'Ranked search results'),
         notes.length ? el('ol', {}, notes) : el('p', {}, 'This step has no direct search results.'),
         ...(additional.length ? [el('h4', {}, 'Other notes in context'), el('ul', {}, additional)] : []));

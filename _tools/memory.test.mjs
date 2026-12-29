@@ -154,6 +154,9 @@ test('seeded query exposes different lexical and latent retrieval rankings', () 
     const pair = compareMemory(library, { seed: 1000, retrieval: 'lexical' }, { retrieval: 'vector' });
     assert.equal(pair.before.query, pair.after.query);
     assert.equal(pair.before.metrics.recallAtK, 2 / 3);
+    const expanded = run({ seed: 1000, retrieval: 'lexical', k: 4 });
+    assert.equal(last(expanded).retrieved[1].id, 'latency.v1');
+    assert.equal(last(expanded).retrieved[3].id, 'budget.v2');
     assert.equal(pair.after.metrics.recallAtK, 1);
     assert.equal(pair.before.recommendation.status, 'blocked');
     assert.equal(pair.after.recommendation.status, 'verified');
@@ -235,4 +238,19 @@ test('a corrected source still needs enough retrieval depth', () => {
     assert.equal(after.recommendation.status, 'verified');
     assert.equal(last(after).retrieved[3].id, 'allocation.v3');
     assert.equal(after.constraint.maxReplicas, 3);
+});
+
+test('a separate conflict attachment can survive disabled search without increasing recall', () => {
+    const off = { memory: 'shared', handoffs: false, retrieval: 'off' };
+    for (const scenario of ['irrelevant', 'conflict', 'updated', 'corrected']) {
+        const result = run({ ...off, scenario });
+        assert.equal(result.metrics.hits, 0);
+        assert.ok(result.steps.every(s => !s.retrieved.length && !s.received.length));
+        assert.deepEqual(last(result).attached, scenario === 'conflict' ? ['alternate.v2'] : []);
+        assert.equal(result.recommendation.status, 'blocked');
+        assert.match(memoryTrace(result)[0].mode, /search off/);
+    }
+    const privateNotes = run({ ...off, scenario: 'conflict', memory: 'private' });
+    assert.deepEqual(last(privateNotes).attached, []);
+    assert.deepEqual(privateNotes.steps[1].attached, ['alternate.v2']);
 });

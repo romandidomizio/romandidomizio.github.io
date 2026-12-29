@@ -14,7 +14,7 @@ const scenarios = Object.freeze({
     stale: 'The search index predates all three revisions. The old plan is still visible.',
     conflict: 'Two notes at version 2 disagree about the worker limit. The reviewer needs a correction.',
     missing: 'The revised spending cap is absent from the index. The original budget is out of date.',
-    irrelevant: 'An image-catalog query retrieves cover and page-count instructions instead of operating limits.',
+    irrelevant: 'The query asks about cover art and page counts. The decision needs operating limits.',
     corrected: 'A version 3 correction replaces both allocation notes. The budget and response deadline still apply.'
 });
 
@@ -34,7 +34,7 @@ const roles = ['planner', 'researcher', 'reviewer', 'coordinator'];
 const models = {
     vector: 'Cosine ranking of prerecorded six-dimensional TF-IDF/SVD embeddings.',
     lexical: 'Lexical cosine ranking of prerecorded TF-IDF word vectors.',
-    off: 'Retrieval off. Roles can use the original brief and any explicit handoffs.'
+    off: 'Retrieval off. Roles can still read the brief, permitted attachments and explicit handoffs.'
 };
 const fields = ['maxReplicas', 'budgetUsd', 'targetMs'];
 const labels = { maxReplicas: 'worker limit', budgetUsd: 'budget', targetMs: 'response deadline' };
@@ -277,7 +277,7 @@ export function memoryTrace(result) {
     const { config, steps, recommendation } = result;
     const run = {
         id: runKey('memory', memoryFields, config), lab: 'memory', origin: 'Fictional Harbor drill',
-        mode: 'Local retrieval and deterministic roles', version: 1
+        mode: config.retrieval === 'off' ? 'Local roles with search off' : 'Local retrieval and deterministic roles', version: 1
     };
     return [run, steps.map((step, i) => {
         const last = step.role === 'coordinator';
@@ -289,7 +289,8 @@ export function memoryTrace(result) {
             status: last && recommendation.status !== 'verified' ? 'blocked' : step.dropped.length ? 'review' : 'complete',
             sources: step.context.map(row => row.id), tokens: step.tokens, cost: 0,
             description: last ? recommendation.summary : step.summary,
-            inputText: step.visible.length + ' accessible notes. ' + step.received.length + ' received by handoff.',
+            inputText: step.visible.length + ' accessible notes. ' + step.received.length + ' received by handoff. ' +
+                step.attached.length + ' attached separately.',
             outputText: step.context.length + ' notes retained, ' + step.dropped.length + ' dropped for space.',
             assumption: 'Tokens are local word and punctuation counts. No provider is called.',
             failure: 'Keep unsupported values out of the capacity handoff.'
