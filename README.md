@@ -50,7 +50,7 @@ The cases above use site-authored test inputs or derived results. See [data cred
 - The six main pages are `index.html`, `experience.html`, `projects.html`, `education.html`, `certifications.html` and `about.html`. The old `training.html` route redirects to Certifications.
 - The [lab registry](data/labs.json) drives the directory, Operations Center quick links and small browser catalog. Run `python3 _tools/lab_pages.py` after registry edits. Keep generated HTML usable without scripts.
 - The shared navigation and footer are part of each page. Edit `_tools/header.html` and `_tools/footer.html`, then run `python3 _tools/navigation.py` to update the static copies, including the active menu link. Use `--check` to check for drift.
-- At widths up to `62rem`, the native Menu disclosure shows the page links and profiles. With JavaScript the menu overlays the page, closes on Escape, outside focus, link activation or a breakpoint change, and stays within the available screen height. A ResizeObserver in `js/navigation.js` also handles changes to the text size.
+- At widths up to `77rem`, the native Menu disclosure shows the page links and profiles. With JavaScript the menu overlays the page, closes on Escape, outside focus, link activation or a breakpoint change, and stays within the available screen height. A ResizeObserver in `js/navigation.js` also handles changes to the text size.
 - Responsive photos, logos, screenshots and posters live in `img/web`. Regenerate from the original files with `sh _tools/optimize_images.sh` using ImageMagick 7 with WebP support. Check intrinsic sizes, responsive image choices, quality, and file sizes after replacing an original.
 - `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`. The two Roboto Mono files use the Fontsource 5.3.1 Latin subset. U+00A0 uses a simple empty glyph with the original advance width to avoid an empty composite warning in Firefox.
 - Add a featured project as an article in `projects.html`. For earlier work, use a native `details` entry with a short result in its summary. Keep the ID on the outer element so `js/projects.js` can open old bookmarks. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
@@ -75,6 +75,12 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Edit the public copy in `_tools/resume.html`, then run `python3 _tools/print_resume.py` with Python Playwright and Chromium installed. The generated one-page PDF is served directly. Check that the text is selectable and the email, profile links, project links and dates are current. Keep private application materials out of the repository.
 
 The homepage offers a readable email link and an optional clipboard action in `js/contact.js`. With JavaScript disabled the link stays visible. A denied clipboard request selects the address and shows manual copy instructions.
+
+## Update the engineering portfolio
+
+The [case selector](portfolio.html) works independently of the one-page résumé. Edit the six public articles in place. Run `python3 _tools/portfolio.py --pdf` with Python Playwright and Chromium to rebuild the self-contained HTML templates and the [three-case PDF](downloads/Roman-Di-Domizio-Portfolio.pdf). It prints the same case markup using the local Space Grotesk font. Keep the default three in sync with the checkboxes. To refresh HTML alone, omit `--pdf`.
+
+Run `python3 _tools/portfolio.py --check` to compare the generated library, print inputs and PDF digests. Check the exported links, text extraction, reading order and printed breaks on Letter and A4 before committing. Custom downloads use the selected public cases only. The HTML has a local style hash and no scripts, images, external fonts or API calls.
 
 ## Update page titles and share previews
 

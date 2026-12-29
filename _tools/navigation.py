@@ -17,7 +17,9 @@ def components(slug):
     if slug == 'index':
         footer = footer.replace('class="site-footer"', 'class="site-footer hm-home-footer"')
         footer = re.sub(r'\n        <nav .*?</nav>', '', footer, flags=re.DOTALL)
-    if slug != '404':
+    if slug in {'portfolio', 'privacy'}:
+        footer = footer.replace(f'href="/{slug}.html"', f'href="/{slug}.html" aria-current="page"')
+    elif slug != '404':
         route = '/' if slug == 'index' else f'/{slug}.html'
         current = 'page'
         if slug in PROJECT_PAGES:

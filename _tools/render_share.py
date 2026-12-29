@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "portfolio": ("Selected work", "Engineering", "portfolio", illustration('<g stroke="#60dbe5"><path d="M75 87v138h110"/><path d="M92 69v138h110"/></g><g stroke="#e3f4ff"><path d="M110 52h109v137H110zM130 78h54M130 97h34"/></g><path stroke="#60dbe5" d="M133 165v-23m26 23v-38m26 38v-49"/>'), "Choose from six cases"),
     "engineering": ("Engineering · Test results", "A test that", "expects a miss.", illustration('<g stroke="#6fedef"><path d="M40 66h216v163H40zM78 112l12 12 24-27M137 113h76M137 180h76"/><path d="M77 161l35 35M112 161l-35 35" stroke="#efdab8"/></g>'), "Follow a decision from code to result"),
     "capacity": ("Local AI · Capacity estimate", "Will it fit", "in memory?", illustration('<g stroke="#6ddfea"><path d="M34 70h232v50H34zM34 178h232v50H34z"/><path d="M196 70v50M196 178v50M228 178v50M260 70v50" stroke="#eff6ff"/><path d="M246 40v218" stroke="#f6d086" stroke-dasharray="4 9"/></g>'), "Weights, conversation history and runtime"),
     "notes": ("Roman Di Domizio", "Engineering", "notes", illustration('<path d="M60 49h177v202H60zM92 140h115M92 180h72" stroke="#e8f0ff"/><path d="M92 98h115" stroke="#62e9ee"/>'), "Short reads with reproducible examples"),
