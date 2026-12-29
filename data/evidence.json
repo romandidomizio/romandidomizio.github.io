@@ -1,5 +1,5 @@
 {
-  "version": "public-da94b7298d0b94dee1958559",
+  "version": "public-1a5565072db63323bccdd7ba",
   "facts": [
     {
       "id": "current",
@@ -452,7 +452,7 @@
       "url": "/curiosity.html",
       "scope": "Curiosity · 2025 coursework",
       "date": "2026-12-29",
-      "revision": "f6cf5f366c6b3f1325e1",
+      "revision": "8eafd1ab9e209f4302f6",
       "attribution": "Roman’s analysis of published NASA/JPL data",
       "tags": [
         "curiosity",
@@ -477,7 +477,7 @@
       "url": "/curiosity.html",
       "scope": "Curiosity · 2025 coursework",
       "date": "2026-12-29",
-      "revision": "77f63f40e410cbc0807f",
+      "revision": "fb154d1eaf6d2360e01c",
       "attribution": "Roman’s analysis of published NASA/JPL data",
       "tags": [
         "curiosity",
@@ -496,7 +496,7 @@
       "url": "/curiosity.html#result-title",
       "scope": "Original P-10 test split · 243 windows",
       "date": "2026-12-29",
-      "revision": "9ba439e343a3d971db48",
+      "revision": "c1ffbfe9f6a04e18d6a4",
       "attribution": "Roman’s coursework",
       "tags": [
         "precision",
@@ -542,7 +542,7 @@
       "url": "/curiosity.html#extended",
       "scope": "Extended evaluation · December 2026",
       "date": "2026-12-29",
-      "revision": "a6a52b1cc576221308ae",
+      "revision": "abb332fe2b21bb3097d3",
       "attribution": "Roman’s portfolio research on public data",
       "tags": [
         "msl",
@@ -563,7 +563,7 @@
       "url": "/curiosity.html#extended",
       "scope": "Extended evaluation · December 2026",
       "date": "2026-12-29",
-      "revision": "67e4f75c9092ada9a46b",
+      "revision": "0333dcfb646f18364a52",
       "attribution": "Roman’s portfolio research on public data",
       "tags": [
         "held out",

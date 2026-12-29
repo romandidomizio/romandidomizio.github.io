@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Curiosity rover anomaly detection in Python | Roman Di Domizio</title>
-    <meta name="description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta name="description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta name="theme-color" content="#060913">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
-    <meta property="og:description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta property="og:description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta property="og:url" content="https://romandidomizio.com/curiosity.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
-    <meta name="twitter:description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta name="twitter:description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
     <meta name="twitter:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
     <script type="application/ld+json">
@@ -49,7 +49,7 @@
       "@id": "https://romandidomizio.com/curiosity.html#page",
       "url": "https://romandidomizio.com/curiosity.html",
       "name": "Curiosity rover anomaly detection in Python | Roman Di Domizio",
-      "description": "Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.",
+      "description": "My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -101,7 +101,7 @@
       "mainEntityOfPage": {
         "@id": "https://romandidomizio.com/curiosity.html#page"
       },
-      "description": "Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.",
+      "description": "My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.",
       "image": "https://romandidomizio.com/img/share/curiosity.jpg",
       "inLanguage": "en-US",
       "articleSection": "Engineering case studies",
@@ -184,7 +184,7 @@ try {
             <header class="hm-page-header">
                 <p class="hm-eyebrow"><a href="/projects.html#curiosity">Projects</a> / Case study</p>
                 <h1 id="study-title">Detecting power anomalies on Curiosity</h1>
-                <p class="hm-page-sub">I compared four classifiers on 6,100 readings from NASA’s Curiosity rover. Across 243 test windows, my random forest flagged all seven that overlapped one event and raised one false alert.</p>
+                <p class="hm-page-sub">My random forest flagged all seven test windows from one rover event and raised one false alert across 243 windows. When I checked the split, I found that <a href="#overlap">every test reading also appeared in training</a>.</p>
                 <p class="hm-entry-meta"><span>By <a href="/about.html" rel="author">Roman Di Domizio</a></span> <span>Coursework · Nov–Dec 2025</span> <span>Extended Dec 2026</span></p>
                 <div class="study-actions">
                     <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
@@ -195,7 +195,7 @@ try {
             <div class="study-columns">
                 <section>
                     <h2>Finding a change in the signal</h2>
-                    <p>Only <strong>131 of 6,100 readings</strong> were labeled anomalous. A model could call every reading normal and still be right almost 98% of the time. I wanted to know whether a model could put the unusual parts of the signal first for review.</p>
+                    <p>Only <strong>131 of 6,100 readings</strong> from NASA’s Curiosity rover were labeled anomalous. A model could call every reading normal and still be right almost 98% of the time. I wanted to know whether a model could put the unusual parts of the signal first for review.</p>
                     <p>I used Python, NumPy, pandas and SciPy to move a 50-reading window along the P-10 power channel in steps of five. Each window became 23 features, including the slope, the largest jump between readings and the signal energy in three frequency bands.</p>
                     <h2>Choosing when to raise an alert</h2>
                     <p>I compared logistic regression, a support vector machine, a random forest and gradient boosting in scikit-learn. I also ran a stratified random baseline. I split the published P-10 test series into 1,211 windows, then assigned 726 to training, 242 to validation and 243 to testing. Each group had a similar share of positive windows.</p>
@@ -215,7 +215,7 @@ try {
                     <a class="hm-arrow" href="/telemetry.html?start=3550">Inspect that false alert <span aria-hidden="true">→</span></a>
                 </aside>
             </div>
-            <section class="study-close">
+            <section class="study-close" id="overlap">
                 <h2>How much of the test had the forest seen?</h2>
                 <p>Every one of the 5,425 distinct test readings appeared in a training window. That includes all 131 readings in the <a href="https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv#L61">one marked interval</a>. Even the least similar pair by position shared 35 readings when I matched each test window to its closest training window.</p>
                 <figure class="window-pair">
