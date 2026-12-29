@@ -8,7 +8,7 @@ TOOLS = Path(__file__).resolve().parent
 HEADER = (TOOLS / 'header.html').read_text().rstrip()
 FOOTER = (TOOLS / 'footer.html').read_text().rstrip()
 PROJECT_PAGES = {'curiosity', 'sugar'}
-LAB_PAGES = {'simulation', 'memory', 'inference', 'operations', 'report', 'verification', 'telemetry', 'playground'}
+LAB_PAGES = {'film', 'simulation', 'memory', 'inference', 'operations', 'report', 'verification', 'telemetry', 'playground'}
 
 
 def components(slug):
@@ -40,6 +40,16 @@ def update(page):
         content, count = re.subn(pattern, indent(fragment, '    '), content, flags=re.M | re.S)
         if count != 1:
             raise ValueError(f'Expected one site {tag} on {page.name}')
+    if page.stem in {'film', 'index'}:
+        player = (TOOLS / 'film-player.html').read_text().rstrip()
+        if page.stem == 'film':
+            player = player.replace('loading="lazy"', 'srcset="/img/web/second-look-640.webp 640w, '
+                                    '/img/web/second-look.webp 1600w" sizes="(max-width: 960px) 92vw, 900px"')
+        pattern = r'^( +)<!-- player -->.*?<!-- /player -->'
+        content, count = re.subn(pattern, lambda m: indent('<!-- player -->\n' + player +
+                                 '\n<!-- /player -->', m[1]), content, flags=re.M | re.S)
+        if count != 1:
+            raise ValueError(f'Expected one film player on {page.name}')
     if content != original:
         if '--check' in sys.argv:
             raise SystemExit(f'Regenerate navigation for {page.name}')

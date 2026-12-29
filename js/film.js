@@ -1,0 +1,173 @@
+// The poster stays a native MP4 link until the first activation.
+(() => {
+    const player = document.querySelector('.film-player');
+    if (!player) return;
+    const find = selector => player.querySelector(selector);
+    const poster = find('.film-poster');
+    const controls = find('.film-controls');
+    const play = find('[data-film-play]');
+    const cc = find('[data-film-cc]');
+    const full = find('[data-film-full]');
+    const clock = find('[data-film-clock]');
+    const seek = find('input');
+    const captions = find('.film-captions');
+    const message = find('.film-message');
+    const movie = document.createElement('video');
+    const webm = movie.canPlayType('video/webm; codecs="vp9"');
+    const mp4 = movie.canPlayType('video/mp4; codecs="avc1.640029"');
+    if (!mp4 && !webm) return;
+    movie.muted = true;
+    movie.playsInline = true;
+    movie.setAttribute('aria-label', 'A second look by Roman Di Domizio, silent');
+    movie.width = 1920;
+    movie.height = 1080;
+    const track = document.createElement('track');
+    track.kind = 'captions';
+    track.srclang = 'en';
+    track.label = 'English';
+
+    function updatePosition() {
+        const time = Math.min(60, Math.floor(movie.currentTime));
+        clock.textContent = (time < 60 ? '0:' + String(time).padStart(2, '0') : '1:00') + ' / 1:00';
+        seek.value = time;
+        seek.setAttribute('aria-valuetext', `${time} seconds of 60`);
+    }
+
+    function updateCaptions() {
+        captions.textContent = Array.from(track.track.activeCues || [], cue => cue.text).join(' ');
+    }
+
+    function atEnd() {
+        return movie.ended || movie.currentTime >= 60;
+    }
+
+    function updateAction() {
+        play.textContent = atEnd() ? 'Replay' : movie.paused ? 'Play' : 'Pause';
+    }
+
+    async function start() {
+        message.textContent = '';
+        if (movie.error) movie.load();
+        else if (atEnd()) movie.currentTime = 0;
+        try {
+            await movie.play();
+        } catch (error) {
+            if (error.name === 'NotAllowedError') message.textContent = 'Playback paused. Press Play to continue.';
+            else if (error.name !== 'AbortError') showError();
+        }
+    }
+
+    let slow, recovery, lastRecovery = -2;
+    function resumeBuffered() {
+        const time = movie.currentTime;
+        // Some decoders can remain waiting even after the whole file arrives.
+        // Flush at the same playhead once. Never seek past a frame or resume a pause.
+        if (movie.paused || movie.ended || movie.error || movie.seeking || document.hidden ||
+            !message.dataset.waiting || movie.readyState >= 3 || Math.abs(time - lastRecovery) < 1 ||
+            movie.buffered.length !== 1 || movie.buffered.start(0) > 0.04 ||
+            movie.buffered.end(0) < 59.96) return;
+        lastRecovery = time;
+        movie.pause();
+        movie.currentTime = time;
+        start();
+    }
+    function stopWaiting() {
+        clearTimeout(slow);
+        clearTimeout(recovery);
+        if (message.dataset.waiting) {
+            delete message.dataset.waiting;
+            message.textContent = '';
+        }
+    }
+
+    function showError() {
+        stopWaiting();
+        play.textContent = 'Retry';
+        message.textContent = 'The film could not load. Retry or read the transcript.';
+    }
+
+    function toggle() {
+        if (movie.paused || movie.error || movie.ended) {
+            lastRecovery = -2;
+            start();
+        } else movie.pause();
+    }
+
+    poster.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (poster.hidden) return;
+        poster.hidden = true;
+        poster.after(movie);
+        controls.hidden = captions.hidden = false;
+        play.focus({preventScroll: true});
+        movie.src = webm && (player.clientWidth < 720 || !mp4)
+            ? '/videos/second-look-mobile.webm' : poster.href;
+        track.src = '/videos/second-look.vtt';
+        movie.append(track);
+        // Put English captions in their own band so they never hide the data.
+        track.track.mode = 'hidden';
+        seek.disabled = true;
+        start();
+    });
+    movie.addEventListener('loadedmetadata', () => { seek.disabled = false; });
+    movie.addEventListener('click', toggle);
+    play.addEventListener('click', toggle);
+    movie.addEventListener('error', showError);
+    movie.addEventListener('waiting', () => {
+        if (movie.paused || movie.error) return;
+        stopWaiting();
+        message.dataset.waiting = 'true';
+        message.textContent = 'Loading film…';
+        recovery = setTimeout(resumeBuffered, 800);
+        slow = setTimeout(() => {
+            message.textContent = 'Still buffering. You can pause, use the transcript or open the ';
+            const link = document.createElement('a');
+            link.href = poster.href;
+            link.textContent = 'MP4 directly';
+            message.append(link, '.');
+        }, 8000);
+    });
+    movie.addEventListener('playing', () => {
+        stopWaiting();
+        message.textContent = cc.hidden ? 'Captions unavailable. The descriptive transcript includes every scene.' : '';
+    });
+    for (const type of ['play', 'pause', 'ended']) {
+        movie.addEventListener(type, () => {
+            if (movie.error) return showError();
+            if (movie.paused) stopWaiting();
+            updateAction();
+        });
+    }
+    movie.addEventListener('timeupdate', updatePosition);
+    movie.addEventListener('seeked', updateAction);
+    track.addEventListener('cuechange', updateCaptions);
+    track.addEventListener('error', () => {
+        captions.hidden = cc.hidden = true;
+        message.textContent = 'Captions unavailable. The descriptive transcript includes every scene.';
+    });
+    seek.addEventListener('input', () => {
+        lastRecovery = -2;
+        movie.currentTime = Number(seek.value);
+        updatePosition();
+        updateAction();
+    });
+    cc.addEventListener('click', () => {
+        captions.hidden = !captions.hidden;
+        cc.setAttribute('aria-pressed', String(!captions.hidden));
+    });
+    if (document.fullscreenEnabled && player.requestFullscreen) {
+        full.hidden = false;
+        document.addEventListener('fullscreenchange', () => {
+            full.textContent = document.fullscreenElement === player ? 'Exit full screen' : 'Full screen';
+        });
+        full.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement === player) await document.exitFullscreen();
+                else await player.requestFullscreen();
+            } catch { message.textContent = 'Full screen unavailable. You can keep watching here.'; }
+        });
+    }
+    window.addEventListener('pagehide', () => { stopWaiting(); movie.pause(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) movie.pause(); });
+})();

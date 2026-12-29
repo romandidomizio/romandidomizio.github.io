@@ -15,6 +15,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "film": "A second look, Roman Di Domizio’s one-minute film about decisions that need a person.",
     "ask": "Ask about Roman Di Domizio, compare a job description or find a cited engineering example",
     "simulation": "Branching story simulator by Roman Di Domizio, comparing two repairs for a missing card",
     "memory": "Memory and retrieval playground by Roman Di Domizio, four roles and three constraints",
@@ -55,7 +56,7 @@ def secure_document(slug, body):
         rules.append("worker-src 'self'")
     if slug in {'telemetry', 'report', 'operations', 'memory', 'ask'}:
         rules.append("connect-src 'self'")
-    if slug == 'projects':
+    if slug in {'projects', 'index', 'film'}:
         rules.append("media-src 'self'")
     policy = '; '.join(rules)
     head = '    <meta charset="utf-8">'
@@ -109,7 +110,7 @@ def structured(slug, title, description, heading, image):
     graph = [website, author, page]
     if slug in ('index', 'about'):
         page['mainEntity'] = {'@id': PERSON}
-    if slug in STUDIES or slug in ('telemetry', 'playground'):
+    if slug in STUDIES or slug in ('telemetry', 'playground', 'film'):
         section = 'Projects' if slug in STUDIES else 'Labs'
         page['breadcrumb'] = {
             '@type': 'BreadcrumbList',
@@ -136,6 +137,15 @@ def structured(slug, title, description, heading, image):
             'learningResourceType': 'Interactive demonstration', 'isAccessibleForFree': True,
             'author': {'@id': PERSON}, 'isBasedOn': address('curiosity'),
             'teaches': 'How two classifiers route conflicting telemetry alerts for human review'
+        }
+    if slug == 'film':
+        page['mainEntity'] = {
+            '@type': 'VideoObject', '@id': url + '#film', 'name': heading,
+            'author': {'@id': PERSON}, 'description': description, 'inLanguage': 'en-US',
+            'thumbnailUrl': SITE + 'img/web/second-look.webp', 'duration': 'PT1M',
+            'contentUrl': SITE + 'videos/second-look.mp4', 'uploadDate': '2026-12-29',
+            'caption': SITE + 'videos/second-look.vtt', 'isAccessibleForFree': True,
+            'encodingFormat': 'video/mp4', 'width': 1920, 'height': 1080
         }
     if slug == 'labs':
         entries = json.loads((ROOT / 'data/labs.json').read_text())['labs']

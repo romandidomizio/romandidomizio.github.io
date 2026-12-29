@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "film": ("Portfolio film · 1 minute", "A second", "look.", illustration('<g fill="none" stroke="#65e1ee" stroke-width="4"><circle cx="160" cy="140" r="106"/><circle cx="160" cy="140" r="83" opacity=".35"/><path fill="#65e1ee" d="M139 99 207 140 139 181Z"/></g>'), "When should software ask for help?"),
     "ask": ("Portfolio assistant", "Ask about", "Roman.", illustration('<g stroke="#65e1ee"><path d="M66 81h168v116H130l-44 32v-32H66z M95 119h109 M95 151h69"/></g>'), "Questions, job comparisons and lab scenarios"),
     "simulation": ("Regression testing", "One shortcut.", "Two fixes.", illustration('<g stroke="#5defdd" transform="translate(24,40) scale(.8)"><path d="M55 130 H140 V60 H280 M140 130 V200 H280"/><circle cx="55" cy="130" r="12"/><circle cx="280" cy="60" r="12"/><circle cx="280" cy="200" r="12"/></g>'), "Seeded walks through an original story"),
     "memory": ("Applied AI lab", "Did the update", "reach the team?", illustration('<path d="M90 61h120v174H90zM110 97h76m-76 36h58m-58 36h30" stroke="#eef8ff"/><path d="M157 194l23 23 58-69" stroke="#5deedb"/>'), "Compare memory, sources and handoffs"),

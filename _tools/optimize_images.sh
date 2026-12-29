@@ -9,6 +9,9 @@ encode() {
         -define webp:method=6 "img/web/$2.webp"
 }
 
+# The still doubles as the lightweight homepage play button.
+encode web/second-look.webp second-look-640 640 88
+
 # Photos are shown at up to 260 and 370 CSS pixels, respectively.
 encode headshot.jpg headshot-320 320 88
 encode headshot.jpg headshot-552 552 89

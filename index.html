@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='; media-src 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Roman Di Domizio | Software Engineering, Cybersecurity, &amp; Applied AI</title>
@@ -98,9 +98,11 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
+    <link rel="stylesheet" href="/css/site.css?v=0c3037ee361d">
     <script defer src="/js/navigation.js"></script>
     <script defer src="/js/contact.js"></script>
+    <link rel="stylesheet" href="/css/film.css?v=f44da4feeea9">
+    <script defer src="/js/film.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -218,6 +220,32 @@ try {
                     <a class="hm-arrow" href="/experience.html#weownnet">Explore earlier roles <span aria-hidden="true">→</span></a>
                 </article>
             </div>
+        </section>
+
+        <section class="hm-section film-home" id="film" aria-labelledby="film-heading">
+            <div>
+                <p class="hm-eyebrow">One-minute film · Silent</p>
+                <h2 class="hm-h2" id="film-heading">A second look</h2>
+                <p class="hm-section-sub">From security reviews to a missed rover alert, here’s where I’d want a person to step in.</p>
+                <a class="hm-arrow" href="/film.html#transcript">Read the transcript <span aria-hidden="true">→</span></a>
+            </div>
+            <!-- player -->
+            <div class="film-player" role="group" aria-label="A second look, silent one-minute film">
+                <a class="film-poster" href="/videos/second-look.mp4" aria-label="Play A second look, one minute, silent">
+                    <img src="/img/web/second-look-640.webp" width="640" height="360" loading="lazy" alt="When should software ask a person to take a second look?">
+                    <span><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path fill="currentColor" d="M1 0 15 8 1 16Z"/></svg> Play · 1:00</span>
+                </a>
+                <div class="film-controls" hidden>
+                    <button type="button" data-film-play>Play</button>
+                    <span data-film-clock aria-hidden="true">0:00 / 1:00</span>
+                    <label class="film-seek"><span class="hm-sr-only">Position in the film</span><input type="range" min="0" max="60" step="1" value="0" aria-valuetext="0 seconds of 60"></label>
+                    <button type="button" data-film-cc aria-pressed="true">Captions</button>
+                    <button type="button" data-film-full hidden>Full screen</button>
+                </div>
+                <p class="film-captions" hidden></p>
+                <p class="film-message" role="status"></p>
+            </div>
+            <!-- /player -->
         </section>
 
         <section class="hm-section" id="skills" aria-labelledby="skills-heading">

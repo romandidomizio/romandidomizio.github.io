@@ -1,5 +1,5 @@
 {
-  "version": "public-5324da9477c93320fbdb3b34",
+  "version": "public-4fbdb31e65a3fbd48cceacd0",
   "facts": [
     {
       "id": "current",
@@ -895,7 +895,7 @@
       "url": "/about.html#boulder",
       "scope": "Life in Boulder",
       "date": "2026-12-29",
-      "revision": "ea1753846ca0eebdd465",
+      "revision": "058705cbfae142aa056b",
       "attribution": "Roman’s personal account",
       "tags": [
         "hockey",
@@ -915,7 +915,7 @@
       "url": "/about.html#interests",
       "scope": "Career interests",
       "date": "2026-12-29",
-      "revision": "626bdc29c462ec1efcfd",
+      "revision": "d4d20f071847ea966e46",
       "attribution": "Roman’s stated interests",
       "tags": [
         "interests",
@@ -937,7 +937,7 @@
       "url": "/about.html#products",
       "scope": "Product interests",
       "date": "2026-12-29",
-      "revision": "b4134504acb6ec89cfb1",
+      "revision": "f78081a6d090ac2b8934",
       "attribution": "Roman’s personal account",
       "tags": [
         "startup",
@@ -952,7 +952,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "9d3331850fdf017bcd86",
+      "revision": "7231c6f0d810a14d4353",
       "attribution": "Roman’s skills summary",
       "tags": [
         "languages",
@@ -971,7 +971,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "0de12d0cb82c90482660",
+      "revision": "08eec78f65396f8a7e7a",
       "attribution": "Roman’s skills summary",
       "tags": [
         "aws",
@@ -1117,7 +1117,7 @@
       "url": "/#contact",
       "scope": "Direct contact",
       "date": "2026-12-29",
-      "revision": "e178f26edebdee46bcb6",
+      "revision": "8e1731e0e9e79a3aa81b",
       "attribution": "Roman’s public recruiting address",
       "tags": [
         "recruiting",

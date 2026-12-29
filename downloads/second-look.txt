@@ -1,0 +1,83 @@
+A second look | Roman Di Domizio
+
+In this silent one-minute film, I show when software leaves a decision to a person and what can go wrong when two models agree.
+
+0:00 to 0:06 | A second look
+
+I’m Roman Di Domizio. When should software ask a person to take a second look?
+
+My name and the question appear beside my portrait. A small light travels around the photograph.
+
+0:06 to 0:14 | Security reviews
+
+At Lockheed Martin Space, I lead a six-person team. Our Python app cut the time to verify 366 Red Hat Enterprise Linux 8 STIG rules from about 30 hours to 3 hours, including human review.
+
+Two bars compare the same task in 2026. The shorter bar shows the time with our app. STIG stands for Security Technical Implementation Guide.
+
+0:14 to 0:18 | A missing record
+
+In an independent demo I built for this site, a missing record leaves a check unresolved. The report can’t be signed.
+
+Arrows connect a missing document, a pause symbol and a closed lock. The records are fictional. The diagram shows my portfolio example only.
+
+0:18 to 0:23 | Operating an AI platform
+
+At WeOwnNet, I helped run a production AI platform on DigitalOcean Kubernetes.
+
+An illustration of layered blocks represents computing infrastructure. The role spanned 2025 and 2026.
+
+0:23 to 0:29 | Building for WalkXR
+
+At The Verse in 2025, I built WalkXR’s first retrieval pipeline. I led weekly sprints and built a simulator to test storyboards.
+
+A lens follows a line of text. A mountain scene appears with a check mark. Both images are original illustrations for this film.
+
+0:29 to 0:34 | A one-vote change
+
+I added a review workflow to my coursework on recorded Curiosity telemetry. In the P-10 window starting at sample 4,635, 116 of 200 trees flag the signal. With the cutoff at 116, the forest flags it. Logistic regression scores below 0.001 against a cutoff of 0.5 and clears it. The models disagree, so the call goes to a person.
+
+Two close-ups of my browser lab show the selected cutoff and both model outputs. The forest vote count and the logistic score use different scales.
+
+0:34 to 0:38 | A missed window
+
+I raise the cutoff to 117. The signal and the 116 votes stay the same. Both models now clear a window that overlaps the labeled event. It skips human review.
+
+The selected button changes to 117. Both outputs read “Clear.”
+
+0:38 to 0:43 | What one event can tell me
+
+The original study has one labeled event. I can’t tell from this result how well the models will do on a new one.
+
+A line chart shows normalized five-reading means on P-10 by sample index, from 4,535 through 4,784. The highlighted window runs from 4,635 through 4,684. The signal rises and levels out before falling just beyond the window.
+
+0:43 to 0:46 | A free listing
+
+In my local Sugar exercise, the form rejects a blank price and accepts zero.
+
+Beside an illustrated tomato, the fictional cart shows one bag of tomatoes marked “Free” and a total of $0.00.
+
+0:46 to 0:49 | Launching the HackCU site
+
+As a volunteer Tech Director, I led a team of three. We launched the HackCU website in five months.
+
+The link to our HackCU website appears as it does on my Experience page. Three moving points surround a code symbol.
+
+0:49 to 0:52 | On the ice
+
+I played hockey for three seasons at CU Boulder.
+
+A photograph shows me in a white hockey helmet and number 24 jersey.
+
+0:52 to 1:00 | Your call
+
+Would you clear the alert? Try my Curiosity lab or download my résumé at romandidomizio.com.
+
+The film ends on the two homepage links, “Review a rover alert” and “Download résumé.”
+
+Credits
+
+Photos of Roman Di Domizio and browser captures from Roman’s portfolio. The HackCU image is the portfolio link to the team’s website. All diagrams and illustrations were designed for this film.
+
+Curiosity data from NASA/JPL’s Mars Science Laboratory, P-10, as released by Hundman and colleagues in 2018. See https://arxiv.org/abs/1802.04431 and https://romandidomizio.com/curiosity.html.
+
+The film uses Orbitron, Space Grotesk and Roboto Mono. It has no audio track.
