@@ -1,0 +1,41 @@
+#festival h2 { margin: 0.4rem 0 1.1rem; }
+#festival :is(.lab-split, .lab-split > div) { min-width: 0; }
+#festival #setup, #festival #problem { margin-top: 0; }
+#festival #problem { line-height: 1.48; }
+#route .lab-muted, #consequence p { margin-block: 0.45rem; }
+#route blockquote {
+    margin: 0.8rem 0;
+    border-left: 2px solid var(--hm-accent);
+    padding-left: 1rem;
+    color: var(--hm-text);
+}
+#fixes button { flex: 1 0 auto; max-width: 100%; }
+#fixes #original { flex: 0 0 auto; }
+#author, #consequence { padding-top: 0.7rem; border-top: 1px solid var(--hm-border); }
+#consequence p:first-child { font-weight: 600; }
+#festival #play > .lab-actions { margin-bottom: 0; }
+#festival #reset { margin-left: auto; }
+.story-path, .walk-steps { padding-left: 1.6rem; }
+.story-path li { padding: 0.2rem 0 0.2rem 0.25rem; }
+:is(.story-path,.walk-steps) li::marker { color: var(--hm-accent-2); font-family: var(--hm-font-accent); }
+.walk-steps li { border-bottom: 1px solid var(--hm-border); padding: 1rem 0; }
+.walk-steps dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; margin: 0.5rem 0 0; }
+.walk-steps dd { color: var(--hm-text); margin: 0; }
+.walk-steps dt, .walk-steps span { color: var(--hm-muted); display: block; font-size: 0.93rem; }
+#graph { margin: 1rem 0; }
+#graph ol { padding-left: 1.6rem; max-width: 65ch; }
+#graph li { margin-block: 0.6rem; }
+#workbench :is(label, input, select) { max-width: 100%; }
+#workbench label { min-width: 0; }
+#workbench .lab-transfer input { width: 100%; display: block; }
+#walk, #graph, #consequence { overflow-wrap: anywhere; }
+#workbench :is(#rerun-result,#file-status):empty { display: none; }
+#workbench .lab-controls label { gap: 0.5rem; }
+@media (max-width: 38rem) {
+    #festival .lab-split { gap: 0.5rem; }
+    #festival #reset { margin-left: 0; }
+    .story-path { margin-block: 0.4rem; }
+    .walk-steps dl { grid-template-columns: minmax(0,1fr); gap: 0.55rem; }
+    #fixes #original { flex-basis: 100%; }
+    #festival :is(#setup, #problem) { font-size: 1rem; }
+}

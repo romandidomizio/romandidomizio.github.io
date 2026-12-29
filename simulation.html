@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Branching story and regression testing lab | Roman Di Domizio</title>
+    <meta name="description" content="Try two fixes for a missing stamp card, compare the routes they remove and see when a simulated visitor needs help from the author.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/simulation.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Branching story and regression testing lab | Roman Di Domizio">
+    <meta property="og:description" content="Try two fixes for a missing stamp card, compare the routes they remove and see when a simulated visitor needs help from the author.">
+    <meta property="og:url" content="https://romandidomizio.com/simulation.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/simulation.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Branching story simulator by Roman Di Domizio, comparing two repairs for a missing card">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Branching story and regression testing lab | Roman Di Domizio">
+    <meta name="twitter:description" content="Try two fixes for a missing stamp card, compare the routes they remove and see when a simulated visitor needs help from the author.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/simulation.jpg">
+    <meta name="twitter:image:alt" content="Branching story simulator by Roman Di Domizio, comparing two repairs for a missing card">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/simulation.html#page",
+      "url": "https://romandidomizio.com/simulation.html",
+      "name": "Branching story and regression testing lab | Roman Di Domizio",
+      "description": "Try two fixes for a missing stamp card, compare the routes they remove and see when a simulated visitor needs help from the author.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/simulation.jpg",
+        "width": 1200,
+        "height": 630
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
+    <script defer src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/labs.css?v=c44db3bc06fe">
+    <link rel="stylesheet" href="/css/simulation.css?v=02a7182f3e4d">
+    <script type="module" src="/js/simulation.js"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main lab-page" tabindex="-1">
+        <header class="hm-page-header lab-heading">
+            <div class="lab-bar">
+                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Regression testing</p>
+                <button type="button" id="present" class="lab-link" hidden>Focus view</button>
+            </div>
+            <h1>Story simulation</h1>
+            <p class="lab-muted">Independent portfolio demo · Fictional stories · Local simulation</p>
+        </header>
+        <section id="festival" class="lab-panel">
+            <p class="lab-label" id="festival-name">Lanterns at low tide</p>
+            <h2 id="question">Close the shortcut or offer a spare card?</h2>
+            <div id="fallback">
+                <p>A visitor takes a shortcut, climbs the steps and reaches the seal press without a stamp card. The story requires one to continue.</p>
+                <p>Closing the shortcut fixes that failure and cuts off the only path to a blue ribbon. Offering a spare preserves the ribbon route. Enable JavaScript to test both choices and the second story.</p>
+            </div>
+            <div id="play" hidden>
+                <div class="lab-split">
+                    <div>
+                        <p id="setup"></p>
+                        <div id="route"></div>
+                    </div>
+                    <div>
+                        <p class="lab-lead" id="problem"></p>
+                        <div id="fixes" class="lab-actions" role="group" aria-label="Choose one story version">
+                            <button type="button" id="fix-a"></button>
+                            <button type="button" id="fix-b"></button>
+                            <button type="button" id="original"></button>
+                        </div>
+                        <div id="author" hidden>
+                            <p>Suppose you wrote the instruction. Which recipient did you mean?</p>
+                            <div class="lab-actions" role="group" aria-label="Author’s choice">
+                                <button type="button" data-door="east">East studio</button>
+                                <button type="button" data-door="west">West booth</button>
+                                <button type="button" data-door="pending">Leave open</button>
+                            </div>
+                        </div>
+                        <div id="consequence" tabindex="-1" role="status" aria-atomic="true"></div>
+                    </div>
+                </div>
+                <div class="lab-actions">
+                    <a href="#routes">Inspect the route</a>
+                    <a id="other" href="/simulation.html?story=directions">Try the two striped doors</a>
+                    <button type="button" class="lab-link" id="reset">Reset demo</button>
+                </div>
+            </div>
+        </section>
+        <div id="workbench" hidden>
+            <section id="routes" class="lab-section">
+                <h2>Follow the inventory</h2>
+                <p id="invariant"></p>
+                <div class="lab-controls">
+                    <label>Trace
+                        <select id="trace-kind" aria-controls="walk"></select>
+                    </label>
+                    <label id="pick-seed" hidden>Tested seed
+                        <select id="walk-seed" aria-controls="walk"></select>
+                    </label>
+                </div>
+                <div id="walk"></div>
+                <p id="editor" class="lab-note"></p>
+            </section>
+            <section class="lab-section">
+                <h2>What changed across the same walks?</h2>
+                <p>Each simulated visitor makes a seeded choice at every fork. A walk stops at an ending, a rule violation, a review gate or ten actions.</p>
+                <div id="counts"></div>
+                <details>
+                    <summary>Change the seed or sample size</summary>
+                    <form id="replay">
+                        <div class="lab-controls">
+                            <label>Starting seed · 0 to 999999<input type="number" min="0" max="999999" id="seed" inputmode="numeric" required></label>
+                            <label>Walks · 1 to 64<input type="number" min="1" max="64" id="trials" inputmode="numeric" required></label>
+                        </div>
+                        <button type="submit">Rerun both versions</button>
+                        <p id="rerun-result" role="status"></p>
+                    </form>
+                    <p>Try seed 682 with one walk in the first story. A visitor who goes to the desk misses the error entirely. The search across all reachable states still finds it.</p>
+                </details>
+                <details>
+                    <summary>Inspect states, branches and unsampled routes</summary>
+                    <p>I count a branch when a walk attempts it, even if a rule blocks the action. Each unique sequence up to ten actions counts as a path. Repeating a ferry wait creates a different path.</p>
+                    <label>Story version <select id="graph-choice"><option value="before">Original</option><option value="after">Selected</option></select></label>
+                    <div id="graph"></div>
+                </details>
+                <details>
+                    <summary>Measure execution in this browser</summary>
+                    <div id="timing"></div>
+                </details>
+            </section>
+        <details class="lab-section lab-transfer" id="transfer">
+            <summary>Export or reopen a story run</summary>
+            <p>Use only a festival story file from this demo. The browser checks its format and replays the edits locally. It can’t verify the author. Timing is measured again on replay.</p>
+            <div class="lab-actions">
+                <button type="button" id="save-file">Download story run (JSON)</button>
+                <label>Open a demo file (64 KiB max)
+                    <input id="read-file" type="file" accept=".json,application/json">
+                </label>
+            </div>
+            <p id="file-status" role="status"></p>
+        </details>
+        </div>
+        <div id="inspector"></div>
+        <article id="case" class="lab-section lab-story">
+            <h2>Keeping a good path open</h2>
+            <p>I wrote a simulator to test storyboards at The Verse. For this separate experiment I wrote two short stories and an inventory checker. I wanted a test that could tell me when a fix removes an ending someone should still be able to reach.</p>
+            <p>I search scenes and inventories in order of distance from the start. The first failure gives me a shortest example, even if none of the sampled visitors found it. I also enumerate every route up to ten actions. That catches a fix that passes every remaining test by quietly removing choices.</p>
+            <p>In the second story, both doors can pass the inventory check. Matching words can flag ambiguity. Only the author can say which destination they meant. I wrote the editorial notes for these examples. No model or real participant judged the story.</p>
+            <details>
+                <summary>Reproduce a walk</summary>
+                <p>Start at seed 42 with 24 walks. Each additional walk adds 104,729 to the previous seed, wrapping at one million. A 32-bit generator chooses among available branches in story order. Forced actions consume no random draw. A route that reaches the step limit may still have a valid exit.</p>
+                <p><a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b75fd0d5f257bb9be9c85c46b4c6235683245615/js/simulation-stories.js">Read both stories</a> · <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b75fd0d5f257bb9be9c85c46b4c6235683245615/js/simulation-graph.js">Inspect the search</a> · <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b75fd0d5f257bb9be9c85c46b4c6235683245615/_tools/simulation.test.mjs">Check the expected outcomes</a></p>
+            </details>
+            <div class="lab-actions">
+                <a href="/experience.html#walkxr">My work at The Verse</a>
+                <a href="/memory.html">Explore handoffs</a>
+                <a href="/labs.html">All labs</a>
+                <a href="/#contact">Contact me</a>
+                <button type="button" id="share-example" class="lab-link" hidden>Copy example link</button>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

@@ -50,6 +50,16 @@ export const labs = {
         "output": "memory/1",
         "test": "_tools/memory.test.mjs"
     },
+    "simulation": {
+        "id": "simulation",
+        "version": 1,
+        "route": "/simulation.html",
+        "title": "Can a fix erase a good ending?",
+        "origin": "Fictional stories",
+        "execution": "Seeded simulation",
+        "output": "festival-simulation/1",
+        "test": "_tools/simulation.test.mjs"
+    },
     "sugar": {
         "id": "sugar",
         "version": 1,

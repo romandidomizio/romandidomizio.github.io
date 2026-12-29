@@ -8,7 +8,7 @@ TOOLS = Path(__file__).resolve().parent
 HEADER = (TOOLS / 'header.html').read_text().rstrip()
 FOOTER = (TOOLS / 'footer.html').read_text().rstrip()
 PROJECT_PAGES = {'curiosity', 'sugar'}
-LAB_PAGES = {'memory', 'inference', 'operations', 'report', 'verification', 'telemetry', 'playground'}
+LAB_PAGES = {'simulation', 'memory', 'inference', 'operations', 'report', 'verification', 'telemetry', 'playground'}
 
 
 def components(slug):

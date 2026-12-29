@@ -330,6 +330,71 @@
       ]
     },
     {
+      "id": "simulation",
+      "version": 1,
+      "route": "/simulation.html",
+      "title": "Can a fix erase a good ending?",
+      "summary": "Try two repairs for a missing stamp card. Replay the same walks, find the shortest failure and decide when to ask the author.",
+      "duration": "1–3 min",
+      "origin": "Fictional stories",
+      "execution": "Seeded simulation",
+      "topics": [
+        "Software",
+        "Testing"
+      ],
+      "roles": [
+        [
+          "The Verse",
+          "/experience.html#walkxr"
+        ]
+      ],
+      "controls": {
+        "scenario": [
+          "stamp",
+          "directions"
+        ],
+        "fix": [
+          "original",
+          "close",
+          "spare",
+          "pause",
+          "rewrite"
+        ],
+        "decision": [
+          "pending",
+          "east",
+          "west"
+        ],
+        "seed": {
+          "min": 0,
+          "max": 999999
+        },
+        "trials": {
+          "min": 1,
+          "max": 64
+        }
+      },
+      "example": {
+        "scenario": "stamp",
+        "fix": "original",
+        "decision": "pending",
+        "seed": 42,
+        "trials": 24
+      },
+      "output": "festival-simulation/1",
+      "limits": "Ten actions per walk. Only an author pause accepts a chosen destination. Story-specific controls only.",
+      "reset": "Reset demo",
+      "export": "Original and changed walks without elapsed times",
+      "test": "_tools/simulation.test.mjs",
+      "fallback": "/simulation.html#case",
+      "variants": [
+        [
+          "Two striped doors",
+          "/simulation.html?story=directions"
+        ]
+      ]
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

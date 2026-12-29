@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "simulation": ("Regression testing", "One shortcut.", "Two fixes.", illustration('<g stroke="#5defdd" transform="translate(24,40) scale(.8)"><path d="M55 130 H140 V60 H280 M140 130 V200 H280"/><circle cx="55" cy="130" r="12"/><circle cx="280" cy="60" r="12"/><circle cx="280" cy="200" r="12"/></g>'), "Seeded walks through an original story"),
     "memory": ("Applied AI lab", "Did the update", "reach the team?", illustration('<path d="M90 61h120v174H90zM110 97h76m-76 36h58m-58 36h30" stroke="#eef8ff"/><path d="M157 194l23 23 58-69" stroke="#5deedb"/>'), "Compare memory, sources and handoffs"),
     "inference": ("Inference simulation", "A worker", "goes offline", illustration('<path d="M44 193h204M50 195v-96m10 82 52-75 42 27 49-63 35 11" stroke="#5deedb"/><path d="M127 68v142" stroke="#e9f4fc" stroke-dasharray="5 14"/>'), "Compare latency, cost and completion"),
     "operations": ("Interactive engineering", "What changes", "downstream?", illustration('<path d="M61 106h61v66H61zM182 56h59v56h-59zM182 188h59v56h-59z" stroke="#58d4ed"/><path d="M122 139h30V84h30m-30 55v77h30" stroke="#f2f7ff"/>'), "Choose a record, a signal or a worker limit"),
