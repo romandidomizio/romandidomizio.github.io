@@ -1,5 +1,5 @@
 import { el, fmt, loadJSON, withDeadline, dataUnavailable, table } from './lab-ui.js';
-import { plot } from './telemetry-chart.js';
+import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { checkStream } from './rover-protocol.js';
 
 function bars(stream, selected) {

@@ -1,6 +1,6 @@
 // This inspector shares the deployed P-10 model. Sandbox scores are
 // independent of benchmark totals, annotations and human review decisions.
-import { createWorkflow } from './telemetry-engine.js'
+import { createWorkflow } from './telemetry-engine.js?v=dbaac4241435'
 import { columns, describe, faults, gapOffsets, perturb, simulatedTrace } from './signal-features.js'
 
 const sampleHash = '2a34698f41fd1a16324f26d86a9443f3c633e7554f524e53d4773b40ca83a52a'

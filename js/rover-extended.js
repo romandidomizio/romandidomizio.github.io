@@ -1,6 +1,6 @@
 import { el, fmt, table, loadJSON, withDeadline, copyLink, download, keepInView, labStep } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
-import { plot } from './telemetry-chart.js';
+import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
 import { renderMetrics } from './rover-metrics.js';
 import { streamPanel } from './rover-stream.js';

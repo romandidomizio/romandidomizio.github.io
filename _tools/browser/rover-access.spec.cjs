@@ -283,3 +283,18 @@ test('replay values, answers and policy changes stay accessible at 200% text', a
         await expect(notice).toHaveAttribute('aria-atomic', 'true');
     }
 });
+
+test('a return visit avoids stale unversioned rover modules, charts and navigation', async ({ page }) => {
+    // An earlier chart module exposed drawSignal but no timeline or shared plot.
+    const cached = [];
+    await page.route(/\/js\/(?:telemetry(?:-chart|-engine)?|navigation)\.js$/, route => {
+        cached.push(route.request().url());
+        return route.fulfill({ contentType: 'text/javascript', body: 'export function drawSignal() {}' });
+    });
+    await page.goto('/telemetry.html?start=4635&votes=116');
+    await expect(page.locator('#lab-window')).toHaveValue('4635');
+    await page.locator('#guide-next').press('Enter');
+    await expect(page.locator('#lab-verdict')).toHaveText('Cleared in error');
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+    expect(cached).toEqual([]);
+});

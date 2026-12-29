@@ -84,19 +84,34 @@ def secure_document(slug, body):
     return body.replace(head, '\n'.join(lines))
 
 
-def version_styles(body):
-    """Do not pair updated navigation markup with a cached stylesheet."""
+def version(path):
+    return sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def version_rover_imports():
+    """Cached P-10 chart and engine modules predate the new lab interfaces."""
+    assets = ROOT / 'js'
+    pattern = r"from '(\./telemetry-(?:chart|engine)\.js)(?:\?v=[a-f0-9]+)?'"
+    for script in assets.glob('*.js'):
+        source = script.read_text()
+        revised = re.sub(pattern, lambda m: f"from '{m[1]}?v={version(assets / m[1])}'", source)
+        if revised != source:
+            save(script, revised)
+
+
+def version_assets(body):
+    """Keep styles and page entry scripts in sync with their markup."""
     def with_version(match):
-        url = match[1]
-        version = sha256((ROOT / url[1:]).read_bytes()).hexdigest()[:12]
-        return f'href="{url}?v={version}"'
+        attr, url = match[1], match[2]
+        return f'{attr}="{url}?v={version(ROOT / url[1:])}"'
 
     # A hashed, synchronous preference read avoids both a flash and a blocking request.
     theme = f'    <script data-theme-init>{THEME}</script>\n'
     body = re.sub(r'    <script (?:data-theme-init|src="/js/theme.js")>.*?</script>\n', '', body, flags=re.S)
-    if 'src="/js/navigation.js"' in body:
+    if 'src="/js/navigation.js' in body:
         body = body.replace('    <link rel="stylesheet" href="/css/site.css', theme + '    <link rel="stylesheet" href="/css/site.css')
-    return re.sub(r'href="(/css/[a-z-]+\.css)(?:\?v=[a-f0-9]+)?"', with_version, body)
+    pattern = r'(href|src)="(/(?:css/[a-z-]+\.css|js/[a-z-]+\.js))(?:\?v=[a-f0-9]+)?"'
+    return re.sub(pattern, with_version, body)
 
 
 def address(slug):
@@ -245,16 +260,17 @@ def save(path, content):
 
 
 if __name__ == '__main__':
+    version_rover_imports()
     for slug in PAGES:
         path = ROOT / (slug + '.html')
-        body = version_styles(secure_document(slug, path.read_text()))
+        body = version_assets(secure_document(slug, path.read_text()))
         # Only replace the generated region between the description and font preloads.
         start = body.index('\n', body.index('<meta name="description"')) + 1
         end = body.index('    <link rel="preload"')
         save(path, body[:start] + metadata(slug, body) + '\n' + body[end:])
     for slug in ('404', 'training'):
         path = ROOT / (slug + '.html')
-        body = version_styles(secure_document(slug, path.read_text()))
+        body = version_assets(secure_document(slug, path.read_text()))
         noindex = '    <meta name="robots" content="noindex">'
         start = body.index(noindex) + len(noindex)
         link = 'preload' if slug == '404' else 'canonical'

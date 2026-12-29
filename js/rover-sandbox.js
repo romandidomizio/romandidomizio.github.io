@@ -1,5 +1,5 @@
 import { download, el, fmt, table, labStep } from './lab-ui.js';
-import { plot } from './telemetry-chart.js';
+import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { reviewURL } from './rover-review.js';
 import * as lib from './signal-lab.js';
 

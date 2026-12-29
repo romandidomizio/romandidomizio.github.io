@@ -1,5 +1,5 @@
 import { overlap } from './telemetry-evaluation.js';
-import { plot } from './telemetry-chart.js';
+import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { download, el, fmt, keepInView, seedGenerator, table, labStep } from './lab-ui.js';
 
 // Stratify the exercise by route and annotation. Shuffle without replacement

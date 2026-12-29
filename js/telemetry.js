@@ -1,6 +1,6 @@
 import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
-import { drawSignal, drawTimeline } from './telemetry-chart.js';
+import { drawSignal, drawTimeline } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
 import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable, withDeadline } from './lab-ui.js';
 import { originalTrace } from './rover-trace.js';
@@ -141,8 +141,7 @@ function initialize() {
     const inspect = inspector();
     const chart = get('signal-chart');
     const observeSize = typeof ResizeObserver !== 'undefined';
-    // An MSL-1 replay uses recorded scores. Defer the coursework model until
-    // a mode needs it, including when a visitor arrives on a shared replay.
+    // Recorded replays never need the coursework model.
     let data, session, referenceDistance;
     let state = parseReview(location.search, []);
     let search = location.search;
@@ -177,8 +176,7 @@ function initialize() {
         if (get('playback').open) drawTimeline(get('vote-timeline'), state);
     }
     function timeline() {
-        // The controls can receive a key before the queued toggle event.
-        // Keep them in sync while closed. Only build the table on demand.
+        // Controls can receive a key before the queued toggle event.
         const { index, start, row, rows, votes } = state;
         get('seek').value = String(index);
         get('seek').setAttribute('aria-valuetext', `Window ${index + 1}, starts at ${start}`);
@@ -286,7 +284,6 @@ function initialize() {
                 const source = await withDeadline(request => loadJSON('/data/curiosity.json', request), signal);
                 if (signal.aborted) return;
                 const study = reviewSession(source, search);
-                // Give input a turn between the model pass and building the UI.
                 // A history change during the yield can supersede this load.
                 if (globalThis.scheduler?.yield) await scheduler.yield();
                 if (signal.aborted) return;
@@ -312,8 +309,7 @@ function initialize() {
         } catch {
             if (signal.aborted) return;
             dataUnavailable();
-            // A failed dynamic import can stay rejected until a new document.
-            // A failed data fetch can be retried without losing prior decisions.
+            // Only a failed import needs a new document. Data can retry in place.
             const retry = el('button', { type: 'button' }, loaded ? 'Retry' : 'Reload lab');
             retry.addEventListener('click', loaded ? modeView : () => location.reload());
             host.replaceChildren(el('p', { role: 'alert' }, 'The experiment could not load. Check your connection and try again.'), retry);
@@ -463,4 +459,5 @@ function modelUnavailable(status) {
 }
 
 enablePresentation();
-initialize();
+if (get('original')) initialize();
+else get('lab-status').firstChild.data = 'Refresh for the new lab or ';
