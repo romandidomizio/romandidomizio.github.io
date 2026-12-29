@@ -230,6 +230,7 @@ try {
                     <figcaption>These two windows share 45 of 50 readings. Only five readings change at either end.</figcaption>
                 </figure>
                 <p>The scaler used training windows, but I used the full series for outlier bounds. That split let me study one event closely. To test transfer, I needed to hold out entire channels.</p>
+                <p><a href="/rover-windows.html">Read why I changed the split</a> and see the shared readings in the window starting at 4,635.</p>
                 <h2 id="extended">When every interval gets a hit</h2>
                 <p>I added a <a href="/telemetry.html?mode=extended">separate evaluation</a> using all 27 annotated Mars Science Laboratory channels. With the published training streams as references, the workflow detected 28 of 36 intervals and raised 406 unmatched alert episodes across 72,406 eligible endpoints.</p>
                 <p>In a second experiment I held out six channels. The workflow detected all nine intervals, but so did a seeded random baseline. The workflow raised <strong>689 unmatched alert episodes</strong> against the baseline’s 2,411. It referred 14,594 of 22,612 endpoints to a person. That leaves nearly two thirds of the eligible readings awaiting review.</p>

@@ -15,6 +15,9 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "notes": "Roman Di Domizio’s engineering notes on telemetry, evidence and testing.",
+    "evidence-change": "One record goes missing in a fictional report. Two paths show what needs review and what stays approved.",
+    "rover-windows": "Seven correct test windows from one rover event. Two overlapping windows show how readings recur.",
     "film": "A second look, Roman Di Domizio’s one-minute film about decisions that need a person.",
     "ask": "Ask about Roman Di Domizio, compare a job description or find a cited engineering example",
     "simulation": "Branching story simulator by Roman Di Domizio, comparing two repairs for a missing card",
@@ -36,6 +39,10 @@ PAGES = {
     'about': 'Roman Di Domizio on the ice for CU Boulder',
 }
 STUDIES = {'curiosity', 'sugar'}
+NOTES = {
+    'rover-windows': 'https://arxiv.org/abs/1802.04431',
+    'evidence-change': SITE + 'report.html',
+}
 ICONS = '''    <meta name="theme-color" content="#060913">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
@@ -110,8 +117,8 @@ def structured(slug, title, description, heading, image):
     graph = [website, author, page]
     if slug in ('index', 'about'):
         page['mainEntity'] = {'@id': PERSON}
-    if slug in STUDIES or slug in ('telemetry', 'playground', 'film'):
-        section = 'Projects' if slug in STUDIES else 'Labs'
+    if slug in STUDIES or slug in NOTES or slug in ('telemetry', 'playground', 'film'):
+        section = 'Projects' if slug in STUDIES else 'Notes' if slug in NOTES else 'Labs'
         page['breadcrumb'] = {
             '@type': 'BreadcrumbList',
             'itemListElement': [
@@ -120,7 +127,7 @@ def structured(slug, title, description, heading, image):
                 {'@type': 'ListItem', 'position': 3, 'name': heading, 'item': url}
             ]
         }
-    if slug in STUDIES:
+    if slug in STUDIES or slug in NOTES:
         article = {
             '@type': 'TechArticle', '@id': url + '#study', 'headline': heading,
             'url': url, 'author': {'@id': PERSON}, 'mainEntityOfPage': {'@id': page['@id']},
@@ -129,8 +136,20 @@ def structured(slug, title, description, heading, image):
             'citation': ('https://arxiv.org/abs/1802.04431' if slug == 'curiosity'
                          else 'https://github.com/romandidomizio/Sugar')
         }
+        if slug in NOTES:
+            article.update({
+                'articleSection': 'Engineering notes', 'dateCreated': '2026-12-29',
+                'citation': NOTES[slug], '@id': url + '#note'
+            })
         page['mainEntity'] = {'@id': article['@id']}
         graph.append(article)
+    if slug == 'notes':
+        page['@type'] = 'CollectionPage'
+        page['mainEntity'] = {
+            '@type': 'ItemList', 'name': heading,
+            'itemListElement': [{'@type': 'ListItem', 'position': n, 'url': address(key)}
+                                for n, key in enumerate(NOTES, start=1)]
+        }
     if slug == 'telemetry':
         page['mainEntity'] = {
             '@type': 'LearningResource', 'name': heading, 'url': url,
@@ -175,7 +194,7 @@ def metadata(slug, body):
     heading = unescape(re.sub('<.*?>', '', re.search(r'<h1[^>]*>(.*?)</h1>', body)[1]))
     url = address(slug)
     image = SITE + 'img/share/' + slug + '.jpg'
-    kind = 'article' if slug in STUDIES else 'profile' if slug == 'about' else 'website'
+    kind = 'article' if slug in STUDIES or slug in NOTES else 'profile' if slug == 'about' else 'website'
     lines = [ICONS, '    <meta name="robots" content="max-image-preview:large">',
              f'    <link rel="canonical" href="{url}">']
     entries = {
