@@ -55,6 +55,15 @@ def update(page):
                                  '\n<!-- /player -->', m[1]), content, flags=re.M | re.S)
         if count != 1:
             raise ValueError(f'Expected one film player on {page.name}')
+    if page.stem == 'experience':
+        # A direct role link skips the global navigation, even with JS disabled.
+        context = (TOOLS / 'role-context.html').read_text().rstrip()
+        pattern = (r'^( +)(<article id="[\w-]+" class="hm-entry">\n)'
+                   r'(?: +<div class="role-context">.*?^ +</div>\n)?')
+        content, count = re.subn(pattern, lambda m: m[1] + m[2] +
+                                 indent(context, m[1] + '    ') + '\n', content, flags=re.M | re.S)
+        if not count or count != content.count('class="hm-entry"'):
+            raise ValueError('Expected one set of links per role')
     if content != original:
         if '--check' in sys.argv:
             raise SystemExit(f'Regenerate navigation for {page.name}')

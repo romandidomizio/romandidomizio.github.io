@@ -456,6 +456,37 @@ details[open] summary { margin-bottom: 0.75rem; }
 .hm-entry, .hm-in-progress .hm-card { padding: var(--hm-entry-inset); }
 .hm-entry { min-width: 0; }
 .hm-entry:target, .hm-card:target { border-color: var(--hm-border-strong); }
+/* A shared role URL can open far below the page header. */
+.role-context { display: none; }
+@media screen {
+    .hm-work-history .hm-entry:target { scroll-margin-top: 0.75rem; }
+    .hm-entry:target > .role-context {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 0.75rem;
+        margin: -0.6875rem 0 0.625rem;
+        border-bottom: 1px solid var(--hm-border);
+        font-size: 0.875rem;
+        font-weight: 550;
+    }
+    .role-context a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.375rem;
+        padding-bottom: 0.25rem;
+    }
+    .role-context a:first-child {
+        margin-right: auto;
+        color: var(--hm-text);
+    }
+}
+@media screen and (max-width: 355px) {
+    .hm-entry:target > .role-context {
+        font-size: 0.8125rem;
+        column-gap: 0.625rem;
+    }
+}
 .hm-entry-head {
     display: flex;
     align-items: center;

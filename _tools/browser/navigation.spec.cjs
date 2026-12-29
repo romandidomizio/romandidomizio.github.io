@@ -54,6 +54,29 @@ test.describe('without JavaScript', () => {
         }
     });
 
+    test('a shared role carries identity, résumé and contact past the page header', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 480 });
+        await page.goto('/experience.html');
+        const active = page.locator('.role-context:visible');
+        await expect(active).toHaveCount(0);
+        for (const id of ['assurance', 'internship', 'weownnet', 'walkxr', 'hackcu', 'valet', 'detailing']) {
+            await page.goto('/experience.html#' + id);
+            await expect(active).toHaveCount(1);
+            const links = page.locator('#' + id + ' .role-context a');
+            await expect(links).toHaveText(['Roman Di Domizio', 'Résumé', 'Contact']);
+            for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 0.99 });
+            await expect(links.first()).toHaveAttribute('href', '/about.html');
+            await expect(links.nth(1)).toHaveAttribute('download', '');
+            await expect(links.nth(1)).toHaveAttribute('href', '/Roman-Di-Domizio-Resume.pdf');
+        }
+        await active.getByText('Contact').tap();
+        await expect(page.locator('#contact-email')).toBeInViewport();
+        await page.goBack();
+        await expect(page.locator('#detailing .role-context')).toBeInViewport();
+        await active.getByText('Roman Di Domizio').tap();
+        await expect(page).toHaveURL('/about.html');
+    });
+
     test('the role timeline reaches readable comparisons with proportionate bars', async ({ page }) => {
         await page.goto('/experience.html');
         const roles = page.getByRole('navigation', { name: /My roles/ });
