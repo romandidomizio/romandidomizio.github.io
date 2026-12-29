@@ -1,5 +1,5 @@
 {
-  "version": "public-6bf60c71a76635c8de18edda",
+  "version": "public-1aede2574bc4dae37be2bcff",
   "facts": [
     {
       "id": "current",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "364b899dcdd3da1490d9",
+      "revision": "4eb4e3ed4f5f752d8c6b",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -1007,7 +1007,7 @@
       "url": "/verification.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "a5be033424bb84c98920",
+      "revision": "40ee94fe8a251dd1d95c",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "verification lab",
@@ -1024,7 +1024,7 @@
       "url": "/report.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "0f8c3e85b71b78df1abc",
+      "revision": "f53b54a998f6caa569e9",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "report demo",
@@ -1100,7 +1100,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "6cb48b148f76e5948137",
+      "revision": "cbf468f7302aa3210bc2",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",

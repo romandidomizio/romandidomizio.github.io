@@ -32,6 +32,40 @@
       "test": "_tools/scenarios.test.mjs"
     },
     {
+      "id": "capacity",
+      "title": "Recover a queue",
+      "question": "Can a worker limit survive a handoff?",
+      "duration": "2 min",
+      "origin": "Fictional archive plan",
+      "execution": "Vector retrieval and queue simulation",
+      "source": "Harbor · Updated allocation",
+      "steps": [
+        "memory",
+        "inference"
+      ],
+      "input": "harbor/1",
+      "handoff": "memory/1",
+      "output": "capacity-mission/1",
+      "controls": {
+        "replicas": {
+          "min": 1,
+          "max": 8
+        },
+        "memory": [
+          "shared",
+          "private"
+        ]
+      },
+      "example": {
+        "replicas": 6,
+        "memory": "shared"
+      },
+      "alternative": "Switch only memory visibility",
+      "firstLimits": "Four scripted roles use stored vectors. The coordinator needs a cited, current worker limit.",
+      "limits": "Two recovery plans on identical synthetic demand. No infrastructure changes.",
+      "test": "_tools/scenarios.test.mjs"
+    },
+    {
       "id": "rover",
       "title": "Write an incident summary",
       "question": "Can a one-vote change bypass a review?",
@@ -66,76 +100,15 @@
       "firstLimits": "Four recorded windows. One labeled event. No physical diagnosis.",
       "limits": "Four recorded windows. One labeled event. No physical diagnosis.",
       "test": "_tools/scenarios.test.mjs"
-    },
-    {
-      "id": "capacity",
-      "title": "Recover a queue",
-      "question": "Can a worker limit survive a handoff?",
-      "duration": "2 min",
-      "origin": "Fictional archive plan",
-      "execution": "Vector retrieval and queue simulation",
-      "source": "Harbor · Updated allocation",
-      "steps": [
-        "memory",
-        "inference"
-      ],
-      "input": "harbor/1",
-      "handoff": "memory/1",
-      "output": "capacity-mission/1",
-      "controls": {
-        "replicas": {
-          "min": 1,
-          "max": 8
-        },
-        "memory": [
-          "shared",
-          "private"
-        ]
-      },
-      "example": {
-        "replicas": 6,
-        "memory": "shared"
-      },
-      "alternative": "Switch only memory visibility",
-      "firstLimits": "Four scripted roles use stored vectors. The coordinator needs a cited, current worker limit.",
-      "limits": "Two recovery plans on identical synthetic demand. No infrastructure changes.",
-      "test": "_tools/scenarios.test.mjs"
     }
   ],
   "labs": [
-    {
-      "id": "curiosity",
-      "version": 1,
-      "route": "/telemetry.html?start=3550",
-      "title": "When should two models ask for help?",
-      "summary": "Change the vote cutoff, inspect training examples and resolve a disagreement.",
-      "duration": "1–3 min",
-      "origin": "Recorded NASA data",
-      "execution": "Browser inference",
-      "topics": ["AI", "Space", "Software"],
-      "roles": [["Curiosity project", "/projects.html#curiosity"], ["Case study", "/curiosity.html"]],
-      "controls": {"start": [3550,4625,4630,4635], "votes": {"min":1,"max":200}},
-      "example": {"start":3550,"votes":31},
-      "output": "rover-evidence/1",
-      "limits": "The 243 test windows contain a single labeled event. All share readings with training.",
-      "reset": "Reset demo",
-      "export": "Download decisions (JSON)",
-      "test": "_tools/rover.test.mjs",
-      "fallback": "/curiosity.html",
-      "variants": [
-        ["What changes at exactly 116 votes?", "/telemetry.html?start=4635&votes=116"],
-        ["Can the checks transfer to held-out channels?", "/telemetry.html?mode=extended"],
-        ["What if only one of three references is close enough?", "/telemetry.html?mode=extended&case=published-c-1-550"],
-        ["Can a simulated spike change the vote?", "/telemetry.html?mode=sandbox"],
-        ["Can you judge six signals without labels?", "/telemetry.html?mode=challenge"]
-      ]
-    },
     {
       "id": "verification",
       "version": 1,
       "route": "/verification.html",
       "title": "Does a pass survive a missing record?",
-      "summary": "Change one policy record, review supplied scan findings and compare parallel and sequential checks.",
+      "summary": "Remove a record and see which checks need a reviewer.",
       "duration": "1–3 min",
       "origin": "Fictional observatory",
       "execution": "Local checks",
@@ -174,14 +147,29 @@
           "What if the record is stale?",
           "/verification.html?evidence=stale"
         ]
-      ]
+      ],
+      "directory": {
+        "group": "assurance",
+        "work": "I review satellite ground software and build tools that automate checks I perform myself.",
+        "skills": [
+          "Python",
+          "STIG reviews",
+          "SAST"
+        ],
+        "links": [
+          [
+            "Internship prototype",
+            "/experience.html#internship"
+          ]
+        ]
+      }
     },
     {
       "id": "report",
       "version": 1,
       "route": "/report.html",
       "title": "Which parts of a report need a second review?",
-      "summary": "Sign a two-check draft, change one record and trace the approvals it reopens.",
+      "summary": "Approve a draft, change a record, and trace the claims that reopen.",
       "duration": "1–2 min",
       "origin": "Fictional observatory",
       "execution": "Local drafting",
@@ -214,14 +202,28 @@
       "reset": "Reset demo",
       "export": "Download report (JSON)",
       "test": "_tools/report.test.mjs",
-      "fallback": "/report.html#case"
+      "fallback": "/report.html#case",
+      "directory": {
+        "group": "assurance",
+        "work": "I built a pipeline that uses AI agents to draft, check, and revise assessment reports against source records.",
+        "skills": [
+          "Multi-agent systems",
+          "Evidence verification"
+        ],
+        "links": [
+          [
+            "Connect both demos",
+            "/operations.html?mission=audit"
+          ]
+        ]
+      }
     },
     {
       "id": "inference",
       "version": 1,
       "route": "/inference.html",
       "title": "Can a queue survive a worker outage?",
-      "summary": "Change demand or routing and track every arrival against a deadline and budget.",
+      "summary": "Take a worker offline. Compare the queue and cost with a different routing policy.",
       "duration": "1–3 min",
       "origin": "Fictional workload",
       "execution": "Seeded simulation",
@@ -264,14 +266,29 @@
       "reset": "Reset demo",
       "export": "Download simulation (JSON)",
       "test": "_tools/inference.test.mjs",
-      "fallback": "/inference.html#case"
+      "fallback": "/inference.html#case",
+      "directory": {
+        "group": "weownnet",
+        "work": "I helped run a production AI platform and estimated costs for a proposed change to how we served models.",
+        "skills": [
+          "Kubernetes",
+          "Docker",
+          "Helm"
+        ],
+        "links": [
+          [
+            "Try a capacity plan",
+            "/operations.html?mission=capacity"
+          ]
+        ]
+      }
     },
     {
       "id": "memory",
       "version": 1,
       "route": "/memory.html",
       "title": "What does the next agent actually know?",
-      "summary": "Help four simulated roles keep the current budget, latency target and worker limit. Compare search and handoffs.",
+      "summary": "Pass a revised budget between four simulated roles. Find where the old limit came back.",
       "duration": "1–3 min",
       "origin": "Fictional notes",
       "execution": "Local vector or lexical search",
@@ -330,14 +347,29 @@
           "Which search finds the new budget?",
           "/memory.html?example=ranking"
         ]
-      ]
+      ],
+      "directory": {
+        "group": "walkxr",
+        "work": "I built WalkXR’s first retrieval pipeline and designed how agents would share context between tasks.",
+        "skills": [
+          "LlamaIndex",
+          "ChromaDB",
+          "LangGraph"
+        ],
+        "links": [
+          [
+            "Related retrieval work at WeOwnNet",
+            "/experience.html#weownnet"
+          ]
+        ]
+      }
     },
     {
       "id": "simulation",
       "version": 1,
       "route": "/simulation.html",
       "title": "Can a fix erase a good ending?",
-      "summary": "Try two repairs for a missing stamp card. Replay the same walks, find the shortest failure and decide when to ask the author.",
+      "summary": "Repair a broken path and replay the same choices to check for regressions.",
       "duration": "1–3 min",
       "origin": "Fictional stories",
       "execution": "Seeded simulation",
@@ -395,14 +427,78 @@
           "Two striped doors",
           "/simulation.html?story=directions"
         ]
-      ]
+      ],
+      "directory": {
+        "group": "walkxr",
+        "work": "I built a simulator to test branching storyboards and log the paths it took.",
+        "skills": [
+          "Simulation",
+          "Automated testing"
+        ],
+        "links": []
+      }
+    },
+    {
+      "id": "sugar",
+      "version": 1,
+      "route": "/playground.html",
+      "title": "Can a neighbor list food for free?",
+      "summary": "Compare a blank price with zero. Add two bags and check the quantity.",
+      "duration": "1 min",
+      "origin": "Fictional listings",
+      "execution": "Local simulation",
+      "topics": [
+        "Software"
+      ],
+      "roles": [
+        [
+          "Sugar project",
+          "/projects.html#sugar"
+        ],
+        [
+          "Case study",
+          "/sugar.html"
+        ]
+      ],
+      "controls": {
+        "price": [
+          "",
+          "-1.00",
+          "0.00",
+          "2.50"
+        ]
+      },
+      "example": {
+        "price": "0.00"
+      },
+      "output": "sugar-exercise/1",
+      "limits": "No account, backend request or actual purchase. Ten units per item.",
+      "reset": "Reset",
+      "export": "Export example (JSON)",
+      "test": "_tools/price.test.mjs",
+      "fallback": "/sugar.html#listing",
+      "playground": true,
+      "directory": {
+        "group": "sugar-project",
+        "work": "I led the team building a food marketplace. We needed zero to mean free from the listing form to the cart.",
+        "skills": [
+          "React Native",
+          "Input validation"
+        ],
+        "links": [
+          [
+            "Sugar case study",
+            "/sugar.html"
+          ]
+        ]
+      }
     },
     {
       "id": "hardware",
       "version": 1,
       "route": "/capacity.html",
       "title": "Will four conversations fit on one GPU?",
-      "summary": "Try a shorter context or two GPUs. Find the single token that takes you over budget.",
+      "summary": "Vary the context length and GPU count to see when the model and its cache fit.",
       "duration": "2 min",
       "origin": "Hypothetical hardware",
       "execution": "Local calculation",
@@ -522,49 +618,223 @@
       "export": "Download estimate (JSON)",
       "test": "_tools/hardware.test.mjs",
       "fallback": "/capacity.html#case",
-      "playground": true
+      "playground": true,
+      "directory": {
+        "group": "local-ai",
+        "work": "I’m comparing memory and storage needs for running large open-weight models on my own hardware.",
+        "skills": [
+          "Memory sizing",
+          "Model inference"
+        ],
+        "links": [
+          [
+            "Inference simulator",
+            "/inference.html"
+          ]
+        ]
+      }
     },
     {
       "id": "pruning",
       "version": 1,
       "route": "/pruning.html",
       "title": "How much can a search skip?",
-      "summary": "Give minimax and alpha-beta the same Mancala position. Reverse the move order and count the positions each search visits.",
+      "summary": "Give both searches the same position, reverse the move order, and compare the work.",
       "duration": "1 min",
       "origin": "Constructed positions",
       "execution": "Local search",
-      "topics": ["Software", "AI"],
-      "roles": [["Mancala agents", "/projects.html#mancala"]],
-      "controls": {"position": ["opening","reply","capture"], "depth": [1,2,3,4,5], "order": ["ascending","descending"]},
-      "example": {"position": "reply", "depth": 5, "order": "ascending"},
+      "topics": [
+        "Software",
+        "AI"
+      ],
+      "roles": [
+        [
+          "Mancala agents",
+          "/projects.html#mancala"
+        ]
+      ],
+      "controls": {
+        "position": [
+          "opening",
+          "reply",
+          "capture"
+        ],
+        "depth": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "order": [
+          "ascending",
+          "descending"
+        ]
+      },
+      "example": {
+        "position": "reply",
+        "depth": 5,
+        "order": "ascending"
+      },
       "output": "pit-search/1",
       "limits": "Bank difference at a fixed depth. Counts include the root and repeated positions.",
       "reset": "Reset",
       "export": "Export comparison (JSON)",
       "test": "_tools/pruning.test.mjs",
       "fallback": "/pruning.html#method",
-      "playground": true
+      "playground": true,
+      "directory": {
+        "group": "mancala",
+        "work": "I built two agents that search five moves ahead and weigh stones and potential captures.",
+        "skills": [
+          "Python",
+          "Minimax",
+          "Alpha-beta pruning"
+        ],
+        "links": []
+      }
     },
     {
-      "id": "sugar",
+      "id": "curiosity",
       "version": 1,
-      "route": "/playground.html",
-      "title": "Can a neighbor list food for free?",
-      "summary": "Compare a blank price with zero, then add two bags of tomatoes and a different free item.",
-      "duration": "1 min",
-      "origin": "Fictional listings",
-      "execution": "Local simulation",
-      "topics": ["Software"],
-      "roles": [["Sugar project", "/projects.html#sugar"], ["Case study", "/sugar.html"]],
-      "controls": {"price": ["","-1.00","0.00","2.50"]},
-      "example": {"price":"0.00"},
-      "output": "sugar-exercise/1",
-      "limits": "No account, backend request or actual purchase. Ten units per item.",
-      "reset": "Reset",
-      "export": "Export example (JSON)",
-      "test": "_tools/price.test.mjs",
-      "fallback": "/sugar.html#listing",
-      "playground": true
+      "route": "/telemetry.html?start=3550",
+      "title": "When should two models ask for help?",
+      "summary": "Change a cutoff and review a disagreement in the workflow I added for this site.",
+      "duration": "1–3 min",
+      "origin": "Recorded NASA data",
+      "execution": "Browser inference",
+      "topics": [
+        "AI",
+        "Space",
+        "Software"
+      ],
+      "roles": [
+        [
+          "Curiosity project",
+          "/projects.html#curiosity"
+        ],
+        [
+          "Case study",
+          "/curiosity.html"
+        ]
+      ],
+      "controls": {
+        "start": [
+          3550,
+          4625,
+          4630,
+          4635
+        ],
+        "votes": {
+          "min": 1,
+          "max": 200
+        }
+      },
+      "example": {
+        "start": 3550,
+        "votes": 31
+      },
+      "output": "rover-evidence/1",
+      "limits": "The 243 test windows contain a single labeled event. All share readings with training.",
+      "reset": "Reset demo",
+      "export": "Download decisions (JSON)",
+      "test": "_tools/rover.test.mjs",
+      "fallback": "/curiosity.html",
+      "variants": [
+        [
+          "What changes at exactly 116 votes?",
+          "/telemetry.html?start=4635&votes=116"
+        ],
+        [
+          "Can the checks transfer to held-out channels?",
+          "/telemetry.html?mode=extended"
+        ],
+        [
+          "What if only one of three references is close enough?",
+          "/telemetry.html?mode=extended&case=published-c-1-550"
+        ],
+        [
+          "Can a simulated spike change the vote?",
+          "/telemetry.html?mode=sandbox"
+        ],
+        [
+          "Can you judge six signals without labels?",
+          "/telemetry.html?mode=challenge"
+        ]
+      ],
+      "directory": {
+        "group": "rover-study",
+        "work": "I compared four classifiers on a recorded NASA power channel for a machine learning course.",
+        "skills": [
+          "Python",
+          "Feature engineering",
+          "Random forests"
+        ],
+        "links": [
+          [
+            "Study and limitations",
+            "/curiosity.html"
+          ]
+        ]
+      }
+    }
+  ],
+  "directory": [
+    {
+      "id": "assurance",
+      "section": "experience",
+      "name": "Lockheed Martin Space",
+      "subtitle": "Cyber Systems Security Engineering Associate",
+      "url": "/experience.html#assurance",
+      "mark": "shield"
+    },
+    {
+      "id": "weownnet",
+      "section": "experience",
+      "name": "WeOwnNet",
+      "subtitle": "AI Platform Engineer",
+      "url": "/experience.html#weownnet",
+      "mark": "server"
+    },
+    {
+      "id": "walkxr",
+      "section": "experience",
+      "name": "The Verse",
+      "subtitle": "AI Project Management Intern · WalkXR",
+      "url": "/experience.html#walkxr",
+      "mark": "path"
+    },
+    {
+      "id": "sugar-project",
+      "section": "projects",
+      "name": "Sugar",
+      "subtitle": "Food marketplace · Capstone",
+      "url": "/projects.html#sugar",
+      "mark": "basket"
+    },
+    {
+      "id": "local-ai",
+      "section": "projects",
+      "name": "Local AI system",
+      "subtitle": "Hardware research and design",
+      "url": "/projects.html#local-ai",
+      "mark": "chip"
+    },
+    {
+      "id": "mancala",
+      "section": "projects",
+      "name": "Mancala agents",
+      "subtitle": "Game AI · Search algorithms",
+      "url": "/projects.html#mancala",
+      "mark": "search"
+    },
+    {
+      "id": "rover-study",
+      "section": "projects",
+      "name": "Curiosity telemetry",
+      "subtitle": "Machine learning · Coursework",
+      "url": "/projects.html#curiosity",
+      "mark": "signal"
     }
   ]
 }

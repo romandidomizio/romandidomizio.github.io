@@ -62,7 +62,11 @@ cards = {
               '<img class="hockey" src="/img/HockeyPic.jpg" alt="">', 'My path to building AI systems'),
     'education': ('Education', 'Computer science', 'at CU Boulder', degree, 'Degree and coursework'),
     'certifications': ('Credentials', 'CompTIA Security+', '& open science', check, 'Certifications and training'),
-    'labs': ('Interactive labs', 'Decide when', 'to ask for help', signal(4635), 'Explore signals, evidence and tradeoffs'),
+    'labs': ('Interactive labs', 'From evidence', 'to a decision',
+             illustration('<path d="M109 105h28v45h42m-70 45h28v-45" stroke="#59dbef"/>'
+                          '<g stroke="#eef8ff"><circle cx="89" cy="105" r="20"/><circle cx="89" cy="195" r="20"/>'
+                          '<rect x="179" y="110" width="59" height="80" rx="6"/><path d="M195 133h27m-27 17h27m-27 17h15"/></g>'),
+             'Software assurance, AI and cloud systems'),
     'pruning': ('Mancala · Search experiment', 'How much can', 'a search skip?',
                 illustration('<path d="M150 65v45M150 105L88 147v27m62-69 62 42v27M88 174l-33 38m33-38 32 38m92-38-32 38" stroke="#59dbef"/><path d="M212 174l32 38m-25-3 24-27" stroke="#edf3fc" stroke-dasharray="4 10"/><circle cx="150" cy="65" r="12" fill="#59dbef"/>'),
                 'Compare minimax and alpha-beta'),

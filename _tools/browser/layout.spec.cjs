@@ -6,7 +6,7 @@ const ready = {
     '/pruning.html': '#reverse', '/ask.html': '#message', '/capacity.html': '#quick', '/portfolio.html': '#selection',
     '/telemetry.html': '#signal-chart polyline.signal-line', '/verification.html': '#evidence-demo', '/report.html': '#report-demo',
     '/operations.html': '#console', '/memory.html': '#workbench', '/inference.html': '#workbench',
-    '/simulation.html': '#play', '/playground.html': '#price-demo', '/labs.html': '#lab-filters'
+    '/simulation.html': '#play', '/playground.html': '#price-demo', '/labs.html': '#lab-filters:visible, #topic-picker:visible'
 };
 
 async function layout(page) {

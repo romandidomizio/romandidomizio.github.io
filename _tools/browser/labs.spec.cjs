@@ -1,6 +1,7 @@
 const { test, expect, download, upload } = require('./site.cjs');
 
 test('filters preserve history and a deep link can override them', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
     await page.goto('/labs.html');
     const exercise = page.locator('#sugar');
     const entries = page.locator('article[data-topics]');
@@ -32,6 +33,40 @@ test('filters preserve history and a deep link can override them', async ({ page
     ]);
     await page.locator('#cart-reset').click();
     await expect(page.locator('#cart-summary')).toContainText('No items');
+});
+
+test('the directory connects each decision to a role or project and keeps mobile filters in sync', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/labs.html');
+    const pick = page.getByRole('combobox', { name: 'Topic' });
+    const labs = page.locator('article[data-topics]:visible');
+    const groups = page.locator('.demo-group:visible');
+    await expect(labs).toHaveCount(9);
+    for (const item of await labs.all()) {
+        await expect(item.locator('.demo-skills')).toBeVisible();
+        await expect(item.locator('.demo-work p').nth(1)).not.toBeEmpty();
+        await expect(item.locator('.demo-data')).toContainText('min');
+        await expect(item.locator('h4 a')).toHaveAttribute('href', /^\//);
+    }
+    await pick.selectOption('security');
+    await expect(groups).toHaveCount(1);
+    await expect(groups.locator('h3')).toHaveText('Lockheed Martin Space');
+    await expect(labs).toHaveCount(2);
+    await expect(page.locator('#experiments')).toBeHidden();
+    await page.locator('.directory-nav a[href="#projects"]').click();
+    await expect(pick).toHaveValue('all');
+    await expect(page.locator('#projects')).toBeInViewport();
+    await page.goBack();
+    await expect(pick).toHaveValue('security');
+    await pick.selectOption('space');
+    await expect(labs).toHaveCount(1);
+    await expect(page.locator('#experience')).toBeHidden();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.locator('[data-topic=space]')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('/labs.html?topic=space#report');
+    await expect(page.locator('#report .demo-origin a')).toHaveAttribute('href', '/experience.html#assurance');
+    await expect(page.locator('#report .demo-origin')).toBeInViewport();
+    await expect(page.locator('#report')).toContainText('Cyber Systems Security Engineering Associate');
 });
 
 test('Sugar shows each tap beside its listing and preserves the limit on a phone', async ({ page }) => {

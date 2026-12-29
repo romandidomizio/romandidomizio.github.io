@@ -18,27 +18,76 @@ def link(text, href):
     return f'<a href="{escape(href)}">{escape(text)}</a>'
 
 
-def entry(lab):
+# Use original symbols for responsibilities and projects. These independent
+# demonstrations do not carry employer branding.
+MARKS = {
+    'shield': 'M16 3 5 7v9q0 7 11 13 11-6 11-13V7zM11 15l4 4 7-8',
+    'server': 'M4 5h24v9H4zM4 18h24v9H4zM8 9.5h1m4 0h6M8 22.5h1m4 0h6',
+    'path': 'M3 13h6v6H3zM23 4h6v6h-6zM23 22h6v6h-6zM9 16h7m7-9h-4q-3 0-3 3v12q0 3 3 3h4',
+    'basket': 'M3 10h26l-3 16H6L3 10Zm5 0 5-6m11 6-5-6m-8 11 1 6m9-6-1 6',
+    'chip': 'M7 7h18v18H7zM12 12h8v8h-8zM12 3v4m8-4v4m-8 18v4m8-4v4M3 12h4m-4 8h4m18-8h4m-4 8h4',
+    'search': 'M13 3h6v6h-6zM16 9v6M6 21v-6h20v6M3 21h6v6H3zM23 21h6v6h-6z',
+    'signal': 'M3 16h5l3-7 5 15 4-18 4 10h5M3 28h26',
+}
+
+
+def mark(source):
+    return (f'<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" '
+            f'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" '
+            f'stroke-linecap="round"><path d="{MARKS[source]}"/></svg>')
+
+
+def entry(lab, group):
     slug = lab['id']
     assert re.fullmatch('[a-z-]+', slug) and lab['version'] > 0
     assert all(lab[key] for key in ['topics', 'roles', 'controls', 'example', 'output', 'reset', 'export', 'limits'])
     assert (ROOT / lab['test']).is_file()
     assert (ROOT / urlsplit(lab['fallback']).path[1:]).is_file()
     topics = ' '.join(tag.lower() for tag in lab['topics'])
-    roles = ' · '.join(link(*row) for row in lab['roles'])
-    docs = ''
+    info = lab['directory']
+    assert group['url'] in {url for _, url in lab['roles']}
+    assert info['work'] and 2 <= len(info['skills']) <= 4
+    skills = ' · '.join(escape(skill) for skill in info['skills'])
+    links = ''.join(f'<p class="demo-extra">{link(*row)}</p>' for row in info['links'])
+    variants = ''
     if lab.get('variants'):
-        variants = ''.join('<li>' + link(*row) + '</li>' for row in lab['variants'])
-        docs = f'<details><summary>More experiments</summary><ul>{variants}</ul></details>'
-    return f'''                <article id="{slug}" data-topics="{escape(topics)}">
-                    <div>
-                        <p class="hm-eyebrow">{escape(lab['duration'])} · {escape(lab['execution'])}</p>
-                        <h3>{link(lab['title'], lab['route'])}</h3>
-                        <p>{escape(lab['summary'])}</p>
-                        <p class="lab-muted">{escape(lab['origin'])} · {roles}</p>
-                        {docs}
+        items = ''.join('<li>' + link(*row) + '</li>' for row in lab['variants'])
+        variants = f'<details><summary>More experiments</summary><ul>{items}</ul></details>'
+    return f'''                    <article id="{slug}" data-topics="{escape(topics)}" aria-labelledby="title-{slug}">
+                        <div class="demo-work">
+                            <p class="demo-origin">{link(group['name'], group['url'])} · {escape(group['subtitle'])}</p>
+                            <p>{escape(info['work'])}</p>
+                            <p class="demo-skills"><span class="hm-sr-only">Skills </span>{skills}</p>
+                        </div>
+                        <div class="demo-action">
+                            <p class="demo-data">{escape(lab['origin'])} · {escape(lab['duration'])}</p>
+                            <h4 id="title-{slug}">{link(lab['title'], lab['route'])}</h4>
+                            <p>{escape(lab['summary'])}</p>
+                            <p class="lab-muted">{escape(lab['execution'])}</p>
+                            {links}
+                            {variants}
+                        </div>
+                    </article>'''.replace('                            \n', '')
+
+
+def directory(group):
+    key = group['id']
+    assert re.fullmatch('[a-z-]+', key)
+    assert group['section'] in ('experience', 'projects')
+    assert group['url'].startswith('/' + group['section'] + '.html#')
+    demos = [lab for lab in LABS if lab['directory']['group'] == key]
+    assert demos
+    rows = '\n'.join(entry(lab, group) for lab in demos)
+    return f'''                <section id="group-{key}" class="demo-group" aria-labelledby="name-{key}">
+                    <div class="demo-source">
+                        {mark(group['mark'])}
+                        <div>
+                            <h3 id="name-{key}">{link(group['name'], group['url'])}</h3>
+                            <p>{escape(group['subtitle'])}</p>
+                        </div>
                     </div>
-                </article>'''.replace('                        \n', '')
+{rows}
+                </section>'''
 
 
 def generate_registry():
@@ -91,16 +140,18 @@ def generate():
     path = ROOT / 'labs.html'
     previous = body = path.read_text()
     assert DATA['schema'] == 1 and len(set(lab['id'] for lab in LABS)) == len(LABS)
-    for block in ['entries', 'exercises']:
-        items = '\n'.join(entry(lab) for lab in LABS if bool(lab.get('playground')) == (block == 'exercises'))
-        pattern = f'(<!-- {block} -->\n).*?(\n?                <!-- end {block} -->)'
-        body, n = re.subn(pattern, lambda m: m[1] + items + '\n' + m[2].lstrip('\n'), body, flags=re.S)
+    groups = DATA['directory']
+    # Keep search results, simple launch links, filters and the visible
+    # directory in one order. A shared demonstration has one primary home.
+    assert len(groups) == len({g['id'] for g in groups})
+    assert [lab['id'] for section in ('experience', 'projects') for group in groups
+            if group['section'] == section for lab in LABS if lab['directory']['group'] == group['id']] == [
+        lab['id'] for lab in LABS]
+    for block in ['experience', 'projects']:
+        items = '\n'.join(directory(group) for group in groups if group['section'] == block)
+        pattern = f'(<!-- {block} -->\\n).*?(                <!-- end {block} -->)'
+        body, n = re.subn(pattern, lambda m: m[1] + items + '\n' + m[2], body, flags=re.S)
         assert n == 1
-    means = json.loads((ROOT / 'data/curiosity.json').read_text())['means'][690:740]
-    low, high = min(means), max(means)
-    points = ' '.join(f'{4 + 312 * (i + .5) / 50:.1f},{135 - 115 * (v - low) / (high - low):.1f}'
-                      for i, v in enumerate(means))
-    body = re.sub(r'(<polyline [^>]+points=")[^"]*"', lambda m: m[1] + points + '"', body)
     if previous != body:
         if '--check' in sys.argv:
             raise SystemExit('Regenerate the lab directory')
