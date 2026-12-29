@@ -40,6 +40,10 @@ test('job gaps keep independent priorities and the comparison stays in this docu
     const urls = [];
     page.on('request', request => urls.push(request.url()));
     await page.goto('/ask.html?mode=job');
+    const counter = page.locator('#counter');
+    await expect(counter).toHaveText('0 / 6,000');
+    await page.locator('#message').fill('a'.repeat(1001));
+    await expect(counter).toHaveText('1,001 / 6,000');
     const marker = 'SampleListingAlpha';
     await submit(page, marker + '\nRequired: Go, CISSP\nPreferred: Rust, PMP\nOptional: Golang');
     const rows = page.locator('#job-detail .job-row');

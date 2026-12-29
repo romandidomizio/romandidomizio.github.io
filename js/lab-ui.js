@@ -2,7 +2,14 @@ import { inputs } from './data-integrity.js';
 
 // Small, CSP-compatible UI primitives. Data is always written as text.
 export const byId = id => document.getElementById(id);
-export const fmt = n => n.toLocaleString('en-US');
+
+// Group whole counts without initializing Intl on first paint.
+export function fmt(n) {
+    return Number.isSafeInteger(n) && !Object.is(n, -0)
+        ? String(n).replace(/\B(?=(?:\d{3})+$)/g, ',')
+        : n.toLocaleString('en-US');
+}
+
 export function rate(n) {
     if (n == null) return 'Unavailable';
     const formatted = (100 * n).toFixed(1);
@@ -11,8 +18,7 @@ export function rate(n) {
     return formatted + '%';
 }
 
-// Reflow can move a focused button outside the viewport at large text sizes.
-// Don't reposition the page if the visitor has moved on in the meantime.
+// Keep focus visible after reflow unless the visitor has moved on.
 export function keepInView(control) {
     if (!control || control !== document.activeElement) return;
     requestAnimationFrame(() => {
@@ -24,14 +30,12 @@ export function keepInView(control) {
     });
 }
 
-// The simulator counts in hundred-millionths of a dollar. Preserve small
-// differences near a budget boundary without exposing floating point noise.
+// Preserve the simulator’s $0.00000001 cost units near budget boundaries.
 export const dollars = value => value.toFixed(8).replace(/(\.\d{2}\d*?)0+$/, '$1');
 
 export function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
-    // A fresh run owns its controls. Browser history can otherwise restore a
-    // prior tab's form values after a new computation has already rendered.
+    // History can restore stale values after the new run has rendered.
     if (['input', 'select', 'textarea'].includes(tag)) node.setAttribute('autocomplete', 'off');
     for (const [key, value] of Object.entries(attrs)) {
         if (value !== null && value !== undefined && value !== false) node.setAttribute(key, value === true ? '' : value);
@@ -67,8 +71,7 @@ export function labStep(stage = 'result') {
     document.dispatchEvent(new Event('lab:' + stage));
 }
 
-// An asynchronous task gets a private completion target. Only observers
-// present at the start can hear its outcome. Nothing is queued for replay.
+// Only observers present at the start receive the outcome. No replay.
 export function startTask(type = 'lab') {
     const target = new EventTarget();
     document.dispatchEvent(new CustomEvent(type + ':task', { detail: target }));
@@ -92,14 +95,14 @@ export function enablePresentation(root = byId('main'), button = byId('present')
     if (!button) return;
     let from;
     function toggle(active) {
-        if (active) from = { x: scrollX, y: scrollY };
+        if (active) from = { left: scrollX, top: scrollY, behavior: 'instant' };
         document.body.classList.toggle('presenting', active);
         root.classList.toggle('is-presenting', active);
         button.textContent = active ? 'Exit focus view' : 'Focus view';
         button.setAttribute('aria-pressed', String(active));
         button.focus({ preventScroll: true });
         if (active) root.scrollIntoView({ block: 'start', behavior: 'instant' });
-        else if (from) window.scrollTo({ ...from, left: from.x, top: from.y, behavior: 'instant' });
+        else if (from) window.scrollTo(from);
     }
     button.hidden = false;
     button.addEventListener('click', () => toggle(!root.classList.contains('is-presenting')));

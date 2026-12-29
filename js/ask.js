@@ -1,4 +1,4 @@
-import { byId as get, el, startTask, dataUnavailable } from './lab-ui.js';
+import { byId as get, el, fmt, startTask, dataUnavailable } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
@@ -56,7 +56,7 @@ function notify(text = '', problem = false) {
 }
 function count() {
     const n = message.value.length;
-    get('counter').textContent = n.toLocaleString('en-US') + ' / ' + message.maxLength.toLocaleString('en-US');
+    get('counter').textContent = fmt(n) + ' / ' + fmt(message.maxLength);
 }
 function active(isBusy, retry = false) {
     busy = isBusy;

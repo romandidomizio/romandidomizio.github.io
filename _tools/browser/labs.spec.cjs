@@ -153,6 +153,8 @@ test('inference accounts for every arrival, works offline and recovers from inva
     await page.locator('#weownnet a[href="/inference.html"]').click();
     const result = page.locator('#inference-result');
     await expect(result).toContainText('198 done');
+    await expect(page.locator('#objective')).toContainText('5,000 ms');
+    await expect(result).toContainText('7,916 ms');
     await goOffline();
     await page.locator('[data-route=hosted]').click();
     await expect(result).toContainText('spend exceeded');

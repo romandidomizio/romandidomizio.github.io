@@ -194,7 +194,7 @@ test('seeded runs are isolated and every simulated second balances', () => {
     }
 });
 
-import { rate, dollars } from '../js/lab-ui.js';
+import { rate, dollars, fmt } from '../js/lab-ui.js';
 import { memoryAmount } from '../js/inference-engine.js';
 test('Displayed precision preserves the side of a budget, memory or completion boundary', () => {
     const x = simulateInference({ context: 10000, strategy: 'self' }).capacity;
@@ -271,4 +271,13 @@ test('the last idle worker can stop without interrupting any request and still c
     assert.equal(hybrid.stats.noWorker, 0);
     assert.equal(inspect(hybrid).retry, hybrid.stats.interrupted);
     assert.equal(inspect(hybrid).status, 'complete');
+});
+
+test('displayed counts match en-US grouping, including precision boundaries', () => {
+    const expected = new Intl.NumberFormat('en-US');
+    for (let n = 0; n <= 120_000; n += 17) assert.equal(fmt(n), expected.format(n));
+    for (const n of [0, -0, 999, 1000, 7916, -12_345, 10 ** 6, 2_000_000_000,
+        Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 1e21, 1.23456, -0.0001]) {
+        assert.equal(fmt(n), expected.format(n));
+    }
 });
