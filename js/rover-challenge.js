@@ -55,6 +55,7 @@ export function mount({ host, data, session }) {
                 next.addEventListener('click', () => last ? results() : show());
                 controls.replaceChildren(next);
                 next.focus({ preventScroll: true });
+                status.scrollIntoView({ block: 'nearest', behavior: 'instant' });
             });
             controls.append(b);
         }

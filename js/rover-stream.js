@@ -1,5 +1,6 @@
 import { el, fmt, loadJSON, table } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
+import { checkStream } from './rover-protocol.js';
 
 function bars(stream, selected) {
     const axis = el('div', { class: 'rover-lanes', 'aria-hidden': 'true' });
@@ -26,7 +27,7 @@ function bars(stream, selected) {
     return axis;
 }
 
-export function streamPanel(example, fingerprint) {
+export function streamPanel(example, results) {
     const details = el('details', {}, el('summary', {}, 'Explore the entire ' + example.channel + ' stream'));
     const body = el('div');
     details.append(body);
@@ -41,9 +42,7 @@ export function streamPanel(example, fingerprint) {
             const name = example.experiment + '-' + example.channel.toLowerCase();
             const s = await loadJSON('/data/research/channels/' + name + '.json', controller.signal);
             if (controller.signal.aborted) return;
-            if (s.channel !== example.channel || s.experiment !== example.experiment || s.schema !== 1 ||
-                s.protocolSha256 !== fingerprint || s.firstEligible !== 49 || !s.means.every(Number.isFinite) ||
-                s.means.length * s.bin + s.lastBin - s.bin !== s.samples) throw new Error('Invalid stream');
+            checkStream(s, example, results);
             const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             chart.setAttribute('class', 'signal-chart');
             chart.setAttribute('role', 'img');
@@ -61,7 +60,7 @@ export function streamPanel(example, fingerprint) {
                 const flags = s.checks.filter(c => c.flagged.some(([a,b]) => a <= i && i <= b));
                 const stop = bin === s.means.length - 1 ? s.samples - 1 : bin * s.bin + 4;
                 readout.textContent = `Sample ${fmt(i)} · Mean ${s.means[bin]} over ${fmt(bin * s.bin)}–${fmt(stop)}. ` +
-                    (run ? `${run[2]} · ${flags.length} flags. ` : 'No score during warm-up. ') +
+                    (run ? `Full workflow · ${run[2]} · ${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}. ` : 'No score during warm-up. ') +
                     (region ? `Inside a ${region.kind} interval.` : 'Outside marked intervals.');
                 seek.setAttribute('aria-valuetext', readout.textContent);
                 timeline.replaceChildren(bars(s,i));
@@ -72,7 +71,8 @@ export function streamPanel(example, fingerprint) {
                 btn.addEventListener('click', () => { seek.value = part.start; render(); seek.focus(); });
                 steps.append(btn);
             }
-            body.replaceChildren(el('p', {}, `The first 49 samples have no prediction. Each marker below refers to the end of a trailing window. The plot uses complete five-reading bins. The slider also covers the last bin of ${s.lastBin} readings.`),
+            body.replaceChildren(el('p', {}, 'This timeline always shows the full workflow with all checks. The first 49 samples have no prediction. Each marker refers to the end of a trailing window.'),
+                el('p', {}, `The plot uses complete five-reading bins and an adaptive vertical scale. The slider also covers the last bin of ${s.lastBin} readings.`),
                 chart, desc, timeline, el('label', {}, 'Select a sample', seek), readout, steps,
                 el('details', {}, el('summary', {}, 'Read the route intervals'),
                     table('Contiguous runs · inclusive endpoints', ['Start','End','Route'], [[0,48,'Unscored'], ...s.runs])));

@@ -1,5 +1,6 @@
 import { download, el, fmt, table } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
+import { reviewURL } from './rover-review.js';
 
 const fixed = v => Number(v.toPrecision(5));
 
@@ -51,10 +52,19 @@ export async function mount({ host, data, state, session, getSignals, current })
             '. Your browser checks the file digest before using its first column. Nothing uploads. Leaving the sandbox clears this copy.'),
             el('div', { class: 'lab-actions' }, el('label', {}, 'P-10.npy ', upload), erase), sourceStatus));
     let comparison, generation = 0, restored = false;
+    function bookmarkWindow() {
+        // Keep only the sample and cutoff in the URL, independent of the
+        // current source, file, seed and edits. Leave the study session alone.
+        const url = reviewURL(location.href, { ...state, start: Number(windows.value) });
+        if (url !== location.href) {
+            try { history.replaceState(null, '', url); } catch { /* Sharing is optional. */ }
+        }
+    }
     function populate(start) {
         const starts = mode.value === 'preset' ? model.presetStarts : session.starts;
         windows.replaceChildren(...starts.map(i => el('option', { value: i }, `${fmt(i)}–${fmt(i + 49)}`)));
         windows.value = String(starts.includes(start) ? start : 3550);
+        if (Number(windows.value) !== start) bookmarkWindow();
     }
     function draw() {
         if (!comparison) return;
@@ -67,6 +77,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         const intensity = restored ? 0 : preset ? metadata.presetLevel : Number(level.value);
         level.disabled = seed.disabled = preset;
         severity.textContent = 'Level · ' + intensity + ' of 10';
+        rerun.textContent = restored ? 'Apply level ' + metadata.presetLevel : 'Apply fault';
         try {
             if (!preset && !seed.validity.valid) throw new Error('Use a whole-number seed from 0 to 999999.');
             const kind = fault.value;
@@ -83,6 +94,7 @@ export async function mount({ host, data, state, session, getSignals, current })
             status.textContent = 'No result. Check the sample window and seed (whole numbers from 0 to 999999), then try again.';
             save.disabled = true;
             comparison = null;
+            note.textContent = '';
             desc.textContent = '';
             chart.replaceChildren();
             result.replaceChildren();
@@ -90,7 +102,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         }
         const { before, after, changed, missing, source, delta } = comparison;
         save.disabled = false;
-        status.textContent = `${before.votes} → ${after.votes} votes · ${before.route} → ${after.route}. ${changed} readings changed after filling any gaps.` +
+        status.textContent = `${before.votes} → ${after.votes} votes · ${before.route} → ${after.route}. ${changed} ${changed === 1 ? 'reading' : 'readings'} changed after filling any gaps.` +
             (missing.length ? ' Missing indices ' + missing.join(', ') + '.' : '');
         note.textContent = {
             simulation: 'Simulated readings preserve the original five-sample means. Their baseline can differ from the study. I recompute features and predictions here.',
@@ -122,6 +134,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         run();
     });
     for (const item of [level, seed, fault, windows]) item.addEventListener('input', run);
+    windows.addEventListener('change', bookmarkWindow);
     reset.addEventListener('click', () => {
         abortVerification();
         restored = true;
@@ -130,7 +143,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         compare();
     });
     rerun.addEventListener('click', () => {
-        if (level.value === '0') level.value = 6;
+        if (restored) level.value = metadata.presetLevel;
         run();
     });
     function discard() {
@@ -142,6 +155,13 @@ export async function mount({ host, data, state, session, getSignals, current })
         sourceStatus.textContent = 'Local copy cleared.';
     }
     erase.addEventListener('click', () => { discard(); run(); });
+    function forgetFile() {
+        if (!erase.hidden || sourceStatus.textContent.startsWith('Verifying')) {
+            discard();
+            run();
+        }
+    }
+    window.addEventListener('pagehide', forgetFile);
     upload.addEventListener('change', async () => {
         const file = upload.files[0];
         if (!file) return;
@@ -175,5 +195,11 @@ export async function mount({ host, data, state, session, getSignals, current })
     run();
     const watch = new ResizeObserver(draw);
     watch.observe(chart);
-    return () => { discard(); comparison = null; watch.disconnect(); host.replaceChildren(); };
+    return () => {
+        window.removeEventListener('pagehide', forgetFile);
+        discard();
+        comparison = null;
+        watch.disconnect();
+        host.replaceChildren();
+    };
 }

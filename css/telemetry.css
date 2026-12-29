@@ -2,6 +2,7 @@
 .rover .lab-intro { padding-block: clamp(0.625rem, 2vw, 1.6rem) 0.75rem; }
 .rover .lab-intro .hm-eyebrow { margin: 0; }
 .rover .lab-intro h1 { margin: 0.4rem 0 0.55rem; }
+.rover #lab-answer, .rover .lab-note[role="status"] { scroll-margin-block-end: 1rem; }
 .rover .lab-intro .lab-bar { min-height: 44px; }
 @media (scripting: enabled) {
     #lab-fallback:not(.unavailable) { min-height: 50rem; }

@@ -1,7 +1,7 @@
 import { el, fmt, table, loadJSON, copyLink, download } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js';
-import { checkResearch, coordinate } from './rover-protocol.js';
+import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
 import { renderMetrics } from './rover-metrics.js';
 import { streamPanel } from './rover-stream.js';
 
@@ -12,7 +12,7 @@ const rationale = {
     'two-or-more': 'Two or more checks flag this endpoint.',
     'one-flag': 'One check flags this endpoint. The coordinator requests a second look.',
     'all-clear': 'No active check flags. The selected policy allows this clear.',
-    'positive-neighbor': 'The checks are quiet, but a training example overlaps a marked endpoint.',
+    'positive-neighbor': 'The active checks are quiet. A training example ends inside a marked interval, so I ask for review.',
     'insufficient-evidence': 'The third neighbor exceeds the validation distance limit. The workflow blocks an automatic clear.',
     'missing-evidence': 'I removed the evidence. The verifier cannot support an automatic decision.',
     'invalid-check': 'A score is unavailable. This case needs review.'
@@ -26,28 +26,37 @@ const methods = [
 function trace(example, decision, policy, action) {
     const { id, checks, evidence } = example;
     const run = { id: id + '.' + policy, lab: 'msl', origin: 'Public MSL records', mode: 'Recorded scores + local routing' };
-    const events = checks.map(c => ({
-        id: c.id, name: names[c.id], input: id, output: c.id + '.flag', sources: [id],
-        mode: 'Recorded score', reason: c.flag ? 'flag' : 'quiet',
-        status: policy === ({ forest: 'withoutLearned', isolation: 'withoutLearned',
-            temporal: 'withoutTemporal', statistical: 'withoutStatistical' })[c.id] ? 'skipped' : 'complete',
-        description: 'I compare the offline score with its own frozen cutoff. Each check uses a different scale.',
-        inputText: '50 readings ending at sample ' + example.end + '.',
-        outputText: `Test ${c.score} ${c.operator} ${c.cutoff} returns ${c.flag}.`,
-        assumption: 'Features use only trailing history within the supplied stream.',
-        failure: 'Without a valid score the verifier requires review.'
-    }));
+    const events = checks.map(c => {
+        const enabled = checkEnabled(c.id, policy);
+        return {
+            id: c.id, name: names[c.id], input: id, output: enabled ? c.id + '.flag' : 'excluded', sources: [id],
+            mode: 'Recorded score', reason: enabled ? c.flag ? 'flag' : 'quiet' : 'check-removed',
+            status: enabled ? 'complete' : 'skipped',
+            description: enabled ? 'I compare the offline score with its own frozen cutoff. Each check uses a different scale.' :
+                'You removed this check. The coordinator uses the other two checks.',
+            inputText: '50 readings ending at sample ' + example.end + '.',
+            outputText: enabled ? `Test ${c.score} ${c.operator} ${c.cutoff} returns ${c.flag}.` :
+                'Excluded. Its recorded score does not count toward this decision.',
+            assumption: 'Features use only trailing history within the supplied stream.',
+            failure: 'Without a valid score the verifier requires review.'
+        };
+    });
+    const bypass = policy === 'withoutEvidence';
+    const missing = policy === 'missing';
     events.push(
-        { id: 'evidence', name: 'Retrieve', input: id, output: 'support', sources: [id],
-            mode: 'Recorded neighbors', reason: policy === 'missing' ? 'file-unavailable' : 'nearest-training-windows',
-            description: 'I search disjoint training windows in ten standardized dimensions.',
-            status: policy === 'missing' ? 'blocked' : policy === 'withoutEvidence' ? 'skipped' : 'complete',
-            outputText: policy === 'missing' ? 'No evidence.' : 'Third distance ' + score(evidence.distance) + '.',
+        { id: 'evidence', name: 'Retrieve', input: id, output: missing ? 'missing' : bypass ? 'excluded' : 'support', sources: [id],
+            mode: 'Recorded neighbors', reason: missing ? 'file-unavailable' : bypass ? 'verification-bypassed' : 'nearest-training-windows',
+            description: 'I searched disjoint training windows in ten standardized dimensions.',
+            status: missing ? 'blocked' : bypass ? 'skipped' : 'complete',
+            outputText: missing ? 'No evidence.' : bypass ? 'Bypassed. The rule ignores training references.' :
+                'Third distance ' + score(evidence.distance) + '.',
             assumption: 'Cutoffs use development data only.', failure: 'Ask for review.' },
         { id: 'coordinator', name: 'Verify and route', input: 'flags-and-support', output: decision.route, sources: [id],
             parent: 'evidence', reason: decision.reason, status: decision.route === 'review' ? 'review' : 'complete',
             mode: 'Local calculation', description: rationale[decision.reason],
-            assumption: 'Two flags issue a direct alert. One triggers review. With no flags I check the training references.',
+            assumption: missing ? 'Missing evidence sends every case to review.' :
+                'Two flags issue a direct alert. One triggers review. ' +
+                (bypass ? 'Zero flags clear the endpoint.' : 'With no flags I check the training references.'),
             failure: 'Unknown evidence never counts as support.' },
         { id: 'human', name: 'Your call', input: decision.route, output: action ?? 'undecided', sources: [id],
             parent: 'coordinator', reason: action ? 'visitor-decision' : 'waiting-for-visitor',
@@ -59,12 +68,13 @@ function trace(example, decision, policy, action) {
 }
 
 export async function mount({ host, current }) {
-    const [results, cases] = await Promise.all(['results', 'cases'].map(key => loadJSON('/data/research/' + key + '.json')));
+    const [results, cases, calibration] = await Promise.all(['results', 'cases', 'calibration']
+        .map(key => loadJSON('/data/research/' + key + '.json')));
     if (!current()) return;
-    const bank = checkResearch(results, cases);
+    const bank = checkResearch(results, cases, calibration);
     const params = new URLSearchParams(location.search);
     const defaultCase = cases.cases.find(c => c.experiment === 'supervised' && c.tags.includes('counterpart'));
-    let c = bank.get(params.get('case')) ?? defaultCase;
+    let c = params.getAll('case').length === 1 ? bank.get(params.get('case')) ?? defaultCase : defaultCase;
     let active, stop, action;
     const experiment = el('select', {}, results.experiments.map(x =>
         el('option', { value: x.id }, x.id === 'published' ? 'Published streams' : 'Held-out channels')));
@@ -126,6 +136,9 @@ export async function mount({ host, current }) {
     function route() {
         const key = policy.value;
         const decision = coordinate(c.checks, key === 'missing' ? null : c.evidence, key === 'missing' ? 'workflow' : key);
+        checkTable.replaceChildren(table('Scores use different scales', ['Check','Score','Cutoff','Flag'],
+            c.checks.map(v => [names[v.id], score(v.score), v.operator + ' ' + score(v.cutoff),
+                checkEnabled(v.id, key) ? v.flag ? 'Yes' : 'No' : 'Excluded'])));
         verdict.textContent = 'Route · ' + ({ alert: 'Issue an alert', review: 'Ask a person', clear: 'Clear automatically' })[decision.route];
         rationaleText.textContent = rationale[decision.reason];
         comparison.textContent = key === 'workflow' ?
@@ -141,12 +154,17 @@ export async function mount({ host, current }) {
             table('Original training references', ['Source','End','Distance','Label'], c.evidence.neighbors.map(n =>
                 [n.channel,fmt(n.end),score(n.distance),n.label == null ? 'Unlabeled' : n.label ? 'Marked' : 'Outside'])));
         if (key === 'missing') summary.replaceChildren(el('p', {}, 'No references. Restore the full workflow to recover.'));
+        if (key === 'withoutEvidence') summary.prepend(el('p', {}, 'These references are excluded from the changed rule.'));
         inspect(...trace(c,decision,key,action));
         return decision;
     }
     for (const [id,text] of [['alert','Flag'],['clear','Clear'],['review','Defer']]) {
         const b = el('button', { type: 'button', 'data-action': id }, text);
-        b.addEventListener('click', () => { action = id; route(); });
+        b.addEventListener('click', () => {
+            action = id;
+            route();
+            outcome.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        });
         choice.append(b);
     }
     function display(example, navigate = true, focus = false) {
@@ -179,10 +197,8 @@ export async function mount({ host, current }) {
         }
         picker.value = c.id;
         header.textContent = `${c.channel} · Would you trust the route at ${fmt(c.end)}?`;
-        checkTable.replaceChildren(table('Scores use different scales', ['Check','Score','Cutoff','Flag'],
-            c.checks.map(v => [names[v.id], score(v.score), v.operator + ' ' + score(v.cutoff), v.flag ? 'Yes' : 'No'])));
         evidence.replaceChildren(evidence.querySelector('summary'), summary);
-        const stream = streamPanel(c, results.protocolSha256);
+        const stream = streamPanel(c, results);
         timeline.replaceChildren(stream.node);
         stop = stream.stop;
         metrics.replaceChildren(renderMetrics(exp, c.channel, id => display(bank.get(id), true, true)));
@@ -201,6 +217,7 @@ export async function mount({ host, current }) {
     save.addEventListener('click', () => download(c.id + '.json', {
         schema: 'msl-replay/1', protocol: results.protocol, protocolHash: results.protocolSha256,
         origin: 'Recorded MSL research scores', execution: 'Local routing on a fixed case',
+        scope: 'The example records the full workflow. The result uses your selected rule.',
         example: c, policy: policy.value, result: route(), practiceAction: action,
         limitation: 'No physical diagnosis. Detector scores from offline evaluation. Choices are outside research totals.'
     }));

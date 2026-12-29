@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { challengeDeck, compareVote, parseReview, reviewSession, reviewURL } from '../js/rover-review.js';
 import { incident, summarize } from '../js/rover-packet.js';
+import { checkEnabled, checkResearch, checkStream, coordinate } from '../js/rover-protocol.js';
 import { tracePacket } from '../js/run-inspector.js';
 import { originalTrace } from '../js/rover-trace.js';
 import { overlap } from '../js/telemetry-evaluation.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/curiosity.json', import.meta.url)));
 const session = (search = '') => reviewSession(data, search);
+const research = file => JSON.parse(readFileSync(new URL('../data/research/' + file + '.json', import.meta.url)));
 
 test('preserve bookmarks, reject duplicate parameters and strip untrusted text', () => {
     const { starts } = session();
@@ -104,5 +106,64 @@ test('trace records observable decisions, validates every ID and cannot create l
         assert.throws(() => tracePacket(run, [...steps, steps[0]]));
         assert.throws(() => tracePacket(run, [{ ...steps[0], parent: 'features' }]));
         assert.throws(() => tracePacket(run, [{ ...steps[0], sources: ['https://bad.example'] }]));
+    }
+});
+
+test('the active checks explain the route even when removing one leaves the route unchanged', () => {
+    const c = research('cases').cases.find(row => row.id === 'supervised-p-10-4684');
+    const flags = rule => c.checks.filter(x => checkEnabled(x.id, rule) && x.flag).map(x => x.id);
+    assert.deepEqual(flags('workflow'), ['forest']);
+    assert.deepEqual(flags('withoutLearned'), []);
+    assert.equal(checkEnabled('isolation', 'withoutLearned'), false);
+    assert.deepEqual(coordinate(c.checks, c.evidence), { route: 'review', reason: 'one-flag' });
+    assert.deepEqual(coordinate(c.checks, c.evidence, 'withoutLearned'),
+        { route: 'review', reason: 'positive-neighbor' });
+});
+
+test('duplicates, invalid labels and unsorted references cannot turn review into clear', () => {
+    const { checks, evidence } = research('cases').cases.find(row => row.id === 'supervised-c-1-1165');
+    assert.equal(coordinate(checks, evidence).reason, 'positive-neighbor');
+    const [first, second, third] = evidence.neighbors;
+    assert.deepEqual(evidence.neighbors.map(n => n.label), [0, 0, 1]);
+    for (const neighbors of [
+        [first, second, { ...second }], [second, first, third], [first, second, { ...third, label: null }],
+        [first, second, { ...third, start: third.start + 1 }], [first, second]
+    ]) {
+        assert.deepEqual(coordinate(checks, { ...evidence, neighbors }),
+            { route: 'review', reason: 'missing-evidence' });
+    }
+    assert.equal(coordinate(checks, null).reason, 'missing-evidence');
+    assert.equal(coordinate(checks, evidence, 'withoutEvidence').route, 'clear');
+    assert.equal(coordinate(checks.map(x => ({ ...x, operator: '>' })), evidence).reason, 'invalid-check');
+});
+
+test('frozen calibration and interval records detect edits that need not change a decision', () => {
+    const results = research('results'), calibration = research('calibration');
+    const examples = research('cases');
+    assert.equal(checkResearch(results, examples, calibration).size, examples.cases.length);
+    for (const change of [
+        c => c.checks[0].cutoff += 10, c => c.label = 1 - c.label, c => c.evidence.distance = 0,
+        c => c.evidence.neighbors[0].label = 0, c => c.checks[0].operator = '>=',
+        c => c.evidence.neighbors[1] = { ...c.evidence.neighbors[0] }
+    ]) {
+        const edited = structuredClone(examples);
+        change(edited.cases.find(row => row.id === 'published-c-1-2155'));
+        assert.throws(() => checkResearch(results, edited, calibration));
+    }
+    const wrongLabel = structuredClone(examples);
+    wrongLabel.cases.find(row => row.id === 'supervised-p-10-4684').evidence.neighbors[0].label = 0;
+    assert.throws(() => checkResearch(results, wrongLabel, calibration));
+    assert.throws(() => checkResearch(results, examples, { ...calibration, rulesSha256: 'old' }));
+});
+
+test('the full timeline agrees with every example before any local rule changes', () => {
+    const results = research('results');
+    for (const c of research('cases').cases) {
+        const stream = research('channels/' + c.experiment + '-' + c.channel.toLowerCase());
+        checkStream(stream, c, results);
+        assert.throws(() => checkStream({ ...stream, runs: stream.runs.slice(1) }, c, results));
+        const altered = structuredClone(stream);
+        altered.checks[0].flagged = c.checks[0].flag ? [] : [[c.end, c.end]];
+        assert.throws(() => checkStream(altered, c, results));
     }
 });

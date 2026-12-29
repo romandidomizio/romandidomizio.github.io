@@ -82,6 +82,8 @@ function decision(state, referenceDistance) {
     get('lab-explain').textContent = pending ? 'The models disagree. What would you do?' :
         disputed ? 'The models disagreed. You can change your call.' :
         'The models agree, so this window skips human review.';
+    get('contributions').querySelector('summary').textContent = disputed ?
+        'Why did the models disagree?' : 'Why did the models agree?';
     const evidence = get('lab-evidence');
     evidence.hidden = !disputed;
     if (disputed) {
@@ -114,12 +116,13 @@ function decision(state, referenceDistance) {
     get('guide-next').textContent = action;
 }
 
-function initialize(data) {
-    const session = reviewSession(data, location.search);
-    const referenceDistance = session.compare(31).find(r => r.start === 3550).reviewer.examples[0].distance;
+function initialize() {
     const picker = get('lab-window'), slider = get('lab-cutoff'), evidence = get('lab-evidence');
     const inspect = inspector();
-    let state = session.snapshot();
+    // An MSL-1 replay uses recorded scores. Defer the coursework model until
+    // a mode needs it, including when a visitor arrives on a shared replay.
+    let data, session, referenceDistance;
+    let state = parseReview(location.search, []);
     let cleanup, playback, addressTimer, signals, importID = 0;
     let openID = 0;
     const modules = {
@@ -134,9 +137,18 @@ function initialize(data) {
         }
         return signals;
     };
-    for (const i of session.starts) picker.add(new Option(range(i), String(i)));
+    function startStudy(source, search, mode) {
+        const study = reviewSession(source, search);
+        const reference = study.compare(initial.votes).find(r => r.start === initial.start);
+        referenceDistance = reference.reviewer.examples[0].distance;
+        comparison(study);
+        data = source;
+        session = study;
+        state = study.select({ mode });
+        for (const i of study.starts) picker.add(new Option(range(i), String(i)));
+    }
     function draw() {
-        if (state.mode !== 'original') return;
+        if (!session || state.mode !== 'original') return;
         drawSignal(get('signal-chart'), get('signal-description'), data, state.start);
         if (get('playback').open) drawTimeline(get('vote-timeline'), state);
     }
@@ -198,6 +210,7 @@ function initialize(data) {
     async function modeView() {
         const { mode } = state;
         const id = ++openID;
+        const current = () => id === openID;
         get('lab-announcement').textContent = '';
         cleanup?.();
         cleanup = null;
@@ -218,10 +231,26 @@ function initialize(data) {
             extended: 'Mars Science Laboratory · Recorded evaluations · Dec 2026.',
             sandbox: 'P-10 experiments · Simulated faults and local model inference.'
         }[mode];
+        if (!session && mode !== 'extended') {
+            const search = location.search;
+            get('lab').hidden = true;
+            get('lab-fallback').hidden = false;
+            get('lab-fallback').classList.remove('unavailable');
+            get('lab-status').textContent = 'Loading the P-10 models…';
+            try {
+                const source = await loadJSON('/data/curiosity.json');
+                if (!current()) return;
+                startStudy(source, search, mode);
+            } catch {
+                if (current()) modelUnavailable();
+                return;
+            }
+        }
+        get('lab').hidden = false;
+        get('lab-fallback').hidden = true;
         if (mode === 'original') return render(false);
         const host = get(mode);
         host.replaceChildren(el('p', { role: 'status' }, 'Loading the experiment…'));
-        const current = () => id === openID;
         try {
             const module = await modules[mode]();
             if (!current()) return;
@@ -238,7 +267,7 @@ function initialize(data) {
     function go(next, { reset = false, push = true, fromHistory = false, focus = false, playing = false } = {}) {
         if (!playing) pause();
         const previous = state;
-        state = session.select(next, reset);
+        state = session ? session.select(next, reset) : { ...initial, mode: next.mode };
         if (state.start !== previous.start || state.votes !== previous.votes || reset) evidence.open = false;
         if (!fromHistory) {
             if (push) writeHistory(true);
@@ -247,7 +276,7 @@ function initialize(data) {
                 addressTimer = setTimeout(() => writeHistory(false), 180);
             }
         }
-        if (previous.mode !== state.mode || state.mode !== 'original') modeView();
+        if (!session || previous.mode !== state.mode || state.mode !== 'original') modeView();
         else render(!playing);
         if (focus) {
             const target = state.mode === 'original' ? get('decision') : get('main');
@@ -265,7 +294,7 @@ function initialize(data) {
     }
     window.addEventListener('popstate', () => {
         clearTimeout(addressTimer);
-        const next = parseReview(location.search, session.starts);
+        const next = parseReview(location.search, session?.starts ?? []);
         if (['extended','challenge'].includes(next.mode)) go({ mode: next.mode }, { fromHistory: true });
         else go(next, { fromHistory: true });
     });
@@ -279,7 +308,12 @@ function initialize(data) {
         b.addEventListener('click', () => go({ votes: Number(b.dataset.votes) }));
     }
     for (const b of document.querySelectorAll('[data-choice]')) {
-        b.addEventListener('click', () => { pause(); state = session.decide(b.dataset.choice); render(); });
+        b.addEventListener('click', () => {
+            pause();
+            state = session.decide(b.dataset.choice);
+            render();
+            get('lab-answer').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        });
     }
     get('next-review').addEventListener('click', () => {
         const unreviewed = state.rows.filter(r => r.route === 'review' && !state.choices.has(r.start));
@@ -288,6 +322,7 @@ function initialize(data) {
     });
     get('lab-reset').addEventListener('click', () => {
         for (const d of get('original').querySelectorAll('details')) d.open = false;
+        get('speed').value = '1';
         go(initial, { reset: true });
     });
     get('lab-export').addEventListener('click', () => {
@@ -328,19 +363,20 @@ function initialize(data) {
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     window.addEventListener('pagehide', pause);
-    comparison(session);
-    get('lab').hidden = false;
-    get('lab-fallback').hidden = true;
     modeView();
     new ResizeObserver(draw).observe(get('signal-chart'));
 }
 
-enablePresentation();
-loadJSON('/data/curiosity.json').then(initialize).catch(() => {
+function modelUnavailable() {
     get('lab').hidden = true;
+    get('method').hidden = false;
     get('lab-fallback').classList.add('unavailable');
     get('lab-fallback').hidden = false;
     const retry = el('button', { type: 'button' }, 'Reload lab');
     retry.addEventListener('click', () => location.reload());
-    get('lab-status').replaceChildren('The model could not load. Check your connection or read the method below. ', retry);
-});
+    get('lab-status').replaceChildren('The model could not load. Check your connection or ',
+        el('a', { href: '/telemetry.html?mode=extended' }, 'explore the independent recorded evaluation'), '. ', retry);
+}
+
+enablePresentation();
+initialize();
