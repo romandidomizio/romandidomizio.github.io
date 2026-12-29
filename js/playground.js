@@ -1,4 +1,4 @@
-import { addItem, priceCheck } from './price.js';
+import { addItem, itemLimit, priceCheck } from './price.js';
 import { byId as get, download, el, table, labStep } from './lab-ui.js';
 
 const input = get('price');
@@ -21,19 +21,34 @@ function validate() {
             (parsed < 0 ? ', below the data model minimum.' : '.')));
     }
     get('add-tomato').disabled = !inBounds || Boolean(mismatch);
-    return cents;
+}
+function quantity(id, button, label) {
+    const n = items.find(row => row.id === id)?.quantity ?? 0;
+    const full = n >= itemLimit;
+    label.textContent = n + ' in cart' + (full ? ' (max)' : '');
+    // Keep keyboard focus on the button when it reaches the limit.
+    if (full) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
 }
 function render() {
+    quantity('tomato', get('add-tomato'), get('bag-count'));
+    quantity('basil', get('add-herbs'), get('basil-count'));
     const count = items.reduce((n, row) => n + row.quantity, 0);
     const total = items.reduce((n, row) => n + row.quantity * row.cents, 0);
     get('cart-summary').textContent = count ?
         `${count} ${count === 1 ? 'item' : 'items'} in ${items.length} ${items.length === 1 ? 'row' : 'rows'} · Total ${prices.format(total / 100)}` :
         'No items yet. The cart exists only on this page.';
+    const full = items.filter(row => row.quantity === itemLimit);
+    if (full.length) {
+        const names = full.map(row => row.id === 'tomato' ? 'Tomatoes' : 'Basil').join(' and ');
+        get('cart-summary').append(' · ' + names + ' at the limit of ' + itemLimit + '.');
+    }
     get('cart-rows').replaceChildren(...(count ? [table('Cart contents', ['Listing','Each','Quantity'], items.map(i =>
         [i.id === 'tomato' ? 'Tomatoes' : 'Basil', money(i.cents), i.quantity]))] : []));
     get('cart-file').hidden = get('cart-export').hidden = !count;
 }
 function add(id, cents) {
+    if (items.some(row => row.id === id && row.quantity >= itemLimit)) return;
     try {
         items = addItem(items, id, cents);
         render();
@@ -49,7 +64,7 @@ for (const b of document.querySelectorAll('[data-price]')) b.addEventListener('c
     input.value = b.dataset.price;
     validate();
 });
-get('add-tomato').addEventListener('click', () => add('tomato', validate()));
+get('add-tomato').addEventListener('click', () => add('tomato', priceCheck(input.value).cents));
 get('add-herbs').addEventListener('click', () => add('basil', 0));
 get('cart-reset').addEventListener('click', () => { input.value = '0.00'; items = []; validate(); render(); });
 get('cart-export').addEventListener('click', () => download('garden-cart.json', {

@@ -73,6 +73,25 @@
     gap: 0.55rem 0.7rem;
 }
 .lab-page .lab-actions { margin-block: 1rem; }
+#cart-actions { align-items: stretch; }
+#cart-actions .hm-btn-primary { border: 1px solid transparent; }
+#cart-actions button {
+    display: flex;
+    flex: 1 1 7rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.55rem 0.35rem;
+}
+#cart-actions small { font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+#cart-actions button:is(:disabled, [aria-disabled=true]) {
+    color: var(--hm-muted);
+    background: var(--lab-panel);
+    border: 1px dashed var(--hm-control-border);
+    box-shadow: none;
+    cursor: default;
+}
 .lab-page .lab-bar { justify-content: space-between; min-height: 44px; }
 .lab-page .lab-bar > button { margin-top: 0; }
 

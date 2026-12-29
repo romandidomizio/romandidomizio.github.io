@@ -34,6 +34,39 @@ test('filters preserve history and a deep link can override them', async ({ page
     await expect(page.locator('#cart-summary')).toContainText('No items');
 });
 
+test('Sugar shows each tap beside its listing and preserves the limit on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/playground.html');
+    const bags = page.getByRole('button', { name: 'Add bag' });
+    const basil = page.getByRole('button', { name: 'Add free basil' });
+    await expect(bags).toHaveAccessibleName('Add bag 0 in cart');
+    await page.evaluate(() => document.fonts.ready);
+    for (const n of [1, 2]) {
+        await bags.click();
+        await expect(bags).toHaveAccessibleName('Add bag ' + n + ' in cart');
+        await expect(page.locator('#bag-count')).toBeInViewport({ ratio: 1 });
+    }
+    await basil.press('Enter');
+    await expect(basil).toHaveAccessibleName('Add free basil 1 in cart');
+    await expect(bags).toHaveAccessibleName('Add bag 2 in cart');
+    await page.getByRole('link', { name: 'View cart' }).click();
+    await expect(page.locator('#cart-heading')).toBeFocused();
+    await expect(page.locator('#cart-summary')).toContainText('3 items in 2 rows · Total $0.00');
+    await page.locator('#cart-reset').click();
+    await page.locator('[data-price="2.50"]').click();
+    for (let i = 0; i < 11; i++) await bags.press('Enter');
+    await expect(bags).toBeFocused();
+    await expect(bags).toBeDisabled();
+    await expect(bags).toHaveAccessibleName('Add bag 10 in cart (max)');
+    await expect(page.locator('#cart-summary')).toContainText('10 items in 1 row · Total $25.00');
+    await page.locator('[data-price="0.00"]').click();
+    await expect(bags).toBeDisabled();
+    await expect(page.locator('#price-result')).toContainText('already has a price');
+    await page.locator('#cart-reset').click();
+    await expect(bags).toBeEnabled();
+    for (const button of [bags, basil]) await expect(button).toHaveAccessibleName(/ 0 in cart$/);
+});
+
 test('verification rechecks the affected record and passes the result once to reporting', async ({ page }) => {
     await page.goto('/experience.html#assurance');
     await page.locator('#assurance a[href="/verification.html"]').click();

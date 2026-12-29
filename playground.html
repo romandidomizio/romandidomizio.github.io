@@ -99,9 +99,9 @@ try {
 } catch { /* The page remains usable with storage blocked. */ }</script>
     <link rel="stylesheet" href="/css/site.css?v=13a374598427">
     <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=b0988a5936be">
+    <link rel="stylesheet" href="/css/labs.css?v=a164bf94aee7">
     <link rel="stylesheet" href="/css/studies.css?v=bf7445ac2b86">
-    <script type="module" src="/js/playground.js?v=158a61a75061"></script>
+    <script type="module" src="/js/playground.js?v=a4f1368525d7"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -184,11 +184,17 @@ try {
                         <button type="button" data-price="2.50">$2.50</button>
                     </div>
                     <div id="price-result" aria-live="polite" aria-atomic="true"></div>
-                    <div class="lab-actions">
-                        <button type="button" class="hm-btn hm-btn-primary" id="add-tomato">Add bag</button>
-                        <button type="button" id="add-herbs">Add free basil</button>
+                    <div class="lab-actions" id="cart-actions">
+                        <button type="button" class="hm-btn hm-btn-primary" id="add-tomato">
+                            Add bag
+                            <small id="bag-count">0 in cart</small>
+                        </button>
+                        <button type="button" id="add-herbs">
+                            Add free basil
+                            <small id="basil-count">0 in cart</small>
+                        </button>
                     </div>
-                    <p class="lab-muted">The cart keeps the original price of each listing. Reset to try a different price.</p>
+                    <p class="lab-muted">Each listing keeps its first price. <a href="#cart-heading">View cart</a> or reset to try a different price.</p>
                 </div>
                 <div id="price-note" data-reserve>
                     <p class="lab-note">Blank and negative prices fail the form. A zero price passes. The first bag adds one row. Another bag increments the quantity in that row. Basil adds a separate row.</p>
@@ -196,7 +202,7 @@ try {
                 </div>
             </section>
             <section class="lab-panel" aria-labelledby="cart-heading">
-                <div class="lab-bar"><h2 id="cart-heading">Your cart</h2><button type="button" id="cart-reset" class="lab-link" hidden>Reset</button></div>
+                <div class="lab-bar"><h2 id="cart-heading" tabindex="-1">Your cart</h2><button type="button" id="cart-reset" class="lab-link" hidden>Reset</button></div>
                 <p id="cart-summary" role="status">No items yet. The cart exists only on this page.</p>
                 <div id="cart-rows"></div>
                 <button type="button" id="cart-export" aria-describedby="cart-file" hidden>Export example (JSON)</button>

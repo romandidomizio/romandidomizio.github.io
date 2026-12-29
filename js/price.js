@@ -8,12 +8,14 @@ export function priceCheck(input) {
     return { form, parsed, inBounds, cents };
 }
 
+export const itemLimit = 10;
+
 export function addItem(cart, id, cents) {
     if (!['basil','tomato'].includes(id) || !Number.isInteger(cents) || cents < 0 || cents > 99999 ||
         (id === 'basil' && cents !== 0)) throw new TypeError('Choose a valid listing.');
     const existing = cart.find(row => row.id === id);
     if (!existing) return [...cart, { id, cents, quantity: 1 }];
-    if (existing.quantity >= 10) throw new RangeError('Ten per item in this demo.');
+    if (existing.quantity >= itemLimit) throw new RangeError('Ten per item in this demo.');
     if (existing.cents !== cents) throw new RangeError('Reset before changing the listing price.');
     return cart.map(row => row.id === id ? { ...row, quantity: row.quantity + 1 } : row);
 }
