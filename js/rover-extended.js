@@ -1,10 +1,10 @@
-import { el, fmt, table, loadJSON, copyLink, download, keepInView, labStep } from './lab-ui.js';
+import { el, fmt, table, copyLink, download, keepInView, labStep } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
 import { renderMetrics } from './rover-metrics.js';
-import { streamPanel } from './rover-stream.js';
+import { loadResearch, streamPanel } from './rover-stream.js';
 
 const names = {
     statistical: 'Level', temporal: 'Recent change', isolation: 'Isolation forest', forest: 'Random forest'
@@ -74,7 +74,7 @@ function trace(example, decision, policy, action) {
 
 export async function mount({ host, signal, writeHistory }) {
     const [results, cases, calibration] = await withDeadline(batch => Promise.all(['results', 'cases', 'calibration']
-        .map(key => loadJSON('/data/research/' + key + '.json', batch))), signal);
+        .map(key => loadResearch('/data/research/' + key + '.json', batch))), signal);
     if (signal.aborted) return;
     const bank = checkResearch(results, cases, calibration);
     const params = new URLSearchParams(location.search);

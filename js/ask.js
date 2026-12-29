@@ -6,38 +6,16 @@ import { present, referenceTitle } from './ask-view.js';
 
 const client = liveClient();
 const discovery = liveClient();
-const tasks = {
-    ask: {
-        heading: 'What would you like to know?', label: 'Your question', action: 'Find evidence',
-        placeholder: 'What did Roman personally build?', caption: 'Question',
-        share: 'Your question and the relevant public facts will be sent for selection. Only reviewed source wording can appear here.',
-        starters: [
-            'Give me Roman’s strongest example of engineering ownership.',
-            'What did Roman personally build, and what did his team deliver?',
-            'Show me a time two models agreed and still got it wrong.',
-            'Which parts of the inference savings were measured?'
-        ]
-    },
-    job: {
-        heading: 'Compare a job description', label: 'Public role title or requirements', action: 'Compare locally',
-        placeholder: 'Required · Python, Kubernetes, RAG\nPreferred · AWS, Terraform', caption: 'Role comparison',
-        share: 'Your full text, the listed requirements and supporting public facts will be sent. Do not include applicant details, internal hiring notes or contact information.',
-        starters: [
-            'AI Platform Engineer\nRequired: Python, Kubernetes, Docker and RAG\nPreferred: AWS, Terraform',
-            'Software Security Engineer\nRequired: STIGs, static analysis, Python and software security reviews\nPreferred: Security+',
-            'Flight Software Engineer\nRequired: C++, embedded systems, five years of flight experience and an active clearance\nPreferred: a graduate degree'
-        ]
-    },
-    scenario: {
-        heading: 'Describe one decision', label: 'Your scenario request', action: 'Preview locally',
-        placeholder: 'What happens if the team has only two workers?', caption: 'Scenario preview',
-        share: 'Your request will be sent to propose settings for a registered lab. A response cannot start a run.',
-        starters: [
-            'Build a lab scenario where one missing record changes the outcome.',
-            'Try the rover alert at sample 4,635 with a cutoff of 117 votes.',
-            'Compare private memory with two workers in a capacity test.'
-        ]
-    }
+const questionForm = {
+    heading: 'What would you like to know?', label: 'Your question', action: 'Find evidence',
+    placeholder: 'What did Roman personally build?', caption: 'Question',
+    share: 'Your question and the relevant public facts will be sent for selection. Only reviewed source wording can appear here.',
+    starters: [
+        'Give me Roman’s strongest example of engineering ownership.',
+        'What did Roman personally build, and what did his team deliver?',
+        'Show me a time two models agreed and still got it wrong.',
+        'Which parts of the inference savings were measured?'
+    ]
 };
 const message = get('message');
 const submit = get('submit');
@@ -45,7 +23,8 @@ const live = get('live');
 const status = get('notice');
 // Only load the selected path. A question needs neither job rules nor mission code.
 const params = new URLSearchParams(location.search).getAll('mode');
-const task = params.length === 1 && Object.hasOwn(tasks, params[0]) ? params[0] : 'ask';
+const task = params.length === 1 && ['job', 'scenario'].includes(params[0]) ? params[0] : 'ask';
+let form = questionForm;
 let provider, index, extension, current, request = 0, busy = false, loader;
 const recent = [];
 const localLabel = { ask: 'Local evidence search', job: 'Local requirement matching', scenario: 'Local scenario builder' };
@@ -62,7 +41,7 @@ function active(isBusy, retry = false) {
     busy = isBusy;
     live.disabled = busy;
     get('cancel').hidden = !busy;
-    submit.textContent = busy ? 'Use local result' : tasks[task].action;
+    submit.textContent = busy ? 'Use local result' : form.action;
     const destination = provider?.fixture ? 'test fixture' : provider?.provider === 'openai' ? 'OpenAI' : 'Ollama';
     live.textContent = (retry ? 'Retry with ' : 'Send to ') + destination;
 }
@@ -85,7 +64,7 @@ function wipe() {
     count();
 }
 function choose() {
-    const t = tasks[task];
+    const t = form;
     const job = task === 'job';
     for (const tab of document.querySelectorAll('[data-task]')) {
         if (tab.dataset.task === task) tab.setAttribute('aria-current', 'page');
@@ -198,7 +177,7 @@ async function run(remote) {
     }
     if (request !== token) return;
     const caption = referenceTitle(result.navigation) ??
-        (task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : tasks[task].caption);
+        (task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : form.caption);
     archive({ task, mode, caption, result, view: 'all' });
 }
 
@@ -274,6 +253,7 @@ async function load() {
         ]), attempt.signal, 8000);
         if (attempt !== loader) return;
         [index, extension] = loaded;
+        form = extension?.form ?? questionForm;
         get('load-status').textContent = '';
         bind();
         get('assistant').hidden = false;

@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { inputs } from '../js/data-integrity.js';
+import { inputs as research } from '../js/research-integrity.js';
+import { loadJSON } from '../js/lab-ui.js';
+import { loadResearch } from '../js/rover-stream.js';
 import { evidenceIndex, question, search, selectAnswer } from '../js/evidence.js';
 import { applyJob, compareJob, interview, jobInput } from '../js/job-match.js';
 import { propose, acceptProposal, transfer } from '../js/plan-request.js';
@@ -17,8 +20,14 @@ const ask = text => search(text, index);
 const analyze = text => compareJob(text, index);
 const find = (job, id) => job.rows.find(r => r.id === id);
 
-test('Each registered input is pinned to the checked-in bytes', () => {
-    for (const [url, hash] of Object.entries(inputs)) {
+test('Each registered input is pinned to the checked-in bytes', async () => {
+    const prefix = '/data/research/';
+    assert.ok(Object.keys(research).every(url => url.startsWith(prefix)));
+    assert.ok(Object.keys(inputs).every(url => !url.startsWith(prefix)));
+    assert.ok(research[prefix + 'results.json']);
+    await assert.rejects(loadJSON(prefix + 'results.json'), /Unknown data/);
+    await assert.rejects(loadResearch('/data/evidence.json'), /Unknown data/);
+    for (const [url, hash] of Object.entries({ ...inputs, ...research })) {
         assert.equal('sha256-' + createHash('sha256').update(read(url)).digest('base64'), hash);
     }
     assert.ok(inputs['/data/evidence.json']);

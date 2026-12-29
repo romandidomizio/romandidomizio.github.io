@@ -83,12 +83,16 @@ export function dataUnavailable() {
 }
 
 // Only the active view reports failure, once per rejected group of inputs.
-export async function loadJSON(path, signal) {
-    if (!Object.hasOwn(inputs, path)) throw new Error('Unknown data');
-    const response = await fetch(path, { credentials: 'omit', signal, integrity: inputs[path] });
-    if (!response.ok) throw new Error('Unavailable data');
-    return response.json();
+export function verifiedLoader(pins) {
+    return async (path, signal) => {
+        if (typeof path !== 'string' || !Object.hasOwn(pins, path)) throw new Error('Unknown data');
+        const response = await fetch(path, { credentials: 'omit', signal, integrity: pins[path] });
+        if (!response.ok) throw new Error('Unavailable data');
+        return response.json();
+    };
 }
+
+export const loadJSON = verifiedLoader(inputs);
 
 // Presentation stays in the page so controls, context and keyboard behavior survive.
 export function enablePresentation(root = byId('main'), button = byId('present')) {

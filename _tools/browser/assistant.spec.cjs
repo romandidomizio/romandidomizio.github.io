@@ -30,6 +30,8 @@ test('ask about three different timings, follow their evidence and recover from 
     await page.locator('#recent-list button').first().click();
     await first.locator('a.citation').click();
     await expect(page.locator('#assurance')).toContainText('366');
+    // Let the destination finish using its local fonts before leaving it.
+    await page.evaluate(() => document.fonts.ready);
     await page.goBack();
     await expect(page.locator('#submit')).toBeVisible();
     await expect(page.locator('#recent')).toBeHidden();
@@ -137,6 +139,7 @@ for (const [params, needed, unrelated] of [
         await page.goto('/ask.html' + params);
         await expect(page.locator('#message')).toBeVisible();
         expect(scripts.has('/js/' + needed + '.js')).toBe(true);
+        expect(scripts.has('/js/research-integrity.js')).toBe(false);
         for (const name of unrelated) expect(scripts.has('/js/' + name + '.js')).toBe(false);
     });
 }

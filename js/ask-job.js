@@ -2,6 +2,17 @@ import { el } from './lab-ui.js';
 import { action, link as pageLink, cite as citation, p, evidence as example } from './ask-view.js';
 import { priority, interview, compareJob, jobInput, applyJob } from './job-match.js';
 
+export const form = {
+    heading: 'Compare a job description', label: 'Public role title or requirements', action: 'Compare locally',
+    placeholder: 'Required · Python, Kubernetes, RAG\nPreferred · AWS, Terraform', caption: 'Role comparison',
+    share: 'Your full text, the listed requirements and supporting public facts will be sent. Do not include applicant details, internal hiring notes or contact information.',
+    starters: [
+        'AI Platform Engineer\nRequired: Python, Kubernetes, Docker and RAG\nPreferred: AWS, Terraform',
+        'Software Security Engineer\nRequired: STIGs, static analysis, Python and software security reviews\nPreferred: Security+',
+        'Flight Software Engineer\nRequired: C++, embedded systems, five years of flight experience and an active clearance\nPreferred: a graduate degree'
+    ]
+};
+
 export function match(text, index) {
     const result = compareJob(text, index);
     return { result, input: result.strongest ? jobInput(result) : null, validate: raw => applyJob(raw, result) };

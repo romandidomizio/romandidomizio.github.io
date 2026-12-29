@@ -60,3 +60,14 @@ test('the privacy notice needs no lab data, lab controls or provider request', a
     expect(paths).toContain('/js/privacy.js');
     expect(paths.filter(path => /^\/(?:api\/|data\/|js\/(?:lab-ui|data-integrity)\.js$)/.test(path))).toEqual([]);
 });
+
+test('an interrupted research manifest offers a full reload before replay', async ({ page, disconnect }) => {
+    disconnect.add('/js/research-integrity.js');
+    await page.goto('/telemetry.html?mode=extended&case=published-p-10-4684');
+    const study = page.locator('#extended');
+    await expect(study.getByRole('alert')).toContainText('could not load');
+    await study.getByRole('button', { name: 'Reload lab' }).press('Enter');
+    await expect(study.getByLabel('Recorded example · End sample')).toHaveValue('published-p-10-4684');
+    await expect(study).toContainText('Route · Issue an alert');
+    await expect(study.getByRole('alert')).toHaveCount(0);
+});

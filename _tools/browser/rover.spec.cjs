@@ -11,6 +11,7 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     const votes = page.locator('#lab-cutoff');
     const next = page.locator('#guide-next');
     await expect(sample).toHaveValue('3550');
+    expect(files).not.toContain('/js/research-integrity.js');
     await expect(page.locator('#detector-note')).toContainText('34 of 200 voted to flag');
     await expect(answer).toBeHidden();
     await expect(page.locator('[data-choice=alert]')).toHaveAccessibleDescription(
@@ -64,6 +65,7 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     await expect(votes).toHaveValue('117');
     await next.click();
     await expect(page.locator('#extended')).toContainText('689 unmatched');
+    expect(files).toContain('/js/research-integrity.js');
     await expect(page.locator('#method')).toBeHidden();
 });
 

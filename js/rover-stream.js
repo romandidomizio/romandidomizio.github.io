@@ -1,7 +1,12 @@
-import { el, fmt, loadJSON, dataUnavailable, table } from './lab-ui.js';
+import { el, fmt, verifiedLoader, dataUnavailable, table } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { checkStream } from './rover-protocol.js';
+import { inputs } from './research-integrity.js';
+
+// These hashes travel only with the extended evaluation. Both replay and
+// signal requests are restricted to the same reviewed research files.
+export const loadResearch = verifiedLoader(inputs);
 
 function bars(stream, selected) {
     const axis = el('div', { class: 'rover-lanes', 'aria-hidden': 'true' });
@@ -41,7 +46,7 @@ export function streamPanel(example, results) {
         abort = controller;
         try {
             const name = example.experiment + '-' + example.channel.toLowerCase();
-            const s = await withDeadline(signal => loadJSON('/data/research/channels/' + name + '.json', signal), controller.signal);
+            const s = await withDeadline(signal => loadResearch('/data/research/channels/' + name + '.json', signal), controller.signal);
             if (controller.signal.aborted) return;
             checkStream(s, example, results);
             const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
