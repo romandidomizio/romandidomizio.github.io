@@ -23,7 +23,7 @@ export function reviewer(f, action) {
         button.addEventListener('click', () => action(id));
         buttons.append(button);
     };
-    add('confirm', f.action === 'confirm' ? 'Confirmed' : f.status === 'review' ? 'Confirm failure' : 'Confirm finding',
+    add('confirm', f.action === 'confirm' ? 'Confirmed' : f.reasonCode === 'inspect-static-findings' ? 'Confirm failure' : 'Confirm finding',
         !f.canConfirm || f.action === 'confirm');
     add('request', f.action === 'request' ? 'Evidence requested' : 'Request evidence', f.action === 'request');
     if (f.action) add('reopen', 'Reopen review');
