@@ -15,6 +15,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "inference": "AI inference simulator by Roman Di Domizio, comparing a traffic burst and a worker outage",
     "operations": "Operations Center by Roman Di Domizio, three interactive engineering workflows",
     "report": "An evidence-backed report with a changed observation, by Roman Di Domizio",
     "verification": "Security verification lab with fictional observatory evidence, by Roman Di Domizio",

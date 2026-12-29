@@ -7,6 +7,7 @@ const pages = [
     ["Security verification lab","/verification.html","STIG SAST evidence review observatory"],
     ["Evidence-backed reporting lab","/report.html","signoff evidence revisions citations report"],
     ["Operations Center","/operations.html","missions scenario builder handoff workflow"],
+    ["AI inference and outage simulator","/inference.html","latency queues Kubernetes cost recovery cloud worker replicas p95"],
     ['Engineering labs','/labs.html','interactive demos experiments'],
     ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
     ['Education and courses','/education.html','cu boulder computer science'],

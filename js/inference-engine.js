@@ -277,8 +277,8 @@ export function simulateInference(overrides = {}) {
     };
     const reasons = [];
     if (!arrivals) reasons.push('No requests arrived to test the target.');
-    if (failed) reasons.push(failed + ' requests failed.');
-    if (inFlight) reasons.push(inFlight + ' requests remained unfinished at 90 seconds.');
+    if (failed) reasons.push(failed + (failed === 1 ? ' request failed.' : ' requests failed.'));
+    if (inFlight) reasons.push(inFlight + (inFlight === 1 ? ' request' : ' requests') + ' remained unfinished at 90 seconds.');
     if (p95Ms !== null && p95Ms > config.targetMs) reasons.push('Completed p95 exceeded the latency target.');
     if (!costs.withinBudget) reasons.push('Projected spend exceeded the run budget.');
     const status = !arrivals ? 'no-demand' : reasons.length ? 'missed' : 'met';

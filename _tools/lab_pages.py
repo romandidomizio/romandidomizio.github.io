@@ -55,7 +55,7 @@ def generate_registry():
         for name, value in item['example'].items():
             spec = item['controls'][name]
             assert value in spec if isinstance(spec, list) else spec['min'] <= value <= spec['max']
-        one, two = item['steps']
+        one = item['steps'][0]
         if one in registry:
             assert registry[one]['output'] == item['handoff']
     path = ROOT / 'js/lab-catalog.js'

@@ -1,0 +1,58 @@
+// Render the same limits and labels used by the local simulation engines.
+import { el, byId } from './lab-ui.js';
+
+export function controls(fields, groups, onEdit, container = byId('settings')) {
+    const inputs = new Map();
+    for (const [title, keys] of groups) {
+        const group = el('fieldset', {}, el('legend', {}, title));
+        const items = el('div', { class: 'lab-controls' });
+        for (const key of keys) {
+            const { type, options, help, label, min, max, step } = fields[key];
+            const id = 'opt-' + key;
+            const control = type === 'select' ? el('select', { id },
+                options.map(value => el('option', { value }, String(value)))) :
+                el('input', { id, type, min, max, step, required: type === 'number',
+                    inputmode: type === 'number' ? (step < 1 ? 'decimal' : 'numeric') : null });
+            control.setAttribute('aria-describedby', id + '-note');
+            const caption = el('label', { for: id }, label);
+            if (type === 'checkbox') caption.prepend(control);
+            const range = type === 'number' ? ' Range ' + min + ' to ' + max + '.' : '';
+            const note = el('p', { id: id + '-note', class: 'lab-muted' }, help + range);
+            items.append(el('div', { class: 'setting' }, caption, type === 'checkbox' ? null : control, note));
+            inputs.set(key, control);
+            control.addEventListener('input', () => onEdit(key));
+        }
+        group.append(items);
+        container.append(group);
+    }
+    return {
+        fill(config) {
+            for (const [key, input] of inputs) {
+                if (fields[key].type === 'checkbox') input.checked = config[key];
+                else input.value = config[key];
+            }
+        },
+        values() {
+            const result = {};
+            for (const [key, input] of inputs) {
+                const field = fields[key];
+                if (!input.validity.valid) {
+                    input.focus();
+                    throw new RangeError(`Check ${field.label}. Use ${field.min} to ${field.max} in steps of ${field.step}.`);
+                }
+                result[key] = field.type === 'checkbox' ? input.checked :
+                    field.type === 'number' || typeof field.options?.[0] === 'number' ? Number(input.value) : input.value;
+            }
+            return result;
+        }
+    };
+}
+
+export function seekResult(node) {
+    const box = node.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+export function resetDetails() {
+    for (const d of document.querySelectorAll('main details')) d.open = false;
+}

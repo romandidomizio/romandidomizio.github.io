@@ -30,6 +30,16 @@ export const labs = {
         "output": "archive-report/1",
         "test": "_tools/report.test.mjs"
     },
+    "inference": {
+        "id": "inference",
+        "version": 1,
+        "route": "/inference.html",
+        "title": "Can a queue survive a worker outage?",
+        "origin": "Fictional workload",
+        "execution": "Seeded simulation",
+        "output": "inference/1",
+        "test": "_tools/inference.test.mjs"
+    },
     "sugar": {
         "id": "sugar",
         "version": 1,

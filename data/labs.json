@@ -214,6 +214,56 @@
       "fallback": "/report.html#case"
     },
     {
+      "id": "inference",
+      "version": 1,
+      "route": "/inference.html",
+      "title": "Can a queue survive a worker outage?",
+      "summary": "Change demand or routing and track every arrival against a deadline and budget.",
+      "duration": "1–3 min",
+      "origin": "Fictional workload",
+      "execution": "Seeded simulation",
+      "topics": [
+        "AI",
+        "Infrastructure"
+      ],
+      "roles": [
+        [
+          "WeOwnNet",
+          "/experience.html#weownnet"
+        ],
+        [
+          "Capacity mission",
+          "/operations.html?mission=capacity"
+        ]
+      ],
+      "controls": {
+        "strategy": [
+          "hosted",
+          "self",
+          "hybrid"
+        ],
+        "replicas": {
+          "min": 0,
+          "max": 8
+        },
+        "seed": {
+          "min": 0,
+          "max": 999999
+        }
+      },
+      "example": {
+        "strategy": "self",
+        "replicas": 3,
+        "seed": 42
+      },
+      "output": "inference/1",
+      "limits": "Up to eight local workers. Sixty seconds of demand and a 90-second observation horizon.",
+      "reset": "Reset demo",
+      "export": "Download simulation (JSON)",
+      "test": "_tools/inference.test.mjs",
+      "fallback": "/inference.html#case"
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",
