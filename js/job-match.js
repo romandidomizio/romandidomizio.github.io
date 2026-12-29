@@ -219,12 +219,15 @@ export function compareJob(raw, index) {
         }
         const recognized = requirements.filter(r => r.test.test(clause.text));
         const education = recognized.some(r => ['degree','graduate'].includes(r.id));
-        const specialized = recognized.some(r => ['flight','other-language'].includes(r.id));
+        const specificTitle = /\bdeveloper\b/i.test(clause.text) && recognized.some(rule =>
+            !['software','degree','team','agile','security-plus'].includes(rule.id) &&
+            (rule.direct.length || rule.adjacent.length));
+        const specialized = specificTitle || recognized.some(r => ['flight','other-language'].includes(r.id));
         const matches = recognized.filter(rule => {
             // The field in a degree requirement is not a second professional role.
             if (education && ['space','flight','systems','software','ml','security'].includes(rule.id)) return false;
-            // A generic software example cannot support a flight or
-            // language-specific role on the strength of "developer" alone.
+            // Lead with the specific skill in a title like “LangGraph developer”.
+            // Keep an explicit software requirement in its own clause.
             if (specialized && rule.id === 'software') return false;
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;

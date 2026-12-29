@@ -270,6 +270,15 @@ test('A related platform or design cannot certify the requested implementation',
         assert.ok(jobInput(result).requirements.every(r => !r.direct.length), text);
     }
     assert.equal(find(analyze('Integrating LLMs in production'), 'llm').fact, 'tools');
+    for (const title of ['Professional LangGraph developer', 'LLM developer', 'AWS developer',
+        'Professional API developer', 'Professional C++ developer']) {
+        const role = analyze(title);
+        assert.equal(role.strongest.kind, 'adjacent', title);
+        assert.ok(!role.rows.some(row => row.id === 'software'), title);
+    }
+    assert.equal(analyze('Java developer').strongest.id, 'java');
+    assert.equal(analyze('Senior software developer').strongest.id, 'software');
+    assert.equal(analyze('Software developer, professional LangGraph developer').strongest.id, 'software');
 });
 
 test('Only validated controls enter the one-use preview. No visitor text reaches the link.', () => {
