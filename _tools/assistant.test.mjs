@@ -328,6 +328,20 @@ test('eligibility aliases and flight heritage abstain even with a tempting publi
     assert.equal(ask('Was the scan timing separate?').ids[0], 'scan');
 });
 
+test('keep data use distinct from sponsorship, assignment and access', () => {
+    for (const text of ['Did NASA sponsor the study?', 'Was the work sponsored by NASA?',
+        'What was his role on the NASA mission?', 'Was he involved in NASA’s missions?',
+        'Has he worked on classified projects?', 'Did he handle classified data at Lockheed?']) {
+        const answer = ask(text);
+        assert.equal(answer.available, false, text);
+        assert.deepEqual(answer.ids, []);
+    }
+    const role = analyze('Required: Experience on classified satellite systems and Python');
+    assert.equal(find(role, 'classified-work').kind, 'gap');
+    assert.equal(find(role, 'python').kind, 'direct');
+    assert.equal(ask('Which NASA training did he complete?').ids[0], 'open-science');
+});
+
 test('production scope constrains each eligible choice, including nonleading alternatives', () => {
     for (const words of ['embeddings', 'LangGraph agents', 'REST API development', 'training AI agents',
         'ML testing', 'Python', 'web development', 'Java', 'React Native', 'automation', 'CI/CD', 'Ruby',

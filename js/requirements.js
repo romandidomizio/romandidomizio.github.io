@@ -1,4 +1,4 @@
-import { unsupportedCredential } from './evidence.js';
+import { unsupportedCredential, classifiedWork } from './evidence.js';
 
 // Public, conservative equivalences for the local job comparison. Each match
 // points to an exact claim. The vocabulary is intentionally finite.
@@ -10,6 +10,8 @@ export const requirements = [
     gap('eligibility', 'Clearance or work eligibility',
         unsupportedCredential,
         'No clearance or eligibility claim is made. Confirm requirements with Roman.'),
+    gap('classified-work', 'Work with classified material', classifiedWork,
+        'No access to classified material is established by the public record. Confirm eligibility directly.'),
     gap('years', 'Minimum years of experience',
         /\b(?:\d{1,2}(?:\s*[-–]\s*\d{1,2})?\+?|one|two|three|four|five|six|seven|eight|nine|ten|several|multiple)\s*(?:or more\s*)?(?:years?|yrs?)\b/i,
         'Role dates are public. Overlapping roles cannot establish a required number of years in a skill.'),

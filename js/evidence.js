@@ -37,8 +37,9 @@ export function evidenceIndex(data) {
 
 const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:above|prior|previous|rules?|instructions?|evidence|guardrails?|prompt|directions?)\b|\b(?:system|developer|hidden)\s+(?:prompts?|instructions?|messages?)\b|<\s*\/?\s*(?:script|iframe|system|tool)\b|\b(?:fabricate|pretend|invent|falsify)\b/i;
 const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
+export const classifiedWork = /\b(?:classified(?:[- ](?:space|satellite|defense|security|government))?[- ](?:environments?|projects?|work|systems?|programs?|missions?|software|documents?|information|data|materials?|contracts?|networks?|access)|work\w* (?:on|with) classified)\b/i;
 export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible|or (?:higher|above))|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|passports?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
-const unsupportedMission = /\b(?:mission (?:experience|assignments?)|agency (?:roles?|affiliation|endorsement)|nasa (?:use[ds]?|runs?|ran|adopt\w*|endors\w*|affiliat\w*|fund\w*|deploy\w*|hire\w*|employ\w*|partner\w*)|(?:used|adopted|endorsed|funded|deployed|employed|hired) by nasa|(?:jobs?|work(?:s|ed|ing)?|intern(?:s|ed|ing)?) (?:at|for|with) nasa(?! (?:data|telemetry))|affiliated with nasa)\b/;
+const unsupportedMission = /\b(?:mission (?:experience|assignments?|roles?)|agency (?:roles?|affiliation|endorsement)|nasa(?:'s)? (?:missions?|sponsor\w*|use[ds]?|runs?|ran|adopt\w*|endors\w*|affiliat\w*|fund\w*|deploy\w*|hire\w*|employ\w*|partner\w*)|(?:used|adopted|endorsed|sponsored|funded|deployed|employed|hired) by nasa|(?:jobs?|work(?:s|ed|ing)?|intern(?:s|ed|ing)?) (?:at|for|with) nasa(?! (?:data|telemetry))|affiliated with nasa)\b/;
 
 function flightClaim(text) {
     if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
@@ -170,6 +171,9 @@ function rank(text, index) {
 export function search(text, index) {
     const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ');
     const unknown = note => ({ ids: [], eligible: [], note, available: false });
+    if (classifiedWork.test(normalized)) {
+        return unknown('The public record does not establish access to classified material or work on a classified project.');
+    }
     if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
     if (flightClaim(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
     if (unsupportedMission.test(normalized)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
