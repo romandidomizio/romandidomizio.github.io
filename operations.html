@@ -78,7 +78,7 @@ try {
     <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=c44db3bc06fe">
-    <link rel="stylesheet" href="/css/operations.css?v=597ece3922d2">
+    <link rel="stylesheet" href="/css/operations.css?v=9784d1426d86">
     <script type="module" src="/js/operations.js"></script>
 </head>
 <body>
@@ -150,6 +150,7 @@ try {
             <a data-mission="audit" href="/operations.html?mission=audit">Evidence</a>
             <a data-mission="rover" href="/operations.html?mission=rover">Rover</a>
             <a data-mission="capacity" href="/operations.html?mission=capacity">Capacity</a>
+            <a href="#quick-launch">All demos</a>
             <a href="#builder" id="build-own" hidden>Build your own</a>
         </nav>
         <section id="console" aria-labelledby="question" class="lab-panel" hidden>
@@ -217,6 +218,21 @@ try {
             </details>
         </div>
         <p id="fallback" class="lab-note">The interactive controls need JavaScript and the local lab files. Each walkthrough below describes the decision and the result.</p>
+        <nav class="lab-section" id="quick-launch" aria-labelledby="quick-title">
+            <h2 id="quick-title">Try one demo</h2>
+            <ul class="quick-list">
+                <!-- launch -->
+                <li><a href="/telemetry.html?start=3550">When should two models ask for help?</a><span><a href="/projects.html#curiosity">Curiosity project</a> · 1–3 min</span></li>
+                <li><a href="/verification.html">Does a pass survive a missing record?</a><span><a href="/experience.html#assurance">Verification work</a> · 1–3 min</span></li>
+                <li><a href="/report.html">Which parts of a report need a second review?</a><span><a href="/experience.html#assurance">Reporting work</a> · 1–2 min</span></li>
+                <li><a href="/inference.html">Can a queue survive a worker outage?</a><span><a href="/experience.html#weownnet">WeOwnNet</a> · 1–3 min</span></li>
+                <li><a href="/memory.html">What does the next agent actually know?</a><span><a href="/experience.html#walkxr">The Verse</a> · 1–3 min</span></li>
+                <li><a href="/simulation.html">Can a fix erase a good ending?</a><span><a href="/experience.html#walkxr">The Verse</a> · 1–3 min</span></li>
+                <li><a href="/playground.html">Can a neighbor list food for free?</a><span><a href="/projects.html#sugar">Sugar project</a> · 1 min</span></li>
+                <!-- end launch -->
+            </ul>
+            <p>Also see <a href="/experience.html#hackcu">the HackCU team’s site</a> and my earlier videos for <a href="/projects.html#ufo">3D UFO Adventure</a> and <a href="/projects.html#love-letter">A Love Letter to Love Letter</a>.</p>
+        </nav>
         <section class="lab-section lab-story" id="walkthrough">
             <p class="hm-eyebrow">Walkthroughs · Roman Di Domizio</p>
             <h2>Follow one input across two steps</h2>
@@ -227,7 +243,7 @@ try {
             <h3>Allocation to recovery plan</h3>
             <p>A fictional archive requests six workers. Under the updated allocation only three are available. If the coordinator can verify all three constraints, I compare local and hybrid routing under the same burst and outage. Without a verified limit, the simulation stops. Try <a href="/memory.html">the memory handoff</a> and <a href="/inference.html">the queue simulator</a> separately.</p>
             <div class="lab-actions">
-                <a href="/labs.html#questions">Launch an individual lab</a>
+                <a href="/labs.html#questions">Explore all the labs</a>
                 <a href="/experience.html">My experience</a>
                 <a href="/#contact">Contact me</a>
             </div>

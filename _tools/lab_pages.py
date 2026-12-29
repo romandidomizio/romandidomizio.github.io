@@ -68,7 +68,25 @@ def generate_registry():
         path.write_text(text)
 
 
+def launch_links():
+    path = ROOT / 'operations.html'
+    body = path.read_text()
+    items = []
+    for lab in LABS:
+        name, role = lab['roles'][0]
+        items.append('                <li>' + link(lab['title'], lab['route']) +
+                     '<span>' + link(name, role) + ' · ' + escape(lab['duration']) + '</span></li>')
+    updated, n = re.subn(r'(<!-- launch -->\n).*?(                <!-- end launch -->)',
+                         lambda m: m[1] + '\n'.join(items) + '\n' + m[2], body, flags=re.S)
+    assert n == 1
+    if body != updated:
+        if '--check' in sys.argv:
+            raise SystemExit('Regenerate the Operations Center')
+        path.write_text(updated)
+
+
 def generate():
+    launch_links()
     generate_registry()
     path = ROOT / 'labs.html'
     previous = body = path.read_text()
