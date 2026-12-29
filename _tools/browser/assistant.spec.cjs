@@ -151,3 +151,29 @@ test('opening a source keeps the job comparison in memory without retaining the 
     await page.locator('#clear').click();
     await expect(detail).toBeEmpty();
 });
+
+test('sample jobs distinguish verified work, transferable experience and open requirements', async ({ page }) => {
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    const sample = name => page.locator('#starters').getByRole('button', { name, exact: true }).click();
+    const row = title => rows.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await sample('Software Security Engineer');
+    await expect(rows.locator('p.lab-warn')).toHaveCount(0);
+    await expect(rows.locator('p.lab-ok')).toHaveCount(3);
+    const security = row('Software security and assurance');
+    await expect(security).toContainText('Required · Direct evidence');
+    await expect(security).toContainText('software security reviews');
+    await expect(security.locator('.citation')).toHaveAttribute('href', '/experience.html#assurance');
+    await expect(row('CompTIA Security+')).toContainText('Preferred · Direct evidence');
+    await page.locator('#again').click();
+    await sample('AI Platform Engineer');
+    await expect(row('Kubernetes')).toContainText('Required · Direct evidence');
+    await expect(row('AWS')).toContainText('Preferred · Adjacent experience');
+    await expect(row('Infrastructure as code')).toContainText('Preferred · Adjacent experience');
+    await page.locator('#again').click();
+    await sample('Flight Software Engineer');
+    await expect(row('Flight and embedded systems')).toContainText('Required · Adjacent experience');
+    await expect(row('Minimum years of experience')).toContainText('Required · Evidence gap');
+    await expect(row('Clearance or work eligibility')).toContainText('Required · Evidence gap');
+    await expect(row('Graduate degree')).toContainText('Preferred · Evidence gap');
+});

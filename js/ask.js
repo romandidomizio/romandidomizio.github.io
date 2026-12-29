@@ -24,7 +24,7 @@ const tasks = {
         share: 'Your full text, the listed requirements and supporting public facts will be sent. Do not include applicant details, internal hiring notes or contact information.',
         starters: [
             'AI Platform Engineer\nRequired: Python, Kubernetes, Docker and RAG\nPreferred: AWS, Terraform',
-            'Software Security Engineer\nRequired: STIGs, static analysis, Python and evidence review\nPreferred: Security+',
+            'Software Security Engineer\nRequired: STIGs, static analysis, Python and software security reviews\nPreferred: Security+',
             'Flight Software Engineer\nRequired: C++, embedded systems, five years of flight experience and an active clearance\nPreferred: a graduate degree'
         ]
     },
