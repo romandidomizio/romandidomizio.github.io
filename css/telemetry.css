@@ -107,7 +107,7 @@
     .lab-scoreboard > .lab-scroll th { overflow-wrap: anywhere; hyphens: auto; }
 }
 .lab-method { padding-block: var(--hm-divider-gap) 0; border-top: 1px solid var(--hm-border); }
-.lab-method .hm-arrow { margin-right: 1.75rem; }
+.rover .rover-links { margin-top: 1.25rem; column-gap: 1.75rem; }
 @container page (width <= 51rem) {
     .lab-console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "signal" "decision" "threshold"; grid-template-rows: auto; }
     .lab-decision { border-left: none; border-top: 1px solid var(--hm-border); padding-block: 0.5rem; }

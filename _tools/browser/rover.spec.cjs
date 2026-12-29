@@ -194,3 +194,31 @@ test('sandbox recomputes, restores, rejects invalid seeds and excludes uploaded 
     const official = JSON.parse(await download(page.locator('#lab-export')));
     expect(official.results.solo.hits).toBe(7);
 });
+
+test('the reference comparison follows the protocol and population without changing the recorded case', async ({ page }) => {
+    await page.goto('/telemetry.html?mode=extended&case=supervised-p-10-4684');
+    const comparison = page.locator('#extended section').filter({ hasText: 'Compare the same endpoints' }).last();
+    const compare = comparison.getByRole('button', { name: 'What did the references change?' });
+    const result = comparison.getByRole('status');
+    await compare.press('Enter');
+    await expect(compare).toBeFocused();
+    await expect(result).toContainText('353 automatic clears');
+    await expect(result).toContainText('3 of those endpoints');
+    await expect(result).toContainText('22,612 eligible endpoints');
+    await expect(comparison.getByLabel('Compare with')).toHaveValue('withoutEvidence');
+    await comparison.getByRole('button', { name: 'Use example channel P-10' }).click();
+    await expect(result).toContainText('changed no routes');
+    await expect(result).toContainText('1,040 of 6,051 eligible endpoints');
+    await comparison.getByLabel('Population').selectOption('omit');
+    await expect(result).toContainText('16,561 eligible endpoints');
+    await comparison.getByLabel('Compare with').selectOption('forest');
+    await expect(result).not.toContainText('automatic clears');
+    await expect(page).toHaveURL(/case=supervised-p-10-4684/);
+    await page.locator('#extended').getByLabel('Protocol').selectOption('published');
+    await compare.click();
+    await expect(result).toContainText('3,678 automatic clears');
+    await expect(result).toContainText('1,056 of those endpoints');
+    await expect(result).toContainText('19,099 of 72,406 eligible endpoints');
+    await page.locator('.rover-links a[href="/#contact"]').click();
+    await expect(page.locator('#contact-email')).toBeInViewport();
+});

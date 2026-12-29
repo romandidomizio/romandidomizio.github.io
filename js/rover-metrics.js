@@ -1,4 +1,5 @@
-import { el, fmt, rate, table } from './lab-ui.js';
+import { el, fmt, rate, table, keepInView } from './lab-ui.js';
+import { referenceEffect } from './rover-protocol.js';
 
 const value = n => n == null ? '–' : fmt(Number(n.toFixed(3)));
 const ratio = n => n == null ? '–' : rate(n);
@@ -32,8 +33,9 @@ function methodSelector(experiment, id) {
 
 export function renderMetrics(exp, selected, replay) {
     const controls = el('div', { class: 'lab-controls' });
-    const summary = el('p', { class: 'lab-note', role: 'status' });
+    const summary = el('p', { class: 'lab-note', role: 'status', 'aria-atomic': 'true' });
     const view = el('div', { class: 'lab-scoreboard' });
+    const effect = el('button', { type: 'button', class: 'lab-link' }, 'What did the references change?');
     const a = methodSelector(exp, 'workflow');
     const b = methodSelector(exp, exp.id === 'published' ? 'isolation' : 'forest');
     const channel = el('select', {}, el('option', { value: 'all' }, 'All channels'),
@@ -47,7 +49,16 @@ export function renderMetrics(exp, selected, replay) {
         const metrics = item ? item.metrics : excluded ? exp.sensitivity.overall : exp.overall;
         const all = [a.value, b.value].filter((v, i, arr) => i === arr.indexOf(v));
         const m = metrics[a.value];
-        summary.textContent = `${methods.get(a.value).name} detected ${m.detected} of ${m.events} intervals, produced ${m.falseEpisodes} unmatched alert episodes and sent ${fmt(m.pending)} of ${fmt(m.eligible)} endpoints to review.`;
+        let message = `${methods.get(a.value).name} detected ${m.detected} of ${m.events} intervals, produced ${m.falseEpisodes} unmatched alert episodes and sent ${fmt(m.pending)} of ${fmt(m.eligible)} endpoints to review.`;
+        if (all.includes('workflow') && all.includes('withoutEvidence')) {
+            const { reviews, marked } = referenceEffect(metrics);
+            const status = reviews ?
+                `Checking the references moved ${fmt(reviews)} automatic ${reviews === 1 ? 'clear' : 'clears'} to review. ` +
+                `${fmt(marked)} of those endpoints fell inside a labeled interval.` :
+                'Checking the references changed no routes.';
+            message = status + ` Both methods alerted on ${fmt(m.tp + m.fp)} of ${fmt(m.eligible)} eligible endpoints.`;
+        }
+        if (summary.textContent !== message) summary.textContent = message;
         view.replaceChildren(...all.map(id => el('p', { class: 'lab-muted' }, el('strong', {}, methods.get(id).name + '. '),
             methods.get(id).description)),
             table(exp.title + ' · ' + (item ? item.id : excluded ? 'All except duplicate P-14' : 'All evaluation channels'),
@@ -91,10 +102,17 @@ export function renderMetrics(exp, selected, replay) {
     draw();
     const same = el('button', { type: 'button', class: 'lab-link' }, 'Use example channel ' + selected);
     same.addEventListener('click', () => { channel.value = selected; draw(); });
+    effect.addEventListener('click', () => {
+        a.value = 'workflow';
+        b.value = 'withoutEvidence';
+        draw();
+        summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        keepInView(effect);
+    });
     return el('section', { class: 'lab-section' }, el('h2', {}, 'Compare the same endpoints'),
         el('p', {}, 'All results below come from the fixed evaluation. A dash means the quantity is undefined. For example, a routing decision has no ranked score.'),
-        controls, same, summary, ...(exp.id === 'supervised' ? [el('p', { class: 'lab-muted' },
-            'Across all six held-out channels the seeded random baseline also detected all nine intervals. It produced ' +
+        controls, el('div', { class: 'lab-actions' }, same, effect), summary, ...(exp.id === 'supervised' ? [el('p', { class: 'lab-muted' },
+            'Across all six held-out channels the seeded random baseline detected all nine intervals. It produced ' +
             fmt(exp.overall.dummy.falseEpisodes) + ' unmatched episodes. Check workload and false alerts alongside interval coverage.')] : []), view,
         el('details', {}, el('summary', {}, 'How I count alerts, delays and workload'),
             el('p', {}, 'Each prediction covers the last sample of a 50-reading trailing window. The first 49 samples in each stream are unscored. I count only alerted endpoints, even when an alert lands in a long interval.'),

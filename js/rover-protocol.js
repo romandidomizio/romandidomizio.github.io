@@ -45,6 +45,18 @@ export function coordinate(checks, evidence, policy = 'workflow') {
     return { route: 'clear', reason: 'all-clear' };
 }
 
+// Bypassing reference verification changes only zero-flag cases. The
+// additional reviews must come from clears, including the marked subset.
+export function referenceEffect({ workflow: full, withoutEvidence: bypass }) {
+    const reviews = full.pending - bypass.pending;
+    const marked = full.pendingPositive - bypass.pendingPositive;
+    require(['eligible', 'positive', 'tp', 'fp', 'alertEpisodes', 'detected', 'falseEpisodes']
+        .every(key => full[key] === bypass[key]) &&
+        Number.isSafeInteger(reviews) && Number.isSafeInteger(marked) && marked >= 0 &&
+        reviews >= marked && bypass.fn - full.fn === marked && bypass.tn - full.tn === reviews - marked);
+    return { reviews, marked };
+}
+
 function require(ok) {
     if (!ok) throw new Error('Wrong research artifact');
 }
@@ -107,15 +119,24 @@ export function checkResearch(results, examples, calibration) {
                 require(selected?.channel === channel.id && selected.experiment === exp.id &&
                     selected.end >= event.start && selected.end <= event.end);
             }
+            referenceEffect(channel.metrics);
             for (const method of exp.methods) {
                 const m = channel.metrics[method.id];
                 require(m.pending + m.tp + m.fp + m.tn + m.fn === m.eligible && m.eligible === channel.samples - 49);
                 require(m.positive === m.tp + m.fn + m.pendingPositive && m.detected + m.missed === m.events);
             }
         }
-        for (const method of exp.methods) {
-            for (const key of ['eligible','positive','pending','pendingPositive','tp','tn','fp','fn','detected','missed','falseEpisodes']) {
-                require(exp.overall[method.id][key] === exp.channels.reduce((n,c) => n + c.metrics[method.id][key], 0));
+        // Both menu populations use frozen aggregates. Check the sensitivity
+        // view against its actual channels before offering a comparison.
+        require(exp.sensitivity.excluded.length === 1 && exp.sensitivity.excluded[0] === 'P-14');
+        for (const [totals, channels] of [[exp.overall, exp.channels],
+            [exp.sensitivity.overall, exp.channels.filter(c => c.id !== 'P-14')]]) {
+            referenceEffect(totals);
+            for (const method of exp.methods) {
+                for (const key of ['eligible','positive','pending','pendingPositive','tp','tn','fp','fn','detected',
+                    'missed','events','alertEpisodes','falseEpisodes']) {
+                    require(totals[method.id][key] === channels.reduce((n,c) => n + c.metrics[method.id][key], 0));
+                }
             }
         }
     }

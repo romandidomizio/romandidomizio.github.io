@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { challengeDeck, compareVote, parseReview, reviewSession, reviewURL } from '../js/rover-review.js';
 import { incident, summarize } from '../js/rover-packet.js';
-import { checkEnabled, checkResearch, checkStream, coordinate } from '../js/rover-protocol.js';
+import { checkEnabled, checkResearch, checkStream, coordinate, referenceEffect } from '../js/rover-protocol.js';
 import { tracePacket } from '../js/run-inspector.js';
 import { originalTrace } from '../js/rover-trace.js';
 import { overlap } from '../js/telemetry-evaluation.js';
@@ -166,4 +166,37 @@ test('the full timeline agrees with every example before any local rule changes'
         altered.checks[0].flagged = c.checks[0].flag ? [] : [[c.end, c.end]];
         assert.throws(() => checkStream(altered, c, results));
     }
+});
+
+test('reference checks move only zero-flag clears to review on every eligible endpoint', () => {
+    const results = research('results');
+    for (const exp of results.experiments) {
+        const totals = { reviews: 0, marked: 0 };
+        for (const channel of exp.channels) {
+            const s = research('channels/' + exp.id + '-' + channel.id.toLowerCase());
+            const flags = new Uint8Array(s.samples);
+            for (const c of s.checks) {
+                for (const [start, end] of c.flagged) for (let i = start; i <= end; i++) flags[i]++;
+            }
+            const weak = new Uint8Array(s.samples);
+            for (const [a, b] of [...s.verification.distant, ...s.verification.positive]) weak.fill(1, a, b + 1);
+            const effect = { reviews: 0, marked: 0 };
+            for (const [a, b, route] of s.runs) {
+                for (let i = a; i <= b; i++) {
+                    assert.equal(route, flags[i] >= 2 ? 'alert' : flags[i] || weak[i] ? 'review' : 'clear');
+                    if (!flags[i] && weak[i]) {
+                        effect.reviews++;
+                        if (s.intervals.some(v => v.start <= i && i <= v.end)) effect.marked++;
+                    }
+                }
+            }
+            assert.deepEqual(referenceEffect(channel.metrics), effect);
+            totals.reviews += effect.reviews;
+            totals.marked += effect.marked;
+        }
+        assert.deepEqual(referenceEffect(exp.overall), totals);
+    }
+    const altered = structuredClone(results);
+    altered.experiments[0].sensitivity.overall.workflow.pending++;
+    assert.throws(() => checkResearch(altered, research('cases'), research('calibration')));
 });
