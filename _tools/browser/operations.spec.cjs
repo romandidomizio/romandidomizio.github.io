@@ -155,3 +155,30 @@ test('shortened missions agree on the preview, result, settings and trace', asyn
     expect(scripts).not.toContain('/js/report-engine.js');
     expect(scripts).not.toContain('/js/inference-engine.js');
 });
+
+test('a single worker fits the limit even when both recovery plans miss a target', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/operations.html?mission=capacity');
+    await page.locator('#build-own').click();
+    await page.locator('#seed').fill('2740');
+    await page.locator('#setting-replicas').fill('1');
+    await page.locator('#apply').click();
+    await expect(page.locator('#explain')).toContainText('original brief proposed six workers');
+    await expect(page.locator('#preview')).toContainText('1 worker · shared memory');
+    await page.locator('#advance').click();
+    await page.locator('#next-step button').click();
+    await expect(page.locator('#outcome')).toHaveAccessibleDescription(
+        /Local 138 of 200 completed, target missed.*Hybrid 200 of 200 completed, target missed/);
+    await expect(page.locator('#comparison')).toContainText('simulated $0.20 budget');
+    await expect(page.locator('#comparison')).toContainText('p95 of completed requests');
+    await page.locator('#inspector summary').click();
+    await page.locator('[data-step="inference.run"]').click();
+    await expect(page.locator('.lab-component')).toContainText('Hybrid missed the cost target');
+    const trace = JSON.parse(await download(page.getByRole('button', { name: 'Export trace (JSON)' })));
+    expect(trace.events.find(e => e.stepId === 'inference.run')).toMatchObject({
+        status: 'complete', reasonCode: 'local-missed-hybrid-missed'
+    });
+    await page.getByText('Inspect queue', { exact: true }).click();
+    await expect(page.locator('#inference-result')).toContainText('138 done');
+    expect(new URL(page.url()).searchParams.get('replicas')).toBe('1');
+});

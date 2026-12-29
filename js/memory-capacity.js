@@ -23,6 +23,17 @@ function matches(provided, expected) {
     return Object.keys(expected).every(key => Object.hasOwn(provided, key) && matches(provided[key], expected[key]));
 }
 
+function verdict(plan) {
+    const name = plan.config.strategy === 'self' ? 'Local' : 'Hybrid';
+    if (plan.status === 'met') return name + ' met every target.';
+    const misses = [];
+    if (plan.stats.completed !== plan.stats.arrivals) misses.push('completion');
+    if (plan.stats.p95Ms > plan.config.targetMs) misses.push('latency');
+    if (!plan.costs.withinBudget) misses.push('cost');
+    return name + ' missed the ' + new Intl.ListFormat('en').format(misses) +
+        (misses.length === 1 ? ' target.' : ' targets.');
+}
+
 function plansFor(memory, requested) {
     const { constraint } = memory;
     const header = { schema: 'capacity-mission/1', requested, memory, constraint };
@@ -36,8 +47,9 @@ function plansFor(memory, requested) {
     const plans = ['self', 'hybrid'].map(strategy => simulateInference({
         strategy, replicas: applied, seed: memory.config.seed, budgetUsd, targetMs, outage: true, recover: true
     }));
-    const reason = limited ? 'The current allocation reduces the request from ' + requested + ' to ' + applied + ' workers.' :
+    const allocation = limited ? 'The current allocation reduces the request from ' + requested + ' to ' + applied + ' workers.' :
         'The request fits the verified allocation of up to ' + constraint.maxReplicas + ' workers.';
+    const reason = plans.map(verdict).join(' ') + ' ' + allocation;
     return { ...header, status: 'ready', reason, applied, limited, plans };
 }
 

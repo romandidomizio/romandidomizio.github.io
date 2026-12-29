@@ -180,11 +180,13 @@ export function missionTrace(snapshot) {
             failed: 'step-unavailable', cancelled: 'operator-canceled' };
         const mode = !row ? 'No verified output' : key === 'incident' ? 'Local incident summary' :
             key === 'inference' && state === 'blocked' ? 'Simulation withheld' : labs[key].execution;
+        const plans = key === 'inference' && row?.output.plans;
+        const reason = plans?.length ? 'local-' + plans[0].status + '-hybrid-' + plans[1].status : reasons[state];
         steps.push({ id: key + suffix, mode, parent: index ? plan.steps[0] + suffix : null, name, description, failure,
             assumption: index ? m.limits : m.firstLimits, sources: row?.sources ?? [], ms: row?.ms, retry,
             input: ref(index ? m.handoff : m.input) + suffix,
             output: row ? ref(index ? m.output : m.handoff) + suffix : 'none',
-            outputText: row?.explanation, status: state, reason: reasons[state],
+            outputText: row?.explanation, status: state, reason,
             action: index && accepted ? 'Continued at checkpoint' : null, cost: 0 });
     };
     for (const { index, rows } of events) rows.forEach((row, i) => append(index, i, row));

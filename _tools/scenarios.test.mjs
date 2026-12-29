@@ -232,3 +232,22 @@ test('withheld queue simulations are identifiable in a trace', async () => {
     assert.match(trace.execution, /withheld/i);
     assert.match(trace.events.at(-1).execution, /withheld/i);
 });
+
+test('a successful simulation records which routes missed their targets', async () => {
+    for (const [seed, replicas, localDone, hybrid] of [[2740, 1, 138, 'missed'], [42, 6, 198, 'met']]) {
+        const run = createMission(plan('capacity', { replicas, memory: 'shared' },
+            { seed, compare: false, review: false }), { read });
+        await run.advance({ all: true });
+        const snapshot = run.snapshot();
+        const final = snapshot.events.at(-1).rows[0];
+        const [local, hosted] = final.output.plans;
+        assert.equal(local.stats.completed, localDone);
+        assert.equal(hosted.stats.completed, 200);
+        assert.equal(hosted.status, hybrid);
+        assert.match(final.explanation, /Local missed the completion and latency targets/);
+        assert.match(final.explanation, hybrid === 'met' ? /Hybrid met every target/ : /Hybrid missed the cost target/);
+        const event = tracePacket(...missionTrace(snapshot)).events.at(-1);
+        assert.equal(event.status, 'complete');
+        assert.equal(event.reasonCode, 'local-missed-hybrid-' + hybrid);
+    }
+});

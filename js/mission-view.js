@@ -15,7 +15,7 @@ export function settings(p) {
     return {
         audit: 'Location record · ' + label(c.evidence),
         rover: 'Start ' + (c.start ? fmt(c.start) : '') + ' · ' + c.votes + ' votes',
-        capacity: c.replicas + ' workers · ' + c.memory + ' memory'
+        capacity: c.replicas + (c.replicas === 1 ? ' worker · ' : ' workers · ') + c.memory + ' memory'
     }[p.preset];
 }
 
@@ -27,11 +27,11 @@ export function showSetup(current, previous) {
     byId('explain').textContent = plan.steps.length === 1 ? {
         audit: 'Check the location and password records. Inspect which facts support each result.',
         rover: 'Use the original P-10 models to check the route at the selected cutoff.',
-        capacity: 'Retrieve the current worker limit and see which records the coordinator can use.'
+        capacity: 'The original brief proposed six workers. Check your requested count against the current limit.'
     }[plan.preset] : {
         audit: 'Two records support different claims. Check the records before drafting a report.',
         rover: 'Use the original P-10 models. Check the route before writing an incident summary.',
-        capacity: 'The brief asks for more workers. Retrieve the current limit before choosing a recovery plan.'
+        capacity: 'The original brief proposed six workers. Test your requested count against the current limit, then compare recovery plans.'
     }[plan.preset];
     const delta = previous ? changes(previous, plan) : [];
     byId('preview').replaceChildren(...choices.map((c, i) =>
@@ -59,11 +59,11 @@ function evidence(row) {
     if (!value.plans.length) return [el('p', {}, 'Simulation withheld. Give the coordinator access to the current allocation.')];
     return [table('Recovery under identical arrivals', ['Metric', 'Local', 'Hybrid'], [
         ['Completed', ...value.plans.map(p => p.stats.completed + '/' + p.stats.arrivals)],
-        ['p95 (ms)', ...value.plans.map(p => p.stats.p95Ms == null ? '–' : fmt(p.stats.p95Ms))],
+        ['Completed p95 (ms)', ...value.plans.map(p => p.stats.p95Ms == null ? '–' : fmt(p.stats.p95Ms))],
         ['USD', ...value.plans.map(p => dollars(p.costs.totalUsd))],
         ['Target', ...value.plans.map(p => p.status)]
     ]),
-        el('p', { class: 'lab-muted' }, `Target · Finish every request, p95 at most ${fmt(value.constraint.targetMs)} ms, up to $${value.constraint.budgetUsd.toFixed(2)}. Costs are simulated.`)];
+        el('p', { class: 'lab-muted' }, `Finish every request within a simulated $${value.constraint.budgetUsd.toFixed(2)} budget. The p95 of completed requests must be at most ${fmt(value.constraint.targetMs)} ms.`)];
 }
 
 function packetView(packet) {
@@ -144,7 +144,7 @@ export function showOutcome(current) {
         let result = explanation.split('. ')[0];
         if (step === 'curiosity') result = output.route === 'review' ? 'Human review' : 'Models ' + output.route;
         if (step === 'inference') result = output.plans.length ? output.plans.map(p =>
-            (p.config.strategy === 'self' ? 'Local ' : 'Hybrid ') + p.stats.completed + ' of ' + p.stats.arrivals + ' completed'
+            (p.config.strategy === 'self' ? 'Local ' : 'Hybrid ') + p.stats.completed + ' of ' + p.stats.arrivals + ' completed, target ' + p.status
         ).join(', ') : 'Simulation withheld';
         return settings(choices[i]) + '. ' + result.replace(/\.$/, '') + '.';
     }).join(' ');
