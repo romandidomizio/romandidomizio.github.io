@@ -1,0 +1,156 @@
+const { measure } = require('./payload.cjs');
+const { test, expect, pages } = require('./site.cjs');
+const { writeFileSync } = require('node:fs');
+
+const ready = {
+    '/telemetry.html': '#lab-window', '/verification.html': '#evidence-demo', '/report.html': '#report-demo',
+    '/operations.html': '#console', '/memory.html': '#workbench', '/inference.html': '#workbench',
+    '/simulation.html': '#play', '/playground.html': '#price-demo', '/labs.html': '#lab-filters'
+};
+
+async function layout(page) {
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('main h1')).toBeVisible();
+    const issues = await page.evaluate(() => {
+        const bad = [];
+        if (document.documentElement.scrollWidth > innerWidth) bad.push('Horizontal page overflow');
+        if (getComputedStyle(document.documentElement).scrollBehavior !== 'auto') bad.push('Motion preference ignored');
+        const visible = [...document.querySelectorAll('header a, main h1, main h2, main button, main summary, main select, main input')]
+            .filter(node => node.offsetWidth && node.offsetHeight && !node.closest('[hidden]'));
+        for (const node of visible) {
+            const rect = node.getBoundingClientRect();
+            if ((rect.left < -1 || rect.right > innerWidth + 1) && !node.closest('.lab-scroll, [role=region]')) {
+                bad.push('Offscreen ' + (node.id || node.outerHTML.slice(0, 65)));
+            }
+            if (node.id === 'lab-window') {
+                const css = getComputedStyle(node);
+                // The narrow layout paints a chevron 1.4rem into the field.
+                // A clipped sample endpoint changes the meaning of the chart.
+                if (css.appearance === 'none' && css.backgroundImage !== 'none') {
+                    const ctx = document.createElement('canvas').getContext('2d');
+                    ctx.font = css.fontSize + ' ' + css.fontFamily;
+                    const label = Math.max(...Array.from(node.options, option => ctx.measureText(option.label).width));
+                    if (Array.from(node.options).some(option => {
+                        const first = Number(option.value).toLocaleString('en-US');
+                        const last = (Number(option.value) + 49).toLocaleString('en-US');
+                        return option.label !== first + '–' + last || option.hasAttribute('aria-label');
+                    })) bad.push('Inconsistent visible and accessible window endpoints');
+                    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                    const reserved = Math.max(parseFloat(css.paddingRight), 1.5 * rem);
+                    if (label + parseFloat(css.paddingLeft) + reserved > node.clientWidth + 1) {
+                        bad.push('Sample range clipped or overlapping the dropdown arrow');
+                    }
+                }
+            }
+        }
+        return bad;
+    });
+    expect(issues).toEqual([]);
+}
+
+async function audit(page) {
+    const result = await page.evaluate(async () => {
+        const checks = await axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+            resultTypes: ['violations', 'incomplete']
+        });
+        return {
+            passed: checks.passes.length,
+            incomplete: checks.incomplete.map(v => ({ rule: v.id, targets: v.nodes.map(n => n.target) })),
+            violations: checks.violations.map(v => ({
+                rule: v.id, nodes: v.nodes.map(n => ({ target: n.target, issue: n.failureSummary }))
+            }))
+        };
+    });
+    writeFileSync(test.info().outputPath('axe.json'), JSON.stringify(result, null, 2));
+    expect(result.passed).toBeGreaterThan(0);
+    expect(result.violations).toEqual([]);
+}
+
+for (const [width, colorScheme] of [[390, 'dark'], [1440, 'light']]) {
+    test.describe(width + 'px ' + colorScheme, () => {
+        test.use({ viewport: { width, height: 844 }, colorScheme });
+        for (const url of pages) {
+            test('reflow and accessibility ' + url, async ({ page, browserName }) => {
+                const check = browserName === 'chromium' ? measure(page, url) : null;
+                await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
+                expect((await page.goto(url)).status()).toBe(200);
+                if (ready[url]) await expect(page.locator(ready[url])).toBeVisible();
+                await layout(page);
+                await audit(page);
+                if (check) await check();
+            });
+        }
+    });
+}
+
+// Check what a visitor can see and hit, independent of font rasterization.
+// Small text differences should not mask a real overlap or a lost action.
+test('portrait, heading, proof and primary actions do not collide on resize', async ({ page }) => {
+    await page.goto('/');
+    for (const [width, height] of [[320, 480], [360, 568], [320, 844], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900]]) {
+        await test.step(width + 'px', async () => {
+            await page.setViewportSize({ width, height });
+            await layout(page);
+            await expect(page.locator('.hm-portrait')).toBeVisible();
+            await page.locator('.hm-portrait').evaluate(img => img.decode());
+            const collisions = await page.evaluate(() => {
+                const nodes = [...document.querySelectorAll(
+                    '.myname, .menu-toggle, .hm-portrait, h1, .hm-lead, .hm-proof, .hm-hero-cta a, .hm-shortcuts a'
+                )].filter(el => el.offsetWidth);
+                const bad = [];
+                for (const [i, element] of nodes.entries()) {
+                    const rect = element.getBoundingClientRect();
+                    for (const prev of nodes.slice(0, i)) {
+                        const other = prev.getBoundingClientRect();
+                        if (rect.left < other.right && rect.right > other.left && rect.top < other.bottom && rect.bottom > other.top) {
+                            bad.push([element.className, prev.className]);
+                        }
+                    }
+                }
+                return bad;
+            });
+            expect(collisions).toEqual([]);
+            if (height >= 480) {
+                await expect(page.locator('.hm-proof')).toBeInViewport({ ratio: 0.99 });
+                for (const link of await page.locator('.hm-hero-cta a').all()) {
+                    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+                }
+                await expect(page.locator('.hm-hero .hm-resume')).toBeInViewport({ ratio: 0.99 });
+                await expect(page.locator('.hm-hero .hm-btn-primary')).toBeInViewport({ ratio: 0.99 });
+            }
+        });
+    }
+});
+
+test('enlarged text and narrow lab controls reflow without sideways page scrolling', async ({ page }) => {
+    for (const url of ['/', '/experience.html', '/telemetry.html', '/operations.html', '/verification.html']) {
+        await page.goto(url);
+        if (ready[url]) await expect(page.locator(ready[url])).toBeVisible();
+        await page.setViewportSize({ width: 320, height: 720 });
+        await layout(page);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        await layout(page);
+        for (const link of await page.locator('.lab-bar .hm-eyebrow a').all()) {
+            expect(await link.evaluate(el => el.getClientRects().length), 'One short link per line').toBe(1);
+        }
+        await page.setViewportSize({ width: 768, height: 900 });
+        await layout(page);
+    }
+});
+
+for (const [label, path, controls] of [
+    ['menu', '/', ['.menu-toggle']],
+    ['palette', '/', ['.menu-toggle', '#open-palette']],
+    ['reviewed alert', '/telemetry.html', ['[data-choice=alert]', '#lab-evidence summary', '#inspector summary']],
+    ['report revision', '/report.html', ['#check-all', '#sign', '#pending', '#show-diff']],
+    ['queue comparison', '/operations.html?mission=capacity', ['#advance', '#next-step button', '#handoff summary']]
+]) {
+    test('accessibility after opening ' + label, async ({ page }) => {
+        await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
+        await page.goto(path);
+        for (const selector of controls) await page.locator(selector).click();
+        await layout(page);
+        await audit(page);
+    });
+}

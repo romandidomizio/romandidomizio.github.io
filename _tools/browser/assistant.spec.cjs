@@ -1,0 +1,78 @@
+const { test, expect } = require('./site.cjs');
+
+async function submit(page, text) {
+    await page.locator('#message').fill(text);
+    await page.locator('#submit').press('Enter');
+    await expect(page.locator('#answer')).toBeFocused();
+    await expect(page.locator('#answer-source')).toContainText('Local');
+}
+
+test('ask about two different timings, follow their evidence and recover from a lost index', async ({ page, disconnect }) => {
+    disconnect.add('/data/evidence.json');
+    await page.goto('/ask.html');
+    await page.locator('#retry-load').click();
+    const first = page.locator('#answer-body .answer-item').first();
+    for (const [question, scope] of [
+        ['How much faster was the Lockheed scan?', /50 minutes to 3 minutes/],
+        ['How long did verification take?', /366 STIG rules.*30 hours to 3 hours, including human review/]
+    ]) {
+        await submit(page, question);
+        await expect(first.locator('p')).toHaveText(scope);
+        await expect(first.locator('a.citation')).toHaveAttribute('href', '/experience.html#assurance');
+        await page.locator('#again').click();
+        await expect(page.locator('#message')).toBeFocused();
+    }
+    await submit(page, 'Did NASA use his rover model?');
+    await expect(page.locator('#answer-title')).toHaveText('An open question');
+    await expect(first).toHaveCount(0);
+    await page.locator('#recent summary').click();
+    await page.locator('#recent-list button').first().click();
+    await first.locator('a.citation').click();
+    await expect(page.locator('#assurance')).toContainText('366');
+    await page.goBack();
+    await expect(page.locator('#submit')).toBeVisible();
+    await expect(page.locator('#recent')).toBeHidden();
+    await expect(page.locator('#message')).toHaveValue('');
+});
+
+test('job gaps keep independent priorities and the comparison stays in this document', async ({ page }) => {
+    const urls = [];
+    page.on('request', request => urls.push(request.url()));
+    await page.goto('/ask.html?mode=job');
+    const marker = 'SampleListingAlpha';
+    await submit(page, marker + '\nRequired: Go, CISSP\nPreferred: Rust, PMP\nOptional: Golang');
+    const rows = page.locator('#job-detail .job-row');
+    for (const [word, status] of [['Go', 'Clarify'], ['Rust', 'Preferred'], ['CISSP', 'Required'], ['PMP', 'Preferred']]) {
+        const row = rows.filter({ has: page.locator('.source-text', { hasText: new RegExp('\\b' + word + '\\b') }) });
+        await expect(row.locator('p.lab-warn')).toContainText(status);
+        if (word === 'CISSP' || word === 'PMP') {
+            await expect(row.locator('a')).toHaveAttribute('href', '/certifications.html');
+        }
+    }
+    await page.locator('[data-view=interview]').click();
+    await expect(page.locator('#job-detail h3')).toHaveText('Interview questions');
+    await page.locator('#clear').click();
+    await expect(page.locator('#message')).toHaveValue('');
+    await expect(page.locator('#answer-body')).toBeEmpty();
+    await expect(page.locator('#recent-list')).toBeEmpty();
+    expect(urls.join(' ')).not.toContain(marker);
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href, history.state])))
+        .not.toContain(marker);
+});
+
+test('a request becomes a one-use scenario preview and the URL contains only the preset', async ({ page }) => {
+    await page.goto('/ask.html?mode=scenario');
+    const marker = 'SampleMissionAlpha';
+    await submit(page, marker + ' try the rover alert at sample 4,635 with 117 votes.');
+    await expect(page.locator('#answer-body li').first()).toContainText('117 votes');
+    await page.getByRole('button', { name: 'Open preview' }).click();
+    await expect(page.locator('#progress')).toContainText('Assistant proposal');
+    await expect(page).toHaveURL(/\/operations\.html\?mission=rover$/);
+    expect(await page.evaluate(() => sessionStorage.getItem('mission-preview-v1'))).toBeNull();
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, history.state])))
+        .not.toContain(marker);
+    await expect(page.locator('#advance')).toBeEnabled();
+    await page.goto('/operations.html?mission=rover&from=assistant');
+    await expect(page.locator('#progress')).toContainText('No current proposal');
+    await expect(page).toHaveURL(/\/operations\.html\?mission=rover$/);
+});

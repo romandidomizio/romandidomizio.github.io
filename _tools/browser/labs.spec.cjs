@@ -1,0 +1,253 @@
+const { test, expect, download, upload } = require('./site.cjs');
+
+test('filters preserve history and a deep link can override them', async ({ page }) => {
+    await page.goto('/labs.html');
+    const exercise = page.locator('#sugar');
+    const entries = page.locator('article[data-topics]');
+    const count = await entries.count();
+    await page.locator('[data-topic=space]').click();
+    await expect(exercise).toBeHidden();
+    await page.reload();
+    await expect(exercise).toBeHidden();
+    await page.locator('[data-topic=all]').click();
+    await expect(page.locator('article[data-topics]:visible')).toHaveCount(count);
+    await page.goBack();
+    await expect(exercise).toBeHidden();
+    await page.goForward();
+    await expect(exercise).toBeVisible();
+    await page.goto('/labs.html?topic=space#sugar');
+    await expect(exercise).toBeInViewport();
+    await exercise.locator('a[href="/playground.html"]').click();
+    for (const price of ['', '-1.00']) {
+        await page.locator('[data-price="' + price + '"]').click();
+        await expect(page.locator('#add-tomato')).toBeDisabled();
+    }
+    await page.locator('[data-price="0.00"]').click();
+    await page.locator('#add-tomato').dblclick();
+    await page.locator('#add-herbs').press('Enter');
+    await expect(page.locator('#cart-summary')).toContainText('3 items in 2 rows · Total $0.00');
+    const cart = JSON.parse(await download(page.locator('#cart-export')));
+    expect(cart.items).toEqual([
+        { id: 'tomato', cents: 0, quantity: 2 }, { id: 'basil', cents: 0, quantity: 1 }
+    ]);
+    await page.locator('#cart-reset').click();
+    await expect(page.locator('#cart-summary')).toContainText('No items');
+});
+
+test('verification rechecks the affected record and passes the result once to reporting', async ({ page }) => {
+    await page.goto('/experience.html#assurance');
+    await page.locator('#assurance a[href="/verification.html"]').click();
+    const verdict = page.locator('#verdict');
+    await expect(verdict).toContainText('Pass');
+    await page.locator('#drop').press('Enter');
+    await expect(verdict).toContainText('Pass → Missing evidence');
+    await expect(page.locator('#audit-status')).toContainText('Kept 4 results');
+    await page.locator('#conflict').click();
+    await expect(verdict).toContainText('Conflicting');
+    await page.locator('#restore').click();
+    await expect(verdict).toContainText('→ Pass');
+    await page.locator('#record-location summary').click();
+    await page.locator('#confirm-DTBC-0002').click();
+    await page.locator('#slot-DTBC-0002').selectOption('stale');
+    await expect(page.locator('#confirm-DTBC-0002')).toBeDisabled();
+    await expect(page.locator('#audit-status')).toContainText('0 of 5 confirmed');
+    await page.locator('#reset').click();
+    await page.locator('#drop').click();
+    await page.locator('#transfer summary').click();
+    const file = await download(page.locator('#save-file'));
+    expect(JSON.parse(file).counts).toMatchObject({ pass: 1, fail: 1, unresolved: 2 });
+    await page.locator('#draft-report').click();
+    await expect(page).toHaveURL('/report.html');
+    await expect(page.locator('#headline')).toContainText('Signoff blocked');
+    await expect(page.locator('#claim-DTBC-0002')).toContainText('Missing evidence');
+    await expect(page.locator('#sections .audit-section')).toHaveCount(5);
+    await page.reload();
+    await expect(page.locator('#origin')).toContainText('Two checks');
+    await page.locator('#transfer summary').click();
+    await upload(page.locator('#read-file'), file);
+    await expect(page.locator('#origin')).toContainText('Five checks');
+    await expect(page.locator('#claim-DTBC-0002')).toContainText('Missing evidence');
+    const current = { saved: Date.now(), data: file.toString() };
+    await page.evaluate(value => sessionStorage.setItem('nightfall-transfer-v1', JSON.stringify(value)), current);
+    const other = await page.context().newPage();
+    await other.goto('/report.html?from=verification');
+    await expect(other.locator('#open-notice')).toContainText('No current transfer');
+    await other.close();
+    await page.goto('/report.html?from=verification');
+    await expect(page.locator('#origin')).toContainText('Five checks');
+    const expired = { saved: Date.now() - 310_000, data: file.toString() };
+    await page.evaluate(value => sessionStorage.setItem('nightfall-transfer-v1', JSON.stringify(value)), expired);
+    await page.goto('/report.html?from=verification');
+    await expect(page.locator('#open-notice')).toContainText('No current transfer');
+    expect(await page.evaluate(() => sessionStorage.getItem('nightfall-transfer-v1'))).toBeNull();
+});
+
+test('the two verification workers agree with sequential checks under the page CSP', async ({ page }) => {
+    await page.goto('/verification.html');
+    await page.locator('summary').filter({ hasText: 'Measure sequential' }).click();
+    await page.locator('#measure').click();
+    await expect(page.locator('#measure-status')).toContainText('All outputs matched', { timeout: 15_000 });
+    const report = JSON.parse(await download(page.locator('#timings button')));
+    expect(report.equivalent).toBe(true);
+    expect(report.parallel.values).toHaveLength(report.runs);
+    expect(report.sequential.values).toHaveLength(report.runs);
+});
+
+test('signoff reopens the affected claims and rejects a stale or altered report', async ({ page }) => {
+    await page.goto('/report.html');
+    const status = page.locator('#headline');
+    const sign = async () => {
+        await page.locator('#check-all').press('Enter');
+        await page.locator('#sign').press('Enter');
+        await expect(status).toContainText('Signed');
+    };
+    await sign();
+    await page.locator('#pending').press('Enter');
+    await expect(status).toContainText('Signoff blocked');
+    await expect(status).toContainText('1 remains unresolved');
+    await expect(page.locator('#sign')).toBeDisabled();
+    await expect(page.locator('#diff')).toContainText('Review totals · Reopened');
+    await expect(page.locator('#diff')).toContainText('Location requests · Reopened');
+    await expect(page.locator('#diff')).toContainText('Saved passwords (still approved)');
+    await page.locator('#claim-DTBC-0002 a').first().click();
+    await expect(page.locator('#slot-DTBC-0002')).toHaveValue('pending');
+    await page.locator('#restore').click();
+    await expect(status).toContainText('Draft');
+    await sign();
+    await page.locator('#transfer summary').click();
+    const file = await download(page.locator('#save-file'));
+    const changed = JSON.parse(file);
+    expect(changed.status).toBe('final');
+    changed.summary.claim.text = '4 passed';
+    const read = page.locator('#read-file');
+    const message = page.locator('#file-status');
+    await upload(read, JSON.stringify(changed));
+    await expect(message).toContainText(/verified|unedited|claim|differs/i);
+    await upload(read, Buffer.alloc(65537));
+    await expect(message).toContainText('64 KiB');
+    await page.locator('#pending').click();
+    await upload(read, file);
+    await expect(message).toContainText(/older|stale|earlier|current|newer/i);
+    await expect(status).toContainText('Signoff blocked');
+    await page.locator('#reset').click();
+    await page.locator('#transfer summary').click();
+    await upload(read, file);
+    await expect(message).toContainText('Reopened');
+    await expect(status).toContainText('Signed');
+    expect((await download(page.locator('#save-file'))).equals(file)).toBe(true);
+});
+
+test('inference accounts for every arrival, works offline and recovers from invalid inputs', async ({ page, goOffline }) => {
+    await page.goto('/experience.html#weownnet');
+    await page.locator('#weownnet a[href="/inference.html"]').click();
+    const result = page.locator('#inference-result');
+    await expect(result).toContainText('198 done');
+    await goOffline();
+    await page.locator('[data-route=hosted]').click();
+    await expect(result).toContainText('spend exceeded');
+    await page.locator('[data-route=hybrid]').press('Enter');
+    await expect(result).toContainText('Target met');
+    await expect(result).toContainText('26 routed');
+    await page.locator('#seek').press('End');
+    await expect(page.locator('#queue-info')).toContainText('90 s');
+    const comparison = JSON.parse(await download(page.locator('#save')));
+    expect(comparison.plans).toHaveLength(3);
+    for (const { requests, timeline } of comparison.plans) {
+        expect(requests).toHaveLength(200);
+        expect(timeline.at(-1).arrivals).toBe(200);
+        expect(timeline.every(t => t.arrivals === t.completed + t.failed + t.queued + t.running)).toBe(true);
+    }
+    await page.locator('#tune').click();
+    await page.locator('#opt-replicas').fill('9');
+    await page.locator('#apply').click();
+    await expect(page.locator('#settings-status')).toContainText('0 to 8');
+    await page.locator('#opt-replicas').fill('3');
+    await page.locator('#opt-memoryGiB').fill('1');
+    await page.locator('#apply').click();
+    await page.locator('[data-route=self]').click();
+    await expect(result).toContainText('200 failed');
+    await page.locator('#reset').click();
+    await expect(result).toContainText('198 done');
+});
+
+test('memory keeps a missing constraint out of the plan and replays a seeded retrieval comparison', async ({ page }) => {
+    await page.goto('/memory.html');
+    const result = page.locator('#memory-result');
+    await expect(result).toContainText('2 of 3');
+    await page.locator('#forward').press('Enter');
+    await expect(result).toContainText('3 of 3');
+    await expect(page.locator('#role-detail')).toContainText('allocation.v2');
+    await page.locator('[data-example=correction]').click();
+    await expect(result).toContainText('competing');
+    await page.locator('#comparison-table button').last().click();
+    await expect(result).toContainText('3 of 3');
+    await page.locator('[data-example=ranking]').click();
+    await expect(result).toContainText('lexical');
+    await page.locator('#comparison-table button').last().click();
+    await expect(result).toContainText('vector');
+    const comparison = JSON.parse(await download(page.locator('#save')));
+    expect(comparison.before.constraint).toBeNull();
+    expect(comparison.after.constraint.maxReplicas).toBe(3);
+    expect(comparison.after.config.seed).toBe(1000);
+    await page.locator('#tune').click();
+    await page.locator('#opt-contextTokens').fill('0');
+    await page.locator('#apply').click();
+    await expect(page.locator('#settings-status')).toContainText('8 to 512');
+    await page.locator('#discard').click();
+    await page.locator('#opt-citations').uncheck();
+    await page.locator('#apply').click();
+    await expect(result).toContainText('Citations are off');
+    await page.locator('#reset').click();
+    await expect(result).toContainText('2 of 3');
+    await expect(page.locator('#opt-seed')).toHaveValue('42');
+});
+
+test('story repairs have different consequences and imported seeds reproduce a run', async ({ page }) => {
+    await page.goto('/experience.html#walkxr');
+    await page.locator('#walkxr a[href="/simulation.html"]').click();
+    const result = page.locator('#consequence');
+    const walk = page.locator('#walk');
+    await expect(result).toContainText('7 of 24');
+    await expect(walk).toContainText('without a stamp card');
+    await page.locator('#fix-a').press('Enter');
+    await expect(result).toContainText('5 previously');
+    await page.locator('#counts button').click();
+    await expect(walk).toContainText('Blue ribbon');
+    await page.locator('#fix-b').click();
+    await expect(result).toContainText('every previously');
+    await expect(walk).toContainText('Pick up a spare');
+    await page.locator('summary').filter({ hasText: 'Change the seed' }).click();
+    await page.locator('#seed').fill('7701');
+    await page.locator('#trials').fill('1');
+    await page.locator('#replay button').click();
+    await expect(result).toContainText('ten-action limit');
+    await page.locator('#transfer summary').click();
+    const file = await download(page.locator('#save-file'));
+    expect(JSON.parse(file).options.seed).toBe(7701);
+    await page.locator('#reset').click();
+    await expect(result).toContainText('7 of 24');
+    await page.locator('#other').click();
+    await page.locator('#fix-a').click();
+    await expect(walk).toContainText('Needs an author');
+    await page.locator('[data-door=west]').click();
+    await expect(walk).toContainText('West booth');
+    await page.locator('#transfer summary').click();
+    await upload(page.locator('#read-file'), '{}');
+    await expect(page.locator('#file-status')).toContainText('unchanged');
+    await upload(page.locator('#read-file'), file);
+    await expect(page.locator('#file-status')).toContainText('Replayed');
+    await expect(result).toContainText('ten-action limit');
+    // Finish reading the same valid export after a reset, as on a slow device.
+    await page.evaluate(() => {
+        const read = File.prototype.text;
+        File.prototype.text = async function () {
+            const bytes = await read.call(this);
+            return new Promise(resolve => { window.releaseRead = () => resolve(bytes); });
+        };
+    });
+    await upload(page.locator('#read-file'), file);
+    await page.waitForFunction(() => typeof window.releaseRead === 'function');
+    await page.locator('#reset').click();
+    await page.evaluate(() => window.releaseRead());
+    await expect(result).toContainText('7 of 24');
+});

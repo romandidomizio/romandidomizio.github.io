@@ -116,6 +116,33 @@ node --test _tools/rover.test.mjs
 
 [Reproduce MSL-1](_tools/research/README.md) separately. The extended lab replays recorded scores and recomputes routing. Its [frozen protocol](_tools/research/PROTOCOL.md) and [results](_tools/research/RESULTS.md) explain the two experiments, event matching and the post-freeze count check. The published and held-out channel results have different populations.
 
+## Run the pull request checks locally
+
+Use Python 3.12, Node 24 with npm, Poppler's `pdftotext`, Java 17 or newer and the [Playwright browser libraries](https://playwright.dev/docs/browsers#install-system-dependencies). Run from the website root. Use your local PR base for the first command.
+
+```sh
+git diff --check origin/main...HEAD
+python3 _tools/check_site.py
+python3 _tools/evidence.py --check
+python3 _tools/data_integrity.py --check
+python3 _tools/portfolio.py --check
+python3 _tools/claim_checks.py
+python3 _tools/claim_checks.test.py
+python3 _tools/evaluate.py
+python3 _tools/check_html.py --download
+sh _tools/browser/check.sh --global-timeout=480000
+```
+
+The first eight commands use checked-in data. The claim checks compare the timing scopes, source attributions, evidence labels and qualifications across the HTML, social card inputs, PDF text, structured data, captions and example exports. Their negative fixtures include turning projected savings into measured savings, announcing a planned tool as deployed and describing seven windows from one event as seven events. Review new source material, screenshots and the rendered film separately. The site checker runs the metadata, navigation and Labs generators in check mode. The evaluation prints the skipped checks. Follow the source data instructions for full Python parity and model fitting.
+
+The HTML command downloads the pinned Nu checker from npm, verifies the archive and JAR, and runs Java on the root HTML files locally. With a copy of that same JAR, use `python3 _tools/check_html.py --jar /path/to/vnu.jar` offline. Add `--warnings` to review notices. File-based checks can warn about same-origin resources. Test the actual policy over HTTP as well.
+
+The [browser checks](_tools/browser/README.md) use a local server. The first run needs access to npm and the Playwright browser downloads. Once the npm packages are cached, use `npm_config_offline=true BROWSER_PATH=/path/to/chromium sh _tools/browser/check.sh --global-timeout=480000` to avoid downloads. Choose the matching Playwright build. Inspect failure screenshots, axe review items and `payload.json` under the printed temporary directory. Keep these outputs outside the site.
+
+Chromium measures initial requests, response body bytes and external JavaScript bytes during the phone and desktop reflow cases. These uncompressed local responses exclude HTTP headers. They cannot show real-user timing or the effect of production caching. The [route budgets](_tools/browser/payload.cjs) allow two extra requests and 10% headroom in total bytes. For scripts, use the greater of 10% and 4 KiB of headroom. Round up to whole KiB. Review unexpected files before changing a limit. The home page must defer model data, movies and downloads.
+
+Review external links separately from pull request automation. Treat timeouts as unresolved, access denials and rate limits as restricted, and repeated 404 or 410 responses on a reviewed destination as broken. Verify redirects by reading the final destination before changing a link.
+
 ## Check before release
 
 Use `python3 -B _tools/claim_checks.py` and `python3 -B _tools/claim_checks.test.py` with Python 3.12, Node 24 and Poppler’s `pdftotext`. These checks compare the public résumé, extracted portfolio pages, charts, article copy, metadata, social card sources, film text, evidence entries and representative lab exports. Review new statements and rendered material against their sources before changing an expected value. The tests cannot establish a new career claim.
