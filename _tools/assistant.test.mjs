@@ -329,7 +329,7 @@ test('eligibility aliases and flight heritage abstain even with a tempting publi
 });
 
 test('keep data use distinct from sponsorship, assignment and access', () => {
-    for (const text of ['Did NASA sponsor the study?', 'Was the work sponsored by NASA?',
+    for (const text of ['Did NASA sponsor the study?', 'Was the work sponsored by NASA?', 'Did NASA build or use this model?',
         'What was his role on the NASA mission?', 'Was he involved in NASA’s missions?',
         'Has he worked on classified projects?', 'Did he handle classified data at Lockheed?']) {
         const answer = ask(text);
