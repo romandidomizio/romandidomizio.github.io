@@ -98,6 +98,10 @@ test('editing a scenario retires the old action and distinguishes a cutoff from 
     await expect(page.locator('#notice')).toContainText('1 to 200');
     await expect(page.locator('#answer')).toBeHidden();
     expect(await page.evaluate(() => sessionStorage.getItem('mission-preview-v1'))).toBeNull();
+    await submit(page, 'Compare using two votes at 3,550');
+    await expect(first).toHaveText('Your run · Window starting at 3,550 · cutoff of 2 votes');
+    await submit(page, 'Compare a single worker using shared memory');
+    await expect(first).toHaveText('Your run · 1 worker requested · shared notes');
     await submit(page, 'Use a cutoff of one vote at P10 window 3,550');
     await expect(first).toHaveText('Your run · Window starting at 3,550 · cutoff of 1 vote');
     await page.getByRole('button', { name: 'Open preview' }).click();

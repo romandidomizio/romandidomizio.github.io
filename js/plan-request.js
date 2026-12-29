@@ -11,7 +11,7 @@ const topics = {
     capacity: /\b(?:capacity|replicas?|workers?|memory|inference|traffic|queue|servers?)\b/i
 };
 const numbers = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
-const unsupportedCount = /\d[.,/]\d|[−+-]\s*\d|\d\s*%|[a-z_]\d|\d[a-z_]|\b(?:thirty|forty|fifty|sixty|seventy|eighty|ninety|dozen|hundred|thousand|million|half|minus|negative|more than|less than|at least|at most)\b/;
+const unsupportedCount = /\d[.,/]\d|[−+-]\s*\d|\d\s*%|[a-z_]\d|\d[a-z_]|\b(?:thirty|forty|fifty|sixty|seventy|eighty|ninety|dozen|pair|couple|few|several|hundred|thousand|million|half|minus|negative|more than|less than|at least|at most)\b/;
 const quantity = new RegExp('\\d+|\\b(?:' + numbers.join('|') + ')\\b', 'g');
 
 function requireValid(valid, message) {
@@ -32,15 +32,19 @@ function quantities(text, preset, forced) {
     const starts = missions.rover.controls.start;
     const clean = text.replace(/\b(3,550|4,625|4,630|4,635)\b/g, n => n.replace(',', ''))
         .replace(/\b(?:one|1)[ -]vote (?:change|difference|shift)\b/g, 'cutoff change');
-    requireValid(!unsupportedCount.test(clean), hint);
+    requireValid(!unsupportedCount.test(clean) && !/\bno (?:votes?|workers?|replicas?|servers?)\b|\d[ -]trees?\b/.test(clean), hint);
+    let consumed = 0;
     for (const { 0: token, index } of clean.matchAll(quantity)) {
         const n = /^\d/.test(token) ? Number(token) : numbers.indexOf(token);
-        const left = clean.slice(0, index).trimEnd(), right = clean.slice(index + token.length);
+        const left = clean.slice(consumed, index).trimEnd(), right = clean.slice(index + token.length);
         let key = 'replicas';
         if (rover) {
             const position = /\b(?:sample|window|start|position)(?:\s+(?:starting at|at|of|is))?\s*[:=#]?$/.test(left);
-            const vote = /\b(?:votes?|threshold|cut[ -]?off)(?:\s+(?:of|at|is|to))?\s*[:=]?$/.test(left) ||
-                /^(?:\s+|-)(?:votes?|(?:vote )?threshold|cut[ -]?off)\b/.test(right);
+            // In “two votes at 3,550”, votes belongs only to two. Do not
+            // reuse the unit as a prefix for the following position.
+            const suffix = right.match(/^(?:\s+|-)(?:(?:vote )?threshold|votes?|cut[ -]?off)\b/);
+            const vote = suffix || /\b(?:votes?|threshold|cut[ -]?off)(?:\s+(?:of|at|is|to))?\s*[:=]?$/.test(left);
+            if (suffix) consumed = index + token.length + suffix[0].length;
             requireValid(!(position && vote), hint);
             key = vote ? 'votes' : 'start';
             requireValid(vote || starts.includes(n), hint);
@@ -57,7 +61,9 @@ function quantities(text, preset, forced) {
 
 export function propose(raw) {
     const text = question(raw).normalize('NFKC').toLowerCase().replace(/[‐‑–—]/g, '-')
-        .replace(/\bp[ -]?10\b/g, 'rover').replace(/\s+/g, ' ');
+        .replace(/\bp[ -]?10\b/g, 'rover').replace(/\s+/g, ' ')
+        .replace(/\bsingle(?=[ -](?:vote|worker|replica|server)\b)/g, 'one')
+        .replace(/\bpair of (?=workers\b|servers\b|replicas\b|votes\b)/g, 'two ');
     requireValid(!unsupported.test(text) && !/\p{Number}/u.test(text.replace(/\d/g, '')));
     const groups = Object.keys(topics).filter(id => topics[id].test(text));
     requireValid(groups.length === 1);

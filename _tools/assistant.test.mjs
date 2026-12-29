@@ -380,6 +380,12 @@ test('scenario quantities stay attached to the right unit or ask for clarificati
         ['1 missing record', { evidence: 'missing' }],
         ['Compare a rover alert with two votes', { votes: 2 }],
         ['Rover threshold of one vote', { votes: 1 }],
+        ['Compare using two votes at 3,550', { votes: 2, start: 3550 }],
+        ['Rover at 4635 with a single vote', { start: 4635, votes: 1 }],
+        ['Try a single-vote change at 4,625', { start: 4625 }],
+        ['Rover 117 votes at 4,635', { votes: 117, start: 4635 }],
+        ['Compare a single worker using shared memory', { replicas: 1, memory: 'shared' }],
+        ['Use a pair of workers with shared memory', { replicas: 2, memory: 'shared' }],
         ['A 117-vote cutoff for P-10 at 4,635', { votes: 117, start: 4635 }],
         ['P10 window 3,550, cutoff 200', { start: 3550, votes: 200 }],
         ['Curiosity sample 4,625 and a cutoff of 30', { start: 4625, votes: 30 }],
@@ -398,6 +404,8 @@ test('scenario quantities stay attached to the right unit or ask for clarificati
         'rover cutoff 1.5', 'use a -3 vote threshold', 'rover cutoff zero', 'Rover cutoff one hundred votes',
         'compare two or three workers', 'seventeen workers', 'capacity with 2 servers, 3 seconds',
         'rover with 201 votes', 'rover with 120%', 'use 100.0 votes', 'Use five votes or 116 on the rover',
+        'A few servers', 'Use a pair of records', 'no workers with shared memory',
+        'Rover cutoff with 3,550 trees voting to flag', 'Rover threshold with 4,635 votes',
         'Try eight and two replicas', 'capacity with 2-second workers', 'use a rover cutoff of 1e2']) {
         assert.throws(() => propose(query), query);
     }
