@@ -118,6 +118,8 @@ node --test _tools/rover.test.mjs
 
 ## Check before release
 
+Use `python3 -B _tools/claim_checks.py` and `python3 -B _tools/claim_checks.test.py` with Python 3.12, Node 24 and Poppler’s `pdftotext`. These checks compare the public résumé, extracted portfolio pages, charts, article copy, metadata, social card sources, film text, evidence entries and representative lab exports. Review new statements and rendered material against their sources before changing an expected value. The tests cannot establish a new career claim.
+
 1. Run `python3 _tools/check_site.py` to verify navigation, links, image attributes, local resources and metadata, then `git diff --check`. Review the changes, including file names, metadata, images, captions and external destinations.
 2. Test keyboard navigation, skip links, expandable sections, videos, focus visibility, reduced motion and 200% zoom. Check phone and desktop layouts at 320, 390, 768 and 1440 pixels.
 3. Follow direct links to `/#skills`, `/#explore`, `/#contact`, `/projects.html#curiosity`, `/projects.html#sugar` and `/projects.html#mancala`. Try browser Back and Forward. Confirm closing a project pauses its video.
