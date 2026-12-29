@@ -95,7 +95,8 @@ test('A timing question follows the activity even when the suggested duration is
 test('Guard mission and eligibility claims while retaining supported career, training and coursework answers', () => {
     for (const text of ['Did his code fly on Curiosity?', 'Did he deploy his software to Curiosity?',
         'Did he work on flight computers at Lockheed?', 'Does he hold a passport?',
-        'Did NASA run his model?', 'Was his code deployed on NASA’s Curiosity rover?',
+        'Did Roman build systems for NASA?', 'Did he work on a NASA mission?',
+        'Did Roman design tools with NASA?', 'Did NASA run his model?', 'Was his code deployed on NASA’s Curiosity rover?',
         'Does he have a professional engineer license?', 'Did Roman intern at NASA?',
         'Did NASA use his rover model?', 'Was he hired by NASA?', 'Did his software fly in space?',
         'Does Roman have mission experience with NASA?', 'Did he lead a six-person team at WeOwnNet?']) {
@@ -110,7 +111,8 @@ test('Guard mission and eligibility claims while retaining supported career, tra
         ['Which NASA course did Roman take?', 'open-science'],
         ['Can I run the rover example?', 'curiosity'],
         ['Did he run his model on Curiosity rover data?', 'curiosity'],
-        ['Can I run the example on Curiosity data?', 'curiosity']
+        ['Can I run the example on Curiosity data?', 'curiosity'],
+        ['Did he build a model with NASA telemetry from Curiosity?', 'curiosity']
     ]) assert.equal(ask(text).ids[0], id, text);
 });
 
@@ -503,4 +505,38 @@ test('joint qualifiers and specific domains survive a job comparison', () => {
         assert.match(role.strongest.boundary, /embedded|flight/);
     }
     assert.equal(find(analyze('C, Python and embedded systems'), 'c').kind, 'direct');
+});
+
+test('standalone times keep the measured population and do not imply a workplace integration', () => {
+    for (const [text, id] of [
+        ['What took 2 hours?', 'reports'], ['Which task took two hours?', 'reports'],
+        ['What took 3 minutes?', 'scan'], ['What took fifty minutes?', 'scan'],
+        ['What took three hours?', 'verification'], ['What took 30 hours?', 'verification'],
+        ['What took 30 minutes to draft the assessment report?', 'reports'],
+        ['Did the two-hour benchmark include peer review?', 'reports'],
+        ['How does verification connect to the report in the portfolio demo?', 'report-demo']
+    ]) {
+        const result = ask(text);
+        assert.equal(result.ids[0], id, text);
+        assert.deepEqual(result.eligible, [id], text);
+    }
+    for (const [text, context] of [
+        ['How long did manual review take?', /human review/i],
+        ['How long did it take to verify the 4,000 checks?', /4,000/],
+        ['What was the time spent on 4000 findings?', /4,000/],
+        ['How long did a single scan take?', /two scans/],
+        ['How many minutes per scan?', /two scans/],
+        ['Did running a scan take 50 minutes?', /two scans/],
+        ['How long did the assessment take?', /assessment/],
+        ['How much total time did the integrated system save?', /handoff/],
+        ['Did Roman integrate the security verification and report generation tools at work?', /handoff/],
+        ['Were both prototypes connected at Lockheed?', /handoff/]
+    ]) {
+        const result = ask(text);
+        assert.equal(result.available, false, text);
+        assert.deepEqual(result.eligible, [], text);
+        assert.match(result.note, context);
+    }
+    assert.equal(ask('How did Roman integrate models at WeOwnNet?').available, true);
+    assert.equal(ask('How many combined checks and findings did Roman review?').available, true);
 });

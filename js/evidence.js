@@ -46,6 +46,12 @@ export const namedCredential = /\b(?:cissp|ccsp|cisa|cism|pmp|cka|ckad|cks|ccna|
 export const credentialWord = /\b(?:certified|certifications?|certificates?|licen[cs]es?)\b/i;
 const unsupportedMission = /\b(?:mission (?:experience|assignments?|roles?)|agency (?:roles?|affiliation|endorsement)|nasa(?:'s)? (?:missions?|sponsor\w*|build\w*|built|use[ds]?|runs?|ran|adopt\w*|endors\w*|affiliat\w*|fund\w*|deploy\w*|hire\w*|employ\w*|partner\w*)|(?:used|adopted|endorsed|sponsored|built|funded|deployed|employed|hired) by nasa|(?:jobs?|work(?:s|ed|ing)?|intern(?:s|ed|ing)?) (?:at|for|with) nasa(?! (?:data|telemetry))|affiliated with nasa)\b/;
 
+function agencyClaim(text) {
+    if (unsupportedMission.test(text)) return true;
+    return /\b(?:builds?|built|develop\w*|deliv\w*|design\w*|creat\w*|deploy\w*|collaborat\w*|partner\w*|work\w*)\b.{0,56}\b(?:for|with|at) nasa\b(?! (?:data(?:sets?)?|telemetry|samples?|readings?))/.test(text) ||
+        /\b(?:roles?|work(?:ed|ing)?) (?:on|in|with|for) (?:the )?nasa(?:'s)? (?:\w+ ){0,3}mission\b|\bnasa (?:mission )?(?:role|assignment)\b/.test(text);
+}
+
 function flightClaim(text) {
     if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
     if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|space)\b/.test(text)) return true;
@@ -77,29 +83,49 @@ const terms = value => new Set((value.toLowerCase().match(/[a-z0-9]+(?:\+\+?)?/g
 const unique = list => [...new Set(list)];
 const supported = ids => ids.filter(id => factIds.includes(id));
 
-// A duration can be part of a mistaken premise. Route by the activity
-// first, so asking about a 30-hour scan still leads with the scan result.
+// Name the activity before considering a suggested duration. A report
+// question that mentions three hours is still a question about reporting.
 function timingScope(text) {
-    if (/\bhuman[- ]review\b/.test(text) && /\b(?:how long|how (?:many|much)|duration|alone|by itself|separately)\b/.test(text) &&
-        !/\b(?:including|includes?|with|plus)\b.{0,12}\bhuman[- ]review\b|human[- ]review (?:was |is )?included/.test(text)) {
+    const demo = /\b(?:labs?|demos?|portfolio|fictional|on this site)\b/.test(text);
+    const workplace = /\b(?:lockheed|at work|on the job|employer|production|professional)\b/.test(text);
+    const connected = /\b(?:integrat(?:e[ds]?|ing|ion)|connect(?:ed|ion|ing)?|link(?:ed|ing)|combined|handoff)\b/.test(text);
+    const report = /\b(?:reporting|reports?|drafting)\b/.test(text);
+    const verification = /\b(?:verif(?:ication|y|ying|ied)|366|rule reviews?|human[- ]review)\b/.test(text);
+    if (connected && ((report && (verification || workplace || demo)) ||
+        /\b(?:(?:both|two|the) (?:tools|prototypes|systems|apps)|integrated (?:process|system|workflow))\b/.test(text))) {
+        if (demo && !workplace) return { ids: ['report-demo', 'verification-demo'] };
+        return { note: 'The verification and reporting handoff was designed for this portfolio. The public record does not establish integration at work or time saved by a combined system.' };
+    }
+    if (/\b(?:human|manual)[- ]review\b/.test(text) &&
+        /\b(?:how long|how (?:many|much)|duration|alone|by itself|separately|takes?|took)\b/.test(text) &&
+        !/\b(?:including|includes?|with|plus)\b.{0,12}\b(?:human|manual)[- ]review\b|(?:human|manual)[- ]review (?:was |is )?included/.test(text)) {
         return { note: 'The verification benchmark includes human review. The time spent on that step alone is undocumented.' };
     }
     if (!/\b(?:how long|duration|timings?|time|faster|speed|takes?|took|hours?|hrs?|minutes?|mins?)\b/.test(text)) return null;
-    const report = /\b(?:reporting|reports?|drafting)\b/.test(text);
-    if (/\bpeer[- ]review\b/.test(text) && !(report && /\b(?:before|prior to|excluding) peer[- ]review\b|\binclud\w+\b/.test(text))) {
+    if (demo || /\b(?:weown(?:net)?|we own|github actions)\b/.test(text)) return null;
+    if (/\b(?:4[ ,]?000|4k|four thousand)\b/.test(text)) {
+        return { note: 'The 4,000+ figure combines checks and findings across accreditation packages. The separate verification benchmark covers 366 rules. No duration is documented for the combined workload.' };
+    }
+    const twoHours = /\b(?:two|2)[- ](?:hours?|hrs?)\b/.test(text);
+    if (/\bpeer[- ]review\b/.test(text) &&
+        !((report || twoHours) && /\b(?:before|prior to|excluding) peer[- ]review\b|\binclud\w+\b/.test(text))) {
         return { note: 'The timed work is report generation before peer review. The duration of peer review itself is not documented.' };
     }
     if (!report && /\b(?:entire|full|whole|total|complete) (?:assessment|process)\b/.test(text)) {
         return { note: 'The public record does not establish a duration for the complete assessment.' };
     }
-    if (/\b(?:labs?|demos?|weown(?:net)?|we own|github actions)\b/.test(text)) return null;
-    if (/\bscanner\b/.test(text) && !/\bscans?\b/.test(text)) {
+    if (/\b(?:single|one|each|individual|per|standalone) scan\b|\bscan itself\b|\b(?:run|running|perform|performing) (?:a|the) scan\b/.test(text) ||
+        (/\bscanner\b/.test(text) && !/\bscans?\b/.test(text))) {
         return { note: 'The scan result covers comparing two scans. A standalone scanner runtime is undocumented.' };
     }
     if (/\bscans?\b/.test(text)) return { ids: ['scan', 'verification'] };
-    const verification = /\b(?:verif(?:ication|y|ying|ied)|366|rule reviews?|human[- ]review)\b/.test(text);
     if (report) return { ids: ['reports', verification ? 'verification' : 'report-demo'] };
     if (verification) return { ids: ['verification', 'leadership', 'scan'] };
+    if (/\bassessment\b/.test(text)) return { note: 'The complete assessment has no documented duration. Report generation is timed separately.' };
+    if (/\b(?:internship|hackcu|walkxr|the verse|rover|curiosity|sugar|hockey|course|job|week|day)\b/.test(text)) return null;
+    if (twoHours) return { ids: ['reports'] };
+    if (/\b(?:three|3|thirty|30)[- ](?:hours?|hrs?)\b/.test(text)) return { ids: ['verification'] };
+    if (/\b(?:three|3|fifty|50)[- ](?:minutes?|mins?)\b/.test(text)) return { ids: ['scan'] };
     return null;
 }
 
@@ -184,7 +210,7 @@ export function search(text, index) {
         return unknown('The public record covers independent research and coursework. It does not establish authorship of a research publication.');
     }
     if (flightClaim(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
-    if (unsupportedMission.test(normalized)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
+    if (agencyClaim(normalized)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
     if (/\blockheed\b/.test(normalized) && /\b(?:kubernetes|k8s|docker|helm|digitalocean|vllm|savings?|costs?|budgets?|dollars?)\b|\$/.test(normalized)) {
         return unknown('The public record does not establish that result or tool at Lockheed Martin. Check each role’s scope separately.');
     }
@@ -224,7 +250,7 @@ export function search(text, index) {
     if (!ids.length) return unknown('I couldn’t find a supported answer in Roman’s public material. Try a project name, tool or published result.');
     const note = ids.includes('projection') ? 'The capacity simulator uses separate fictional prices and traffic.' :
         ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';
-    const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'assessment', 'intern',
+    const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'report-demo', 'assessment', 'intern',
         'platform', 'aws', 'verse-design', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
     const eligible = scoped.includes(ids[0]) && !ids.includes('languages') ? [ids[0]] : ids;
     return { ids, eligible, note, available: true };

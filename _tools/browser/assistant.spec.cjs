@@ -7,14 +7,15 @@ async function submit(page, text) {
     await expect(page.locator('#answer-source')).toContainText('Local');
 }
 
-test('ask about two different timings, follow their evidence and recover from a lost index', async ({ page, disconnect }) => {
+test('ask about three different timings, follow their evidence and recover from a lost index', async ({ page, disconnect }) => {
     disconnect.add('/data/evidence.json');
     await page.goto('/ask.html');
     await page.locator('#retry-load').click();
     const first = page.locator('#answer-body .answer-item').first();
     for (const [question, scope] of [
         ['How much faster was the Lockheed scan?', /50 minutes to 3 minutes/],
-        ['How long did verification take?', /366 STIG rules.*30 hours to 3 hours, including human review/]
+        ['How long did verification take?', /366 STIG rules.*30 hours to 3 hours, including human review/],
+        ['What took 2 hours?', /two hours before peer review/]
     ]) {
         await submit(page, question);
         await expect(first.locator('p')).toHaveText(scope);
