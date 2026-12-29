@@ -1,5 +1,5 @@
 {
-  "version": "public-a6e29b71003063a3d2e7176e",
+  "version": "public-bcc92e11635ce959c572a53a",
   "facts": [
     {
       "id": "current",
@@ -987,7 +987,7 @@
       "url": "/Roman-Di-Domizio-Resume.pdf",
       "scope": "Engineering résumé · Skills",
       "date": "2026-12-29",
-      "revision": "a6a418e5da1d3c43827a",
+      "revision": "d0a66479be2a531f166d",
       "attribution": "Roman’s public résumé",
       "tags": [
         "jira",
@@ -1133,7 +1133,7 @@
       "url": "/Roman-Di-Domizio-Resume.pdf",
       "scope": "Public engineering résumé",
       "date": "2026-12-29",
-      "revision": "0b81f19a4a5661c8f8cd",
+      "revision": "27c3a3dd8abb7ffe5fdc",
       "attribution": "Roman’s one-page overview",
       "tags": [
         "resume",
