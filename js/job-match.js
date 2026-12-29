@@ -124,6 +124,17 @@ function fields(rule, { text, production, professional, otherCloud }, index) {
         }
         direct = qualified;
     }
+    if (id === 'software') {
+        title = 'General software engineering';
+        if (/\bdeveloper\b/i.test(text) && !/\bsoftware\b/i.test(text) &&
+            !/^(?:(?:lead|senior|junior|staff|principal|professional) )?developer$/i.test(text)) {
+            adjacent = unique([...direct, ...adjacent]);
+            direct = [];
+            boundary = 'Roman has built software. Confirm the specific tools or domain in this developer role.';
+        } else if (!boundary) {
+            boundary = 'The example covers software development. Verify any additional tools or domain requirements separately.';
+        }
+    }
     if (id === 'api') {
         const integration = /\b(?:integrat\w*|consum\w*|connect\w*|calling|using)\b/i.test(text);
         const protocol = /\b(?:rest(?:ful)?|graphql|grpc|soap)\b/i.test(text);
