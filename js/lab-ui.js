@@ -79,6 +79,29 @@ export function dataUnavailable() {
     if (typeof document !== 'undefined') document.dispatchEvent(new Event('portfolio:data-error'));
 }
 
+// Stop sibling requests together. The race also bounds work like import()
+// that can finish late even after its caller leaves the experiment.
+export async function withDeadline(start, parent) {
+    if (parent?.aborted) throw parent.reason;
+    const attempt = new AbortController();
+    const { signal } = attempt;
+    const abort = () => attempt.abort();
+    parent?.addEventListener('abort', abort);
+    const timer = setTimeout(abort, 9000);
+    try {
+        const stopped = new Promise((_, reject) => {
+            signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        });
+        return await Promise.race([(async () => start(signal))(), stopped]);
+    } catch (error) {
+        abort();
+        throw error;
+    } finally {
+        clearTimeout(timer);
+        parent?.removeEventListener('abort', abort);
+    }
+}
+
 export async function loadJSON(path, signal) {
     try {
         return await readData(path, signal);

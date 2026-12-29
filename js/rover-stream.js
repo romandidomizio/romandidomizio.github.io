@@ -1,4 +1,4 @@
-import { el, fmt, loadJSON, table } from './lab-ui.js';
+import { el, fmt, loadJSON, withDeadline, table } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
 import { checkStream } from './rover-protocol.js';
 
@@ -40,7 +40,7 @@ export function streamPanel(example, results) {
         abort = controller;
         try {
             const name = example.experiment + '-' + example.channel.toLowerCase();
-            const s = await loadJSON('/data/research/channels/' + name + '.json', controller.signal);
+            const s = await withDeadline(signal => loadJSON('/data/research/channels/' + name + '.json', signal), controller.signal);
             if (controller.signal.aborted) return;
             checkStream(s, example, results);
             const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

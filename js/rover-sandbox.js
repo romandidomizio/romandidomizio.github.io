@@ -1,12 +1,13 @@
 import { download, el, fmt, table, labStep } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
 import { reviewURL } from './rover-review.js';
+import * as lib from './signal-lab.js';
 
 const fixed = v => Number(v.toPrecision(5));
 
-export async function mount({ host, data, state, session, getSignals, current }) {
-    const { api, metadata, lib } = await getSignals();
-    if (!current()) return;
+export async function mount({ host, data, state, session, getSignals, signal, writeHistory }) {
+    const { api, metadata } = await getSignals(lib);
+    if (signal.aborted) return;
     let model = api;
     const select = options => el('select', {}, options.map(([value, text]) => el('option', { value }, text)));
     const mode = select([['simulation','Simulated'], ['preset','Recorded']]);
@@ -56,10 +57,7 @@ export async function mount({ host, data, state, session, getSignals, current })
     function bookmarkWindow() {
         // Keep only the sample and cutoff in the URL, independent of the
         // current source, file, seed and edits. Leave the study session alone.
-        const url = reviewURL(location.href, { ...state, start: Number(windows.value) });
-        if (url !== location.href) {
-            try { history.replaceState(null, '', url); } catch { /* Sharing is optional. */ }
-        }
+        writeHistory(false, reviewURL(location.href, { ...state, start: Number(windows.value) }));
     }
     function populate(start) {
         const starts = mode.value === 'preset' ? model.presetStarts : session.starts;
@@ -173,7 +171,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         run();
         try {
             const samples = await lib.readP10(file);
-            if (id !== generation || !current()) return;
+            if (id !== generation || signal.aborted) return;
             model = lib.createSignalLab(data, metadata, samples);
             mode.options[0].textContent = 'P-10 file';
             mode.value = 'simulation';
@@ -182,7 +180,7 @@ export async function mount({ host, data, state, session, getSignals, current })
             sourceStatus.textContent = 'Verified. This file stays in the current tab.';
             run();
         } catch {
-            if (id === generation && current()) sourceStatus.textContent = 'Unable to verify this file. Select the exact P-10 test array over HTTPS or localhost. No file was retained.';
+            if (id === generation && !signal.aborted) sourceStatus.textContent = 'Unable to verify this file. Select the exact P-10 test array over HTTPS or localhost. No file was retained.';
         }
     });
     save.addEventListener('click', () => {

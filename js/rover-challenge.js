@@ -1,7 +1,27 @@
 import { overlap } from './telemetry-evaluation.js';
-import { challengeDeck } from './rover-review.js';
 import { plot } from './telemetry-chart.js';
-import { download, el, fmt, keepInView, table, labStep } from './lab-ui.js';
+import { download, el, fmt, keepInView, seedGenerator, table, labStep } from './lab-ui.js';
+
+// Stratify the exercise by route and annotation. Shuffle without replacement
+// within each stratum and across the deck. This is never a benchmark.
+export function challengeDeck(rows, seed) {
+    const rand = seedGenerator(seed);
+    function shuffled(input) {
+        const items = [...input];
+        for (let i = items.length - 1; i; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            [items[i], items[j]] = [items[j], items[i]];
+        }
+        return items;
+    }
+    const groups = [
+        rows.filter(r => !overlap(r.start) && r.route === 'clear'),
+        rows.filter(r => r.route === 'review'),
+        rows.filter(r => overlap(r.start) && r.route === 'alert')
+    ];
+    if (groups.some(g => g.length < 2)) throw new RangeError('Challenge requires all three strata.');
+    return shuffled(groups.flatMap(g => shuffled(g).slice(0, 2)));
+}
 
 export function mount({ host, data, session }) {
     const rows = session.compare(31);

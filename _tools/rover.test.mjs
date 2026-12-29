@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { challengeDeck, compareVote, parseReview, reviewSession, reviewURL } from '../js/rover-review.js';
+import { challengeDeck } from '../js/rover-challenge.js';
+import { compareVote, parseReview, reviewSession, reviewURL } from '../js/rover-review.js';
 import { incident, summarize } from '../js/rover-packet.js';
 import { checkEnabled, checkResearch, checkStream, coordinate, referenceEffect } from '../js/rover-protocol.js';
 import { tracePacket } from '../js/run-inspector.js';

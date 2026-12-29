@@ -1,6 +1,5 @@
 import { createWorkflow } from './telemetry-engine.js';
 import { evaluate, event as interval, overlap } from './telemetry-evaluation.js';
-import { seedGenerator } from './lab-ui.js';
 
 export const initial = { start: 3550, votes: 31 };
 export const modes = ['original', 'extended', 'sandbox', 'challenge'];
@@ -85,27 +84,6 @@ export function reviewSession(data, search) {
             };
         }
     };
-}
-
-// Stratify the exercise by route and annotation. Shuffle without replacement
-// within each stratum and across the deck. This is never a benchmark.
-export function challengeDeck(rows, seed) {
-    const rand = seedGenerator(seed);
-    function shuffled(input) {
-        const items = [...input];
-        for (let i = items.length - 1; i; i--) {
-            const j = Math.floor(rand() * (i + 1));
-            [items[i], items[j]] = [items[j], items[i]];
-        }
-        return items;
-    }
-    const groups = [
-        rows.filter(r => !overlap(r.start) && r.route === 'clear'),
-        rows.filter(r => r.route === 'review'),
-        rows.filter(r => overlap(r.start) && r.route === 'alert')
-    ];
-    if (groups.some(g => g.length < 2)) throw new RangeError('Challenge requires all three strata.');
-    return shuffled(groups.flatMap(g => shuffled(g).slice(0, 2)));
 }
 
 export function compareVote(rows, start) {

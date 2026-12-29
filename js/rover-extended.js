@@ -1,4 +1,4 @@
-import { el, fmt, table, loadJSON, copyLink, download, keepInView, labStep } from './lab-ui.js';
+import { el, fmt, table, loadJSON, withDeadline, copyLink, download, keepInView, labStep } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
@@ -71,10 +71,10 @@ function trace(example, decision, policy, action) {
     return [run, events];
 }
 
-export async function mount({ host, current }) {
-    const [results, cases, calibration] = await Promise.all(['results', 'cases', 'calibration']
-        .map(key => loadJSON('/data/research/' + key + '.json')));
-    if (!current()) return;
+export async function mount({ host, signal, writeHistory }) {
+    const [results, cases, calibration] = await withDeadline(batch => Promise.all(['results', 'cases', 'calibration']
+        .map(key => loadJSON('/data/research/' + key + '.json', batch))), signal);
+    if (signal.aborted) return;
     const bank = checkResearch(results, cases, calibration);
     const params = new URLSearchParams(location.search);
     const defaultCase = cases.cases.find(c => c.experiment === 'supervised' && c.tags.includes('counterpart'));
@@ -218,9 +218,7 @@ export async function mount({ host, current }) {
         metrics.replaceChildren(renderMetrics(exp, c.channel, id => display(bank.get(id), true, true)));
         draw();
         route();
-        if (navigate && location.href !== url()) {
-            try { history.pushState(null,'',url()); } catch { /* Core selection stays available. */ }
-        }
+        if (navigate) writeHistory(true, url());
         if (focus) {
             header.focus({ preventScroll: true });
             header.scrollIntoView({ block: 'start', behavior: 'instant' });

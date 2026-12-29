@@ -2,7 +2,7 @@ import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
 import { drawSignal, drawTimeline } from './telemetry-chart.js';
 import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
-import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable, withDeadline } from './lab-ui.js';
 import { originalTrace } from './rover-trace.js';
 import { inspector } from './run-inspector.js';
 
@@ -145,17 +145,19 @@ function initialize() {
     // a mode needs it, including when a visitor arrives on a shared replay.
     let data, session, referenceDistance;
     let state = parseReview(location.search, []);
-    let cleanup, playback, addressTimer, signals, importID = 0;
-    let openID = 0;
+    let search = location.search;
+    let view, cleanup, playback, addressTimer, signals, importID = 0;
     const modules = {
         challenge: () => import('./rover-challenge.js'),
         sandbox: () => import('./rover-sandbox.js'),
         extended: () => import('./rover-extended.js')
     };
-    const getSignals = async () => {
+    const getSignals = async library => {
         if (!signals) {
-            const [lib, metadata] = await Promise.all([import('./signal-lab.js'), loadJSON('/data/signal.json')]);
-            signals = { lib, metadata, api: lib.createSignalLab(data, metadata) };
+            const [lib, metadata] = await withDeadline(signal => Promise.all([
+                library ?? import('./signal-lab.js'), loadJSON('/data/signal.json', signal)
+            ]), view.signal);
+            signals = { metadata, api: lib.createSignalLab(data, metadata) };
         }
         return signals;
     };
@@ -198,7 +200,7 @@ function initialize() {
         if (!session || state.mode !== 'original' || !get('contributions').open) return;
         const parent = get('explanation');
         try {
-            const [ui, signal] = await Promise.all([import('./rover-explain.js'), getSignals()]);
+            const [ui, signal] = await Promise.all([withDeadline(() => import('./rover-explain.js'), view.signal), getSignals()]);
             if (id === importID) ui.explain(parent, signal, state);
         } catch {
             if (id === importID) parent.textContent = 'Could not load feature details. Close and reopen to try again.';
@@ -227,11 +229,13 @@ function initialize() {
         get('lab-announcement').textContent = get('model-summary').textContent + ' ' +
             `${get('lab-verdict').textContent}. ${get('lab-answer').textContent}`;
     }
-    function writeHistory(push) {
+    function writeHistory(push, url = reviewURL(location.href, state)) {
         clearTimeout(addressTimer);
-        const url = reviewURL(location.href, state);
         if (url === location.href) return;
-        try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch { /* Optional on restricted browsers. */ }
+        try {
+            history[push ? 'pushState' : 'replaceState'](null, '', url);
+            search = location.search;
+        } catch { /* Optional on restricted browsers. */ }
     }
     function pause() {
         const active = playback != null;
@@ -245,9 +249,10 @@ function initialize() {
     }
     async function modeView() {
         const { mode } = state;
-        const id = ++openID;
+        view?.abort();
+        view = new AbortController();
+        const { signal } = view;
         ++importID;
-        const current = () => id === openID;
         get('lab-announcement').textContent = '';
         cleanup?.();
         cleanup = null;
@@ -269,22 +274,23 @@ function initialize() {
             sandbox: 'P-10 experiments · Simulated faults and local model inference.'
         }[mode];
         if (!session && mode !== 'extended') {
-            const search = location.search;
             get('lab').hidden = true;
             get('lab-fallback').hidden = false;
             get('lab-fallback').classList.remove('unavailable');
-            get('lab-status').textContent = 'Loading the P-10 models…';
+            const status = get('lab-status');
+            status.replaceChildren('Loading the P-10 models… ',
+                el('a', { href: '/telemetry.html?mode=extended' }, 'Explore the independent recorded evaluation'), '.');
             try {
-                const source = await loadJSON('/data/curiosity.json');
-                if (!current()) return;
+                const source = await withDeadline(request => loadJSON('/data/curiosity.json', request), signal);
+                if (signal.aborted) return;
                 const study = reviewSession(source, search);
                 // Give input a turn between the model pass and building the UI.
                 // A history change during the yield can supersede this load.
                 if (globalThis.scheduler?.yield) await scheduler.yield();
-                if (!current()) return;
+                if (signal.aborted) return;
                 startStudy(source, study, mode);
             } catch {
-                if (current()) modelUnavailable(mode);
+                if (!signal.aborted) modelUnavailable(status);
                 return;
             }
         }
@@ -295,14 +301,14 @@ function initialize() {
         host.replaceChildren(el('p', { role: 'status' }, 'Loading the experiment…'));
         let loaded = false;
         try {
-            const module = await modules[mode]();
+            const module = await withDeadline(modules[mode], signal);
             loaded = true;
-            if (!current()) return;
-            const stop = await module.mount({ host, data, state, session, getSignals, current, go });
-            if (current()) cleanup = stop;
+            if (signal.aborted) return;
+            const stop = await module.mount({ host, data, state, session, getSignals, signal, writeHistory });
+            if (!signal.aborted) cleanup = stop;
             else stop?.();
         } catch {
-            if (!current()) return;
+            if (signal.aborted) return;
             dataUnavailable();
             // A failed dynamic import can stay rejected until a new document.
             // A failed data fetch can be retried without losing prior decisions.
@@ -346,8 +352,11 @@ function initialize() {
         });
     }
     window.addEventListener('popstate', () => {
+        // Skip links and their history entries only change the fragment.
+        if (search === location.search) return;
+        search = location.search;
         clearTimeout(addressTimer);
-        const next = parseReview(location.search, session?.starts ?? []);
+        const next = parseReview(search, session?.starts ?? []);
         if (['extended','challenge'].includes(next.mode)) go({ mode: next.mode }, { fromHistory: true });
         else go(next, { fromHistory: true });
     });
@@ -442,16 +451,13 @@ function initialize() {
     if (observeSize) new ResizeObserver(draw).observe(chart);
 }
 
-function modelUnavailable(mode) {
+function modelUnavailable(status) {
     dataUnavailable();
-    get('lab').hidden = true;
-    get('method').hidden = mode !== 'original';
     get('lab-fallback').classList.add('unavailable');
-    get('lab-fallback').hidden = false;
     const retry = el('button', { type: 'button' }, 'Reload lab');
     retry.addEventListener('click', () => location.reload());
-    get('lab-status').replaceChildren('The model could not load. Check your connection or ',
-        el('a', { href: '/telemetry.html?mode=extended' }, 'explore the independent recorded evaluation'), '. ', retry);
+    status.firstChild.data = 'The model could not load. Check your connection. ';
+    status.append(' ', retry);
 }
 
 enablePresentation();
