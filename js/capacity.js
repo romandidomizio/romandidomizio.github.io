@@ -1,4 +1,4 @@
-import { byId, el, fmt, copyLink, download, enablePresentation } from './lab-ui.js';
+import { byId, el, fmt, copyLink, download, enablePresentation, labStep } from './lab-ui.js';
 import { controls, seekResult } from './control-fields.js';
 import { hardwareDefaults, hardwareFields, estimateHardware } from './hardware-engine.js';
 
@@ -135,6 +135,7 @@ form.addEventListener('submit', event => {
     try {
         const values = Object.assign({}, ...groups.map(group => group.values()));
         apply(values, outcome);
+        labStep();
     } catch (e) {
         if (!(e instanceof RangeError)) throw e;
         edit();
@@ -145,12 +146,17 @@ byId('discard').onclick = () => apply(result.config, outcome);
 function preset(config) {
     for (const details of document.querySelectorAll('main details')) details.open = false;
     apply(config, outcome);
+    if (config !== hardwareDefaults) labStep();
 }
 byId('short').onclick = () => preset({ context: 4096 });
 byId('split').onclick = () => preset({ devices: 2, memoryGiB: 28 });
 byId('reset').onclick = () => preset(hardwareDefaults);
-byId('last').onclick = () => apply({ ...result.config, context: result.memoryTokenLimit }, byId('fine'));
-byId('over').onclick = () => apply({ ...result.config, context: result.memoryTokenLimit + 1 }, byId('fine'));
+function boundary(extra) {
+    apply({ ...result.config, context: result.memoryTokenLimit + extra }, byId('fine'));
+    labStep();
+}
+byId('last').onclick = () => boundary(0);
+byId('over').onclick = () => boundary(1);
 byId('save').onclick = () => {
     if (!dirty) download('memory-estimate.json', {
         origin: 'Independent portfolio demo · Hypothetical hardware',

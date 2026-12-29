@@ -1,4 +1,4 @@
-import { byId as get, copyLink, download, el, enablePresentation, table } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, table, labStep } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { resetDetails, seekResult } from './control-fields.js';
 import { inspector } from './run-inspector.js';
@@ -179,6 +179,7 @@ function draw(result) {
 }
 function rerun(changes) {
     draw(runSimulation({ ...current.options, ...changes }));
+    labStep();
 }
 for (const button of buttons) button.addEventListener('click', () => {
     rerun({ fix: button.dataset.fix, decision: 'pending' });

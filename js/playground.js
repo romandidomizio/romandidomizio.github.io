@@ -1,5 +1,5 @@
 import { addItem, priceCheck } from './price.js';
-import { byId as get, download, el, table } from './lab-ui.js';
+import { byId as get, download, el, table, labStep } from './lab-ui.js';
 
 const input = get('price');
 const prices = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -37,6 +37,7 @@ function add(id, cents) {
     try {
         items = addItem(items, id, cents);
         render();
+        labStep();
     } catch (error) {
         get('cart-summary').textContent = error.message;
     }

@@ -2,7 +2,7 @@ import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
 import { drawSignal, drawTimeline } from './telemetry-chart.js';
 import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
-import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable } from './lab-ui.js';
 import { originalTrace } from './rover-trace.js';
 import { inspector } from './run-inspector.js';
 
@@ -285,6 +285,7 @@ function initialize() {
             else stop?.();
         } catch {
             if (!current()) return;
+            dataUnavailable();
             // A failed dynamic import can stay rejected until a new document.
             // A failed data fetch can be retried without losing prior decisions.
             const retry = el('button', { type: 'button' }, loaded ? 'Retry' : 'Reload lab');
@@ -326,20 +327,28 @@ function initialize() {
         if (['extended','challenge'].includes(next.mode)) go({ mode: next.mode }, { fromHistory: true });
         else go(next, { fromHistory: true });
     });
-    get('guide-next').addEventListener('click', () => go(guide(state)[3], { focus: true }));
+    function compareVotes(next, options) {
+        const before = state.votes;
+        go(next, options);
+        if (next.votes !== undefined && state.votes !== before) {
+            labStep(state.start === 4635 && before === 116 && state.votes === 117 ? 'result' : 'decision');
+        }
+    }
+    get('guide-next').addEventListener('click', () => compareVotes(guide(state)[3], { focus: true }));
     picker.addEventListener('change', () => go({ start: Number(picker.value) }));
     for (const b of document.querySelectorAll('[data-start]')) {
         b.addEventListener('click', () => go({ start: Number(b.dataset.start) }, { focus: true }));
     }
-    slider.addEventListener('input', () => go({ votes: Number(slider.value) }, { push: false }));
+    slider.addEventListener('input', () => compareVotes({ votes: Number(slider.value) }, { push: false }));
     for (const b of document.querySelectorAll('[data-votes]')) {
-        b.addEventListener('click', () => go({ votes: Number(b.dataset.votes) }));
+        b.addEventListener('click', () => compareVotes({ votes: Number(b.dataset.votes) }));
     }
     for (const b of document.querySelectorAll('[data-choice]')) {
         b.addEventListener('click', () => {
             pause();
             state = session.decide(b.dataset.choice);
             render();
+            labStep();
             get('lab-answer').scrollIntoView({ block: 'nearest', behavior: 'instant' });
             keepInView(b);
         });
@@ -403,6 +412,7 @@ function initialize() {
 }
 
 function modelUnavailable(mode) {
+    dataUnavailable();
     get('lab').hidden = true;
     get('method').hidden = mode !== 'original';
     get('lab-fallback').classList.add('unavailable');

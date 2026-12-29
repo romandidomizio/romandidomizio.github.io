@@ -1,4 +1,4 @@
-import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
@@ -165,6 +165,7 @@ function toggle(key) {
     const c = active.config;
     const next = key === 'memory' ? (c.memory === 'private' ? 'shared' : 'private') : !c.handoffs;
     setPair(c, { [key]: next }, 'The first column preserves the previous settings.', true);
+    labStep();
     seekResult(panel);
 }
 function fromURL() {
@@ -192,6 +193,7 @@ get('visibility').addEventListener('click', () => toggle('memory'));
 get('forward').addEventListener('click', () => toggle('handoffs'));
 for (const button of get('presets').children) button.addEventListener('click', () => {
     example(button.dataset.example);
+    labStep();
     seekResult(get('difference'));
 });
 get('apply').addEventListener('click', () => {
@@ -204,6 +206,7 @@ get('apply').addEventListener('click', () => {
             setPair(config, { handoffs: !config.handoffs }, 'Compared against the opposite handoff policy under the same inputs.');
         }
         get('configure').open = false;
+        labStep();
         get('decision').focus({ preventScroll: true });
         get('decision').scrollIntoView({ block: 'start', behavior: 'instant' });
     } catch (error) {
@@ -246,6 +249,7 @@ async function load() {
         followSections('comparison', 'roles', 'citations', 'configure', 'inspector');
     } catch {
         if (local === attempt) {
+            dataUnavailable();
             library = null;
             get('load-status').textContent = 'The records could not be verified. Check your connection and retry.';
             get('retry').hidden = false;

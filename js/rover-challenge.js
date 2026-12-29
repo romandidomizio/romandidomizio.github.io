@@ -1,7 +1,7 @@
 import { overlap } from './telemetry-evaluation.js';
 import { challengeDeck } from './rover-review.js';
 import { plot } from './telemetry-chart.js';
-import { download, el, fmt, keepInView, table } from './lab-ui.js';
+import { download, el, fmt, keepInView, table, labStep } from './lab-ui.js';
 
 export function mount({ host, data, session }) {
     const rows = session.compare(31);
@@ -56,6 +56,7 @@ export function mount({ host, data, session }) {
                 status.textContent = `${outcome}. Samples ${fmt(current.start)}–${fmt(current.start + 49)}. ${inside} of 50 overlap the event. ` +
                     `${current.detector.votes} forest votes, cutoff 31. The reviewer chose ${current.reviewer.decision}.`;
                 const last = n + 1 === deck.length;
+                labStep(last ? 'result' : 'decision');
                 const next = el('button', { type: 'button', 'aria-describedby': status.id }, last ? 'See practice results' : 'Next case');
                 next.addEventListener('click', () => last ? results() : show());
                 controls.replaceChildren(next);

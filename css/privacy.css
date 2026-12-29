@@ -17,6 +17,9 @@
     color: var(--hm-accent); background: var(--hm-bg-1); border: 1px solid var(--hm-control-border);
     min-height: 44px; cursor: pointer; flex: 1 1 auto;
 }
+#analytics-allow, #analytics-decline {
+    flex: 1 1 6.5rem; padding-inline: 0.55rem;
+}
 .privacy-actions button:hover { text-decoration: underline; }
 #analytics-state:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 4px; }
 #analytics-options + p { margin-top: 0.9rem; }
@@ -29,3 +32,24 @@
     .privacy-layout nav { display: none; }
     .privacy-body { max-width: none; }
 }
+
+#analytics-open, #analytics-close {
+    font: inherit; color: var(--hm-accent); text-decoration: underline; cursor: pointer;
+    background: transparent; border: 0; min-height: 44px; padding: 0;
+}
+#analytics-dialog {
+    margin: auto; padding: clamp(1rem, 4vw, 2rem); width: min(92vw, 35rem);
+    max-height: 88vh; max-height: 88dvh; overflow: auto; overscroll-behavior: contain;
+    background: var(--hm-bg-1); color: var(--hm-text); border: 1px solid var(--hm-control-border);
+    border-radius: var(--hm-radius); line-height: 1.5;
+}
+#analytics-dialog::backdrop { background: rgba(4, 10, 23, 0.76); }
+.privacy-title {
+    display: flex; flex-wrap: wrap; gap: 0.15rem 0.75rem;
+    align-items: center; justify-content: space-between; margin-bottom: 0.75rem;
+}
+#analytics-dialog h2 { font-size: 1.3rem; }
+#analytics-dialog p { margin-bottom: 0.85rem; }
+#analytics-dialog summary { min-height: 44px; cursor: pointer; }
+.privacy-actions[hidden] { display: none; }
+@media print { #analytics-open, #analytics-dialog { display: none; } }

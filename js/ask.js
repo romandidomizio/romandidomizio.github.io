@@ -1,4 +1,4 @@
-import { byId as get, el } from './lab-ui.js';
+import { byId as get, el, startTask } from './lab-ui.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
 import { compareJob, jobInput, applyJob } from './job-match.js';
@@ -167,6 +167,7 @@ async function run(remote) {
         message.focus();
         return;
     }
+    const finish = startTask('assistant');
     let mode = localLabel[task];
     if (remote) {
         if (!input) {
@@ -184,6 +185,7 @@ async function run(remote) {
                 notify();
             } catch {
                 if (request !== token) return;
+                finish('fallback');
                 notify('No verified reply arrived. Showing the local result. Check the notice before resubmitting.', true);
                 mode += ' · Provider unavailable or unverified';
             } finally {

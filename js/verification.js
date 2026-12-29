@@ -1,4 +1,4 @@
-import { byId, download, el, keepInView, table } from './lab-ui.js';
+import { byId, download, el, keepInView, table, labStep } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { openReport } from './assessment-relay.js';
 import { inspector } from './run-inspector.js';
@@ -36,8 +36,12 @@ function cancelTiming(message = '') {
 }
 
 function apply(update) {
-    try { render(update()); }
-    catch (error) {
+    try {
+        const next = update();
+        if (next === assessment) return;
+        render(next);
+        labStep();
+    } catch (error) {
         status.textContent = error.message;
         result.textContent = error.message;
     }
@@ -84,6 +88,7 @@ byId('reset').addEventListener('click', () => {
 byId('draft-report').addEventListener('click', () => {
     try { openReport(assessment); }
     catch {
+        labStep('fallback');
         byId('transfer').open = true;
         byId('relay-status').textContent = 'Tab storage is unavailable. Download the assessment below and open it in the reporting lab.';
     }

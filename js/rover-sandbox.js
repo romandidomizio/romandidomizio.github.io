@@ -1,4 +1,4 @@
-import { download, el, fmt, table } from './lab-ui.js';
+import { download, el, fmt, table, labStep } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
 import { reviewURL } from './rover-review.js';
 
@@ -145,6 +145,7 @@ export async function mount({ host, data, state, session, getSignals, current })
     rerun.addEventListener('click', () => {
         if (restored) level.value = metadata.presetLevel;
         run();
+        if (comparison) labStep();
     });
     function discard() {
         generation++;

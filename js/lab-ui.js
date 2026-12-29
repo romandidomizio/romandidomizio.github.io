@@ -61,7 +61,34 @@ export function download(filename, report, mime = 'application/json') {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
+// These lifecycle notifications carry no inputs, answers or identifiers.
+// The static site does not load a collector.
+export function labStep(stage = 'result') {
+    document.dispatchEvent(new Event('lab:' + stage));
+}
+
+// An asynchronous task gets a private completion target. Only observers
+// present at the start can hear its outcome. Nothing is queued for replay.
+export function startTask(type = 'lab') {
+    const target = new EventTarget();
+    document.dispatchEvent(new CustomEvent(type + ':task', { detail: target }));
+    return stage => target.dispatchEvent(new Event(stage));
+}
+
+export function dataUnavailable() {
+    if (typeof document !== 'undefined') document.dispatchEvent(new Event('portfolio:data-error'));
+}
+
 export async function loadJSON(path, signal) {
+    try {
+        return await readData(path, signal);
+    } catch (error) {
+        if (!signal?.aborted) dataUnavailable();
+        throw error;
+    }
+}
+
+async function readData(path, signal) {
     if (!Object.hasOwn(inputs, path)) throw new Error('Unknown data');
     const response = await fetch(path, { credentials: 'omit', signal, integrity: inputs[path] });
     if (!response.ok) throw new Error('Unavailable data');

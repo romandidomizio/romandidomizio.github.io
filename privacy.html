@@ -94,7 +94,7 @@ try {
 } catch { /* The page remains usable with storage blocked. */ }</script>
     <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/privacy.css?v=b1a5de229121">
+    <link rel="stylesheet" href="/css/privacy.css?v=0fa12464f18d">
     <script type="module" src="/js/privacy.js"></script>
 </head>
 <body>
@@ -172,23 +172,8 @@ try {
                 <section id="analytics" aria-labelledby="choices">
                     <h2 id="choices">Analytics choices</h2>
                     <p id="privacy-default">Site analytics are off. This version sends no analytics events.</p>
-                    <div id="analytics-options" hidden>
-                        <p>May I count visits, lab decisions, video plays and link clicks to improve my site? I also measure errors and page speed. You can use the whole site either way.</p>
-                        <p>Counts include the page, screen size range and, when available, a broad referral source and campaign label. I keep typed text, job descriptions and files out of event records.</p>
-                        <p>Use <strong>Stop and delete</strong> before closing this tab or clearing its data. This tab holds a separate receipt for each event. Without those receipts I may be unable to find your events.</p>
-                        <div class="privacy-actions">
-                            <button type="button" id="analytics-allow" hidden>Allow in this tab</button>
-                            <button type="button" id="analytics-decline" hidden>Keep off</button>
-                            <button type="button" id="analytics-stop" hidden>Stop and delete this tab’s events</button>
-                            <button type="button" id="analytics-retry" hidden>Retry deletion</button>
-                        </div>
-                        <p id="analytics-state" role="status" aria-atomic="true" tabindex="-1"></p>
-                        <details>
-                            <summary>What happens to my events?</summary>
-                            <p>My report covers 30 calendar days including today, in UTC. The server removes expired records during cleanup. After deletion it keeps a protected receipt code and date for another 30-day window to block late submissions. Totals for duplicate events can remain.</p>
-                            <p>Global Privacy Control and Do Not Track keep collection off. Your browser can still send saved receipts for deletion. I stop counting new events if the tab loses storage access or reaches 300 receipts. Browser restoration can affect access to receipts.</p>
-                        </details>
-                    </div>
+                    <div id="analytics-options" hidden></div>
+                    <p>When optional services are connected, I can check reliability using daily totals for response times, errors, rate limits and requests in progress. These totals contain no message text or visitor IDs. I keep service reports for up to seven days.</p>
                     <p>My hosting provider keeps separate records. <a href="#hosting">Read about hosting</a>.</p>
                 </section>
                 <section id="local" aria-labelledby="storage-heading">

@@ -1,4 +1,4 @@
-import { el, fmt, table, loadJSON, copyLink, download, keepInView } from './lab-ui.js';
+import { el, fmt, table, loadJSON, copyLink, download, keepInView, labStep } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
@@ -168,6 +168,7 @@ export async function mount({ host, current }) {
         b.addEventListener('click', () => {
             action = id;
             route();
+            labStep();
             outcome.scrollIntoView({ block: 'nearest', behavior: 'instant' });
             keepInView(b);
         });

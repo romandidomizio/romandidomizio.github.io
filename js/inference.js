@@ -1,4 +1,4 @@
-import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars, labStep } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
@@ -172,6 +172,7 @@ function apply(overrides = {}) {
     try {
         const inputs = { ...current.config, ...(dirty ? settings.values() : {}), ...overrides };
         run(inputs);
+        labStep();
         seekResult(total);
         return true;
     } catch (error) {
@@ -183,7 +184,9 @@ for (const button of document.querySelectorAll('[data-route]')) {
     button.addEventListener('click', () => {
         if (dirty) apply({ strategy: button.dataset.route });
         else {
+            const changed = current.config.strategy !== button.dataset.route;
             draw(plans.find(p => p.config.strategy === button.dataset.route));
+            if (changed) labStep();
             seekResult(total);
         }
     });

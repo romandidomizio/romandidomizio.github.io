@@ -1,4 +1,4 @@
-import { byId as get, copyLink, download, el, enablePresentation } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, startTask, dataUnavailable } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { readTransfer } from './tab-transfer.js';
 import { inspector } from './run-inspector.js';
@@ -124,10 +124,13 @@ async function start(all) {
     const current = run;
     const s = current.snapshot();
     if (!canAdvance(s.status)) return;
+    const finish = startTask();
     fileToken++;
     await current.advance({ all, accept: s.status === 'gate' });
     if (current !== run) return;
     const end = current.snapshot();
+    if (end.status === 'complete') finish('result');
+    if (end.status === 'failed') dataUnavailable();
     if (['gate', 'complete', 'paused'].includes(end.status)) {
         const node = get('outcome');
         node.focus({ preventScroll: true });

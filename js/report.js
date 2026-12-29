@@ -1,4 +1,4 @@
-import { byId, el, keepInView, loadJSON } from './lab-ui.js';
+import { byId, el, keepInView, loadJSON, labStep, startTask } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { updateEvidence, importAssessment, reviewFinding } from './verification-engine.js';
 import { createReport, importReport, exportReport, reviseReport, signReport,
@@ -148,11 +148,14 @@ function render(r) {
     trace(...reportTrace(r));
     if (byId('report-demo').contains(document.activeElement)) keepInView(document.activeElement);
 }
-function change(make) {
+function change(make, reset = false) {
     try {
         const next = make();
         notice.textContent = '';
-        if (next !== report) render(next);
+        if (next !== report) {
+            render(next);
+            if (!reset) labStep(next.status === 'final' ? 'result' : 'decision');
+        }
     } catch (error) { notice.textContent = error.message; }
 }
 
@@ -175,7 +178,7 @@ const invalidateFile = files(() => report, exportReport, text => {
 
 function action(id, make) {
     byId(id).addEventListener('click', () => {
-        if (byId(id).getAttribute('aria-disabled') !== 'true') change(make);
+        if (byId(id).getAttribute('aria-disabled') !== 'true') change(make, id === 'reset');
     });
 }
 action('check-all', () => {
@@ -210,6 +213,7 @@ async function configureDrafting() {
 byId('redraft').addEventListener('click', async () => {
     if (pending || !provider) return;
     pending = true;
+    const finish = startTask();
     const ticket = ++generation;
     const start = report;
     byId('redraft').disabled = true;
@@ -224,6 +228,7 @@ byId('redraft').addEventListener('click', async () => {
         byId('provider-result').textContent = 'Draft rechecked. Review the wording and sign again.';
     } catch {
         if (ticket !== generation) return;
+        finish('fallback');
         interrupt('No verified draft returned. You can still review the current report or retry.');
         trace(...reportTrace(report));
     }
