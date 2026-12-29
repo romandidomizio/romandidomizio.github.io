@@ -10,6 +10,10 @@ const trusted = new WeakSet()
 // A saved file can describe a source. Only an in-memory selection from
 // the current page establishes that this page received a response.
 const received = new WeakSet()
+// Each revision replaces the summary and affected claims, even if the
+// rendered text is identical. Only the untouched claims retain identity.
+// Rebuilding an import replays this bookkeeping without trusting a file flag.
+const selectedClaims = new WeakSet()
 const maxSteps = 128
 
 function difference(previous, state, source) {
@@ -122,6 +126,7 @@ function selectWording(value, result, source) {
     if (source !== undefined && source !== 'fixture' && source !== 'service') stale()
     if (!exactKeys(result, ['revision', 'ids']) || result.revision !== revisionKey(current)) stale()
     const draft = selectDraft(plan(current.assessment), result.ids)
+    for (const item of [draft.summary, ...draft.sections]) selectedClaims.add(item.claim)
     const step = {type: 'draft', ids: [...result.ids]}
     if (source !== undefined) step.source = source
     return finish({
@@ -177,10 +182,24 @@ export function importReport(text, current = null) {
 }
 
 export function wordingSource(value) {
-    const selection = verifyReport(value).log.findLast(step => step.type === 'draft')
+    const report = verifyReport(value)
+    const selection = report.log.findLast(step => step.type === 'draft')
     if (!selection) return {
         reason: 'local-wording', mode: 'Local generation', note: 'Local drafting rules.'
     }
+    const source = selectionSource(selection)
+    const statements = [report.summary, ...report.sections]
+    const fresh = statements.filter(s => !selectedClaims.has(s.claim)).length
+    if (!fresh) return source
+    const count = fresh + ' of ' + statements.length
+    return {
+        reason: source.reason, mode: source.mode + ' then local revision (' + count + ')',
+        note: source.note + ' Local rules have since regenerated ' + count +
+            ' statements after edits or reviewer decisions.'
+    }
+}
+
+function selectionSource(selection) {
     if (!received.has(selection)) return selection.source === 'fixture' ? {
         reason: 'fixture-replay', mode: 'Synthetic fixture replay', note: 'Replayed fixture wording from the saved file.'
     } : {
@@ -221,7 +240,7 @@ export function reportTrace(value) {
             id: 'draft', parent: 'select', name: 'Drafting', input: 'references', output: 'claims', sources,
             reason: wording.reason, mode: wording.mode,
             description: r.mode === 'local' ? 'I generate each sentence from the checked status and its evidence.' :
-                'I use validated selections among local statements. An imported selection is a replay.',
+                wording.note + ' The summary and each affected section are rebuilt locally. Signing alone preserves the wording.',
             assumption: 'A wording choice cannot change evidence, confirm findings or approve a report.',
             failure: 'Unlisted wording, omitted findings and stale revisions are rejected.'
         },

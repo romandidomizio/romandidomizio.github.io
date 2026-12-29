@@ -5,7 +5,7 @@ import {
 } from '../js/verification-engine.js'
 import {
     applyDraft, artifactLimit, createReport, draftRequest, exportReport, importReport,
-    reportTrace, reviseReport, signReport, verifyReport
+    reportTrace, reviseReport, signReport, verifyReport, wordingSource
 } from '../js/report-engine.js'
 import { verifyClaims } from '../js/report-claims.js'
 import { tracePacket } from '../js/run-inspector.js'
@@ -272,4 +272,26 @@ test('file labels survive the trip without turning a replay into a live selectio
     assert.equal(trace(importReport(exportReport(legacy))).reasonCode, 'saved-selection')
     assert.throws(() => applyDraft(source, {...alternate(source), source: 'service'}))
     assert.throws(() => applyDraft(source, alternate(source), 'unknown'))
+})
+
+test('regenerated claims lose selection credit even when their IDs have not changed', () => {
+    const original = createReport()
+    const { revision, statements } = draftRequest(original)
+    const sameText = {revision, ids: statements.map(s => s.id)}
+    for (const request of [sameText, alternate(original)]) {
+        const selected = applyDraft(original, request, 'fixture')
+        const partial = decide(selected, selected.sections[0].id)
+        const signed = signReport(confirmAll(selected))
+        for (const read of [r => r, r => importReport(exportReport(r))]) {
+            assert.doesNotMatch(wordingSource(read(selected)).note, /regenerated/)
+            assert.match(wordingSource(read(partial)).note, /regenerated 2 of 3/)
+            assert.match(wordingSource(read(signed)).note, /regenerated 3 of 3/)
+            const steps = reportTrace(read(signed))[1]
+            assert.match(steps.find(s => s.id === 'draft').description, /regenerated 3 of 3/)
+            assert.match(steps.find(s => s.id === 'draft').mode, /local revision \(3 of 3\)/)
+        }
+        const redrafted = applyDraft(signed, alternate(signed), 'service')
+        assert.doesNotMatch(wordingSource(signReport(redrafted)).note, /regenerated/)
+        assert.match(wordingSource(edit(redrafted, 'location', 'pending')).mode, /2 of 3/)
+    }
 })
