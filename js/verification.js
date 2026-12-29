@@ -1,4 +1,4 @@
-import { byId, download, el, table } from './lab-ui.js';
+import { byId, download, el, keepInView, table } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { openReport } from './assessment-relay.js';
 import { inspector } from './run-inspector.js';
@@ -67,6 +67,7 @@ function render(next) {
     recordList(a, byId('findings'), apply);
     scanTable(byId('scan-table'), a.scan);
     trace(...assessmentTrace(a));
+    if (demo.contains(document.activeElement)) keepInView(document.activeElement);
 }
 
 for (const [id, value] of [['drop', 'missing'], ['restore', 'verified'], ['conflict', 'conflict']]) {

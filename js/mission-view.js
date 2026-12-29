@@ -74,8 +74,9 @@ function packetView(packet) {
     return packet;
 }
 
-function file(row) {
+function file(row, plan) {
     const button = el('button', { type: 'button' }, 'Save handoff (JSON)');
+    button.setAttribute('aria-label', button.textContent + ' · ' + settings(plan));
     button.addEventListener('click', () => download('handoff-' + row.step + '.json', row.output));
     return button;
 }
@@ -110,6 +111,9 @@ function card(row, i, current) {
             action.append(el('a', { href: labs[id].route + '?' + new URLSearchParams(params) }, id === 'memory' ? 'Inspect memory' : 'Inspect queue'));
         }
     }
+    for (const control of action.querySelectorAll('button, a')) {
+        control.setAttribute('aria-label', control.textContent + ' · ' + settings(p));
+    }
     return el('article', { class: 'mission-card' },
         el('p', { class: 'lab-label' }, i ? 'Comparison' : 'Your run'),
         el('h3', {}, settings(p)),
@@ -141,6 +145,6 @@ export function showOutcome(current) {
         el('p', {}, 'The exact step outputs stay local. This view lists decision fields. The JSON button saves the full demo record for that run.'),
         ...packets.map((row, i) =>
             el('div', {}, el('h3', {}, settings(choices[i])),
-                el('pre', { tabindex: 0 }, JSON.stringify(packetView(row.output), null, 2)), file(row))));
+                el('pre', { tabindex: 0 }, JSON.stringify(packetView(row.output), null, 2)), file(row, choices[i]))));
     byId('handoff').replaceChildren(details);
 }

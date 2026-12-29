@@ -147,8 +147,10 @@ function use(p) {
     initialize(p, selected);
     builder.open = false;
     replacePreset(link(p.preset));
-    reveal(next, true);
     get('console').scrollIntoView({ block: 'start', behavior: 'instant' });
+    // On a short viewport, read the setup before advancing the first step.
+    const target = next.getBoundingClientRect().bottom <= innerHeight - 4 ? next : get('question');
+    reveal(target, true);
 }
 function fromURL() {
     const q = new URLSearchParams(location.search);

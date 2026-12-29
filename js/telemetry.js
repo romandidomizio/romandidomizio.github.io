@@ -2,7 +2,7 @@ import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
 import { drawSignal, drawTimeline } from './telemetry-chart.js';
 import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
-import { byId as get, copyLink, download, el, enablePresentation, fmt, loadJSON, rate, tableRow, table } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table } from './lab-ui.js';
 import { originalTrace } from './rover-trace.js';
 import { inspector } from './run-inspector.js';
 
@@ -169,12 +169,17 @@ function initialize() {
         get('seek').value = String(index);
         get('seek').setAttribute('aria-valuetext', `Window ${index + 1}, starts at ${start}`);
         get('timeline-label').textContent = `Window ${index + 1} of ${rows.length} · Samples ${range(start)} · ${row.detector.votes} votes at cutoff ${votes} · ${label(row.route)}.`;
+        if ((!index && document.activeElement === get('step-back')) ||
+            (index === rows.length - 1 && document.activeElement === get('step-forward'))) {
+            get('seek').focus();
+        }
         get('step-back').disabled = index === 0;
         get('step-forward').disabled = index === rows.length - 1;
         const values = data.means.slice(start / 5, start / 5 + 10);
         get('sample-values').replaceChildren(table('Selected sample means', ['Inclusive indices', 'Normalized mean'],
             values.map((v, i) => [fmt(start + i * 5) + '–' + fmt(start + i * 5 + 4), v.toFixed(6)])));
         drawTimeline(get('vote-timeline'), state);
+        if (!playback && get('playback').contains(document.activeElement)) keepInView(document.activeElement);
     }
     async function explain() {
         const parent = get('explanation');
@@ -191,7 +196,8 @@ function initialize() {
         const { votes, start, row } = state;
         picker.value = String(start);
         slider.value = String(votes);
-        get('lab-votes').textContent = `${votes} / 200 · ${votes / 2}%`;
+        const cutoff = `${votes} / 200 · ${votes / 2}%`;
+        if (get('lab-votes').textContent !== cutoff) get('lab-votes').textContent = cutoff;
         slider.setAttribute('aria-valuetext', `${votes} of 200 votes`);
         for (const b of document.querySelectorAll('[data-start]')) pressed(b, Number(b.dataset.start) === start);
         for (const b of document.querySelectorAll('[data-votes]')) pressed(b, Number(b.dataset.votes) === votes);
@@ -201,7 +207,11 @@ function initialize() {
         draw();
         explain();
         inspect(...originalTrace(state, row.reviewer.examples ?? []), playback ? pause : undefined);
-        if (announce) get('lab-announcement').textContent =
+        if (announce) announceSelection();
+    }
+    function announceSelection() {
+        const { start, row } = state;
+        get('lab-announcement').textContent =
             `Samples ${range(start)}. Forest ${label(row.detector.decision)}. Reviewer ${label(row.reviewer.decision)}. ` +
             `${get('lab-verdict').textContent}. ${get('lab-answer').textContent}`;
     }
@@ -216,7 +226,10 @@ function initialize() {
         clearInterval(playback);
         playback = null;
         get('play').textContent = 'Play';
-        if (active) inspect(...originalTrace(state, state.row.reviewer.examples ?? []));
+        if (active) {
+            announceSelection();
+            inspect(...originalTrace(state, state.row.reviewer.examples ?? []));
+        }
     }
     async function modeView() {
         const { mode } = state;
@@ -324,6 +337,7 @@ function initialize() {
             state = session.decide(b.dataset.choice);
             render();
             get('lab-answer').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            keepInView(b);
         });
     }
     get('next-review').addEventListener('click', () => {
@@ -359,9 +373,15 @@ function initialize() {
     function play() {
         pause();
         if (state.index === session.starts.length - 1) seek(0);
+        get('lab-announcement').textContent = '';
         get('play').textContent = 'Pause';
         playback = setInterval(() => seek(state.index + 1, true), 1000 / Number(get('speed').value));
     }
+    // A table or decision under keyboard inspection must not be replaced
+    // by the next frame. Keep the playback controls themselves usable.
+    document.addEventListener('focusin', event => {
+        if (playback && (!get('playback').contains(event.target) || get('sample-values').contains(event.target))) pause();
+    });
     get('play').addEventListener('click', () => playback ? pause() : play());
     get('speed').addEventListener('change', () => { if (playback) play(); });
     for (const dir of ['next', 'prev']) {

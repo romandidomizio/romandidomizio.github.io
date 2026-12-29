@@ -22,6 +22,8 @@ export function followSections(...ids) {
         const id = location.hash.slice(1);
         if (!ids.includes(id)) return;
         const target = document.getElementById(id);
+        // A reset can remove records that belonged to an earlier file.
+        if (!target) return;
         // Don't interrupt a visitor who moved on while the lab was loading.
         if (!event && document.activeElement !== document.body) return;
         if (target.matches('details')) {

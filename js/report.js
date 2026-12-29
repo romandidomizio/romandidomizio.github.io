@@ -1,8 +1,9 @@
-import { byId, el, loadJSON } from './lab-ui.js';
+import { byId, el, keepInView, loadJSON } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { updateEvidence, importAssessment, reviewFinding } from './verification-engine.js';
 import { createReport, importReport, exportReport, reviseReport, signReport,
     reportTrace, draftRequest, applyDraft } from './report-engine.js';
+import { followSections } from './history.js';
 import { prepare, files, recordList, scanTable, reviewer, updateRegion, verdict } from './assurance-ui.js';
 import { takeAssessment } from './assessment-relay.js';
 import { liveClient, hasService, disclosure } from './assistant-client.js';
@@ -50,10 +51,16 @@ function renderDiff(r) {
 
 function source(record, number) {
     const link = el('a', { href: '#record-' + record.id }, `[${number}] ${record.name} v${record.version}`);
-    link.addEventListener('click', () => {
+    link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         const target = byId('record-' + record.id);
+        if (link.hash !== location.hash) {
+            try { history.pushState(null, '', link.hash); } catch { /* The citation still works in memory. */ }
+        }
         target.open = true;
         target.querySelector('summary').focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     return link;
 }
@@ -104,8 +111,11 @@ function render(r) {
         r.canSign ? 'All findings are confirmed. Review the totals, then sign.' :
         'Check each sentence against its record before confirming.';
     byId('origin').textContent = 'Nightfall · ' + (small ? 'Two checks' : 'Five checks');
-    byId('task').textContent = small ? 'Confirm the findings and sign. Then make one record provisional.' :
-        'This draft uses your verification results. Inspect open findings and reconcile the scan before signing.';
+    byId('task').textContent = !small ? 'This draft uses your verification results. Inspect open findings and reconcile the scan before signing.' :
+        blocked ? 'This draft needs more evidence. Inspect the open findings and correct the record before signing.' :
+        signed ? 'Your signoff covers this version. See what happens if a record changes.' :
+        r.canSign ? 'Compare the summary with the two findings before you sign.' :
+        'Confirm the findings and sign. Then make one record provisional.';
     const quick = small && !blocked && !r.canSign && !signed;
     byId('headline').replaceChildren(el('p', { class: 'lab-label' }, status + ' · Revision ' + r.revision),
         el('p', {}, r.summary.claim.text), ...(quick && !changed ? [] : [el('p', { class: 'lab-muted' }, note)]));
@@ -136,6 +146,7 @@ function render(r) {
     byId('scans').hidden = !a.records.some(record => record.id === 'scan');
     scanTable(byId('scan-table'), a.scan);
     trace(...reportTrace(r));
+    if (byId('report-demo').contains(document.activeElement)) keepInView(document.activeElement);
 }
 function change(make) {
     try {
@@ -240,3 +251,4 @@ prepare();
 byId('fallback').hidden = true;
 byId('report-demo').hidden = byId('workbench').hidden = false;
 configureDrafting();
+followSections('transfer', 'issues', 'live', ...report.assessment.records.map(r => 'record-' + r.id));

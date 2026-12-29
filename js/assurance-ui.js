@@ -1,4 +1,4 @@
-import { byId, copyLink, download, el, enablePresentation, table } from './lab-ui.js';
+import { byId, copyLink, download, el, enablePresentation, keepInView, table } from './lab-ui.js';
 import { artifactLimit, reviewFinding, updateEvidence } from './verification-engine.js';
 
 const words = {
@@ -41,11 +41,13 @@ export function updateRegion(node, items) {
         let next = byId(previous);
         if (!next || next.disabled) {
             const suffix = previous.split('-').slice(1).join('-');
-            next = byId('reopen-' + suffix) || byId('confirm-' + suffix) || byId('slot-' + suffix);
-            if (next?.disabled) next = byId('slot-' + suffix);
+            next = ['reopen', 'confirm', 'request', 'slot']
+                .map(id => byId(id + '-' + suffix))
+                .find(control => control && node.contains(control) && !control.disabled);
         }
         if (next?.matches('details')) next = next.querySelector('summary');
         next?.focus({ preventScroll: true });
+        keepInView(next);
     }
 }
 

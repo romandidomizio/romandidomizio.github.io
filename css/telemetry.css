@@ -27,7 +27,7 @@
     border-radius: var(--hm-radius);
     --lab-pad: clamp(1rem, 2.3vw, 1.75rem);
 }
-#decision:focus { outline: none; }
+#decision:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 3px; }
 .lab-signal { grid-area: signal; align-self: start; }
 .lab-signal, .lab-decision, .lab-threshold { min-width: 0; padding: var(--lab-pad); }
 .lab-signal { padding-bottom: 1.1rem; }

@@ -11,6 +11,19 @@ export function rate(n) {
     return formatted + '%';
 }
 
+// Reflow can move a focused button outside the viewport at large text sizes.
+// Don't reposition the page if the visitor has moved on in the meantime.
+export function keepInView(control) {
+    if (!control || control !== document.activeElement) return;
+    requestAnimationFrame(() => {
+        if (control !== document.activeElement || !control.isConnected) return;
+        const box = control.getBoundingClientRect();
+        if (box.top < 4 || box.bottom > innerHeight - 4) {
+            control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+    });
+}
+
 // The simulator counts in hundred-millionths of a dollar. Preserve small
 // differences near a budget boundary without exposing floating point noise.
 export const dollars = value => value.toFixed(8).replace(/(\.\d{2}\d*?)0+$/, '$1');
