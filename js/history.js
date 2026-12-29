@@ -18,13 +18,21 @@ export function presetHistory(restore, view = window) {
 
 // A fragment may point into a hidden lab before its inputs have loaded.
 export function followSections(...ids) {
-    function reveal() {
+    function reveal(event) {
         const id = location.hash.slice(1);
         if (!ids.includes(id)) return;
         const target = document.getElementById(id);
-        if (target.matches('details')) target.open = true;
+        // Don't interrupt a visitor who moved on while the lab was loading.
+        if (!event && document.activeElement !== document.body) return;
+        if (target.matches('details')) {
+            target.open = true;
+            // WebKit can otherwise tab past the entire disclosure.
+            target.querySelector('summary').focus({ preventScroll: true });
+        }
         target.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     window.addEventListener('hashchange', reveal);
-    reveal();
+    // Initial fragment navigation can clear focus set by an earlier script.
+    if (document.readyState === 'complete') reveal();
+    else window.addEventListener('pageshow', () => reveal(), { once: true });
 }
