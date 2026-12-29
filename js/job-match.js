@@ -199,6 +199,18 @@ function finish(data, rows) {
 export function compareJob(raw, index) {
     const text = question(raw, 'job');
     const map = new Map();
+    // Preserve conflicts about one term without collapsing unrelated gaps.
+    // Number extra rows so no excerpt is used as an identifier.
+    const gaps = new Map();
+    function rowId(rule, text) {
+        if (!['other-language', 'other-cert'].includes(rule.id)) return rule.id;
+        if (!gaps.has(rule.id)) gaps.set(rule.id, []);
+        const terms = gaps.get(rule.id);
+        const term = rule.test.exec(text)[0].toLowerCase().replace(/^golang$/, 'go');
+        if (!terms.includes(term)) terms.push(term);
+        const n = terms.indexOf(term) + 1;
+        return n === 1 ? rule.id : rule.id + '-' + n;
+    }
     let hidden = 0, unmatched = 0;
     for (const clause of parts(text)) {
         if (hasInstructions(clause.text)) {
@@ -225,8 +237,9 @@ export function compareJob(raw, index) {
         }
         for (const rule of matches) {
             const v = fields(rule, clause, index);
-            if (!map.has(rule.id)) map.set(rule.id, { ...v, parts: [] });
-            const old = map.get(rule.id);
+            const id = rowId(rule, clause.text);
+            if (!map.has(id)) map.set(id, { ...v, id, parts: [] });
+            const old = map.get(id);
             // If the same skill appears with a stronger constraint, preserve
             // that limitation instead of upgrading the claim on repetition.
             if (old.direct.length) {
@@ -316,7 +329,8 @@ export function interview(result) {
         .filter(Boolean);
     const prompts = evidence.filter(id => questions[id]).slice(0, 2).map(id => ({ id, title: questions[id] }));
     if (!prompts.length && first) prompts.push({ id: first.fact, title: 'Which part did you personally deliver, and how could someone reproduce the result?' });
-    const gap = result.ramp.find(r => !['eligibility','years','seniority','graduate','other-cert'].includes(r.id) && r.group !== 'clarify');
+    const gap = result.ramp.find(r => !['eligibility','years','seniority','graduate'].includes(r.id) &&
+        !r.id.startsWith('other-cert') && r.group !== 'clarify');
     if (gap) prompts.push({ id: gap.fact, title: 'Which parts of your past work would help you get started here, and what would you need to learn first?' });
     if (!prompts.length) prompts.push({ id: null, title: 'Which of these role requirements can you confirm from experience, and which would require training?' });
     return prompts;

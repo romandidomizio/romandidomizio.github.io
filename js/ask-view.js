@@ -41,7 +41,7 @@ function requirement(row, index, seen) {
             row.boundary || (!match ? 'No confirmed example in the selected public evidence.' : '');
     const label = special ? priority[row.group] : priority[row.group] + ' · ' + support[row.kind];
     const follow = row.id === 'graduate' || row.id === 'degree' ? link('/education.html', 'Review education') :
-        row.id === 'other-cert' ? link('/certifications.html', 'Review credentials') :
+        row.id.startsWith('other-cert') ? link('/certifications.html', 'Review credentials') :
         row.id === 'years' || row.id === 'seniority' ? link('/experience.html', 'Review role dates') :
         link('/#contact', 'Check with Roman');
     return el('article', { class: 'job-row' },

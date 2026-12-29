@@ -361,3 +361,21 @@ test('production scope constrains each eligible choice, including nonleading alt
     const guarded = analyze('Production RAG');
     assert.throws(() => applyJob({matches: [{id:'rag', fact:'memory-demo'}]}, guarded));
 });
+
+test('distinct unconfirmed languages and certifications keep their own priorities and empty evidence', () => {
+    const result = analyze('Required: Go, CISSP\nPreferred: Rust, PMP\nOptional: Golang');
+    assert.equal(find(result, 'other-language').group, 'clarify');
+    assert.equal(find(result, 'other-language-2').group, 'preferred');
+    assert.equal(find(result, 'other-cert').group, 'required');
+    assert.equal(find(result, 'other-cert-2').group, 'preferred');
+    const input = jobInput(result);
+    assert.equal(input.requirements.length, 4);
+    for (const row of input.requirements) {
+        assert.match(row.id, /^other-(?:cert|language)(?:-2)?$/);
+        assert.deepEqual([...row.direct, ...row.adjacent], []);
+    }
+    const matches = input.requirements.map(row => ({ id: row.id, fact: null }));
+    assert.deepEqual(applyJob({ matches }, result).rows, result.rows);
+    matches[1].fact = 'tools';
+    assert.throws(() => applyJob({ matches }, result));
+});
