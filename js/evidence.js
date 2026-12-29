@@ -211,7 +211,7 @@ function sourceRequest(text) {
     const code = /\b(?:repos?|repositor(?:y|ies)|notebooks?|source code|public code|private code|open[- ]source)\b/.test(text) ||
         /\b(?:find|show|see|browse|view|read|share|send|link|where|download|access)\b.{0,60}\bcode\b/.test(text) ||
         /\b(?:p10|curiosity|rover|sugar|mancala|portfolio) code\b/.test(text) ||
-        (projectSource && /\bsource\b/.test(text));
+        (projectSource && /\bsource\b/.test(text) && !percentValues(text).length);
     if (!github && !code && !tests) return null;
     const local = (navigation, ids = []) => ({ navigation, ids, eligible: [], available: false });
     if (/\b(?:employers?|workplace|private|internal|proprietary|weown(?:net)?|we own|the verse|walk ?xr|lockheed|rangebook|tracker|local ai|security research)\b/.test(text)) {

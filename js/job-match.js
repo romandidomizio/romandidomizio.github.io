@@ -20,11 +20,33 @@ function group(text, previous) {
 }
 
 const embedded = requirements.find(rule => rule.id === 'flight').test;
-const targetHardware = new RegExp('\\b(?:for|on|in|within|aboard|targeting) (?:the )?' + embedded.source, 'i');
+const targetHardware = new RegExp('\\b(?:for|on|in|within|aboard|targeting) (?:the )?(?:safety[ -]critical )?' + embedded.source, 'i');
 const embeddedLanguage = new RegExp(embedded.source + ' (?:c\\b|python3?\\b|java\\b|rust\\b)', 'i');
 const providers = requirements.filter(rule => ['aws', 'other-cloud'].includes(rule.id));
 const provider = new RegExp(providers.map(rule => rule.test.source).join('|'), 'i');
-const deployment = new RegExp('\\b(?:on|in|within|via|using) (?:' + provider.source + ')|(?:' + provider.source + ')[ -]hosted\\b', 'i');
+const deployment = new RegExp('\\b(?:on|in|within|via|using) (?:(?:amazon|microsoft) )?(?:' + provider.source + ')', 'i');
+const hosted = new RegExp('(?:' + provider.source + ')[ -]hosted\\b', 'i');
+const kernelTarget = /\b(?:for|on|in|within|targeting) (?:the )?(?:linux )?kernel\b/i;
+const qualifier = /\b(?:required|mandatory|preferred|optional|needed|helpful|a plus)\.?$/i;
+
+// Close a tool list at its target, before any independent preference.
+// In “C and C++ for avionics, Python preferred” only the first two
+// languages require avionics work. “C and avionics” is a plain list.
+function targets(parts) {
+    const result = [];
+    const suffix = part => targetHardware.test(part) || deployment.test(part) || kernelTarget.test(part);
+    for (let first = 0, last = 0; last < parts.length; last++) {
+        const text = parts[last], next = parts[last + 1];
+        if (next && !suffix(text) && !qualifier.test(text) &&
+            !(qualifier.test(next) && !suffix(next))) continue;
+        const head = parts[first];
+        const flight = targetHardware.test(text) || embeddedLanguage.test(head);
+        const kernel = kernelTarget.test(text) || /\bkernel\b.*\b(?:with|using|in)\b/i.test(head);
+        const otherCloud = deployment.test(text) || hosted.test(head);
+        for (; first <= last; first++) result.push({ flight, kernel, otherCloud });
+    }
+    return result;
+}
 
 function parts(text) {
     // A heading applies to subsequent lines. Prefixes and suffixes inside a
@@ -63,23 +85,18 @@ function parts(text) {
             // not constrain otherwise unqualified container experience.
             const split = groupText.split(/\s*,\s*|\s+and\s+/i)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
-            const sharedTarget = !split.slice(0, -1).some(t => /\b(?:required|mandatory|preferred|optional|needed)$/i.test(t));
-            const otherCloud = sharedTarget && deployment.test(groupText);
-            // Share an explicit target ("C and C++ for avionics") without
-            // turning "C, Python and embedded experience" into a mandate.
-            const flight = sharedTarget && split.length > 1 &&
-                (targetHardware.test(split.at(-1)) || embeddedLanguage.test(split[0]));
+            const scopes = targets(split);
             // A trailing qualifier on a bare pair ("X and Y preferred")
             // covers both. Keep explicit headings and comma lists separate.
             const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);
             const pair = section === 'stated' && !groupText.includes(',') && split.length === 2 &&
                 !group(split[0], '') && /\b(?:required|preferred|optional|mandatory|needed)\.?$/i.test(split[1]);
             let prefix = shared ? group(shared[0], section) : pair ? group(split[1], section) : section;
-            for (const text of split) {
+            for (const [i, text] of split.entries()) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional, otherCloud, flight });
+                rows.push({ text, group: group(text, prefix), production, professional, ...scopes[i] });
             }
         }
     }
@@ -98,7 +115,7 @@ function resolvePriority(groups) {
 function degreeChoice(text) {
     if (!/ or /i.test(text)) return null;
     const options = text.toLowerCase()
-        .replace(/^(?:we (?:require|prefer)|(?:you |candidates? )?must (?:have|hold)) /, '')
+        .replace(/^(?:(?:we )?(?:requires?|prefer)|(?:you |candidates? )?must (?:have|hold)) /, '')
         .replace(/^either /, '')
         .replace(/(?: (?:is |are )?(?:required|preferred|mandatory|optional|needed))?\.?$/, '')
         .replace(/( in (?:cs|computer science)) or (?:a )?related field$/, '$1')
@@ -134,7 +151,7 @@ const productionWork = new Set(['platform', 'retrieval', 'tools']);
 const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
     'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
 const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
-function fields(rule, { text, production, professional, otherCloud, flight }, index) {
+function fields(rule, { text, production, professional, otherCloud, flight, kernel }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -222,7 +239,7 @@ function fields(rule, { text, production, professional, otherCloud, flight }, in
         adjacent = ['degree'];
         boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
     }
-    if (/\bkernels?\b/i.test(text) && direct.length && !['degree', 'security-plus'].includes(id)) {
+    if ((kernel || /\bkernels?\b/i.test(text)) && direct.length && !['degree', 'security-plus'].includes(id)) {
         if (id === 'unix') title = 'Kernel development';
         adjacent = unique([...direct, ...adjacent]);
         direct = [];

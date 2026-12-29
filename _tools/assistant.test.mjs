@@ -212,6 +212,7 @@ test('An explicit bachelor’s alternative can satisfy a degree requirement on i
         assert.equal(select('degree').strongest.fact, 'degree');
         assert.throws(() => select('plans'));
     }
+    assert.equal(analyze('Require either a bachelor’s or a master’s degree in computer science').strongest.fact, 'degree');
     const mixed = analyze('Required: Python\nPreferred: BS or MS in CS');
     assert.equal(find(mixed, 'python').group, 'required');
     assert.equal(find(mixed, 'degree').group, 'preferred');
@@ -652,6 +653,18 @@ test('Shared deployment constraints follow the tool list, not an independent pre
         assert.ok(jobInput(job).requirements.every(row => !row.direct.length), text);
         for (const row of job.rows) assert.match(row.boundary, /flight|embedded/);
     }
+    for (const [text, language, other] of [
+        ['Required: C++ and C for avionics, Python preferred', 'cpp', 'python'],
+        ['Required: C and C++ for embedded systems, Linux helpful', 'c', 'unix'],
+        ['C and C++ for safety-critical avionics and Python for analysis', 'c', 'python'],
+        ['C, C++ for avionics, and Python for backend tooling', 'c', 'python'],
+        ['Linux kernel modules with C and C++, Python preferred', 'cpp', 'python'],
+        ['C and C++ for the Linux kernel, Python preferred', 'c', 'python']
+    ]) {
+        const job = analyze(text);
+        assert.equal(find(job, language).kind, 'adjacent', text);
+        assert.equal(find(job, other).kind, 'direct', text);
+    }
     for (const text of ['Python required and avionics preferred', 'Required: Python, C and embedded systems',
         'Python required, C++ for avionics preferred', 'Python and C++ required. Embedded experience preferred.']) {
         assert.equal(find(analyze(text), 'python').kind, 'direct', text);
@@ -669,6 +682,8 @@ test('A named cloud provider takes precedence over generic infrastructure eviden
         assert.ok(shared.rows.every(row => row.kind === 'adjacent'), name);
         assert.ok(jobInput(shared).requirements.every(row => !row.direct.length), name);
     }
+    assert.equal(find(analyze('Kubernetes on AWS, Docker preferred'), 'docker').kind, 'direct');
+    assert.equal(find(analyze('Docker and Helm on Amazon EC2'), 'docker').kind, 'adjacent');
     assert.equal(find(analyze('Docker required, Helm on GCP preferred'), 'docker').kind, 'direct');
     for (const text of ['Infrastructure as code', 'Infrastructure-as-code', 'Terraform infrastructure']) {
         assert.equal(analyze(text).strongest.kind, 'adjacent', text);
@@ -757,6 +772,7 @@ test('Source and test requests are local navigation, never a provider-selected U
         assert.deepEqual(result.ids, ['workflows'], text);
         assert.equal(result.available, true);
     }
+    assert.equal(ask('What is the source for your P-10 87.5% precision?').ids[0], 'forest');
     assert.equal(ask('Where is the source for the 95% projection?').ids[0], 'projection');
     assert.equal(ask('Where can I find the source for the 30 hours?').ids[0], 'verification');
     for (const text of ['Can I see the HackCU site?', 'What did Roman test at The Verse?',

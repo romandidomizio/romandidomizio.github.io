@@ -205,6 +205,10 @@ test('the comparison separates language evidence from delivery on specialized pl
     await expect(rows.filter({ hasText: 'Adjacent experience' })).toHaveCount(3);
     await expect(page.locator('#answer-body')).toContainText('embedded hardware is unverified');
     await page.locator('#again').click();
+    await submit(page, 'Required: C++ and C for avionics, Python preferred');
+    await expect(rows.filter({ hasText: 'Required · Adjacent experience' })).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Preferred · Direct evidence' })).toContainText('Python');
+    await page.locator('#again').click();
     await submit(page, 'Required: GCP infrastructure engineer');
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Adjacent experience');
