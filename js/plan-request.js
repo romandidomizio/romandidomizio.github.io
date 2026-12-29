@@ -32,6 +32,7 @@ export function propose(raw) {
         requireValid(!/\d/.test(clean));
     } else {
         requireValid(!/\d\.\d|[−-]\s*\d|\d,\d/.test(clean));
+        requireValid(!/\b(?:zero|nine|ten|eleven|twelve|dozen|hundred|thousand)\s+(?:replicas?|workers?|servers?|votes?)\b/.test(clean));
         let rest = clean;
         if (preset === 'rover') {
             const start = pick(clean.match(/\b(?:3550|4625|4630|4635)\b/g) ?? []);

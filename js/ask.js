@@ -1,0 +1,269 @@
+import { byId as get, el } from './lab-ui.js';
+import { disclosure, hasService, liveClient } from './assistant-client.js';
+import { loadEvidence, question, search, selectAnswer } from './evidence.js';
+import { compareJob, jobInput, applyJob } from './job-match.js';
+import { propose, acceptProposal } from './plan-request.js';
+import { present } from './ask-view.js';
+
+const client = liveClient();
+const discovery = liveClient();
+const tasks = {
+    ask: {
+        heading: 'What would you like to know?', label: 'Your question', action: 'Find evidence',
+        placeholder: 'What did Roman personally build?', caption: 'Question',
+        share: 'Your question and the relevant public facts will be sent for selection. Only reviewed source wording can appear here.',
+        starters: [
+            'Give me Roman’s strongest example of engineering ownership.',
+            'What did Roman personally build, and what did his team deliver?',
+            'Show me a time two models agreed and still got it wrong.',
+            'Which parts of the inference savings were measured?'
+        ]
+    },
+    job: {
+        heading: 'Compare a job description', label: 'Public role title or requirements', action: 'Compare locally',
+        placeholder: 'Required · Python, Kubernetes, RAG\nPreferred · AWS, Terraform', caption: 'Role comparison',
+        share: 'Your full text, the listed requirements and supporting public facts will be sent. Do not include applicant details, internal hiring notes or contact information.',
+        starters: [
+            'AI Platform Engineer\nRequired: Python, Kubernetes, Docker and RAG\nPreferred: AWS, Terraform',
+            'Software Security Engineer\nRequired: STIGs, static analysis, Python and evidence review\nPreferred: Security+',
+            'Flight Software Engineer\nRequired: C++, embedded systems, five years of flight experience and an active clearance\nPreferred: a graduate degree'
+        ]
+    },
+    scenario: {
+        heading: 'Describe one decision', label: 'Your scenario request', action: 'Preview locally',
+        placeholder: 'What happens if the team has only two workers?', caption: 'Scenario preview',
+        share: 'Your request will be sent to propose settings for a registered lab. A response cannot start a run.',
+        starters: [
+            'Build a lab scenario where one missing record changes the outcome.',
+            'Try the rover alert at sample 4,635 with a cutoff of 117 votes.',
+            'Compare private memory with two workers in a capacity test.'
+        ]
+    }
+};
+const message = get('message');
+const submit = get('submit');
+const live = get('live');
+const status = get('notice');
+let provider, index, task, current, request = 0, busy = false, loader;
+const recent = [];
+const localLabel = { ask: 'Local evidence search', job: 'Local requirement matching', scenario: 'Local scenario builder' };
+
+function notify(text = '', problem = false) {
+    status.textContent = text;
+    status.toggleAttribute('data-problem', problem);
+}
+function count() {
+    const n = message.value.length;
+    get('counter').textContent = n.toLocaleString('en-US') + ' / ' + message.maxLength.toLocaleString('en-US');
+}
+function active(isBusy, retry = false) {
+    busy = isBusy;
+    live.disabled = busy;
+    get('cancel').hidden = !busy;
+    submit.textContent = busy ? 'Use local result' : tasks[task].action;
+    const destination = provider?.fixture ? 'test fixture' : provider?.provider === 'openai' ? 'OpenAI' : 'Ollama';
+    live.textContent = (retry ? 'Retry with ' : 'Send to ') + destination;
+}
+function stop(clear = false) {
+    request++;
+    client.cancel(clear);
+    if (task) active(false);
+}
+function wipe() {
+    stop(true);
+    recent.length = 0;
+    current = null;
+    message.value = '';
+    message.removeAttribute('aria-invalid');
+    get('answer-body').replaceChildren();
+    get('answer').hidden = get('recent').hidden = true;
+    get('recent-list').replaceChildren();
+    get('recent').open = false;
+    notify();
+    count();
+}
+function choose() {
+    const params = new URLSearchParams(location.search).getAll('mode');
+    const name = params.length === 1 && Object.hasOwn(tasks, params[0]) ? params[0] : 'ask';
+    task = name;
+    const t = tasks[name];
+    const job = task === 'job';
+    for (const tab of document.querySelectorAll('[data-task]')) {
+        if (tab.dataset.task === task) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+    }
+    get('task-heading').textContent = t.heading;
+    get('again').textContent = job ? 'Compare another role' : name === 'scenario' ? 'Try another scenario' : 'Ask another';
+    get('ask-label').textContent = t.label;
+    message.rows = job ? 7 : 4;
+    message.maxLength = job ? 6000 : 1200;
+    message.placeholder = t.placeholder;
+    get('job-notes').hidden = !job;
+    get('scenario-notes').hidden = task !== 'scenario';
+    get('privacy-hint').textContent = (job ? 'Use only public job information. ' : '') +
+        'Local searches stay on this device. Omit private information and credentials.';
+    get('shared-data').textContent = t.share + ' Previously submitted text cannot be recalled by clearing this page.';
+    get('starters-title').textContent = job ? 'Try a sample role' : task === 'scenario' ? 'Try a request' : 'Try a question';
+    get('starters').replaceChildren(...t.starters.map(text => {
+        const button = el('button', { type: 'button' }, text.split('\n')[0]);
+        button.addEventListener('click', () => {
+            message.value = text;
+            count();
+            run(false);
+        });
+        return button;
+    }));
+    active(false);
+    count();
+}
+
+function archive(entry) {
+    if (current && current !== entry) recent.unshift(current);
+    recent.splice(4);
+    current = entry;
+    get('recent').hidden = !recent.length;
+    get('recent-list').replaceChildren(...recent.map((item, position) => {
+        const button = el('button', { type: 'button' }, (position + 1) + ' · ' + item.caption);
+        button.addEventListener('click', () => {
+            stop();
+            notify();
+            recent.splice(position, 1);
+            message.value = '';
+            count();
+            archive(item);
+        });
+        return button;
+    }));
+    present(entry, index);
+}
+
+function localResult(text) {
+    if (task === 'job') {
+        const result = compareJob(text, index);
+        return { result, input: jobInput(result), validate: raw => applyJob(raw, result) };
+    }
+    if (task === 'scenario') {
+        const local = propose(text);
+        return { result: local.proposal, input: { text }, validate: raw => acceptProposal(raw, local) };
+    }
+    const result = search(text, index);
+    return { result, input: result.available ? { text } : null, validate: raw => selectAnswer(raw, result, index) };
+}
+
+async function run(remote) {
+    if (!index || (remote && (!provider || busy))) return;
+    stop();
+    const token = request;
+    notify();
+    message.removeAttribute('aria-invalid');
+    let result, input, validate;
+    try {
+        const text = question(message.value, task);
+        ({ result, input, validate } = localResult(text));
+    } catch (error) {
+        notify(error.message, true);
+        message.setAttribute('aria-invalid', 'true');
+        message.focus();
+        return;
+    }
+    let mode = localLabel[task];
+    if (remote) {
+        if (!input) {
+            notify('No request sent. The evidence or description is outside the provider limits. Showing a local result.', true);
+            mode += ' · Nothing sent';
+        } else {
+            active(true);
+            notify(provider.fixture ? 'Checking the test fixture…' : 'Checking the selected provider and evidence…');
+            try {
+                const response = await client.submit(provider, task, input, validate);
+                if (request !== token) return;
+                result = response;
+                mode = provider.fixture ? 'Synthetic provider fixture · Test only' :
+                    (provider.provider === 'openai' ? 'OpenAI' : 'Ollama') + ' · ' + provider.model + ' · Verified selections';
+                notify();
+            } catch {
+                if (request !== token) return;
+                notify('No verified reply arrived. Showing the local result. Check the notice before resubmitting.', true);
+                mode += ' · Provider unavailable or unverified';
+            } finally {
+                if (request === token) active(false, mode.startsWith('Local'));
+            }
+        }
+    }
+    if (request !== token) return;
+    const caption = task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : tasks[task].caption;
+    archive({ task, mode, caption, result, view: 'all' });
+}
+
+function bind() {
+    // WebKit can restore an old field after Back even with autocomplete off.
+    // Discard any restored text before enabling the controls.
+    message.value = '';
+    choose();
+    submit.addEventListener('click', () => run(false));
+    live.addEventListener('click', () => run(true));
+    get('cancel').addEventListener('click', () => {
+        stop();
+        notify('Canceled. A submitted request may already have reached the provider.');
+        live.focus();
+    });
+    get('clear').addEventListener('click', () => {
+        wipe();
+        message.focus();
+        notify('Cleared the input and history on this page.');
+    });
+    get('again').addEventListener('click', () => {
+        const canceled = busy;
+        stop();
+        message.value = '';
+        message.removeAttribute('aria-invalid');
+        notify(canceled ? 'Canceled the earlier request. It may already have reached the provider.' : '');
+        count();
+        message.focus();
+    });
+    message.addEventListener('input', () => {
+        const canceled = busy;
+        if (busy) stop();
+        else active(false);
+        message.removeAttribute('aria-invalid');
+        count();
+        notify(canceled ? 'Canceled the earlier request. It may already have reached the provider.' : '');
+    });
+    window.addEventListener('pagehide', () => {
+        wipe();
+        loader?.abort();
+        discovery.cancel();
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) wipe();
+    });
+}
+
+async function load() {
+    get('retry-load').hidden = true;
+    get('load-status').textContent = 'Opening the public evidence…';
+    loader?.abort();
+    const attempt = loader = new AbortController();
+    const timer = setTimeout(() => attempt.abort(), 8000);
+    try {
+        index = await loadEvidence(attempt.signal);
+        if (attempt !== loader) return;
+        get('load-status').textContent = '';
+        bind();
+        get('assistant').hidden = false;
+    } catch {
+        if (attempt !== loader) return;
+        get('load-status').textContent = 'The evidence index is unavailable or out of date. Use the direct links below or try again.';
+        get('retry-load').hidden = false;
+        return;
+    } finally { clearTimeout(timer); }
+    if (!hasService) return;
+    provider = await discovery.prepare(index.version);
+    if (!provider) return;
+    get('provider-heading').textContent = provider.fixture ? 'Optional synthetic test' : 'Optional provider';
+    get('provider').textContent = disclosure(provider);
+    active(false);
+    get('service').hidden = false;
+}
+get('retry-load').addEventListener('click', load);
+load();

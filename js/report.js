@@ -9,6 +9,7 @@ import { liveClient, hasService, disclosure } from './assistant-client.js';
 
 const trace = inspector();
 const client = liveClient();
+const discovery = liveClient();
 let report, provider, pending, generation = 0;
 let assistedHere = false;
 const notice = byId('open-notice');
@@ -187,7 +188,7 @@ async function configureDrafting() {
     if (!hasService) return;
     try {
         const corpus = await loadJSON('/data/evidence.json');
-        provider = await client.prepare(corpus.version);
+        provider = await discovery.prepare(corpus.version);
         if (!provider) return;
         if (provider.fixture) byId('redraft').textContent = 'Send verified statements to provider fixture';
         byId('provider').textContent = disclosure(provider) +
@@ -222,6 +223,7 @@ byId('cancel-draft').addEventListener('click', () => {
     byId('redraft').focus();
 });
 window.addEventListener('pagehide', () => {
+    discovery.cancel();
     interrupt();
     trace(...reportTrace(report));
 });

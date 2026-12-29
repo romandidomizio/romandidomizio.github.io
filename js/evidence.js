@@ -67,6 +67,7 @@ const supported = ids => ids.filter(id => factIds.includes(id));
 // The final branch is ordinary lexical matching against the approved tags.
 const questions = [
     [/\b(?:seven|7)\b.{0,24}\b(?:events?|incidents?|windows?)\b/, ['forest', 'overlap']],
+    [/\b(?:langgraph|llamaindex|ollama|chromadb)\b/, ['verse-design']],
     [/\b(?:aws|amazon web services)\b/, ['aws', 'platform']],
     [/\b(?:location|located|based|current role|job title|current job|where does roman work)\b/, ['current', 'leadership']],
     [/\b(?:walkxr|walk xr|the verse)\b.*\b(?:team|recruit|leadership)\b|\bteam\b.*\b(?:the verse|walkxr)\b/, ['verse-team', 'verse-design']],
@@ -74,7 +75,7 @@ const questions = [
     [/\b(?:inference|vllm|servers?)\b.{0,32}\b(?:sav\w+|cost\w+|price|estimat\w+)|(?:95|62)\s*%|cost reductions?|\bvllm\b/, ['projection', 'platform', 'inference-demo']],
     [/\b(?:two models|both models|agreed?|one.vote|116|117|shared error|got it wrong)\b/, ['disagreement', 'overlap']],
     [/\b(?:internship|intern)\b(?!.*(?:verse|walkxr))/, ['intern', 'transition']],
-    [/\b(?:50 minutes?|scan comparison|compare scans|comparing scans)\b/, ['scan', 'verification']],
+    [/\b(?:50[- ]minutes?|scan comparison|compare scans|comparing scans)\b/, ['scan', 'verification']],
     [/\b(?:human review|366|thirty hours|30 hours|verified rules|verification time)\b/, ['verification', 'leadership', 'scan']],
     [/\b(?:peer review|assessment report|reporting|reports?|drafting)\b/, ['reports', 'report-demo']],
     [/\b(?:4,?000|accreditation)\b/, ['assessment', 'verification']],
@@ -85,6 +86,7 @@ const questions = [
     [/\bhackcu\b/, ['hackcu']],
     [/\b(?:multi.agent|agentic|ai agents?|agents?)\b/, ['reports', 'verse-design', 'memory-demo']],
     [/\b(?:ml|machine learning|classifier|telemetry|rover|curiosity)\b/, ['curiosity', 'forest', 'overlap']],
+    [/\bpython\b/, ['reports', 'leadership', 'languages']],
     [/\b(?:b\.?s\.?|graduated|education|university|degree|master'?s?|graduate)\b/, ['degree', 'plans']],
     [/\b(?:certifications?|credentials?|comptia|security plus)\b|security\+/, ['security-plus', 'open-science']],
     [/\b(?:outside|hobbies|hockey|sports)\b/, ['hockey']],
@@ -93,14 +95,33 @@ const questions = [
     [/\b(?:hello|who is roman|introduce|background|overview)\b/, ['current', 'verification', 'platform']]
 ];
 
+const percentValues = text => [...text.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*%/g)].map(m => m[1]);
+function percentageSource(text, numbers, index) {
+    const scopes = [
+        [/\bhackcu\b|attendance/, 'hackcu'],
+        [/\b(?:walkxr|walk xr|the verse|storyboards?)\b/, 'verse-simulation'],
+        [/\b(?:weownnet|we own|weown|inference|vllm|savings?|server costs?)\b/, 'projection'],
+        [/\b(?:precision|forest|curiosity|rover)\b/, 'forest'],
+        [/\b(?:property|sales|regression)\b/, 'property']
+    ];
+    const topics = scopes.filter(([pattern]) => pattern.test(text)).map(([, id]) => id);
+    const matches = index.list.filter(f => numbers.every(n => percentValues(f.text).includes(n)) &&
+        topics.every(id => id === f.id));
+    if (/lockheed|internship|sugar|scholarship|salary|revenue|compensation|return on investment/.test(text)) return null;
+    if (matches.length !== 1) return null;
+    const id = matches[0].id;
+    if (/costs?|savings?/.test(text) && id !== 'projection') return null;
+    return id;
+}
+
 function rank(text, index) {
     const words = terms(text);
-    const percent = text.match(/\b\d+(?:\.\d+)?(?=\s*%)/g) || [];
+    const percent = percentValues(text);
     const results = [];
     for (const fact of index.list) {
         const tags = terms(fact.tags.join(' '));
         const body = terms(fact.text);
-        if (percent.some(n => !fact.text.includes(n + '%'))) continue;
+        if (percent.some(n => !percentValues(fact.text).includes(n))) continue;
         let score = 0;
         for (const word of words) {
             if (tags.has(word)) score += 3;
@@ -118,18 +139,20 @@ export function search(text, index) {
     if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
         return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
     }
-    if (/\b(?:ph\.?d|doctorate|cissp|pmp|cka|ccsp|aws certified|licensed|patents?)\b/.test(normalized)) {
+    if (/\b(?:ph\.?d|doctorate|cissp|pmp|cka|ccsp|aws certified|aws (?:solutions architect|certification)|licensed|patents?)\b/.test(normalized)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
     }
     const ranked = rank(normalized, index);
-    const numbers = normalized.match(/\b\d+(?:\.\d+)?(?=\s*%)/g) ?? [];
-    if (numbers.some(n => !index.list.some(f => f.text.includes(n + '%')))) {
+    const numbers = percentValues(normalized);
+    const percentId = numbers.length ? percentageSource(normalized, numbers, index) : null;
+    if (numbers.length && !percentId) {
         return unknown('I can’t verify that percentage in the public evidence. Try asking about a named project or estimate.');
     }
     let focus = questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
+    if (percentId) focus = [percentId, ...(percentId === 'projection' ? ['platform', 'inference-demo'] : [])];
     const topic = normalized.match(/\b(?:walkxr|walk xr|the verse|hackcu|weownnet|we own|weown|sugar|curiosity|rover)\b/);
     if (topic && focus.includes('leadership')) focus = [];
-    if (topic && !focus.includes('projection') && !focus.includes('disagreement')) {
+    if (topic && !percentId && !['projection','forest','disagreement'].includes(focus[0]) && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
         const key = topic[0].replace('the ', '').replaceAll(' ', '');
         const hasTopic = id => (index.get(id).scope + ' ' + index.get(id).text).toLowerCase().replaceAll(' ', '').includes(key);
         const hits = ranked.filter(hasTopic);
@@ -140,8 +163,8 @@ export function search(text, index) {
     const note = ids.includes('projection') ? 'The capacity simulator uses separate fictional prices and traffic.' :
         ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';
     const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'assessment', 'intern',
-        'platform', 'aws', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
-    const eligible = scoped.includes(ids[0]) ? [ids[0]] : ids;
+        'platform', 'aws', 'verse-design', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
+    const eligible = scoped.includes(ids[0]) && !ids.includes('languages') ? [ids[0]] : ids;
     return { ids, eligible, note, available: true };
 }
 

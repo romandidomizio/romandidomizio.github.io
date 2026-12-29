@@ -1,5 +1,5 @@
 {
-  "version": "public-b713ed2651189fb58fb6eeb9",
+  "version": "public-5324da9477c93320fbdb3b34",
   "facts": [
     {
       "id": "current",
@@ -92,11 +92,11 @@
     },
     {
       "id": "assessment",
-      "text": "Roman delivered accreditation packages covering 4,000+ security checks and static analysis findings combined. The 366-rule timing covers a separate benchmark.",
+      "text": "Roman delivered accreditation packages covering 4,000+ STIG checks and static application security testing (SAST) findings combined. The 366-rule timing covers a separate benchmark.",
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "0727d18240632da47d01",
+      "revision": "ac0751acc17e56379113",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "accreditation",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "0f87ba699fec552487fb",
+      "revision": "70f47ecfb5d9836e36da",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -952,7 +952,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "20b8aa0df7389fc59717",
+      "revision": "9d3331850fdf017bcd86",
       "attribution": "Roman’s skills summary",
       "tags": [
         "languages",
@@ -971,7 +971,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "7dbcfa6583b6a69eccc3",
+      "revision": "0de12d0cb82c90482660",
       "attribution": "Roman’s skills summary",
       "tags": [
         "aws",
@@ -1099,7 +1099,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "0994eadad0b5705a9821",
+      "revision": "bf86c104bafe56999fad",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",
@@ -1117,7 +1117,7 @@
       "url": "/#contact",
       "scope": "Direct contact",
       "date": "2026-12-29",
-      "revision": "5983dcfa8d0f27db75f0",
+      "revision": "e178f26edebdee46bcb6",
       "attribution": "Roman’s public recruiting address",
       "tags": [
         "recruiting",

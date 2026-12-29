@@ -15,6 +15,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "ask": "Ask about Roman Di Domizio, compare a job description or find a cited engineering example",
     "simulation": "Branching story simulator by Roman Di Domizio, comparing two repairs for a missing card",
     "memory": "Memory and retrieval playground by Roman Di Domizio, four roles and three constraints",
     "inference": "AI inference simulator by Roman Di Domizio, comparing a traffic burst and a worker outage",
@@ -52,7 +53,7 @@ def secure_document(slug, body):
     if slug == 'verification':
         rules[rules.index("trusted-types 'none'")] = 'trusted-types verification-worker'
         rules.append("worker-src 'self'")
-    if slug in {'telemetry', 'report', 'operations', 'memory'}:
+    if slug in {'telemetry', 'report', 'operations', 'memory', 'ask'}:
         rules.append("connect-src 'self'")
     if slug == 'projects':
         rules.append("media-src 'self'")

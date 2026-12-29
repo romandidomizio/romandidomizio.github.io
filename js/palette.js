@@ -10,6 +10,8 @@ const pages = [
     ["AI inference and outage simulator","/inference.html","latency queues Kubernetes cost recovery cloud worker replicas p95"],
     ["Memory and retrieval playground","/memory.html","agents lexical vector RAG query SVD citations WeOwnNet WalkXR"],
     ["Story simulation","/simulation.html","branching regression automation testing walkxr the verse"],
+    ["Compare a job description","/ask.html?mode=job","fit interview requirements gaps recruiting role"],
+    ["Ask about Roman","/ask.html","assistant questions recruiter contact compare job requirements chat"],
     ['Engineering labs','/labs.html','interactive demos experiments'],
     ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
     ['Education and courses','/education.html','cu boulder computer science'],

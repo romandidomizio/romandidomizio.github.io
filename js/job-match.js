@@ -4,8 +4,8 @@ import { requirements } from './requirements.js';
 
 const modes = {
     required: /\b(?:must(?:[- ]haves?)?|require(?:d|s|ments?)?|essential|mandatory|minimum|needed|necessary|basic qualifications?)\b/i,
-    preferred: /\b(?:prefer(?:red|ences?)?|bonus|ideal|nice[- ]to[- ]haves?|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
-    excluded: /\b(?:without|no(?:t)?(?:\s+longer)? (?:need|require|necessary)|no (?:prior )?.{0,42}?(?:needed|required|necessary)|not (?:a |an )?(?:required|necessary|requirement)|do(?:es)?n['’]t require)\b/i
+    preferred: /\b(?:prefer(?:red|ences?)?|bonus|ideal|nice[- ]to[- ]haves?|desired|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
+    excluded: /\b(?:without (?!sponsorship)|no(?:t)?(?:\s+longer)? (?:need|require|necessary)|no (?:prior )?.{0,42}?(?:needed|required|necessary)|not (?:a |an )?(?:required|necessary|requirement)|do(?:es)?n['’]t require)\b/i
 };
 export const priority = { required: 'Required', preferred: 'Preferred', stated: 'Listed', excluded: 'Excluded', clarify: 'Clarify' };
 const order = ['required', 'clarify', 'stated', 'preferred', 'excluded'];
@@ -29,21 +29,30 @@ function parts(text) {
     for (const line of lines) {
         const clean = line.trim().replace(/^(?:[-*–]|\d+\.)\s+/, '');
         if (!clean) continue;
-        const heading = clean.match(/^(?:our |your )?(?:(?:the |other |technical )?(?:(?:required|preferred|minimum|basic|additional|essential|desired)(?: qualifications?| experience| skills?| requirements?)?|requirements?|must[- ]haves?|nice[- ]to[- ]haves?|optional|bonus|responsibilities|about (?:us|the role)|job description))\s*(?::\s*|$)/i);
+        const heading = clean.match(/^(?:our |your )?(?:(?:the |other |technical )?(?:(?:required|preferred|minimum|basic|additional|essential|desired|desirable)(?: qualifications?| experience| skills?| requirements?)?|requirements?|must[- ]haves?|nice[- ]to[- ]haves?|optional|bonus|responsibilities|about (?:us|the role)|job description))\s*(?::\s*|$)/i);
         if (heading) section = group(heading[0], 'stated');
         const rest = clean.slice(heading?.[0].length ?? 0);
         if (!rest) continue;
-        const shared = /^(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(rest) ? group(rest, section) : section;
-        const split = rest.split(/\s*,\s*|\s+(?:and|but)\s+(?=(?:must|prefer|optional|not |no |nice|bonus|require))/i);
-        const multiple = split.length > 1 && split.filter(x => group(x, '')).length > 1;
-        let prefix = multiple ? section : shared;
-        for (let text of split) {
-            text = text.trim().replace(/^and\s+/i, '');
-            if (!text) continue;
-            if (/^(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) prefix = group(text, prefix);
-            rows.push({ text, group: group(text, prefix) });
+        // First split contrasts. A list shares a prefix ("we require X, Y")
+        // or a suffix ("X, Y and Z are preferred") until the next qualifier.
+        const groups = rest.replace(/\b(preferred|optional)\s*,?\s+but not required\b/gi, '$1')
+            .split(/\s*,?\s+\b(?:but|however)\s+|\s+and\s+(?=(?:must|prefer|optional|not |no |nice|bonus|require))/i);
+        for (const groupText of groups) {
+            const production = /\b(?:production|deployed|commercial|professional)\b/i.test(groupText);
+            const split = groupText.split(/\s*,\s*|\s+and\s+/i)
+                .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+            const flags = split.map(t => group(t, '')).filter(Boolean);
+            const single = new Set(flags).size === 1;
+            let prefix = single ? flags[0] : section;
+            for (const text of split) {
+                if (/^(?:we\s+)?(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
+                    prefix = group(text, prefix);
+                }
+                rows.push({ text, group: group(text, prefix), production });
+            }
         }
     }
+    if (rows.length > 128) throw new Error('Compare one section at a time. This text contains more than 128 separate clauses.');
     return rows;
 }
 
@@ -52,15 +61,47 @@ function resolvePriority(groups) {
     if (groups.includes('required') && groups.includes('preferred')) return 'clarify';
     return order.find(x => groups.includes(x)) ?? 'stated';
 }
-function fields(rule, text) {
+// A broad category can have several useful examples. For an explicitly
+// named tool, only a source that mentions it can be offered as direct evidence.
+const names = {
+    security: /\b(?:stig|sast|static analysis)/gi,
+    ci: /\b(?:github actions|n8n)\b/gi,
+    unix: /\b(?:bash|linux|rhel)\b/gi,
+    llm: /\bopenrouter\b/gi,
+    database: /\b(?:postgres(?:ql)?|sql)\b/gi,
+    ml: /\b(?:pandas|numpy|scipy|scikit[ -]?learn|regression|classification)\b/gi,
+    agile: /\b(?:jira|scrum|agile|acceptance criteria|sprint|roadmap)\b/gi,
+    rag: /\b(?:retrieval|embedding)\w*/gi
+};
+function named(text) {
+    return text.toLowerCase().replaceAll('red hat enterprise linux', 'rhel linux')
+        .replaceAll('static application security testing', 'static analysis')
+        .replaceAll('classification', 'classifier').replaceAll('postgresql','postgres sql')
+        .replaceAll('scikit-learn', 'scikitlearn').replaceAll('scikit learn', 'scikitlearn');
+}
+function fields(rule, text, production, index) {
     let { id, title, direct, adjacent, boundary } = rule;
-    if (/\b(?:production|deployed|commercial|professional)\b/i.test(text) &&
-        ['langgraph','retrieval-tools','node','flask','ml','evaluation','java','react-native','graphics','cpp','c','mongodb','javascript'].includes(id)) {
+    const terms = names[id] ? text.match(names[id]) ?? [] : [];
+    if (terms.length && direct.length) {
+        const exact = direct.filter(key => terms.every(term => named(index.get(key).text).includes(named(term))));
+        if (!exact.length) {
+            adjacent = unique([...adjacent, ...direct]);
+            boundary = 'The example is related. Check the exact tool or combination with Roman.';
+        }
+        direct = exact;
+    }
+    if (production &&
+        ['langgraph','retrieval-tools','node','flask','ml','evaluation','java','react','react-native','graphics','cpp','c','mongodb','javascript'].includes(id)) {
         adjacent = [...direct, ...adjacent];
         direct = [];
         boundary = 'The cited example demonstrates a relevant project or design. Production use of this skill is unconfirmed.';
     }
-    if (id === 'degree' && /\b(?:electrical|mechanical|aerospace|physics|mathematics|math|civil)\b/i.test(text) &&
+    if (id === 'security' && /\bcloud security\b/i.test(text)) {
+        direct = [];
+        adjacent = ['assessment', 'platform'];
+        boundary = 'Roman has reviewed software security and operated cloud infrastructure. Dedicated cloud security responsibilities are unverified.';
+    }
+    if (id === 'degree' && /\b(?:in|of|electrical|mechanical|biology|business|aerospace|physics|mathematics|math|civil|chemical|chemistry|management|finance)\b/i.test(text) &&
         !/\b(?:computer science|cs|equivalent|related field)\b/i.test(text)) {
         direct = [];
         adjacent = ['degree'];
@@ -90,7 +131,10 @@ export function compareJob(raw, index) {
             hidden++;
             continue;
         }
+        const education = requirements.some(r => ['degree','graduate'].includes(r.id) && r.test.test(clause.text));
         const matches = requirements.filter(rule => {
+            // The field in a degree requirement is not a second professional role.
+            if (education && ['space','flight','systems','software','ml','security'].includes(rule.id)) return false;
             if (rule.id === 'cloud' && /\b(?:google cloud|aws|azure|infrastructure as code|cloudformation|cloud security)\b/i.test(clause.text)) return false;
             return rule.test.test(clause.text);
         });
@@ -99,12 +143,21 @@ export function compareJob(raw, index) {
                 boundary: 'No reliable match for this wording. Check the original requirement directly.' });
         }
         for (const rule of matches) {
-            const v = fields(rule, clause.text);
+            const v = fields(rule, clause.text, clause.production, index);
             if (!map.has(rule.id)) map.set(rule.id, { ...v, parts: [] });
             const old = map.get(rule.id);
             // If the same skill appears with a stronger constraint, preserve
             // that limitation instead of upgrading the claim on repetition.
-            if (v.direct.length < old.direct.length) Object.assign(old, v);
+            if (old.direct.length) {
+                const direct = old.direct.filter(key => v.direct.includes(key));
+                if (direct.length) old.direct = direct;
+                else if (!v.direct.length) Object.assign(old, v);
+                else {
+                    old.adjacent = unique([...old.direct, ...v.direct, ...old.adjacent]);
+                    old.direct = [];
+                    old.boundary = 'These terms need separate examples. No single cited fact covers the complete combination.';
+                }
+            }
             old.parts.push(clause);
         }
     }
