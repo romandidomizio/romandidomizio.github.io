@@ -41,7 +41,7 @@ export function originalTrace(state, nearest) {
             assumption: 'A review can also be wrong.', failure: 'Leave the window pending.' },
         { id: 'evaluate', parent: 'reviewer', name: 'Evaluator', mode: 'Local calculation', input: pick ?? row.route, output: 'window-counts',
             sources: ['P-10.labels'], reason: pending ? 'unresolved' : 'label-comparison',
-            description: 'I use the published interval only after routing. It never enters either classifier.',
+            description: 'I compare each resolved decision with its test label after routing. Both models trained on other windows from this event.',
             outputText: pending ? 'No verdict yet.' : overlap(start) + ' of 50 readings overlap the recorded interval.',
             assumption: 'Any overlap makes a window positive. All seven positive test windows come from one event.',
             failure: 'Without the interval there is no measured result.' }

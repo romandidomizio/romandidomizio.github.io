@@ -60,7 +60,9 @@ function guide({ start, votes, row, choices }) {
     ];
     if (start === 4635) return [
         'How much can a single vote matter?',
-        `The forest has ${row.detector.votes} votes here. Inspect the distances to the nearest training examples, then try a cutoff of 116.`,
+        row.route === 'review' ?
+            `The forest has ${row.detector.votes} votes here. Inspect the distances to the nearest training examples, then try a cutoff of 116.` :
+            'Set the cutoff to 116 to bring back human review and inspect the three nearest training examples.',
         'Set cutoff to 116', { votes: 116 }
     ];
     if (start === 3550 && votes === initial.votes && !choices.has(start)) return [

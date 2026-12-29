@@ -63,6 +63,11 @@ test('older bookmarks, invalid inputs, playback, focus mode and the exported dec
     await page.goto('/telemetry.html?start=4635&votes=130');
     await expect(page.locator('#lab-window')).toHaveValue('4635');
     await expect(page.locator('#lab-cutoff')).toHaveValue('130');
+    await expect(page.locator('#lab-evidence')).toBeHidden();
+    await expect(page.locator('.lab-guide')).toContainText('bring back human review');
+    await page.getByRole('button', { name: 'Set cutoff to 116' }).click();
+    await expect(page.locator('#lab-evidence tbody tr')).toHaveCount(3);
+    await expect(page.locator('#lab-evidence')).toBeVisible();
     await page.locator('#lab-reset').click();
     await expect(page.locator('#lab-window')).toHaveValue('3550');
     await page.locator('#playback summary').click();
@@ -80,6 +85,8 @@ test('older bookmarks, invalid inputs, playback, focus mode and the exported dec
     await page.locator('#contributions summary').click();
     await expect(page.locator('#explanation')).toContainText('log odds');
     await page.locator('#inspector summary').click();
+    await page.locator('[data-step=evaluate]').click();
+    await expect(page.locator('#inspector')).toContainText('Both models trained on other windows from this event.');
     await page.locator('[data-step=route]').click();
     const trace = JSON.parse(await download(page.getByRole('button', { name: 'Export trace (JSON)' })));
     expect(trace.events.find(event => event.stepId === 'route')).toMatchObject({
@@ -94,6 +101,22 @@ test('older bookmarks, invalid inputs, playback, focus mode and the exported dec
     await expect(focus).toBeFocused();
     await expect(focus).toHaveAttribute('aria-pressed', 'false');
     await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(position, 0);
+});
+
+test('distant references cannot cancel a three-flag alert but a missing file stops it', async ({ page }) => {
+    await page.goto('/telemetry.html?mode=extended&case=published-p-10-4684');
+    const replay = page.locator('#extended .lab-panel').first();
+    await expect(replay).toContainText('Route · Issue an alert');
+    await expect(replay).toContainText('With no flags, a distant or marked reference blocks an automatic clear.');
+    await replay.getByText('Inspect the references').click();
+    await expect(replay).toContainText('The third neighbor is 2766.45 away. The limit is 5.47837');
+    await expect(replay.locator('td').filter({ hasText: /^Yes$/ })).toHaveCount(3);
+    const policy = replay.getByLabel('Try a change');
+    await policy.selectOption('missing');
+    await expect(replay).toContainText('Changed rule → review');
+    await expect(replay).toContainText('No references.');
+    await policy.selectOption('workflow');
+    await expect(replay).toContainText('Route · Issue an alert');
 });
 
 test('weak support blocks clearance and a replay records the changed policy', async ({ page }) => {

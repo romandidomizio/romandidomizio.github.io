@@ -17,6 +17,7 @@ const rationale = {
     'missing-evidence': 'I removed the evidence. The verifier cannot support an automatic decision.',
     'invalid-check': 'A score is unavailable. This case needs review.'
 };
+const fullRule = 'With valid inputs, two or more flags trigger an alert. One sends the case to review. With no flags, a distant or marked reference blocks an automatic clear.';
 const score = n => Number(n.toPrecision(6));
 const methods = [
     ['workflow','All components'],['withoutEvidence','Bypass verification'],
@@ -55,8 +56,8 @@ function trace(example, decision, policy, action) {
             parent: 'evidence', reason: decision.reason, status: decision.route === 'review' ? 'review' : 'complete',
             mode: 'Local calculation', description: rationale[decision.reason],
             assumption: missing ? 'Missing evidence sends every case to review.' :
-                'Two flags issue a direct alert. One triggers review. ' +
-                (bypass ? 'Zero flags clear the endpoint.' : 'With no flags I check the training references.'),
+                bypass ? 'Two or more flags trigger an alert. One triggers review. With no flags, this rule clears without looking at references.' :
+                fullRule,
             failure: 'Unknown evidence never counts as support.' },
         { id: 'human', name: 'Your call', input: decision.route, output: action ?? 'undecided', sources: [id],
             parent: 'coordinator', reason: action ? 'visitor-decision' : 'waiting-for-visitor',
@@ -146,7 +147,7 @@ export async function mount({ host, current }) {
         verdict.textContent = 'Route · ' + ({ alert: 'Issue an alert', review: 'Ask a person', clear: 'Clear automatically' })[decision.route];
         rationaleText.textContent = rationale[decision.reason];
         const change = key === 'workflow' ?
-            `Full workflow → ${c.route}. Two flags trigger an alert. One flag or weak evidence triggers review.` :
+            `Full workflow → ${c.route}. ${fullRule}` :
             `${policy.selectedOptions[0].label}. Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
         if (comparison.textContent !== change) comparison.textContent = change;
         const answer = action ? (action === 'review' ? 'You deferred the decision. ' :
@@ -185,7 +186,7 @@ export async function mount({ host, current }) {
             experiment.value = exp.id;
             active = exp;
             desc.textContent = exp.id === 'supervised' ?
-                'I kept all six C and P channels out of fitting and calibration. This is a new test of transfer between channels. Here I score only the final sample.' :
+                'I kept all six C and P channels out of fitting and calibration. I score the final sample to test transfer across channels. The archive can’t establish whether the same incident affected other channels.' :
                 'I use each channel’s earlier unlabeled stream as its reference. I apply the frozen cutoffs to the separate test stream and score only the final sample.';
             picker.replaceChildren(...cases.cases.filter(x => x.experiment === exp.id)
                 .map(x => el('option', { value: x.id }, x.channel + ' · ' + fmt(x.start) + '–' + fmt(x.end))));
