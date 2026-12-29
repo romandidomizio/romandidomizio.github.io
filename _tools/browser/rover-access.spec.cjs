@@ -298,3 +298,43 @@ test('a return visit avoids stale unversioned rover modules, charts and navigati
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
     expect(cached).toEqual([]);
 });
+
+for (const viewport of [
+    { width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }
+]) {
+    test('return from an automatic miss to a visible decision at ' + viewport.width + 'px', async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto('/telemetry.html?start=4635&votes=117');
+        await expect(page.locator('.lab-intro')).toContainText('I trained on recorded NASA telemetry');
+        const restore = page.getByRole('button', { name: 'Restore human review' });
+        const result = page.locator('#lab-verdict');
+        await expect(restore).toHaveAccessibleDescription(/cutoff of 116/);
+        await restore.click();
+        await expect(result).toBeFocused();
+        await expect(page.locator('#lab-choice')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('#lab-cutoff')).toHaveValue('116');
+        await expect(restore).toBeHidden();
+        await page.locator('[data-choice=alert]').click();
+        await page.locator('[data-votes="117"]').click();
+        await expect(result).toHaveText('Cleared in error');
+        await expect(result).toBeInViewport();
+        await expect(restore).toBeInViewport({ ratio: 1 });
+        const preset = page.locator('[data-votes="116"]');
+        await preset.evaluate(button => button.scrollIntoView({ block: 'center' }));
+        await preset.click();
+        await expect(result).toBeFocused();
+        await expect(page.locator('#lab-choice')).toBeInViewport({ ratio: 1 });
+        await expect(result).toHaveText('Your call');
+        await expect(page.locator('#lab-answer')).toBeHidden();
+        const slider = page.locator('#lab-cutoff');
+        await slider.press('ArrowRight');
+        await expect(slider).toHaveValue('117');
+        await expect(slider).toBeFocused();
+        await page.goto('/telemetry.html?start=4625&votes=130');
+        await expect(restore).toHaveAccessibleDescription(/cutoff of 123/);
+        await restore.click();
+        await expect(slider).toHaveValue('123');
+        await expect(result).toHaveText('Your call');
+        await expect(page.locator('#lab-choice')).toBeInViewport({ ratio: 1 });
+    });
+}

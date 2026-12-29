@@ -57,8 +57,11 @@ test('the rover guide follows the evidence and lands on a readable outcome', asy
     }
     await expect(result).toHaveText('Cleared in error');
     await page.locator('[data-votes="116"]').press('Enter');
-    await expect(page.locator('#lab-announcement')).toContainText('Your call');
-    await expect(page.locator('#lab-announcement')).not.toContainText('Differs');
+    await active(result);
+    await expect(result).toHaveText('Your call');
+    await expect(result).toHaveAccessibleDescription(/116 of 200 votes at cutoff 116/);
+    await expect(result).not.toHaveAccessibleDescription(/Differs/);
+    await expect(page.locator('#lab-announcement')).toBeEmpty();
 });
 
 test('playback matches the selected window before the first toggle event', async ({ page }) => {

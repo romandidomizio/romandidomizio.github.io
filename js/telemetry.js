@@ -98,10 +98,11 @@ function decision(state, referenceDistance) {
     title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :
         automaticError ? (inside ? 'Cleared in error' : 'False alert') :
         route === 'alert' ? 'Automatic alert' : 'Automatically cleared';
+    const missed = automaticError && inside && detector.votes > 0;
+    get('restore-review').hidden = !missed;
     get('lab-explain').textContent = pending ? 'The models disagree. What would you do?' :
         disputed ? 'The models disagreed. You can change your call.' :
-        automaticError && inside && detector.votes > 0 ?
-            `Both models missed the label. Set the cutoff to ${detector.votes} to bring back human review.` :
+        missed ? `Both models missed the label. At a cutoff of ${detector.votes}, they disagree.` :
         'The models agree, so this window skips human review.';
     get('contributions').querySelector('summary').textContent = disputed ?
         'Why did the models disagree?' : 'Why did the models agree?';
@@ -269,7 +270,7 @@ function initialize() {
             extended: 'Can the model generalize?', sandbox: 'What changes the vote?'
         }[mode];
         document.querySelector('.lab-intro .lab-muted').textContent = {
-            original: 'Recorded NASA telemetry · Two trained models run in your browser.',
+            original: 'Two models I trained on recorded NASA telemetry run in your browser.',
             challenge: 'Recorded NASA telemetry · A learning exercise with hidden labels.',
             extended: 'Mars Science Laboratory · Recorded evaluations · Dec 2026.',
             sandbox: 'P-10 experiments · Simulated faults and local model inference.'
@@ -338,7 +339,8 @@ function initialize() {
             if (next.start === 4635 && state.votes <= 116) evidence.open = true;
             target.focus({ preventScroll: true });
             (state.mode === 'original' ? get('decision') : target).scrollIntoView({ block: 'start', behavior: 'instant' });
-            if (state.mode === 'original' && target.getBoundingClientRect().bottom > innerHeight * 0.6) {
+            if (state.mode === 'original' && ['lab-choice', 'lab-answer'].some(id =>
+                get(id).getBoundingClientRect().bottom > innerHeight - 4)) {
                 target.scrollIntoView({ block: 'start', behavior: 'instant' });
             }
         }
@@ -366,6 +368,7 @@ function initialize() {
             labStep(state.start === 4635 && before === 116 && state.votes === 117 ? 'result' : 'decision');
         }
     }
+    get('restore-review').addEventListener('click', () => compareVotes({ votes: state.row.detector.votes }, { focus: true }));
     get('guide-next').addEventListener('click', () => compareVotes(guide(state)[3], { focus: true }));
     picker.addEventListener('change', () => go({ start: Number(picker.value) }));
     for (const b of document.querySelectorAll('[data-start]')) {
@@ -373,7 +376,7 @@ function initialize() {
     }
     slider.addEventListener('input', () => compareVotes({ votes: Number(slider.value) }, { push: false }));
     for (const b of document.querySelectorAll('[data-votes]')) {
-        b.addEventListener('click', () => compareVotes({ votes: Number(b.dataset.votes) }));
+        b.addEventListener('click', () => compareVotes({ votes: Number(b.dataset.votes) }, { focus: true }));
     }
     for (const b of document.querySelectorAll('[data-choice]')) {
         b.addEventListener('click', () => {

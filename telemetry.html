@@ -113,7 +113,7 @@ try {
     <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
     <link rel="stylesheet" href="/css/labs.css?v=b0988a5936be">
     <link rel="stylesheet" href="/css/telemetry.css?v=8715704a3787">
-    <script type="module" src="/js/telemetry.js?v=0322f6852517"></script>
+    <script type="module" src="/js/telemetry.js?v=8759ac89a42c"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -179,7 +179,7 @@ try {
                 <button id="present" class="lab-link" type="button" hidden>Focus view</button>
             </div>
             <h1>Would you clear this alert?</h1>
-            <p class="lab-muted">Recorded NASA telemetry · Two trained models run in your browser.</p>
+            <p class="lab-muted">Two models I trained on recorded NASA telemetry run in your browser.</p>
         </header>
         <div id="lab-fallback" class="lab-panel">
             <h2>Review a Curiosity signal</h2>
@@ -230,6 +230,7 @@ try {
                             <button type="button" data-choice="alert" aria-describedby="model-summary">Flag signal</button>
                             <button type="button" data-choice="clear">Clear signal</button>
                         </div>
+                        <button type="button" id="restore-review" class="lab-link" aria-describedby="lab-explain" hidden>Restore human review</button>
                         <p id="lab-answer" class="lab-answer"></p>
                         <details id="lab-evidence">
                             <summary>Inspect three training examples</summary>
