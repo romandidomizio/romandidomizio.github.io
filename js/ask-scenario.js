@@ -11,8 +11,8 @@ export function match(text) {
 
 function description(preset, c) {
     if (preset === 'audit') return 'Location evidence · ' + c.evidence;
-    if (preset === 'capacity') return `${c.replicas} workers requested · ${c.memory} notes`;
-    return `Window starting at ${c.start.toLocaleString('en-US')} · cutoff of ${c.votes} votes`;
+    if (preset === 'capacity') return `${c.replicas} ${c.replicas === 1 ? 'worker' : 'workers'} requested · ${c.memory} notes`;
+    return `Window starting at ${c.start.toLocaleString('en-US')} · cutoff of ${c.votes} ${c.votes === 1 ? 'vote' : 'votes'}`;
 }
 
 export function render(result) {

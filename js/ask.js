@@ -127,6 +127,7 @@ function archive(entry) {
         button.addEventListener('click', () => {
             stop();
             notify();
+            message.removeAttribute('aria-invalid');
             recent.splice(position, 1);
             message.value = '';
             count();
@@ -135,6 +136,14 @@ function archive(entry) {
         return button;
     }));
     present(entry, index, extension?.render);
+}
+
+// Keep past answers in the local history, but retire a runnable proposal
+// as soon as a new request is being composed.
+function retirePreview() {
+    if (task !== 'scenario') return;
+    get('answer').hidden = true;
+    get('answer-body').replaceChildren();
 }
 
 function localResult(text) {
@@ -149,6 +158,7 @@ async function run(remote) {
     const token = request;
     notify();
     message.removeAttribute('aria-invalid');
+    retirePreview();
     let result, input, validate;
     try {
         const text = question(message.value, task);
@@ -208,6 +218,7 @@ function bind() {
         notify('Cleared the input and history on this page.');
     });
     get('again').addEventListener('click', () => {
+        retirePreview();
         const canceled = busy;
         stop();
         message.value = '';
@@ -217,6 +228,7 @@ function bind() {
         message.focus();
     });
     message.addEventListener('input', () => {
+        retirePreview();
         const canceled = busy;
         if (busy) stop();
         else active(false);

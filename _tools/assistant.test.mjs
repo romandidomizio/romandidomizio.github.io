@@ -331,6 +331,36 @@ test('Only validated controls enter the one-use preview. No visitor text reaches
     }
 });
 
+test('scenario quantities stay attached to the right unit or ask for clarification', () => {
+    for (const [query, forced] of [
+        ['1 missing record', { evidence: 'missing' }],
+        ['Compare a rover alert with two votes', { votes: 2 }],
+        ['Rover threshold of one vote', { votes: 1 }],
+        ['A 117-vote cutoff for P-10 at 4,635', { votes: 117, start: 4635 }],
+        ['P10 window 3,550, cutoff 200', { start: 3550, votes: 200 }],
+        ['Curiosity sample 4,625 and a cutoff of 30', { start: 4625, votes: 30 }],
+        ['Alert at position 4,630 with 1 vote', { start: 4630, votes: 1 }],
+        ['Compare the one-vote change on the rover', {}],
+        ['Use eight workers and private memory', { memory: 'private', replicas: 8 }],
+        ['Capacity with a 1-worker limit', { replicas: 1 }],
+        ['Use shared memory with a replica count of 3', { memory: 'shared', replicas: 3 }]
+    ]) {
+        const controls = propose(query);
+        assert.deepEqual(controls.forced, forced, query);
+        assert.deepEqual(acceptProposal({ preset: controls.proposal.preset, controls: controls.proposal.controls }, controls), controls.proposal);
+    }
+    for (const query of ['two missing records', 'rover cutoff minus three', 'rover cutoff of 3,550', 'Use a 3,550-vote threshold for the rover',
+        'rover with 4,635 votes', 'rover sample 117 with 116 votes', 'rover sample 3550 votes',
+        'rover cutoff 1.5', 'use a -3 vote threshold', 'rover cutoff zero', 'Rover cutoff one hundred votes',
+        'compare two or three workers', 'seventeen workers', 'capacity with 2 servers, 3 seconds',
+        'rover with 201 votes', 'rover with 120%', 'use 100.0 votes', 'Use five votes or 116 on the rover',
+        'Try eight and two replicas', 'capacity with 2-second workers', 'use a rover cutoff of 1e2']) {
+        assert.throws(() => propose(query), query);
+    }
+    const ask = propose('Compare a rover alert with two votes');
+    assert.throws(() => acceptProposal({ preset: 'rover', controls: { start: 4635, votes: 116 } }, ask));
+});
+
 test('Public clients start disabled and require explicit activation and healthy service', async () => {
     assert.equal(hasService, false);
     const client = liveClient();

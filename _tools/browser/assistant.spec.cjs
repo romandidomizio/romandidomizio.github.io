@@ -65,6 +65,27 @@ test('job gaps keep independent priorities and the comparison stays in this docu
         .not.toContain(marker);
 });
 
+test('editing a scenario retires the old action and distinguishes a cutoff from a position', async ({ page }) => {
+    await page.goto('/ask.html?mode=scenario');
+    await submit(page, 'Compare a rover alert with two votes');
+    const first = page.locator('#answer-body li').first();
+    await expect(first).toHaveText('Your run · Window starting at 4,635 · cutoff of 2 votes');
+    const message = page.locator('#message');
+    await message.fill('Use a 3,550-vote threshold for the rover');
+    await expect(page.getByRole('button', { name: 'Open preview' })).toHaveCount(0);
+    await page.locator('#submit').press('Enter');
+    await expect(message).toBeFocused();
+    await expect(message).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#notice')).toContainText('1 to 200');
+    await expect(page.locator('#answer')).toBeHidden();
+    expect(await page.evaluate(() => sessionStorage.getItem('mission-preview-v1'))).toBeNull();
+    await submit(page, 'Use a cutoff of one vote at P10 window 3,550');
+    await expect(first).toHaveText('Your run · Window starting at 3,550 · cutoff of 1 vote');
+    await page.getByRole('button', { name: 'Open preview' }).click();
+    await expect(page.locator('#preview')).toContainText('Start 3,550 · Cutoff of 1 vote');
+    await expect(page.locator('#advance')).toBeEnabled();
+});
+
 test('a request becomes a one-use scenario preview and the URL contains only the preset', async ({ page }) => {
     await page.goto('/ask.html?mode=scenario');
     const marker = 'SampleMissionAlpha';

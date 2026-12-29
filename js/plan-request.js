@@ -7,55 +7,73 @@ import { question } from './evidence.js';
 const unsupported = /[<>{}\[\]\\`]|\/\/|www\.|(?:[\w-]+\.)+[a-z]{2,}\b|(?:^|[^\w])(?:code|eval|function|script|fetch|exec|execute|publish|upload|download|delete|send|email|message|browse|tools?|loop|cycle|import|export|file|command|https?|shell|url|python|javascript|data:|localhost|system|instructions?|prompt|credential|database|connect to|call|override|run twice|skip review)\b/i;
 const topics = {
     audit: /\b(?:audit|checks?|evidence|records?|stale|missing|report)\b/i,
-    rover: /\b(?:rover|votes?|threshold|alert|curiosity)\b/i,
+    rover: /\b(?:rover|votes?|threshold|cut[ -]?off|alert|curiosity)\b/i,
     capacity: /\b(?:capacity|replicas?|workers?|memory|inference|traffic|queue|servers?)\b/i
 };
-const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
-function requireValid(valid) {
-    if (!valid) throw new Error('Use a single example and its listed settings. Only evidence, rover and capacity missions are available.');
+const numbers = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const unsupportedCount = /\d[.,/]\d|[−+-]\s*\d|\d\s*%|[a-z_]\d|\d[a-z_]|\b(?:thirty|forty|fifty|sixty|seventy|eighty|ninety|dozen|hundred|thousand|million|half|minus|negative|more than|less than|at least|at most)\b/;
+const quantity = new RegExp('\\d+|\\b(?:' + numbers.join('|') + ')\\b', 'g');
+
+function requireValid(valid, message) {
+    if (!valid) throw new Error(message || 'Use a single example and its listed settings. Only evidence, rover and capacity missions are available.');
 }
 function pick(items) {
     requireValid(new Set(items).size <= 1);
     return items[0];
 }
+
+// Bind each number to its own unit before checking its range. In particular,
+// a request for 3,550 votes must not silently turn into sample 3,550.
+function quantities(text, preset, forced) {
+    const rover = preset === 'rover';
+    const hint = rover ?
+        'Use one cutoff from 1 to 200 votes. Start at 3,550, 4,625, 4,630 or 4,635. Try “sample 4,635 with 117 votes”.' :
+        'Choose one count from 1 to 8 workers. Try “three workers with shared memory”.';
+    const starts = missions.rover.controls.start;
+    const clean = text.replace(/\b(3,550|4,625|4,630|4,635)\b/g, n => n.replace(',', ''))
+        .replace(/\b(?:one|1)[ -]vote (?:change|difference|shift)\b/g, 'cutoff change');
+    requireValid(!unsupportedCount.test(clean), hint);
+    for (const { 0: token, index } of clean.matchAll(quantity)) {
+        const n = /^\d/.test(token) ? Number(token) : numbers.indexOf(token);
+        const left = clean.slice(0, index).trimEnd(), right = clean.slice(index + token.length);
+        let key = 'replicas';
+        if (rover) {
+            const position = /\b(?:sample|window|start|position)(?:\s+(?:starting at|at|of|is))?\s*[:=#]?$/.test(left);
+            const vote = /\b(?:votes?|threshold|cut[ -]?off)(?:\s+(?:of|at|is|to))?\s*[:=]?$/.test(left) ||
+                /^(?:\s+|-)(?:votes?|(?:vote )?threshold|cut[ -]?off)\b/.test(right);
+            requireValid(!(position && vote), hint);
+            key = vote ? 'votes' : 'start';
+            requireValid(vote || starts.includes(n), hint);
+        } else {
+            requireValid(/\b(?:replicas?|workers?|servers?)(?:\s+(?:count|limit))?(?:\s+(?:of|at|is|to))?\s*[:=]?$/.test(left) ||
+                /^(?:\s+|-)(?:workers?|replicas?|servers?)\b/.test(right), hint);
+        }
+        const bounds = missions[preset].controls[key];
+        requireValid((key === 'start' || n >= bounds.min && n <= bounds.max) &&
+            (forced[key] === undefined || forced[key] === n), hint);
+        forced[key] = n;
+    }
+}
+
 export function propose(raw) {
-    const text = question(raw).normalize('NFKC').toLowerCase();
-    requireValid(!unsupported.test(text));
+    const text = question(raw).normalize('NFKC').toLowerCase().replace(/[‐‑–—]/g, '-')
+        .replace(/\bp[ -]?10\b/g, 'rover').replace(/\s+/g, ' ');
+    requireValid(!unsupported.test(text) && !/\p{Number}/u.test(text.replace(/\d/g, '')));
     const groups = Object.keys(topics).filter(id => topics[id].test(text));
     requireValid(groups.length === 1);
     const preset = groups[0];
     const forced = {};
-    const clean = text.replace(/\b(3,550|4,625|4,630|4,635)\b/g, n => n.replace(',', ''));
     if (preset === 'audit') {
-        const evidence = pick(clean.match(/\b(?:valid|stale|missing)\b/g) ?? []);
+        const evidence = pick(text.match(/\b(?:valid|stale|missing)\b/g) ?? []);
         if (evidence) forced.evidence = evidence;
-        requireValid(!/\d/.test(clean));
+        const rest = text.replace(/\b(?:one|1) (?:missing |valid |stale )?record\b/g, 'record');
+        requireValid(!unsupportedCount.test(rest) && !rest.match(quantity), 'Change one location record. Try “a missing record” or “stale evidence”.');
     } else {
-        requireValid(!/\d\.\d|[−-]\s*\d|\d,\d/.test(clean));
-        requireValid(!/\b(?:zero|nine|ten|eleven|twelve|dozen|hundred|thousand)\s+(?:replicas?|workers?|servers?|votes?)\b/.test(clean));
-        let rest = clean;
-        if (preset === 'rover') {
-            const start = pick(clean.match(/\b(?:3550|4625|4630|4635)\b/g) ?? []);
-            if (start) {
-                forced.start = Number(start);
-                rest = rest.replaceAll(start, 'known-position.');
-            }
-            requireValid(!/\b(?:sample|window|start|position)\s*(?:at|of|is|=|:)?\s*\d/.test(rest));
-            const votes = pick(rest.match(/\d+/g) ?? []);
-            if (votes) {
-                requireValid(/\b(?:votes?|threshold|cutoff|cut off)\b/.test(rest));
-                forced.votes = Number(votes);
-            }
-        } else {
-            const memory = pick(clean.match(/\b(?:shared|private)\b/g) ?? []);
+        if (preset === 'capacity') {
+            const memory = pick(text.match(/\b(?:shared|private)\b/g) ?? []);
             if (memory) forced.memory = memory;
-            const requests = [...clean.matchAll(/\b(one|two|three|four|five|six|seven|eight)\s+(?:workers?|replicas?|servers?)\b/g)].map(m => words[m[1]]);
-            const replicas = pick([...requests, ...(clean.match(/\d+/g) ?? []).map(Number)]);
-            if (replicas != null) {
-                requireValid(/\b(?:workers?|replicas?|servers?)\b/.test(rest));
-                forced.replicas = replicas;
-            }
         }
+        quantities(text, preset, forced);
     }
     return { forced, proposal: preview({ preset, controls: { ...missions[preset].example, ...forced } }) };
 }
