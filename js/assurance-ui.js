@@ -89,7 +89,7 @@ export function recordList(a, host, apply, allowReview = true) {
                     el('p', {}, f.previousStatus ? findingLabel(f.previousStatus) + ' → ' + findingLabel(f.status) : 'First observation'),
                     el('p', { class: 'lab-muted' }, f.action === 'confirm' ? 'Confirmed by reviewer' :
                         f.action ? 'More evidence requested' : 'No reviewer decision'),
-                    r.id === 'scan' && byId('scans') ? el('a', { href: '#scans' }, 'Inspect scan lines') : null,
+                    r.id === 'scan' && byId('scans') ? el('a', { href: '#scans' }, a.scan ? 'Inspect scan lines' : 'Check scan availability') : null,
                     allowReview ? reviewer(f, action => apply(() => reviewFinding(a, f.id, action))) : null)));
         return entry;
     });

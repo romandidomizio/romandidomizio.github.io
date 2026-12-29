@@ -54,19 +54,20 @@ export async function execute(value, index, packet, read, signal) {
             explanation = output.status + '. ' + output.summary.at(-1).split('. ')[0] + '.';
         }
     } else if (preset === 'capacity') {
-        const [library, { runMemory }, { applyCapacity }] = await Promise.all([
+        const [library, { runMemory, memoryDefaults }, { applyCapacity }] = await Promise.all([
             read('/data/memory/library.json', signal), import('./memory-engine.js'), import('./memory-capacity.js')
         ]);
         check();
+        const config = { ...memoryDefaults, seed, memory: controls.memory, handoffs: false };
         if (!index) {
-            output = runMemory(library, { seed, memory: controls.memory, handoffs: false });
+            output = runMemory(library, config);
             state = output.constraint ? 'complete' : 'blocked';
             explanation = output.constraint ? `The current allocation permits ${output.constraint.maxReplicas} local workers. You requested ${controls.replicas}.` :
                 'No verified allocation. ' + output.recommendation.summary;
             sources = output.recommendation.citations;
         } else {
-            expect(packet.config.seed === seed && packet.config.memory === controls.memory && packet.config.handoffs === false &&
-                packet.config.scenario === 'updated' && packet.config.verification && packet.config.retrieval === 'vector');
+            expect(packet.config && Reflect.ownKeys(packet.config).length === Object.keys(config).length &&
+                Object.entries(config).every(([key, value]) => Object.hasOwn(packet.config, key) && packet.config[key] === value));
             output = applyCapacity(library, packet, controls.replicas);
             state = output.status === 'blocked' ? 'blocked' : 'complete';
             explanation = output.reason;
@@ -126,8 +127,11 @@ export function createMission(value, { read = loadJSON, onChange = () => {}, ret
                     if (signal.aborted) reject(failure());
                     else signal.addEventListener('abort', () => reject(failure()), { once: true });
                 });
-                const rows = await Promise.race([stop, Promise.all(choices.map((input, column) =>
-                    execute(input, index, events[index - 1]?.rows[column].output, load, signal)))]);
+                const rows = await Promise.race([stop, Promise.all(choices.map(async (input, column) => {
+                    const begin = performance.now();
+                    const row = await execute(input, index, events[index - 1]?.rows[column].output, load, signal);
+                    return { ...row, ms: performance.now() - begin };
+                }))]);
                 const ms = performance.now() - start;
                 expect(!signal.aborted && ms < stepTimeout);
                 events.push(freeze({ index, rows, ms }));
@@ -160,25 +164,25 @@ export function missionTrace(snapshot) {
     const { id, plan, events, retry, status, accepted } = snapshot;
     const m = missions[plan.preset];
     const run = { id, lab: 'operations', origin: m.origin, mode: m.execution };
-    const steps = events.map(({ index, rows, ms }) => {
+    const steps = [];
+    // Keep evidence and parent references within a single comparison column.
+    // Measured wall times may overlap when both branches share a data load.
+    const append = (index, column, row) => {
         const key = plan.steps[index];
-        const [name, description, failure] = stages[key];
-        const state = rows.some(r => r.state === 'blocked') ? 'blocked' :
-            rows.some(r => r.state === 'review') ? 'review' : 'complete';
-        return { id: key, parent: index ? plan.steps[0] : null, name, description, failure,
-            assumption: m.limits, sources: [...new Set(rows.flatMap(row => row.sources))], ms, retry,
-            input: ref(index ? m.handoff : m.input), output: ref(index ? m.output : m.handoff),
-            outputText: rows.map(r => r.explanation).join(' / '), status: state,
-            reason: state === 'complete' ? 'validated-output' : state === 'review' ? 'review-required' : 'blocked-by-evidence',
-            action: index && accepted ? 'Continued at checkpoint' : null, cost: 0 };
-    });
-    if (['failed', 'canceled'].includes(status)) {
-        const key = plan.steps[events.length];
-        const [name, description, failure] = stages[key];
-        steps.push({ id: key, parent: events.length ? plan.steps[0] : null, name, description, failure,
-            assumption: m.limits, input: ref(events.length ? m.handoff : m.input), output: 'none',
-            reason: status === 'failed' ? 'step-unavailable' : 'operator-canceled', retry,
-            status: status === 'failed' ? 'failed' : 'cancelled', cost: 0 });
-    }
+        const [label, description, failure] = stages[key];
+        const suffix = plan.compare ? (column ? '.compare' : '.run') : '';
+        const name = (plan.compare ? (column ? 'Compare · ' : 'Run · ') : '') + label;
+        const state = row?.state ?? (status === 'failed' ? 'failed' : 'cancelled');
+        const reasons = { complete: 'validated-output', review: 'review-required', blocked: 'blocked-by-evidence',
+            failed: 'step-unavailable', cancelled: 'operator-canceled' };
+        steps.push({ id: key + suffix, parent: index ? plan.steps[0] + suffix : null, name, description, failure,
+            assumption: m.limits, sources: row?.sources ?? [], ms: row?.ms, retry,
+            input: ref(index ? m.handoff : m.input) + suffix,
+            output: row ? ref(index ? m.output : m.handoff) + suffix : 'none',
+            outputText: row?.explanation, status: state, reason: reasons[state],
+            action: index && accepted ? 'Continued at checkpoint' : null, cost: 0 });
+    };
+    for (const { index, rows } of events) rows.forEach((row, i) => append(index, i, row));
+    if (['failed', 'canceled'].includes(status)) snapshot.choices.forEach((_, i) => append(events.length, i));
     return [run, steps];
 }

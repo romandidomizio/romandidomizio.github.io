@@ -17,7 +17,7 @@ function filter(topic, push = false) {
     }
 }
 function sync() {
-    const target = document.getElementById(location.hash.slice(1));
+    const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
     const topic = new URLSearchParams(location.search).get('topic');
     filter(target?.dataset.topics && !target.dataset.topics.split(' ').includes(topic) ? 'all' : topic);
     if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });

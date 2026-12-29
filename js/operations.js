@@ -1,4 +1,5 @@
 import { byId as get, copyLink, download, el, enablePresentation } from './lab-ui.js';
+import { readTransfer } from './tab-transfer.js';
 import { inspector } from './run-inspector.js';
 import { missions } from './lab-catalog.js';
 import { exportPlan, importPlan, plan, preview, sampled, scenarioBytes } from './scenarios.js';
@@ -82,8 +83,9 @@ function draw(state) {
         canceled: 'Run canceled. No further steps will run.'
     }[status];
     get('progress').textContent = text;
+    get('load-recovery').hidden = status !== 'failed';
     get('inspector').hidden = !(events.length || status === 'failed' || status === 'canceled');
-    if (!get('inspector').hidden) inspect(...missionTrace(state), busy ? () => run.cancel() : null);
+    if (!get('inspector').hidden) inspect(...missionTrace(state), busy ? () => { fileToken++; run.cancel(); } : null);
     showOutcome(state);
     const controls = get('next-step');
     controls.replaceChildren();
@@ -120,6 +122,7 @@ async function start(all) {
     const current = run;
     const s = current.snapshot();
     if (!canAdvance(s.status)) return;
+    fileToken++;
     await current.advance({ all, accept: s.status === 'gate' });
     if (current !== run) return;
     const end = current.snapshot();
@@ -132,6 +135,7 @@ async function start(all) {
     } else if (end.status === 'failed') reveal(get('retry'), true);
 }
 function edit() {
+    fileToken++;
     populate(selected);
     builder.open = true;
     get('builder-note').textContent = 'This is a copy of the current setup. Change any field and preview it.';
@@ -146,20 +150,18 @@ function use(p) {
 }
 function fromURL() {
     const q = new URLSearchParams(location.search);
-    const id = q.get('mission');
+    const validID = q.getAll('mission').length === 1;
+    const id = validID ? q.get('mission') : null;
     let p = defaultPlan(id);
-    let alert = id && (!Object.hasOwn(missions, id) || q.getAll('mission').length !== 1) ?
+    let alert = q.has('mission') && (!validID || !Object.hasOwn(missions, id)) ?
         'Unknown preset. Check the setup before running.' : '';
-    if (q.get('from') === 'assistant') {
+    if (q.getAll('from').includes('assistant')) {
         history.replaceState(null, '', link(p.preset));
         try {
             const raw = sessionStorage.getItem('mission-preview-v1');
             sessionStorage.removeItem('mission-preview-v1');
-            if (!raw || raw.length > 2048) throw new Error();
-            const { value, time } = JSON.parse(raw);
-            const age = Date.now() - time;
-            if (!Number.isSafeInteger(time) || age < 0 || age > 300000) throw new Error();
-            p = preview(value);
+            if (!validID || q.getAll('from').length !== 1) throw new Error();
+            p = preview(readTransfer(raw, 'value', 'time', 2048));
             if (p.preset !== id) throw new Error();
             alert = 'Assistant proposal. Review the settings before running locally.';
         } catch {
@@ -182,6 +184,7 @@ count.addEventListener('change', () => {
     get('review').checked = count.value !== 'one';
 });
 get('sample').addEventListener('click', () => {
+    fileToken++;
     try {
         const p = sampled(source.value, get('seed').valueAsNumber);
         for (const [key, value] of Object.entries(p.controls)) get('setting-' + key).value = value;
@@ -195,13 +198,15 @@ get('apply').addEventListener('click', () => {
 get('build-own').addEventListener('click', e => { e.preventDefault(); edit(); });
 get('advance').addEventListener('click', () => start(false));
 get('run-all').addEventListener('click', () => start(true));
-get('cancel').addEventListener('click', () => { run.cancel(); reveal(get('retry'), true); });
-get('pause').addEventListener('click', () => run.pause());
+get('cancel').addEventListener('click', () => { fileToken++; run.cancel(); reveal(get('retry'), true); });
+get('pause').addEventListener('click', () => { fileToken++; run.pause(); });
+builder.addEventListener('input', () => { fileToken++; });
 get('retry').addEventListener('click', () => {
     initialize(selected, null, run.snapshot().retry + 1);
     start(true);
 });
 get('fork').addEventListener('click', edit);
+get('reload').addEventListener('click', () => location.reload());
 get('reset').addEventListener('click', () => {
     get('save').open = false;
     use(plan(selected.preset));
@@ -224,6 +229,9 @@ get('import').addEventListener('change', async e => {
 });
 copyLink(get('copy'), () => link(selected.preset).href);
 window.addEventListener('pagehide', () => { fileToken++; run.cancel(); });
+document.addEventListener('click', e => {
+    if (e.target.closest('a[href="#save"]')) get('save').open = true;
+});
 window.addEventListener('hashchange', () => {
     if (['#save', '#builder'].includes(location.hash)) {
         const d = get(location.hash.slice(1));

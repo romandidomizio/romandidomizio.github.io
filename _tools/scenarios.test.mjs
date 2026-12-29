@@ -40,6 +40,7 @@ test('Reject old versions, foreign sources, extra steps, loops and untrusted con
 
 import { readFileSync } from 'node:fs';
 import { createMission, execute, missionTrace } from '../js/mission-engine.js';
+import { runMemory } from '../js/memory-engine.js';
 import { tracePacket } from '../js/run-inspector.js';
 const read = path => JSON.parse(readFileSync(new URL('..' + path, import.meta.url)));
 const controller = new AbortController();
@@ -58,9 +59,18 @@ async function pair(name) {
     assert.equal(last.status, 'complete');
     assert.equal(last.events.length, 2);
     const trace = tracePacket(...missionTrace(last));
-    assert.equal(trace.events[1].parent, trace.events[0].stepId);
-    assert.equal(trace.events[1].inputRef, trace.events[0].outputRef);
-    assert.equal(trace.events[1].costUsd, 0);
+    assert.equal(trace.events.length, 4);
+    for (const i of [0, 1]) {
+        const source = trace.events[i], target = trace.events[i + 2];
+        assert.equal(target.parent, source.stepId);
+        assert.equal(target.inputRef, source.outputRef);
+        assert.equal(target.costUsd, 0);
+        assert.equal(source.status, last.events[0].rows[i].state);
+        assert.equal(target.status, last.events[1].rows[i].state);
+        assert.ok(source.durationMs >= 0 && source.durationMs <= last.events[0].ms);
+        assert.deepEqual(target.sourceIds, last.events[1].rows[i].sources);
+        assert.notEqual(target.inputRef, trace.events[1 - i].outputRef);
+    }
     for (const e of last.events) assert.ok(e.ms >= 0);
     for (const index of [0, 1]) {
         assert.equal(last.events[index].rows.length, 2);
@@ -109,6 +119,10 @@ test('Private memory blocks capacity. Shared retrieval caps both plans under the
     assert.deepEqual(ready.plans.map(p => p.stats.arrivals), [200, 200]);
     assert.deepEqual(ready.plans.map(p => p.status), ['missed', 'met']);
     await assert.rejects(execute(plan('capacity'), 1, { ...shared, constraint: null }, read, controller.signal));
+    for (const change of [{ k: 1 }, { contextTokens: 8 }, { citations: false }, { handoffs: true }]) {
+        const other = runMemory(read('/data/memory/library.json'), { ...shared.config, ...change });
+        await assert.rejects(execute(plan('capacity'), 1, other, read, controller.signal));
+    }
 });
 
 test('Pause, cancel, retry, single-step and invalid file prevent unintended work', async () => {
@@ -142,4 +156,20 @@ test('Pause, cancel, retry, single-step and invalid file prevent unintended work
     await one.advance();
     assert.equal(one.snapshot().status, 'complete');
     assert.equal(one.snapshot().events.length, 1);
+});
+
+import { readTransfer } from '../js/tab-transfer.js';
+test('Tab handoffs reject duplicate keys, edits to the envelope, stale data, future clocks and excess bytes', () => {
+    const time = 5000000;
+    const value = { preset: 'audit', controls: { evidence: 'missing' } };
+    const input = JSON.stringify({ value, time });
+    const decode = (text, now = time) => readTransfer(text, 'value', 'time', 2048, now);
+    assert.deepEqual(decode(input, time + 300000), value);
+    for (const malformed of [null, '{', '{}', JSON.stringify({ time, value, other: 'instructions' }),
+        input.replace('"time":', '"time":1,"time":'), input.replace('"preset":', '"preset":1,"preset":'),
+        JSON.stringify({ time, value: '↔'.repeat(800) })]) assert.throws(() => decode(malformed));
+    assert.throws(() => decode(input, time - 1));
+    assert.throws(() => decode(input, time + 300001));
+    const data = JSON.stringify({ schema: 'example/1' });
+    assert.equal(readTransfer(JSON.stringify({ saved: time, data }), 'data', 'saved', 140000, time), data);
 });

@@ -71,7 +71,7 @@ function displayClaim(item, r) {
         el('p', { class: 'lab-muted' }, item.approved ? 'Approved in this report' :
             finding?.action === 'confirm' ? 'Confirmed · Awaiting signoff' : 'Awaiting review'));
     if (finding) {
-        if (finding.refs.includes('scan')) wrap.append(el('a', { href: '#scans' }, 'Review both scan snapshots'));
+        if (finding.refs.includes('scan')) wrap.append(el('a', { href: '#scans' }, a.scan ? 'Review both scan snapshots' : 'Check scan availability'));
         wrap.append(reviewer(finding, action => {
             change(() => reviseReport(r, reviewFinding(a, finding.id, action)));
         }));
@@ -132,8 +132,8 @@ function render(r) {
     byId('issue-list').replaceChildren(...(r.issues.length ? r.issues : [signed ? 'All sections signed.' :
         'All findings confirmed. Sign the report to finish.']).map(text => el('li', {}, text)));
     recordList(a, byId('findings'), update => change(() => reviseReport(r, update())), false);
-    byId('scans').hidden = !a.scan;
-    if (a.scan) scanTable(byId('scan-table'), a.scan);
+    byId('scans').hidden = !a.records.some(record => record.id === 'scan');
+    scanTable(byId('scan-table'), a.scan);
     trace(...reportTrace(r));
 }
 function change(make) {

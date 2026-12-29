@@ -47,6 +47,7 @@ export function inspector(host = byId('inspector')) {
         el('summary', {}, 'Inspect the decision path'),
         help, diagram, detail, el('div', { class: 'lab-actions' }, view, save, cancel), events,
         el('p', { class: 'lab-note' }, 'A dash means no separate measurement. The export includes reference IDs and recorded decisions. It omits raw records and imported files.'));
+    disclosure.hidden = true;
     host.replaceChildren(disclosure);
     let packet, components, selected, onCancel;
     function select(id) {
@@ -89,6 +90,7 @@ export function inspector(host = byId('inspector')) {
     disclosure.addEventListener('toggle', () => { if (disclosure.open && packet) paint(); });
     return (run, steps, abort) => {
         packet = tracePacket(run, steps);
+        disclosure.hidden = false;
         components = steps;
         onCancel = abort;
         if (disclosure.open) paint();

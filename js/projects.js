@@ -1,5 +1,6 @@
 // Bookmarks from the original project list should still lead directly to the work.
 function revealLinkedProject() {
+    if (location.hash.length < 2) return;
     const target = document.getElementById(location.hash.slice(1));
     const project = target?.closest('details.hm-archive-item');
     if (!project || project.open) return;
