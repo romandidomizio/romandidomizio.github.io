@@ -4,6 +4,16 @@ const { join } = require('node:path');
 
 const movie = '/videos/second-look.mp4';
 
+async function expectTextReady(page) {
+    // A fast second navigation can cancel the preceding document’s font
+    // request in Firefox. Check the actual text layout before leaving it.
+    // With scripting disabled, Firefox cannot resolve a page-side promise.
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+    const failed = await page.evaluate(() =>
+        [...document.fonts].filter(face => face.status === 'error').map(face => face.family));
+    expect(failed).toEqual([]);
+}
+
 async function expectPoster(page) {
     const group = page.getByRole('group', { name: /A second look.*silent/i });
     const play = group.getByRole('link', { name: /Play.*1:00/i });
@@ -25,6 +35,7 @@ async function expectPoster(page) {
         await expect(play.getByRole('img', { name: /second look/i })).toBeVisible();
     }
     await expect(group.locator('.film-controls')).toBeHidden();
+    await expectTextReady(page);
 }
 
 // WebKit can announce a deferred resource before dispatching it. Observe
@@ -59,8 +70,10 @@ test.describe('without JavaScript', () => {
         await expectPoster(page);
         await page.locator('main a[href="/film.html#transcript"]').click();
         await expect(page.locator('#transcript-heading')).toBeInViewport();
+        await expectTextReady(page);
         for (const source of ['/about.html', '/labs.html#watch']) {
             await page.goto(source);
+            await expectTextReady(page);
             await page.locator('main a[href="/film.html"]').click();
             await expect(page.getByRole('heading', { level: 1, name: 'A second look' })).toBeVisible();
             await expectPoster(page);
