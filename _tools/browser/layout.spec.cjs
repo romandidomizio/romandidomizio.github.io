@@ -3,6 +3,7 @@ const { test, expect, pages } = require('./site.cjs');
 const { writeFileSync } = require('node:fs');
 
 const ready = {
+    '/ask.html': '#message', '/capacity.html': '#quick', '/portfolio.html': '#selection',
     '/telemetry.html': '#lab-window', '/verification.html': '#evidence-demo', '/report.html': '#report-demo',
     '/operations.html': '#console', '/memory.html': '#workbench', '/inference.html': '#workbench',
     '/simulation.html': '#play', '/playground.html': '#price-demo', '/labs.html': '#lab-filters'
@@ -15,7 +16,7 @@ async function layout(page) {
         const bad = [];
         if (document.documentElement.scrollWidth > innerWidth) bad.push('Horizontal page overflow');
         if (getComputedStyle(document.documentElement).scrollBehavior !== 'auto') bad.push('Motion preference ignored');
-        const visible = [...document.querySelectorAll('header a, main h1, main h2, main button, main summary, main select, main input')]
+        const visible = [...document.querySelectorAll('header a, main h1, main h2, main button, main summary, main select, main input, main textarea')]
             .filter(node => node.offsetWidth && node.offsetHeight && !node.closest('[hidden]'));
         for (const node of visible) {
             const rect = node.getBoundingClientRect();
