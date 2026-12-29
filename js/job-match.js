@@ -1,5 +1,5 @@
 import { exact } from './assistant-client.js';
-import { hasInstructions, question } from './evidence.js';
+import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js';
 import { requirements } from './requirements.js';
 
 const modes = {
@@ -57,11 +57,12 @@ function parts(text) {
             const otherCloud = /\b(?:on|in|within|via|using) (?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b|\b(?:aws|azure|gcp)[ -]hosted\b/i.test(groupText);
             const split = groupText.split(/\s*,\s*|\s+and\s+/i)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
-            // Respect a heading until an item supplies its own qualifier.
-            // Only a plural suffix such as “are required” overrides it for
-            // the whole list. A bare “Go preferred” applies to Go alone.
+            // A trailing qualifier on a bare pair ("X and Y preferred")
+            // covers both. Keep explicit headings and comma lists separate.
             const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);
-            let prefix = shared ? group(shared[0], section) : section;
+            const pair = section === 'stated' && !groupText.includes(',') && split.length === 2 &&
+                !group(split[0], '') && /\b(?:required|preferred|optional|mandatory|needed)\.?$/i.test(split[1]);
+            let prefix = shared ? group(shared[0], section) : pair ? group(split[1], section) : section;
             for (const text of split) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
@@ -103,6 +104,7 @@ const productionWork = new Set(['platform', 'retrieval', 'tools']);
 const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
     'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
 const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
+const embedded = requirements.find(rule => rule.id === 'flight').test;
 function fields(rule, { text, production, professional, otherCloud }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
@@ -192,6 +194,11 @@ function fields(rule, { text, production, professional, otherCloud }, index) {
         adjacent = ['degree'];
         boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
     }
+    if (embedded.test(text) && (direct.length || adjacent.length) && !['flight', 'degree', 'security-plus'].includes(id)) {
+        adjacent = unique([...direct, ...adjacent]);
+        direct = [];
+        boundary = 'This example covers the underlying skill. Delivery on flight or embedded hardware is unverified.';
+    }
     return { id, title, direct, adjacent, boundary };
 }
 
@@ -217,7 +224,10 @@ export function compareJob(raw, index) {
         if (!['other-language', 'other-cert'].includes(rule.id)) return rule.id;
         if (!gaps.has(rule.id)) gaps.set(rule.id, []);
         const terms = gaps.get(rule.id);
-        const term = rule.test.exec(text)[0].toLowerCase().replace(/^golang$/, 'go');
+        const token = rule.id === 'other-cert' ? namedCredential.exec(text)?.[0] ??
+            text.replace(/\b(?:required|preferred|optional|mandatory|needed|must have|a plus)\b/gi, '').trim() :
+            rule.test.exec(text)[0];
+        const term = token.toLowerCase().replace(/^golang$/, 'go');
         if (!terms.includes(term)) terms.push(term);
         const n = terms.indexOf(term) + 1;
         return n === 1 ? rule.id : rule.id + '-' + n;
@@ -229,14 +239,21 @@ export function compareJob(raw, index) {
             continue;
         }
         const recognized = requirements.filter(r => r.test.test(clause.text));
-        const education = recognized.some(r => ['degree','graduate'].includes(r.id));
+        const credential = recognized.some(r => r.id === 'other-cert') &&
+            (namedCredential.test(clause.text) || !securityPlus.test(clause.text));
+        const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
+        const education = recognized.some(r => r.id === 'degree');
         const specificTitle = /\bdeveloper\b/i.test(clause.text) && recognized.some(rule =>
             !['software','degree','team','agile','security-plus'].includes(rule.id) &&
             (rule.direct.length || rule.adjacent.length));
         const specialized = specificTitle || recognized.some(r => ['flight','other-language'].includes(r.id));
         const matches = recognized.filter(rule => {
-            // The field in a degree requirement is not a second professional role.
-            if (education && ['space','flight','systems','software','ml','security'].includes(rule.id)) return false;
+            // A subject inside a qualification is not a separate skill
+            // requirement. Other clauses still get their own evidence.
+            if (rule.id === 'other-cert') return credential;
+            if ((distinction || education) && (rule.direct.length || rule.adjacent.length)) {
+                return rule.id === 'security-plus' || (rule.id === 'degree' && !distinction);
+            }
             // Lead with the specific skill in a title like “LangGraph developer”.
             // Keep an explicit software requirement in its own clause.
             if (specialized && rule.id === 'software') return false;

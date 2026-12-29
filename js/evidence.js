@@ -39,6 +39,11 @@ const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:a
 const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
 export const classifiedWork = /\b(?:classified(?:[- ](?:space|satellite|defense|security|government))?[- ](?:environments?|projects?|work|systems?|programs?|missions?|software|documents?|information|data|materials?|contracts?|networks?|access)|work\w* (?:on|with) classified)\b/i;
 export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible|or (?:higher|above))|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|passports?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
+// A publication is a different claim from using a published dataset.
+export const publication = /\b(?:publications?|papers?|preprints?|peer[- ]reviewed (?:research|articles?|journals?|work)|publish(?:ed|ing)? (?:in|at) (?:a |an |the )?(?:journals?|conferences?|iclr|neurips|cvpr|icml|aaai)|(?:first[- ]|co[- ]?)author(?:ed|ship|ing)?)\b/i;
+export const securityPlus = /\b(?:security\s*(?:\+|plus\b)|sec\+)/i;
+export const namedCredential = /\b(?:cissp|ccsp|cisa|cism|pmp|cka|ckad|cks|ccna|cysa|giac|csm|psm|ceh|ocp|aws (?:certified|solutions architect|certification)|certified solutions architect|professional engineer|licensed|professional scrum ?master)\b/i;
+export const credentialWord = /\b(?:certified|certifications?|certificates?|licen[cs]es?)\b/i;
 const unsupportedMission = /\b(?:mission (?:experience|assignments?|roles?)|agency (?:roles?|affiliation|endorsement)|nasa(?:'s)? (?:missions?|sponsor\w*|build\w*|built|use[ds]?|runs?|ran|adopt\w*|endors\w*|affiliat\w*|fund\w*|deploy\w*|hire\w*|employ\w*|partner\w*)|(?:used|adopted|endorsed|sponsored|built|funded|deployed|employed|hired) by nasa|(?:jobs?|work(?:s|ed|ing)?|intern(?:s|ed|ing)?) (?:at|for|with) nasa(?! (?:data|telemetry))|affiliated with nasa)\b/;
 
 function flightClaim(text) {
@@ -175,6 +180,9 @@ export function search(text, index) {
         return unknown('The public record does not establish access to classified material or work on a classified project.');
     }
     if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    if (publication.test(normalized)) {
+        return unknown('The public record covers independent research and coursework. It does not establish authorship of a research publication.');
+    }
     if (flightClaim(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
     if (unsupportedMission.test(normalized)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
     if (/\blockheed\b/.test(normalized) && /\b(?:kubernetes|k8s|docker|helm|digitalocean|vllm|savings?|costs?|budgets?|dollars?)\b|\$/.test(normalized)) {
@@ -186,7 +194,9 @@ export function search(text, index) {
     if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
         return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
     }
-    if (/\b(?:ph\.?d|doctorate|doctoral|cissp|pmp|cka|ckad|ccsp|cisa|cism|ccna|giac|cysa|aws certified|(?:aws|certified) solutions architect|aws certification|licensed|pe license|professional engineer|patents?)\b/.test(normalized)) {
+    const specificCredential = credentialWord.test(normalized) && !securityPlus.test(normalized) &&
+        /\b(?:certified|licen[cs]es?|aws|google|azure|cloud|scrum|agile|ai|ml|kubernetes|k8s|python|management|engineering|linux)\b/.test(normalized);
+    if (namedCredential.test(normalized) || specificCredential || /\b(?:ph\.?d|doctorate|doctoral|patents?)\b/.test(normalized)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
     }
     const timing = timingScope(normalized);

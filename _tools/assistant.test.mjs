@@ -426,3 +426,81 @@ test('Developer titles preserve specialization and distinguish ordinary training
         assert.ok(!role.rows.some(row => row.id === 'software'), text);
     }
 });
+
+test('a subject match cannot supply a missing publication or credential', () => {
+    for (const [text, gap] of [
+        ['Publications in machine learning', 'publication'],
+        ['Must have published papers on AI', 'publication'],
+        ['Peer-reviewed research in aerospace', 'publication'],
+        ['First-author paper at NeurIPS', 'publication'],
+        ['Published at ICML on agents', 'publication'],
+        ['Patents in AI', 'patent'],
+        ['Certified Scrum Master', 'other-cert'],
+        ['Kubernetes certification', 'other-cert'],
+        ['Certified Kubernetes Administrator', 'other-cert'],
+        ['AWS Certified Developer', 'other-cert'],
+        ['AI certification', 'other-cert'],
+        ['Professional Scrum Master (PSM)', 'other-cert'],
+        ['Ph.D. in artificial intelligence', 'graduate']
+    ]) {
+        const role = analyze('Required: ' + text);
+        const missing = find(role, gap);
+        assert.equal(missing?.kind, 'gap', text);
+        assert.equal(role.strongest, null, text);
+        assert.ok(role.ramp.includes(missing), text);
+        const rows = jobInput(role).requirements;
+        assert.ok(rows.every(x => !x.direct.length && !x.adjacent.length), text);
+        const matches = rows.map(r => ({ id: r.id, fact: r.id === gap ? 'tools' : null }));
+        assert.throws(() => applyJob({ matches }, role));
+    }
+    const mixed = analyze('Required: Python and Security+ certification\nPreferred: AI publications and Certified Scrum Master');
+    assert.equal(find(mixed, 'python').kind, 'direct');
+    assert.equal(find(mixed, 'security-plus').kind, 'direct');
+    assert.deepEqual(mixed.ramp.map(x => x.group), ['preferred', 'preferred']);
+    const two = analyze('Required: Kubernetes certification\nPreferred: Python certification');
+    assert.deepEqual(two.rows.map(r => [r.id, r.group]), [['other-cert', 'required'], ['other-cert-2', 'preferred']]);
+    const separate = analyze('Required: Kubernetes\nPreferred: Kubernetes certification');
+    assert.equal(find(separate, 'kubernetes').kind, 'direct');
+    assert.equal(find(separate, 'other-cert').group, 'preferred');
+    for (const text of ['Did Roman publish a research paper with NASA?', 'Has he published at ICLR?',
+        'Does he have patents related to AI?', 'Is Roman a certified Scrum Master?',
+        'Is Roman a CSM?', 'Has he earned a Kubernetes certification?']) {
+        const answer = ask(text);
+        assert.equal(answer.available, false, text);
+        assert.deepEqual(answer.eligible, [], text);
+    }
+    for (const [text, fact] of [
+        ['Which certifications does Roman hold?', 'security-plus'],
+        ['Has he earned the Security+ certification?', 'security-plus'],
+        ['Did he work with published Curiosity telemetry?', 'curiosity'],
+        ['Which NASA course did Roman take?', 'open-science']
+    ]) assert.equal(ask(text).ids[0], fact, text);
+});
+
+test('joint qualifiers and specific domains survive a job comparison', () => {
+    for (const [text, status] of [
+        ['Terraform and CISSP preferred', 'preferred'],
+        ['Terraform and CISSP required.', 'required'],
+        ['Terraform and CISSP optional', 'preferred']
+    ]) {
+        const role = analyze(text);
+        assert.equal(find(role, 'infrastructure-code').group, status, text);
+        assert.equal(find(role, 'other-cert').group, status, text);
+    }
+    const mixed = analyze('Terraform required and CISSP preferred');
+    assert.equal(find(mixed, 'infrastructure-code').group, 'required');
+    assert.equal(find(mixed, 'other-cert').group, 'preferred');
+    for (const word of ['a CS degree', 'degree in computer science', 'CS degree required']) {
+        assert.equal(find(analyze(word), 'degree')?.kind, 'direct', word);
+    }
+    assert.equal(find(analyze('Master’s degree in computer science'), 'graduate').kind, 'gap');
+    assert.equal(analyze('PhD in CS required').strongest, null);
+    for (const text of ['Embedded C development on ARM microcontrollers with FreeRTOS',
+        'Flight software in C++', 'C programming for avionics', 'Python for embedded systems']) {
+        const role = analyze(text);
+        assert.ok(jobInput(role).requirements.every(row => !row.direct.length), text);
+        assert.equal(role.strongest.kind, 'adjacent', text);
+        assert.match(role.strongest.boundary, /embedded|flight/);
+    }
+    assert.equal(find(analyze('C, Python and embedded systems'), 'c').kind, 'direct');
+});

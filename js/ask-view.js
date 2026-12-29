@@ -10,8 +10,8 @@ export const action = (text, fn, primary = false) => {
     return element;
 };
 
-export function evidence(fact, first = false) {
-    return el('div', { class: 'answer-item' }, p(fact.text, first ? 'lab-lead' : ''), cite(fact));
+export function evidence(fact, first = false, source = cite) {
+    return el('div', { class: 'answer-item' }, p(fact.text, first ? 'lab-lead' : ''), source(fact));
 }
 
 function answer(result, index) {

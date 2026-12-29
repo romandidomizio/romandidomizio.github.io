@@ -1,11 +1,23 @@
 import { el } from './lab-ui.js';
-import { action, link, cite, p, evidence } from './ask-view.js';
+import { action, link as pageLink, cite as citation, p, evidence as example } from './ask-view.js';
 import { priority, interview, compareJob, jobInput, applyJob } from './job-match.js';
 
 export function match(text, index) {
     const result = compareJob(text, index);
-    return { result, input: jobInput(result), validate: raw => applyJob(raw, result) };
+    return { result, input: result.strongest ? jobInput(result) : null, validate: raw => applyJob(raw, result) };
 }
+
+// Opening a source keeps the comparison here without saving the posting.
+function separateTab(anchor) {
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.append(el('span', { 'aria-hidden': 'true' }, ' ↗'),
+        el('span', { class: 'hm-sr-only' }, ' (opens in a new tab)'));
+    return anchor;
+}
+const link = (href, title) => separateTab(pageLink(href, title));
+const cite = fact => separateTab(citation(fact));
+const evidence = (fact, lead) => example(fact, lead, cite);
 
 const support = { direct: 'Direct evidence', adjacent: 'Adjacent experience', gap: 'Evidence gap' };
 
@@ -65,9 +77,9 @@ export function render(result, index, selected) {
         p(strongest.kind === 'direct' ? 'A strong interview example · ' + strongest.title :
             'A transferable example · ' + strongest.title, 'lab-label'),
         evidence(index.get(strongest.fact), true),
-        strongest.kind === 'adjacent' ? p(strongest.boundary, 'lab-muted') : null
+        strongest.boundary ? p(strongest.boundary, 'lab-muted') : null
     ] : [p('This description needs a direct conversation. No confirmed example covers the requested qualifications.', 'lab-lead')];
-    return [...intro, p('These are matches to recognized terms. A direct example supports the named skill only. There’s no fit score.', 'lab-muted'),
+    return [...intro, p('Direct evidence covers the named skill only. Links open in a new tab so you can keep this comparison here.', 'lab-muted'),
         result.hidden ? p('Instruction-like text was excluded. Only public claims can support a match.', 'lab-note') : null,
         controls, items];
 }

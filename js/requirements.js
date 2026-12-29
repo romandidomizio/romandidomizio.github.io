@@ -1,4 +1,4 @@
-import { unsupportedCredential, classifiedWork } from './evidence.js';
+import { unsupportedCredential, classifiedWork, publication, namedCredential, credentialWord, securityPlus } from './evidence.js';
 
 // Public, conservative equivalences for the local job comparison. Each match
 // points to an exact claim. The vocabulary is intentionally finite.
@@ -19,12 +19,14 @@ export const requirements = [
         'Job levels vary. The public evidence does not establish an equivalent level.'),
     gap('graduate', 'Graduate degree', /\b(?:(?<!\d\s)ms(?!\s*(?:sql|office|teams|excel|word|azure|windows|project|access|latency|response)\b)|m\.s\.?|m\.?sc|(?<!scrum )master(?:['’]?s)?|graduate degree|ph\.?d\.?|doctorate|doctoral|mba)\b/i,
         'Roman has a B.S. and is applying to graduate programs. A graduate degree is not documented.'),
-    gap('other-cert', 'Additional certification or license',
-        /\b(?:cissp|ccsp|cisa|cism|pmp|cka|ckad|ccna|cysa\+?|giac|aws (?:certified|solutions architect|certification)|certified solutions architect|professional engineer|pe license|licensed)\b/i,
+    gap('publication', 'Research publications', publication,
+        'The public projects show evaluation and documentation. Authorship of a research paper is unverified.'),
+    gap('patent', 'Patents', /\bpatents?\b/i, 'Public project work does not establish a patent.'),
+    gap('other-cert', 'Additional certification or license', new RegExp(namedCredential.source + '|' + credentialWord.source, 'i'),
         'Check the credential list. Related work does not establish this certification.'),
-    requirement('degree', 'Bachelor’s degree', /\b(?:bachelor(?:[’']s|s)?|bs|b\.s\.?|bsc|undergraduate degree)\b/i, ['degree'], [],
+    requirement('degree', 'Bachelor’s degree', /\b(?:bachelor(?:[’']s|s)?|bs|b\.s\.?|bsc|undergraduate degree|(?:computer science|cs) degree|degree in (?:computer science|cs))\b/i, ['degree'], [],
         'The degree is in computer science. Check whether the stated major is accepted.'),
-    requirement('security-plus', 'CompTIA Security+', /(?:\bsecurity\s*(?:\+|plus\b)|\bsec\+)/i, ['security-plus']),
+    requirement('security-plus', 'CompTIA Security+', securityPlus, ['security-plus']),
     requirement('python', 'Python', /\bpython(?:3)?\b/i, ['reports', 'leadership', 'curiosity']),
     requirement('kubernetes', 'Kubernetes', /\b(?:kubernetes|k8s)\b/i, ['platform']),
     requirement('docker', 'Docker or containers', /\b(?:docker|containers?|containerization)\b/i, ['platform']),
@@ -94,7 +96,7 @@ export const requirements = [
     requirement('agile', 'Project delivery', /\b(?:jira|agile|sprints?|scrum|roadmap|requirements analysis|acceptance criteria|product management|project management)\b/i, ['process', 'verse-team', 'hackcu']),
     requirement('space', 'Space systems and defense', /\b(?:space systems?|satellites?|ground software|national security|defen[cs]e|aerospace|space)\b/i,
         ['current', 'assessment'], [], 'The work covers satellite ground software reviews. It does not establish flight experience.'),
-    requirement('flight', 'Flight and embedded systems', /\b(?:flight|spacecraft|embedded|avionics|gnc|guidance|rtos|autonomy|human spaceflight|real[ -]?time)\b/i, [], ['current', 'curiosity'],
+    requirement('flight', 'Flight and embedded systems', /\b(?:flight|spacecraft|embedded|firmware|microcontrollers?|avionics|gnc|guidance|(?:free)?rtos|autonomy|human spaceflight|real[ -]?time)\b/i, [], ['current', 'curiosity'],
         'Reviewing ground software and analyzing published data are relevant foundations. Direct flight or embedded delivery is unverified.'),
     requirement('systems', 'Systems engineering', /\b(?:systems engineering|system design|architecture|distributed systems|system architecture)\b/i, [], ['platform', 'sugar', 'verse-design'],
         'Examples cover platform operations and software design. The requested scale or formal systems responsibility needs confirmation.')

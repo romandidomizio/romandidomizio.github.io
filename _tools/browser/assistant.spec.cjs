@@ -101,3 +101,52 @@ test('a lost job module provides a working reload and direct sources', async ({ 
     await expect(page.locator('#message')).toBeVisible();
     await expect(page.locator('#submit')).toHaveText('Compare locally');
 });
+
+test('a technical skill does not satisfy a publication or certification request', async ({ page }) => {
+    await page.goto('/ask.html?mode=job');
+    await submit(page, 'Required: Python and published papers on AI\nCertified Scrum Master preferred');
+    const rows = page.locator('#job-detail .job-row');
+    await expect(rows.filter({ hasText: 'Direct evidence' })).toHaveCount(1);
+    await expect(rows.filter({ hasText: 'Direct evidence' }).locator('h4')).toHaveText('Python');
+    await page.locator('[data-view=ramp]').click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0).locator('.lab-warn')).toHaveText('Required · Evidence gap');
+    await expect(rows.nth(0).locator('h4')).toHaveText('Research publications');
+    await expect(rows.nth(1).locator('.lab-warn')).toHaveText('Preferred · Evidence gap');
+    await expect(rows.nth(1).locator('a')).toHaveAttribute('href', '/certifications.html');
+    await page.locator('#again').click();
+    await submit(page, 'Required: embedded C development on ARM microcontrollers with FreeRTOS.');
+    await page.locator('[data-view=strong]').click();
+    await expect(rows).toHaveCount(0);
+    await expect(page.locator('#answer-body')).toContainText('embedded');
+    await page.goto('/ask.html');
+    await submit(page, 'Did Roman publish a research paper with NASA?');
+    await expect(page.locator('#answer-title')).toHaveText('An open question');
+    await expect(page.locator('#answer-body')).toContainText('publication');
+});
+
+test('opening a source keeps the job comparison in memory without retaining the posting', async ({ page, context }) => {
+    const text = 'SampleRoleFoxtrot\nRequired: Python and a CS degree\nPreferred: Terraform';
+    await page.goto('/ask.html?mode=job');
+    await submit(page, text);
+    const detail = page.locator('#answer-body');
+    const links = detail.locator('a');
+    await expect(links.first()).toHaveAccessibleName(/opens in a new tab/);
+    expect(await links.evaluateAll(items => items.every(a =>
+        a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')))).toBe(true);
+    const titles = detail.locator('.job-row h4');
+    const expected = ['Python', 'Bachelor’s degree', 'Review this wording', 'Infrastructure as code'];
+    await expect(titles).toHaveText(expected);
+    const source = context.waitForEvent('page');
+    await links.first().click();
+    const tab = await source;
+    await expect(tab.locator('#assurance')).toContainText('366');
+    expect(await tab.evaluate(() => [window.opener === null, document.referrer])).toEqual([true, '']);
+    await tab.close();
+    await expect(page.locator('#message')).toHaveValue(text);
+    await expect(titles).toHaveText(expected);
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href, history.state])))
+        .not.toContain('SampleRoleFoxtrot');
+    await page.locator('#clear').click();
+    await expect(detail).toBeEmpty();
+});
