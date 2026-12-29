@@ -5,6 +5,7 @@ const pages = [
     ['Contact Roman', '/#contact', 'email linkedin github'],
     ['Work experience','/experience.html','roles team leadership'],
     ["Security verification lab","/verification.html","STIG SAST evidence review observatory"],
+    ["Evidence-backed reporting lab","/report.html","signoff evidence revisions citations report"],
     ['Engineering labs','/labs.html','interactive demos experiments'],
     ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
     ['Education and courses','/education.html','cu boulder computer science'],

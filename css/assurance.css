@@ -30,3 +30,18 @@
     .audit-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .audit-finding summary strong { float: none; display: block; margin-left: 1.3rem; }
 }
+
+.report-refs { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-block: 0.55rem; }
+.report-refs a { font: 500 0.9rem/1.6 var(--hm-font-accent); overflow-wrap: anywhere; }
+.audit-section h3 strong { font-weight: 500; }
+.audit-section + .audit-section, .revision-pair { margin-top: 1.15rem; }
+.audit-section, .revision-pair { padding-top: 1rem; }
+.revision-pair { border-top: 1px solid var(--hm-border); }
+.revision-pair h3 { margin-bottom: 0.75rem; }
+.review-text > div { border-left: 2px solid var(--hm-control-border); padding-left: 0.9rem; }
+.review-text > div:last-child { border-color: var(--hm-accent-2); }
+.review-text > div:first-child p { color: var(--hm-muted); }
+#suggested p + p { margin-top: 0.5rem; }
+#open-notice:not(:empty) { margin: 1rem 0; color: var(--lab-warn); }
+#headline .lab-label { color: var(--hm-accent-2); }
+#records, #changes, #draft { scroll-margin-top: 1rem; }

@@ -39,7 +39,11 @@ export function updateRegion(node, items) {
     for (const id of expanded) if (byId(id)) byId(id).open = true;
     if (previous) {
         let next = byId(previous);
-        if (!next || next.disabled) next = byId('slot-' + previous.split('-').slice(1).join('-'));
+        if (!next || next.disabled) {
+            const suffix = previous.split('-').slice(1).join('-');
+            next = byId('reopen-' + suffix) || byId('confirm-' + suffix) || byId('slot-' + suffix);
+            if (next?.disabled) next = byId('slot-' + suffix);
+        }
         if (next?.matches('details')) next = next.querySelector('summary');
         next?.focus({ preventScroll: true });
     }

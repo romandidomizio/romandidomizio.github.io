@@ -1,4 +1,5 @@
 import { byId, download, el, table } from './lab-ui.js';
+import { openReport } from './assessment-relay.js';
 import { inspector } from './run-inspector.js';
 import { createAssessment, updateEvidence, exportAssessment, importAssessment, assessmentTrace } from './verification-engine.js';
 import { benchmarkAssessment } from './verification-benchmark.js';
@@ -39,6 +40,7 @@ function apply(update) {
 
 function render(next) {
     invalidateFile();
+    byId('relay-status').textContent = '';
     cancelTiming(comparison ? 'Comparison canceled because the assessment changed.' : '');
     assessment = next;
     const a = assessment;
@@ -71,6 +73,14 @@ byId('reset').addEventListener('click', () => {
     if (params.has('evidence')) history.replaceState(null, '', location.pathname);
     for (const d of document.querySelectorAll('main details')) d.open = false;
     render(createAssessment());
+});
+
+byId('draft-report').addEventListener('click', () => {
+    try { openReport(assessment); }
+    catch {
+        byId('transfer').open = true;
+        byId('relay-status').textContent = 'Tab storage is unavailable. Download the assessment below and open it in the reporting lab.';
+    }
 });
 
 byId('measure').addEventListener('click', async () => {

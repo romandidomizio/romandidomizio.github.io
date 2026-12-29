@@ -75,6 +75,46 @@
       ]
     },
     {
+      "id": "report",
+      "version": 1,
+      "route": "/report.html",
+      "title": "Which parts of a report need a second review?",
+      "summary": "Sign a two-check draft, change one record and trace the approvals it reopens.",
+      "duration": "1–2 min",
+      "origin": "Fictional observatory",
+      "execution": "Local drafting",
+      "topics": [
+        "Security",
+        "Software",
+        "AI"
+      ],
+      "roles": [
+        [
+          "Reporting work",
+          "/experience.html#assurance"
+        ],
+        [
+          "Verification lab",
+          "/verification.html"
+        ]
+      ],
+      "controls": {
+        "evidence": [
+          "valid",
+          "pending"
+        ]
+      },
+      "example": {
+        "evidence": "valid"
+      },
+      "output": "archive-report/1",
+      "limits": "One verified citation set per section. No real assessments or official signoff.",
+      "reset": "Reset demo",
+      "export": "Download report (JSON)",
+      "test": "_tools/report.test.mjs",
+      "fallback": "/report.html#case"
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

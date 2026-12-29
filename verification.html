@@ -78,7 +78,7 @@ try {
     <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=c44db3bc06fe">
-    <link rel="stylesheet" href="/css/assurance.css?v=a1e4f3bc2244">
+    <link rel="stylesheet" href="/css/assurance.css?v=ec0266074b49">
     <script type="module" src="/js/verification.js"></script>
 </head>
 <body>
@@ -171,6 +171,12 @@ try {
                 <p>Change an observation to run just its dependent check. Confirming a finding means you agree with the result, including any failure. Request new evidence to pause a decision.</p>
                 <p id="audit-status" role="status" class="lab-note"></p>
                 <div id="findings"></div>
+                <div class="lab-actions">
+                    <button id="draft-report" class="hm-btn hm-btn-primary" type="button">Draft report</button>
+                    <a href="/report.html">Try the two-check example</a>
+                </div>
+                <p class="lab-muted">Draft report passes these fictional results to a separate lab in this tab. It reads the transfer once within five minutes. No file leaves this device.</p>
+                <p id="relay-status" role="status"></p>
                 <section id="scans" aria-labelledby="scan-heading">
                     <h3 id="scan-heading">What changed between scans?</h3>
                     <div id="scan-table"></div>
