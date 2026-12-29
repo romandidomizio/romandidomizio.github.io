@@ -140,7 +140,9 @@ const questions = [
     [/\b(?:walkxr|walk xr|the verse)\b.*\b(?:team|recruit|leadership)\b|\bteam\b.*\b(?:the verse|walkxr)\b/, ['verse-team', 'verse-design']],
     [/\b(?:built|deployed|production|designed)\b.*\b(?:walkxr|walk xr|the verse)\b/, ['verse-design', 'verse-simulation']],
     [/\b(?:inference|vllm|servers?)\b.{0,32}\b(?:sav\w+|cost\w+|price|estimat\w+)|(?:95|62)\s*%|cost reductions?|\bvllm\b/, ['projection', 'platform', 'inference-demo']],
-    [/\b(?:two models|both models|agreed?|one.vote|116|117|shared error|got it wrong)\b/, ['disagreement', 'overlap']],
+    [/\b(?:held[- ]out channels?|689 unmatched|22,?612 endpoints?)\b/, ['holdout']],
+    [/\b(?:eligible endpoints?|training streams as references|406 unmatched|72,?406 endpoints?)\b/, ['evaluation']],
+    [/\b(?:models cleared (?:the |this )?(?:window|alert)|two models|both models|agreed?|one.vote|116|117|shared error|got it wrong)\b/, ['disagreement', 'overlap']],
     [/\b(?:internship|intern)\b(?!.*(?:verse|walkxr))/, ['intern', 'transition']],
     [/\b(?:50[- ]minutes?|scan comparisons?|scan (?:time|timing|duration)|compare scans|comparing scans)\b/, ['scan', 'verification']],
     [/\b(?:human review|366|thirty hours|30 hours|verified rules|verification time)\b/, ['verification', 'leadership', 'scan']],
@@ -205,7 +207,9 @@ export function search(text, index) {
     if (classifiedWork.test(normalized)) {
         return unknown('The public record does not establish access to classified material or work on a classified project.');
     }
-    if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    // These phrases describe telemetry. Screen the rest for personal claims.
+    const personal = normalized.replace(/\b(?:models cleared (?:the |this )?(?:window|alert)|eligible endpoints?|training streams as references)\b/g, ' ');
+    if (unsupportedCredential.test(personal)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
     if (publication.test(normalized)) {
         return unknown('The public record covers independent research and coursework. It does not establish authorship of a research publication.');
     }
@@ -217,7 +221,7 @@ export function search(text, index) {
     if (/\b(?:weown(?:net)?|we own)\b/.test(normalized) && /\b(?:team lead|led|lead|managed)\b.{0,32}\b(?:team|people|engineers?)\b/.test(normalized)) {
         return unknown('The public account does not establish that leadership responsibility at WeOwnNet.');
     }
-    if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
+    if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(personal)) {
         return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
     }
     const specificCredential = credentialWord.test(normalized) && !securityPlus.test(normalized) &&
@@ -240,7 +244,7 @@ export function search(text, index) {
     // when a visitor asks to try that example.
     if (focus[0] === 'curiosity' && ['rover','curiosity'].includes(topic?.[0]) && /\b(?:try|run|open|play)\b/.test(normalized)) focus = ['curiosity', 'disagreement'];
     if (topic && focus.includes('leadership')) focus = [];
-    if (topic && !percentId && !['projection','forest'].includes(focus[0]) && !focus.includes('disagreement') && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
+    if (topic && !percentId && !['projection','forest','evaluation','holdout'].includes(focus[0]) && !focus.includes('disagreement') && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
         const key = topic[0].replace('the ', '').replaceAll(' ', '');
         const hasTopic = id => (index.get(id).scope + ' ' + index.get(id).text).toLowerCase().replaceAll(' ', '').includes(key);
         const hits = ranked.filter(hasTopic);
@@ -249,6 +253,7 @@ export function search(text, index) {
     const ids = supported(focus.length ? focus : ranked.slice(0, 2));
     if (!ids.length) return unknown('I couldn’t find a supported answer in Roman’s public material. Try a project name, tool or published result.');
     const note = ids.includes('projection') ? 'The capacity simulator uses separate fictional prices and traffic.' :
+        ['evaluation','holdout'].includes(ids[0]) ? 'An eligible endpoint is the last sample in a 50-reading window. The first 49 readings in each stream supply history.' :
         ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';
     const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'report-demo', 'assessment', 'intern',
         'platform', 'aws', 'verse-design', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];

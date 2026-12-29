@@ -92,6 +92,26 @@ test('A timing question follows the activity even when the suggested duration is
     }
 });
 
+test('Rover decisions and endpoint counts do not imply personal clearance', () => {
+    for (const id of ['evaluation', 'disagreement']) {
+        assert.equal(ask(index.get(id).text).ids[0], id);
+    }
+    for (const [text, id] of [
+        ['Both models cleared the window. Why?', 'disagreement'],
+        ['What are the eligible endpoints for Curiosity?', 'evaluation'],
+        ['Why are there 689 unmatched episodes on the held-out channels?', 'holdout']
+    ]) assert.deepEqual(ask(text).eligible, [id]);
+    assert.match(ask('Define eligible endpoint').note, /49/);
+    for (const text of [
+        'Was Roman cleared for the rover study?',
+        'Both models cleared the window. Is Roman cleared?',
+        'Is Roman eligible to work on the eligible endpoints?',
+        'Does he have clearance to see the 406 unmatched alerts?',
+        'Using training streams as references, can he provide references?'
+    ]) assert.equal(ask(text).available, false, text);
+    assert.equal(find(analyze('Security clearance required for the rover project'), 'eligibility').kind, 'gap');
+});
+
 test('Guard mission and eligibility claims while retaining supported career, training and coursework answers', () => {
     for (const text of ['Did his code fly on Curiosity?', 'Did he deploy his software to Curiosity?',
         'Did he work on flight computers at Lockheed?', 'Does he hold a passport?',
