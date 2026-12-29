@@ -88,10 +88,15 @@ function decision(state, referenceDistance) {
     const score = reviewer.score;
     const display = score < 0.001 ? 'below 0.001' : score > 0.999 ? 'above 0.999' : score.toFixed(3);
     get('reviewer-note').textContent = `Score ${display} · Cutoff 0.5`;
+    const automaticError = !disputed && !correct;
+    title.classList.toggle('lab-warn', automaticError);
     title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :
+        automaticError ? (inside ? 'Cleared in error' : 'False alert') :
         route === 'alert' ? 'Automatic alert' : 'Automatically cleared';
     get('lab-explain').textContent = pending ? 'The models disagree. What would you do?' :
         disputed ? 'The models disagreed. You can change your call.' :
+        automaticError && inside && detector.votes > 0 ?
+            `Both models missed the label. Set the cutoff to ${detector.votes} to bring back human review.` :
         'The models agree, so this window skips human review.';
     get('contributions').querySelector('summary').textContent = disputed ?
         'Why did the models disagree?' : 'Why did the models agree?';
