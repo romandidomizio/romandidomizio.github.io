@@ -49,8 +49,9 @@ NOTES = {
     'rover-windows': 'https://arxiv.org/abs/1802.04431',
     'evidence-change': SITE + 'report.html',
 }
+# Browsers can fetch both declared icons. Keep the conventional root
+# favicon.ico fallback on disk and advertise just the scalable mark.
 ICONS = '''    <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">'''
 
@@ -253,7 +254,10 @@ if __name__ == '__main__':
         path = ROOT / (slug + '.html')
         body = version_styles(secure_document(slug, path.read_text()))
         noindex = '    <meta name="robots" content="noindex">'
-        save(path, body.replace('\n' + ICONS, '').replace(noindex, noindex + '\n' + ICONS))
+        start = body.index(noindex) + len(noindex)
+        link = 'preload' if slug == '404' else 'canonical'
+        end = body.index(f'    <link rel="{link}"', start)
+        save(path, body[:start] + '\n' + ICONS + '\n' + body[end:])
     urls = '\n'.join(f'    <url><loc>{address(page)}</loc></url>' for page in PAGES)
     save(ROOT / 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n')

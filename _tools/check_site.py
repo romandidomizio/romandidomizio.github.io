@@ -82,6 +82,8 @@ class Document(HTMLParser):
 
 
 def main():
+    if not (ROOT / 'favicon.ico').is_file():
+        raise SystemExit('Missing the conventional favicon fallback')
     for tool in ['site_meta.py', 'navigation.py', 'lab_pages.py']:
         subprocess.run([sys.executable, str(ROOT / '_tools' / tool), '--check'], check=True)
     docs = {p.name: Document(p) for p in sorted(ROOT.glob('*.html'))}
