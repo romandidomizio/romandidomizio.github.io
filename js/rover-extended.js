@@ -124,7 +124,8 @@ export async function mount({ host, current }) {
             el('a', { href: 'https://arxiv.org/abs/1802.04431' }, 'Research paper')));
     host.replaceChildren(el('div', { class: 'lab-controls' }, el('label', {}, 'Protocol', experiment),
         el('label', {}, 'Recorded example', picker)), desc, view, presets, timeline, traceHost, method,
-        el('div', { class: 'lab-actions' }, save, reset, share), metrics);
+        el('div', { class: 'lab-actions' }, save, reset, share),
+        el('p', { class: 'lab-muted' }, 'The replay file includes the recorded case, your selected rule and any practice decision.'), metrics);
     function draw() {
         plot(chart, caption, { first: c.start, bin: c.bin, values: c.means, title: c.channel + ' normalized, adaptive scale' });
     }

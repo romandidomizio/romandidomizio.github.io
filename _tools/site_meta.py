@@ -17,6 +17,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "privacy": "Privacy and controls on Roman Di Domizio’s portfolio. Browser storage, files, AI requests and contact.",
     "portfolio": "Roman Di Domizio’s downloadable engineering portfolio, with six cases on software, security, AI and infrastructure.",
     "engineering": "Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.",
     "capacity": "Estimate the memory a local AI model needs. Compare a full cache with a shorter conversation.",

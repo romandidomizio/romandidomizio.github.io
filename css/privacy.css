@@ -1,0 +1,31 @@
+.privacy-layout { display: grid; gap: 1.6rem clamp(2rem, 6vw, 5rem); align-items: start; }
+.privacy-layout nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
+.privacy-layout nav a { display: flex; align-items: center; min-height: 44px; }
+.privacy-body { min-width: 0; max-width: 43rem; }
+.privacy-body h2 { font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem); margin-bottom: 0.8rem; }
+.privacy-body section + section {
+    margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--hm-border);
+}
+.privacy-body section:target h2 { color: var(--hm-accent-2); }
+.privacy-body summary { min-height: 44px; padding-block: 0.75rem; }
+.privacy-body details { margin-top: 0.5rem; }
+#privacy-default, #analytics-state { color: var(--hm-text); }
+#analytics { border-left: 3px solid var(--hm-accent-2); padding-left: clamp(1rem, 3vw, 1.5rem); }
+.privacy-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1.2rem 0; }
+.privacy-actions button {
+    font: 600 1rem/1.4 var(--hm-font-body); padding: 0.72rem 1rem; border-radius: 8px;
+    color: var(--hm-accent); background: var(--hm-bg-1); border: 1px solid var(--hm-control-border);
+    min-height: 44px; cursor: pointer; flex: 1 1 auto;
+}
+.privacy-actions button:hover { text-decoration: underline; }
+#analytics-state:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 4px; }
+#analytics-options + p { margin-top: 0.9rem; }
+@container page (width >= 52rem) {
+    .privacy-layout { grid-template-columns: minmax(11rem, 22%) minmax(0, 1fr); }
+    .privacy-layout nav { position: sticky; top: 1rem; flex-direction: column; }
+}
+@media print {
+    .privacy-layout { display: block; }
+    .privacy-layout nav { display: none; }
+    .privacy-body { max-width: none; }
+}

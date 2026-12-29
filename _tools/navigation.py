@@ -45,8 +45,11 @@ def update(page):
     if page.stem in {'film', 'index'}:
         player = (TOOLS / 'film-player.html').read_text().rstrip()
         if page.stem == 'film':
-            player = player.replace('loading="lazy"', 'srcset="/img/web/second-look-640.webp 640w, '
-                                    '/img/web/second-look.webp 1600w" sizes="(max-width: 960px) 92vw, 900px"')
+            # The dedicated watch page exposes a video without requesting
+            # playback. Home keeps the smaller lazy poster.
+            player = re.sub(r'<img [^>]+>', '<video width="1920" height="1080" muted playsinline '
+                            'preload="none" poster="/img/web/second-look-960.webp" '
+                            'src="/videos/second-look.mp4" aria-label="A second look, silent"></video>', player)
         pattern = r'^( +)<!-- player -->.*?<!-- /player -->'
         content, count = re.subn(pattern, lambda m: indent('<!-- player -->\n' + player +
                                  '\n<!-- /player -->', m[1]), content, flags=re.M | re.S)

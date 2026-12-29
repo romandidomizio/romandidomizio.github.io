@@ -180,15 +180,15 @@ try {
             </div>
         </header>
         <div class="packet-layout">
-            <div class="packet-setup" id="selection" hidden>
+            <form class="packet-setup" id="selection" autocomplete="off" hidden>
                 <fieldset>
                     <legend>Choose cases</legend>
-                    <label><input type="checkbox" value="assurance" autocomplete="off" checked>Security reviews</label>
-                    <label><input type="checkbox" value="rover" autocomplete="off" checked>Curiosity telemetry</label>
-                    <label><input type="checkbox" value="platform" autocomplete="off" checked>AI infrastructure</label>
-                    <label><input type="checkbox" value="walkxr" autocomplete="off">WalkXR simulation</label>
-                    <label><input type="checkbox" value="sugar" autocomplete="off">Sugar marketplace</label>
-                    <label><input type="checkbox" value="hackcu" autocomplete="off">HackCU 11 launch</label>
+                    <label><input type="checkbox" value="assurance" checked>Security reviews</label>
+                    <label><input type="checkbox" value="rover" checked>Curiosity telemetry</label>
+                    <label><input type="checkbox" value="platform" checked>AI infrastructure</label>
+                    <label><input type="checkbox" value="walkxr">WalkXR simulation</label>
+                    <label><input type="checkbox" value="sugar">Sugar marketplace</label>
+                    <label><input type="checkbox" value="hackcu">HackCU 11 launch</label>
                 </fieldset>
                 <div class="packet-options">
                     <button type="button" id="all-cases">Select all</button>
@@ -200,7 +200,7 @@ try {
                 <button type="button" class="hm-btn hm-btn-ghost" id="html-cases">Save offline HTML</button>
                 <p class="packet-guidance">For a custom PDF, choose Save as PDF in the print menu. Files include only public cases. No chats, job descriptions or lab runs.</p>
                 <p id="save-notice" role="status"></p>
-            </div>
+            </form>
             <div class="packet-preview" id="pages" tabindex="-1" role="region" aria-label="Selected case studies">
                 <noscript><p>All six cases appear below. The PDF includes the first three. Enable JavaScript to select your own set.</p></noscript>
                 <article class="sheet" id="sheet-assurance" aria-labelledby="title-assurance">
@@ -418,6 +418,7 @@ try {
                 <a href="mailto:didomizio214@gmail.com">Email</a>
                 <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
                 <a href="/portfolio.html" aria-current="page">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
                 <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>

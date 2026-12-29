@@ -1,5 +1,5 @@
 {
-  "version": "public-5d2a21fe429c91b9b7aa9857",
+  "version": "public-a6e29b71003063a3d2e7176e",
   "facts": [
     {
       "id": "current",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "aa1eca044805ae9cfa34",
+      "revision": "b9cab06e8a300158140a",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -952,7 +952,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "40a196dcf365df38215b",
+      "revision": "1e8582bbdb4a8a50fd0d",
       "attribution": "Roman’s skills summary",
       "tags": [
         "languages",
@@ -971,7 +971,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "92bc0ab025f94a487824",
+      "revision": "4d92e5d14d7dec89dabf",
       "attribution": "Roman’s skills summary",
       "tags": [
         "aws",
@@ -1006,7 +1006,7 @@
       "url": "/verification.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "0780c987fb9e17b3ae28",
+      "revision": "88b3df1906ff33ece81e",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "verification lab",
@@ -1023,7 +1023,7 @@
       "url": "/report.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "417fa1cda52d05cdcfeb",
+      "revision": "56b43c5758dbee049bb9",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "report demo",
@@ -1041,7 +1041,7 @@
       "url": "/inference.html#case",
       "scope": "Independent portfolio lab · Simulated traffic",
       "date": "2026-12-29",
-      "revision": "26202c9b75f443e41a95",
+      "revision": "7a427b58dfc0e4fe71e5",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "inference simulator",
@@ -1061,7 +1061,7 @@
       "url": "/memory.html#case",
       "scope": "Independent portfolio lab · Fictional archive",
       "date": "2026-12-29",
-      "revision": "edc8f7a9c8e4f5fe5c76",
+      "revision": "36d7d7549e0ca7ccf994",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "embedding",
@@ -1081,7 +1081,7 @@
       "url": "/simulation.html#case",
       "scope": "Independent portfolio lab · Fictional stories",
       "date": "2026-12-29",
-      "revision": "3567f585814d799b3638",
+      "revision": "6bb1b6b7f8d4dba084a6",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "story lab",
@@ -1099,7 +1099,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "abfac59ba6767f1c43e4",
+      "revision": "ca6d0f116253d59bf204",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",
@@ -1117,7 +1117,7 @@
       "url": "/#contact",
       "scope": "Direct contact",
       "date": "2026-12-29",
-      "revision": "353289f18472933d479d",
+      "revision": "437c26d7bbe6e9aa2103",
       "attribution": "Roman’s public recruiting address",
       "tags": [
         "recruiting",

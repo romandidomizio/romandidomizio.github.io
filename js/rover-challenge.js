@@ -73,7 +73,7 @@ export function mount({ host, data, session }) {
             schema: 'rover-practice/1', seed, source: data.revision, origin: 'Recorded P-10 data',
             mode: 'Local training exercise with human decisions', answers
         }));
-        controls.replaceChildren(save);
+        controls.replaceChildren(save, el('p', { class: 'lab-muted' }, 'The file includes the seed, your six decisions and the recorded labels.'));
         history.replaceChildren(table('Your decisions', ['Window', 'Choice', 'Label', 'Result'],
             answers.map(a => [a.start, a.choice, a.answer === 'alert' ? 'Overlaps' : 'Outside', a.outcome])));
         count.focus();

@@ -19,6 +19,7 @@ const pages = [
     ["Local AI memory calculator","/capacity.html","gpu cache vram ram disk model size context hardware quantitative estimate quantization tokens"],
     ["Code and test results","/engineering.html","GitHub tests evaluation public source results benchmarks timing reproducibility"],
     ["Engineering portfolio","/portfolio.html","printed downloadable packet cases pdf resume"],
+    ["Privacy and controls","/privacy.html","files storage consent preference provider requests retention delete analytics"],
     ['Engineering labs','/labs.html','interactive demos experiments'],
     ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
     ['Education and courses','/education.html','cu boulder computer science'],

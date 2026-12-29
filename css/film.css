@@ -27,6 +27,7 @@
     border-radius: var(--hm-radius);
 }
 .film-player video { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: #060913; }
+.film-poster video { pointer-events: none; border-radius: inherit; }
 .film-poster span {
     display: flex;
     align-items: center;

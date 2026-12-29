@@ -12,7 +12,7 @@
     const seek = find('input');
     const captions = find('.film-captions');
     const message = find('.film-message');
-    const movie = document.createElement('video');
+    const movie = find('.film-poster video') || document.createElement('video');
     const webm = movie.canPlayType('video/webm; codecs="vp9"');
     const mp4 = movie.canPlayType('video/mp4; codecs="avc1.640029"');
     if (!mp4 && !webm) return;
@@ -103,6 +103,7 @@
         play.focus({preventScroll: true});
         movie.src = webm && (player.clientWidth < 720 || !mp4)
             ? '/videos/second-look-mobile.webm' : poster.href;
+        movie.preload = 'auto';
         track.src = '/videos/second-look.vtt';
         movie.append(track);
         // Put English captions in their own band so they never hide the data.
@@ -111,9 +112,9 @@
         start();
     });
     movie.addEventListener('loadedmetadata', () => { seek.disabled = false; });
-    movie.addEventListener('click', toggle);
+    movie.addEventListener('click', () => { if (poster.hidden) toggle(); });
     play.addEventListener('click', toggle);
-    movie.addEventListener('error', showError);
+    movie.addEventListener('error', () => { if (poster.hidden) showError(); });
     movie.addEventListener('waiting', () => {
         if (movie.paused || movie.error) return;
         stopWaiting();

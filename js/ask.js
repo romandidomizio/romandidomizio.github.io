@@ -102,6 +102,7 @@ function choose() {
     get('scenario-notes').hidden = task !== 'scenario';
     get('privacy-hint').textContent = (job ? 'Use only public job information. ' : '') +
         'Local searches stay on this device. Omit private information and credentials.';
+    get('privacy-hint').append(' ', el('a', { href: '/privacy.html#ai' }, 'How I handle requests'));
     get('shared-data').textContent = t.share + ' Previously submitted text cannot be recalled by clearing this page.';
     get('starters-title').textContent = job ? 'Try a sample role' : task === 'scenario' ? 'Try a request' : 'Try a question';
     get('starters').replaceChildren(...t.starters.map(text => {

@@ -31,7 +31,7 @@ function render() {
         'No items yet. The cart exists only on this page.';
     get('cart-rows').replaceChildren(...(count ? [table('Cart contents', ['Listing','Each','Quantity'], items.map(i =>
         [i.id === 'tomato' ? 'Tomatoes' : 'Basil', money(i.cents), i.quantity]))] : []));
-    get('cart-export').hidden = !count;
+    get('cart-file').hidden = get('cart-export').hidden = !count;
 }
 function add(id, cents) {
     try {

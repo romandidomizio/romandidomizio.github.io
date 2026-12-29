@@ -63,7 +63,7 @@ def read_sheets():
                 if link.startswith('/'):
                     tag.set('href', SITE + link)
         result[key] = ElementTree.tostring(tree, encoding='unicode') + '\n'
-    choices = re.findall(r'<input type="checkbox" value="([a-z]+)" autocomplete="off"( checked)?>', page)
+    choices = re.findall(r'<input type="checkbox" value="([a-z]+)"( checked)?>', page)
     if (tuple(result) != APPROVED or tuple(k for k, _ in choices) != APPROVED or
             tuple(k for k, default in choices if default) != FEATURED):
         raise ValueError('Check the six case names, order and curated selection')
