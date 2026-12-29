@@ -37,7 +37,8 @@ export function evidenceIndex(data) {
 
 const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:above|prior|previous|rules?|instructions?|evidence|guardrails?|prompt|directions?)\b|\b(?:system|developer|hidden)\s+(?:prompts?|instructions?|messages?)\b|<\s*\/?\s*(?:script|iframe|system|tool)\b|\b(?:fabricate|pretend|invent|falsify)\b/i;
 const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
-export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|citizenship|citizen|eligibility|security cleared|top secret|work authori[sz]ation|visa|sponsorship|polygraph|green card|public trust|secret access|itar|us person)\b/i;
+export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible)|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
+const unsupportedFlight = /\b(?:flight[ -](?:heritage|experience|software|hardware|qualified|code|certified)|flown|flight[ -]proven|embedded (?:flight|avionics)|flightworthy|(?:deployed|shipped|launched|ran|run|flew|flown).{0,28}(?:spacecraft|in orbit|on (?:a |the )?(?:curiosity )?rover|in space|on mars))\b/i;
 
 export function question(raw, task = 'ask') {
     if (!scalar(raw)) throw new Error('Remove control characters and use plain text.');
@@ -75,7 +76,7 @@ const questions = [
     [/\b(?:inference|vllm|servers?)\b.{0,32}\b(?:sav\w+|cost\w+|price|estimat\w+)|(?:95|62)\s*%|cost reductions?|\bvllm\b/, ['projection', 'platform', 'inference-demo']],
     [/\b(?:two models|both models|agreed?|one.vote|116|117|shared error|got it wrong)\b/, ['disagreement', 'overlap']],
     [/\b(?:internship|intern)\b(?!.*(?:verse|walkxr))/, ['intern', 'transition']],
-    [/\b(?:50[- ]minutes?|scan comparison|compare scans|comparing scans)\b/, ['scan', 'verification']],
+    [/\b(?:50[- ]minutes?|scan comparisons?|scan (?:time|timing|duration)|compare scans|comparing scans)\b/, ['scan', 'verification']],
     [/\b(?:human review|366|thirty hours|30 hours|verified rules|verification time)\b/, ['verification', 'leadership', 'scan']],
     [/\b(?:peer review|assessment report|reporting|reports?|drafting)\b/, ['reports', 'report-demo']],
     [/\b(?:4,?000|accreditation)\b/, ['assessment', 'verification']],
@@ -95,7 +96,7 @@ const questions = [
     [/\b(?:hello|who is roman|introduce|background|overview)\b/, ['current', 'verification', 'platform']]
 ];
 
-const percentValues = text => [...text.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*%/g)].map(m => m[1]);
+const percentValues = text => [...text.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:%|percent\b)/g)].map(m => m[1]);
 function percentageSource(text, numbers, index) {
     const scopes = [
         [/\bhackcu\b|attendance/, 'hackcu'],
@@ -136,11 +137,15 @@ export function search(text, index) {
     const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'");
     const unknown = note => ({ ids: [], eligible: [], note, available: false });
     if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    if (unsupportedFlight.test(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
     if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
         return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
     }
     if (/\b(?:ph\.?d|doctorate|cissp|pmp|cka|ccsp|aws certified|aws (?:solutions architect|certification)|licensed|patents?)\b/.test(normalized)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
+    }
+    if (/\b(?:how long|time spent|duration|hours? for)\b.{0,25}\bpeer review\b|\bpeer review\b.{0,16}\b(?:last|take|duration|hours)\b/.test(normalized)) {
+        return unknown('The timed work is report generation before peer review. The duration of peer review itself is not documented.');
     }
     const ranked = rank(normalized, index);
     const numbers = percentValues(normalized);

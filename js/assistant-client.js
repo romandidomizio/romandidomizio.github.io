@@ -36,12 +36,16 @@ async function json(response) {
     return value;
 }
 
+// Bind the URL to this document even if a <base> is added. With no-referrer,
+// WebKit can send a null Origin for a POST in same-origin fetch mode. CORS
+// mode preserves the Origin check on this fixed same-origin URL.
+const endpoint = path => new URL(path, location.origin);
 const options = signal => ({
-    signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', mode: 'same-origin'
+    signal, cache: 'no-store', credentials: 'omit', referrer: '', referrerPolicy: 'no-referrer', redirect: 'error', mode: 'cors'
 });
 
 async function health(version, signal) {
-    const response = await fetch('/api/health', options(signal));
+    const response = await fetch(endpoint('/api/health'), options(signal));
     const h = await json(response);
     requireMatch(exact(h, ['v', 'ready', 'provider', 'model', 'corpus']) && h.v === 1 && h.ready === true &&
         ['openai', 'ollama'].includes(h.provider) && typeof h.model === 'string' && label.test(h.model) &&
@@ -92,7 +96,7 @@ export function liveClient() {
             const h = await health(shown.corpus, signal);
             check();
             requireMatch(h.provider === shown.provider && h.model === shown.model && h.fixture === shown.fixture);
-            const response = await fetch('/api/assist', { ...options(signal), method: 'POST',
+            const response = await fetch(endpoint('/api/assist'), { ...options(signal), method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Portfolio-Provider': h.provider + '/' + h.model }, body });
             requireMatch((response.headers.get('X-Portfolio-Fixture') === '1') === h.fixture);
             const value = await json(response);

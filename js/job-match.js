@@ -22,15 +22,25 @@ function group(text, previous) {
 function parts(text) {
     // A heading applies to subsequent lines. Prefixes and suffixes inside a
     // line only qualify that clause. Keep every excerpt available for review.
-    let section = 'stated';
+    let section = 'stated', scope = '';
     const rows = [];
-    const input = text.normalize('NFKC').replace(/[ \t]+/g, ' ');
-    const lines = input.split(/\n+|[•●▪]|[;]+|\.\s+(?=[A-Z])/u);
+    const input = text.normalize('NFKC').replace(/[ \t]+/g, ' ')
+        .replace(/\b([UMBP])\. ([SAD])\./gi, '$1.$2.');
+    const lines = input.split(/\n+|[•●▪]|[;]+|(?<!\b[A-Za-z]\.[A-Za-z])\.\s+(?=[A-Z])/u);
     for (const line of lines) {
         const clean = line.trim().replace(/^(?:[-*–]|\d+\.)\s+/, '');
         if (!clean) continue;
+        const level = clean.match(/^(?:(?:required|preferred|minimum) )?(production|professional|commercial) (?:skills?|experience|requirements?)\s*:?$/i);
+        if (level) {
+            scope = level[1].toLowerCase();
+            section = group(clean, section);
+            continue;
+        }
         const heading = clean.match(/^(?:our |your )?(?:(?:the |other |technical )?(?:(?:required|preferred|minimum|basic|additional|essential|desired|desirable)(?: qualifications?| experience| skills?| requirements?)?|requirements?|must[- ]haves?|nice[- ]to[- ]haves?|optional|bonus|responsibilities|about (?:us|the role)|job description))\s*(?::\s*|$)/i);
-        if (heading) section = group(heading[0], 'stated');
+        if (heading) {
+            section = group(heading[0], 'stated');
+            scope = '';
+        }
         const rest = clean.slice(heading?.[0].length ?? 0);
         if (!rest) continue;
         // First split contrasts. A list shares a prefix ("we require X, Y")
@@ -38,7 +48,9 @@ function parts(text) {
         const groups = rest.replace(/\b(preferred|optional)\s*,?\s+but not required\b/gi, '$1')
             .split(/\s*,?\s+\b(?:but|however)\s+|\s+and\s+(?=(?:must|prefer|optional|not |no |nice|bonus|require))/i);
         for (const groupText of groups) {
-            const production = /\b(?:production|deployed|commercial|professional)\b/i.test(groupText);
+            const production = /\b(?:production(?:-grade)?|deployed|shipped|commercial|in prod|live service)\b/i.test(groupText) ||
+                ['commercial','production'].includes(scope);
+            const professional = /\b(?:professional|workplace|on the job|industry experience)\b/i.test(groupText) || scope === 'professional';
             const split = groupText.split(/\s*,\s*|\s+and\s+/i)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
             const flags = split.map(t => group(t, '')).filter(Boolean);
@@ -48,7 +60,7 @@ function parts(text) {
                 if (/^(?:we\s+)?(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production });
+                rows.push({ text, group: group(text, prefix), production, professional });
             }
         }
     }
@@ -79,7 +91,12 @@ function named(text) {
         .replaceAll('classification', 'classifier').replaceAll('postgresql','postgres sql')
         .replaceAll('scikit-learn', 'scikitlearn').replaceAll('scikit learn', 'scikitlearn');
 }
-function fields(rule, text, production, index) {
+// Limit the *entire* candidate list. A later model may choose any listed
+// evidence ID, including an alternative the local ranking would put last.
+const productionWork = new Set(['platform', 'retrieval', 'tools']);
+const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
+    'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
+function fields(rule, { text, production, professional }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -90,11 +107,45 @@ function fields(rule, text, production, index) {
         }
         direct = exact;
     }
-    if (production &&
-        ['langgraph','retrieval-tools','node','flask','ml','evaluation','java','react','react-native','graphics','cpp','c','mongodb','javascript'].includes(id)) {
-        adjacent = [...direct, ...adjacent];
+    if ((production || professional) && direct.length && !['degree', 'security-plus'].includes(id)) {
+        const allowed = production ? productionWork : professionalWork;
+        const qualified = direct.filter(key => allowed.has(key));
+        if (!qualified.length) {
+            adjacent = unique([...direct, ...adjacent]);
+            boundary = production ? 'The cited work is relevant. Production use at the requested scope is unconfirmed.' :
+                'There is related project or study evidence. Confirm professional use of this skill with Roman.';
+        }
+        direct = qualified;
+    }
+    if (id === 'api' && /\b(?:rest(?:ful)?|back[ -]?end|full[ -]?stack|api development|develop(?:ing)? apis?)\b/i.test(text)) {
+        direct = production || professional ? [] : ['sugar'];
+        adjacent = direct.length ? ['tools'] : ['sugar','tools'];
+        boundary = 'Sugar’s team built an API for a capstone. The production platform work covers model integration. Verify the requested API design and delivery scope.';
+        if (/\brest(?:ful)?\b/i.test(text)) {
+            direct = [];
+            adjacent = ['sugar','tools'];
+        }
+    }
+    if (id === 'ci' && /\b(?:ci\s*[/ -]?\s*cd|continuous integration|devsecops)\b/i.test(text)) {
+        direct = /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
+        if (!direct.length) adjacent = ['workflows'];
+        boundary = 'The evidence covers automated GitHub Actions checks and security scans. Continuous delivery or a dedicated DevSecOps role needs confirmation.';
+    }
+    if (id === 'cloud' && /\b(?:sre|site reliability)\b/i.test(text)) {
         direct = [];
-        boundary = 'The cited example demonstrates a relevant project or design. Production use of this skill is unconfirmed.';
+        adjacent = ['platform'];
+        boundary = 'Operating Kubernetes provides relevant experience. Formal reliability objectives or on-call duties are unverified.';
+    }
+    if (['kubernetes','helm','docker'].includes(id) &&
+        /\b(?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b/i.test(text)) {
+        direct = [];
+        adjacent = ['platform'];
+        boundary = 'The tool is documented on DigitalOcean. Deployment on the requested platform is unconfirmed.';
+    }
+    if (['agents','llm'].includes(id) && /\b(?:(?:pre)?training|fine[ -]?tuning|rlhf|foundation models?|pytorch|deep learning)\b/i.test(text)) {
+        direct = [];
+        adjacent = ['tools','reports'];
+        boundary = 'These examples integrate models. They do not demonstrate training a large model.';
     }
     if (id === 'security' && /\bcloud security\b/i.test(text)) {
         direct = [];
@@ -135,6 +186,8 @@ export function compareJob(raw, index) {
         const matches = requirements.filter(rule => {
             // The field in a degree requirement is not a second professional role.
             if (education && ['space','flight','systems','software','ml','security'].includes(rule.id)) return false;
+            if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
+                !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
             if (rule.id === 'cloud' && /\b(?:google cloud|aws|azure|infrastructure as code|cloudformation|cloud security)\b/i.test(clause.text)) return false;
             return rule.test.test(clause.text);
         });
@@ -143,7 +196,7 @@ export function compareJob(raw, index) {
                 boundary: 'No reliable match for this wording. Check the original requirement directly.' });
         }
         for (const rule of matches) {
-            const v = fields(rule, clause.text, clause.production, index);
+            const v = fields(rule, clause, index);
             if (!map.has(rule.id)) map.set(rule.id, { ...v, parts: [] });
             const old = map.get(rule.id);
             // If the same skill appears with a stronger constraint, preserve

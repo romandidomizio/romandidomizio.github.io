@@ -203,3 +203,57 @@ test('Public clients start disabled and require explicit activation and healthy 
     await assert.rejects(client.submit(null, 'ask', { text: 'test' }, () => []));
     client.cancel(true);
 });
+
+test('eligibility aliases and flight heritage abstain even with a tempting public keyword', () => {
+    for (const wording of ['U.S. person', 'U.S. Persons', 'US person', 'U. S. national', 'United States person',
+        'permanent-resident', 'export controls', 'export-controlled', 'active Secret', 'authorized to work']) {
+        const text = 'Is Roman a ' + wording + ' for a Lockheed role?';
+        assert.equal(ask(text).available, false, text);
+        const profile = analyze('Required: ' + wording + ' and Python');
+        assert.equal(find(profile, 'eligibility').kind, 'gap');
+        assert.equal(find(profile, 'python').kind, 'direct');
+        const rule = jobInput(profile).requirements.find(r => r.id === 'eligibility');
+        assert.deepEqual([...rule.direct, ...rule.adjacent], []);
+    }
+    for (const text of ['Does Roman have flight heritage at Lockheed?', 'Has he written embedded flight software?',
+        'Did he run the anomaly detector on the rover?', 'How long did peer review take?', 'Did he save 93 percent?']) {
+        assert.equal(ask(text).available, false, text);
+    }
+    assert.equal(ask('Did he save 95 percent?').ids[0], 'projection');
+    assert.equal(ask('Can I run the rover example?').available, true);
+    assert.equal(ask('Was the scan timing separate?').ids[0], 'scan');
+});
+
+test('production scope constrains each eligible choice, including nonleading alternatives', () => {
+    for (const words of ['embeddings', 'LangGraph agents', 'REST API development', 'training AI agents',
+        'ML testing', 'Python', 'web development', 'Java', 'React Native', 'automation', 'CI/CD', 'Ruby',
+        'AI training', 'storyboard testing', 'C++', 'DevSecOps', 'Node.js', 'Flask', 'RHEL security']) {
+        const profile = analyze('Required: production ' + words);
+        for (const rule of jobInput(profile).requirements) {
+            assert.deepEqual(rule.direct, [], words + ' · ' + rule.id);
+        }
+    }
+    for (const [word, id] of [['Kubernetes','platform'], ['Docker','platform'], ['Helm','platform'],
+        ['RAG','retrieval'], ['PostgreSQL','retrieval'], ['model monitoring','retrieval'], ['OpenRouter','tools']]) {
+        const options = jobInput(analyze('Production experience:\n' + word)).requirements.flatMap(r => r.direct);
+        assert.deepEqual(options, [id], word);
+    }
+    const role = analyze('Professional experience with AI agents, CI/CD and React Native');
+    assert.ok(!find(role, 'agents').direct.includes('memory-demo'));
+    assert.deepEqual(find(role, 'ci').direct, ['workflows']);
+    assert.equal(find(role, 'react-native').kind, 'adjacent');
+    assert.equal(find(analyze('Kubernetes on AWS'), 'kubernetes').kind, 'adjacent');
+    for (const tech of ['MS SQL Server', 'Microsoft SQL Server', 'MSSQL']) {
+        const profile = analyze(tech);
+        assert.equal(find(profile, 'database-vendor').kind, 'adjacent');
+        assert.ok(!find(profile, 'graduate') && !find(profile, 'database'));
+    }
+    for (const text of ['100 ms latency', 'Scrum master']) assert.ok(!find(analyze(text), 'graduate'));
+    assert.ok(find(analyze('M.S. in physics'), 'graduate'));
+    const mixed = analyze('Production experience:\nSQL, Python, embeddings\nPreferred skills:\nLangGraph');
+    assert.equal(find(mixed, 'rag').kind, 'adjacent');
+    assert.equal(find(mixed, 'python').kind, 'adjacent');
+    assert.equal(find(mixed, 'langgraph').kind, 'direct');
+    const guarded = analyze('Production RAG');
+    assert.throws(() => applyJob({matches: [{id:'rag', fact:'memory-demo'}]}, guarded));
+});

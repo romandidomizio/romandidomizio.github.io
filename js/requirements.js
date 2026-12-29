@@ -1,3 +1,5 @@
+import { unsupportedCredential } from './evidence.js';
+
 // Public, conservative equivalences for the local job comparison. Each match
 // points to an exact claim. The vocabulary is intentionally finite.
 const requirement = (id, title, test, direct = [], adjacent = [], boundary = '') =>
@@ -6,14 +8,14 @@ const gap = (id, title, test, reason) => requirement(id, title, test, [], [], re
 
 export const requirements = [
     gap('eligibility', 'Clearance or work eligibility',
-        /\b(?:clearances?|cleared|ts[\s/-]?sci|top secret|security eligibility|secret access|active secret|public trust|citizenship|citizen|eligible|eligibility|work authori[sz]ation|sponsorship|polygraph|green card|itar|us person|visa)\b/i,
+        unsupportedCredential,
         'No clearance or eligibility claim is made. Confirm requirements with Roman.'),
     gap('years', 'Minimum years of experience',
         /\b(?:\d{1,2}(?:\s*[-–]\s*\d{1,2})?\+?|one|two|three|four|five|six|seven|eight|nine|ten|several|multiple)\s*(?:or more\s*)?(?:years?|yrs?)\b/i,
         'Role dates are public. Overlapping roles cannot establish a required number of years in a skill.'),
     gap('seniority', 'Seniority or level', /\b(?:senior|sr\.?|staff|principal|distinguished|director|vice president|vp|junior|jr\.?)\b/i,
         'Job levels vary. The public evidence does not establish an equivalent level.'),
-    gap('graduate', 'Graduate degree', /\b(?:ms|m\.s\.?|m\.?sc|masters?|graduate degree|ph\.?d\.?|doctorate|doctoral|mba)\b/i,
+    gap('graduate', 'Graduate degree', /\b(?:(?<!\d\s)ms(?!\s*(?:sql|office|teams|excel|word|azure|windows|project|access|latency|response)\b)|m\.s\.?|m\.?sc|(?<!scrum )master(?:['’]?s)?|graduate degree|ph\.?d\.?|doctorate|doctoral|mba)\b/i,
         'Roman has a B.S. and is applying to graduate programs. A graduate degree is not documented.'),
     gap('other-cert', 'Additional certification or license',
         /\b(?:cissp|ccsp|cisa|cism|pmp|cka|ckad|ccna|cysa\+?|giac|aws (?:certified|solutions architect|certification)|certified solutions architect|professional engineer|pe license|licensed)\b/i,
@@ -60,11 +62,13 @@ export const requirements = [
         ['curiosity', 'property', 'forest'], [], 'These examples come from project work. They do not establish production model training.'),
     requirement('evaluation', 'Experimental evaluation', /\b(?:model eval(?:uation)?s?|experiments?|evaluation|research|statistics|statistical|reproducib\w*)\b/i, ['evaluation', 'holdout', 'curiosity'], [],
         'The telemetry evidence is an independent evaluation with published data limitations.'),
-    requirement('training', 'Training large models', /\b(?:pytorch|tensorflow|jax|deep learning|fine[ -]?tuning|neural networks?|(?:pre)?training (?:llms?|models?|large)|foundation models?)\b/i, [], ['curiosity'],
+    requirement('training', 'Training large models', /\b(?:pytorch|tensorflow|jax|deep learning|fine[ -]?tuning|neural networks?|(?:pre)?training (?:production |large )?(?:llms?|(?:ai )?(?:agents?|models?)|large)|foundation models?|rlhf)\b/i, [], ['curiosity'],
         'Model comparison and validation transfer. This evidence covers classical classifiers.'),
     requirement('accelerators', 'GPU engineering', /\b(?:gpus?|cuda|accelerators?|nvidia|nccl|rocm)\b/i, [], ['local-ai'],
         'Hardware research is in progress. Direct accelerator programming is unverified.'),
     requirement('database', 'SQL and relational data', /\b(?:sql|postgres(?:ql)?|relational databases?)\b/i, ['retrieval', 'languages', 'love-letter']),
+    requirement('database-vendor', 'Other database engines', /\b(?:ms\s*sql(?:\s+server)?|sql server|mysql|oracle(?: database)?|mariadb|sqlite)\b/i, [], ['retrieval'],
+        'His database work includes PostgreSQL and pgvector. Confirm the exact engine with Roman.'),
     requirement('mongodb', 'MongoDB', /\bmongo(?:db)?\b/i, ['sugar'], [], 'The API was a team deliverable.'),
     requirement('node', 'Node.js and Express', /\b(?:node\.?js|express(?:\.js)?)\b/i, ['sugar'], [],
         'Sugar’s API was built as a team. The case study describes Roman’s architecture work.'),
