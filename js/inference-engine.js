@@ -133,7 +133,8 @@ function schedule(c, capacity, jobs) {
     });
     // Tie order: completion, outage or restoration, arrivals, then FIFO dispatch.
     for (;;) {
-        const now = Math.min(jobs[pointer]?.arrivalMs ?? Infinity, down, up, ...workers.map(worker => worker.due));
+        let now = Math.min(jobs[pointer]?.arrivalMs ?? Infinity, down, up);
+        for (const worker of workers) now = Math.min(now, worker.due);
         if (now > HORIZON) break;
         for (const worker of workers) {
             if (worker.due !== now) continue;
@@ -162,14 +163,19 @@ function schedule(c, capacity, jobs) {
             events.push({ second: now / 1000, kind: 'restore', message: 'Worker 1 can take a new batch.' });
             up = Infinity;
         }
-        const online = workers.filter(worker => worker.online);
-        const active = online.reduce((n, worker) => n + worker.jobs.length, 0);
-        const room = online.length * c.concurrency - active;
-        const permanent = !online.length && up === Infinity;
+        let online = 0, room = 0;
+        for (const worker of workers) {
+            if (!worker.online) continue;
+            online++;
+            room += c.concurrency - worker.jobs.length;
+        }
+        const permanent = !online && up === Infinity;
         const unavailable = !capacity.fits && c.replicas ? 'no-memory' : 'no-worker';
         // On a loss of slots keep older queued requests local and route the excess.
         if (c.strategy === 'hybrid') {
-            for (const job of queue.splice(room)) host(job, now, c, 'overflow');
+            if (queue.length > room) {
+                for (const job of queue.splice(room)) host(job, now, c, 'overflow');
+            }
         } else if (permanent) {
             for (const job of queue.splice(0)) fail(job, now, unavailable);
         }
@@ -181,8 +187,8 @@ function schedule(c, capacity, jobs) {
             } else if (permanent) fail(job, now, unavailable);
             else queue.push(job);
         }
-        for (const worker of online) {
-            if (queue.length && !worker.jobs.length) dispatch(worker, queue, c, capacity, now);
+        for (const worker of workers) {
+            if (worker.online && queue.length && !worker.jobs.length) dispatch(worker, queue, c, capacity, now);
         }
         if (queue.length > peakQueue) {
             peakQueue = queue.length;
@@ -248,8 +254,13 @@ export function simulateInference(overrides = {}) {
     const simulation = schedule(config, capacity, jobs);
     const timeline = snapshots(config, jobs, simulation);
     const costs = costFor(config, jobs, capacity);
-    const requests = jobs.map(({ effort, ...job }) => ({
-        ...job, ttftMs: job.firstTokenMs === null ? null : job.firstTokenMs - job.arrivalMs,
+    // Project each public request once. Keep the internal effort draw out of exports.
+    const requests = jobs.map(job => ({
+        id: job.id, arrivalMs: job.arrivalMs, startedMs: job.startedMs, firstTokenMs: job.firstTokenMs,
+        finishedMs: job.finishedMs, route: job.route, state: job.state, reason: job.reason,
+        worker: job.worker, batchSize: job.batchSize, rerouted: job.rerouted, interrupted: job.interrupted,
+        reroutedAtMs: job.reroutedAtMs, initialStartMs: job.initialStartMs,
+        ttftMs: job.firstTokenMs === null ? null : job.firstTokenMs - job.arrivalMs,
         latencyMs: job.state === 'completed' ? job.finishedMs - job.arrivalMs : null
     }));
     const delivered = requests.filter(job => job.state === 'completed');

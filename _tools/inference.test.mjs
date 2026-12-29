@@ -210,3 +210,27 @@ test('Displayed precision preserves the side of a budget, memory or completion b
     assert.equal(rate(1), '100.0%');
     assert.equal(rate(0), '0.0%');
 });
+
+test('the largest burst preserves the export fields and keeps the stopped worker idle', () => {
+    const inputs = {
+        rps: 20, burst: 6, replicas: 8, memoryGiB: 256, concurrency: 32, batch: 32,
+        modelB: 3, context: 1, output: 1, outage: true, recover: true
+    };
+    const keys = ['id', 'arrivalMs', 'startedMs', 'firstTokenMs', 'finishedMs', 'route', 'state',
+        'reason', 'worker', 'batchSize', 'rerouted', 'interrupted', 'reroutedAtMs', 'initialStartMs',
+        'ttftMs', 'latencyMs'].sort();
+    const plans = compareInference(inputs);
+    for (const plan of plans) {
+        checkAccounting(plan);
+        assert.equal(plan.requests.length, 3200);
+        assert.deepEqual(plan.requests.map(j => j.arrivalMs), plans[0].requests.map(j => j.arrivalMs));
+        for (const job of plan.requests) assert.deepEqual(Object.keys(job).sort(), keys);
+        const firstWorker = plan.requests.filter(j => j.worker === 1);
+        assert.equal(firstWorker.length === 0, plan.config.strategy === 'hosted');
+        if (firstWorker.length) {
+            assert.ok(firstWorker.some(j => j.startedMs < 25000));
+            assert.ok(firstWorker.some(j => j.startedMs >= 45000));
+            assert.ok(firstWorker.every(j => j.startedMs < 25000 || j.startedMs >= 45000));
+        }
+    }
+});
