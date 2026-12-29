@@ -365,3 +365,25 @@ test('search off distinguishes an attached conflict from a retrieved source', as
     await expect(role).toContainText('permitted attachments');
     await expect(page.locator('#memory-result')).toContainText('handoffs off');
 });
+
+test('zero and small prices distinguish request counts from fractional rates', async ({ page }) => {
+    await page.goto('/inference.html');
+    const explanation = page.locator('#capacity');
+    const changeWorkerPrice = async value => {
+        await page.locator('#tune').click();
+        await page.locator('#opt-replicas').fill('1');
+        await page.locator('#opt-inputUsdMillion').fill('100');
+        await page.locator('#opt-workerUsdHour').fill(value);
+        await page.locator('#apply').click();
+    };
+    await expect(explanation).toContainText('61 hosted requests');
+    await changeWorkerPrice('-0');
+    await expect(explanation).toContainText('Both options cost $0.00 at zero requests');
+    await expect(explanation).not.toContainText('-0 hosted');
+    await changeWorkerPrice('0.01');
+    await expect(explanation).toContainText('1 hosted request ');
+    await expect(explanation).toContainText('less than 0.001 requests/s');
+    await expect(explanation).not.toContainText('0.000 requests/s');
+    await page.locator('#reset').click();
+    await expect(explanation).toContainText('61 hosted requests');
+});

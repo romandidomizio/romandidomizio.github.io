@@ -112,6 +112,17 @@ function describeRequest() {
             r.state === 'failed' ? 'Failure · ' + r.reason.replaceAll('-', ' ') + '.' : 'Still in flight at 90 seconds.');
 }
 
+function breakEven(cost) {
+    const n = cost.breakEvenRequests;
+    if (n == null) return 'No comparable break-even volume with these prices or this capacity.';
+    const price = '$' + cost.perHostedRequestUsd.toFixed(8);
+    if (n === 0) return `Both options cost $0.00 at zero requests. With free workers, only the hosted cost rises, by ${price} per request.`;
+    const rate = cost.breakEvenRps < 0.001 ? 'less than 0.001' : 'about ' + cost.breakEvenRps.toFixed(3);
+    const volume = n === 1 ? '1 hosted request costs' : fmt(n) + ' hosted requests cost';
+    return `At ${price} per request, ${volume} at least the $${dollars(cost.localUsd)} local reservation. ` +
+        `One fewer costs less. The prices cross at ${rate} requests/s over 60 seconds.`;
+}
+
 function comparison() {
     const heading = ['Metric', 'Hosted', 'Local', 'Hybrid'];
     const row = (key, read) => [key, ...plans.map(r => read(r.stats, r.costs, r))];
@@ -130,11 +141,10 @@ function comparison() {
         row('USD per success', s => s.costPerSuccess == null ? '–' : dollars(s.costPerSuccess))
     ]));
     const local = plans[1], c = local.capacity, cost = local.costs;
-    const crossing = cost.breakEvenRequests;
     get('capacity').replaceChildren(
         el('p', {}, `One worker needs ${c.weightsGiB.toFixed(2)} GiB of weights + ${c.kvGiB.toFixed(2)} GiB of cache + ${c.runtimeGiB} GiB of runtime space. Total ${memoryAmount(c.requiredGiB, c.headroomGiB)} GiB. ${memoryAmount(Math.abs(c.headroomGiB), c.headroomGiB)} GiB ${c.fits ? 'left over.' : 'short. Local inference is unavailable.'}`),
-        el('p', {}, crossing == null ? 'No comparable break-even volume with these prices or this capacity.' :
-            `The local reservation costs $${dollars(cost.localUsd)}. It first costs no more than ${fmt(crossing)} hosted requests at $${cost.perHostedRequestUsd.toFixed(8)} each, about ${average(cost.breakEvenRps)} requests/s over 60 seconds. This price comparison assumes the work can finish. It ignores labor, storage, transfer charges and outage penalties.`),
+        el('p', {}, breakEven(cost)),
+        el('p', { class: 'lab-muted' }, 'This price comparison assumes the work can finish. It ignores labor, storage, transfer charges and outage penalties.'),
         table('Throughput over 90 simulated seconds', heading, [
             row('Completed requests/s', s => average(s.throughput)),
             row('Output tokens/s', s => average(s.outputTokensPerSecond)),

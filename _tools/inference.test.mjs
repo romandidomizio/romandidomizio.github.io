@@ -281,3 +281,19 @@ test('displayed counts match en-US grouping, including precision boundaries', ()
         assert.equal(fmt(n), expected.format(n));
     }
 });
+
+test('break-even counts separate free workers from a small positive price', () => {
+    const free = simulateInference({ workerUsdHour: -0, strategy: 'self' });
+    assert.equal(free.config.workerUsdHour, 0);
+    assert.equal(free.costs.localUsd, 0);
+    assert.equal(free.costs.breakEvenRequests, 0);
+    assert.equal(free.costs.breakEvenRps, 0);
+    const low = simulateInference({ workerUsdHour: 0.01, replicas: 1, inputUsdMillion: 100 });
+    assert.equal(low.costs.breakEvenRequests, 1);
+    assert.ok(low.costs.breakEvenRps > 0 && low.costs.breakEvenRps < 0.001);
+    close(low.costs.breakEvenRps, 0.00025 / 0.102656 / 60);
+    const same = simulateInference({ replicas: 1, workerUsdHour: 0.04,
+        context: 1000, inputUsdMillion: 1, outputUsdMillion: 0 });
+    assert.equal(same.costs.breakEvenRequests, 1);
+    close(same.costs.breakEvenRps, 1 / 60);
+});

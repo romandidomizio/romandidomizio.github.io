@@ -32,7 +32,8 @@ export function settings(fields, defaults, overrides) {
         } else if (field.type === 'checkbox') valid = typeof value === 'boolean';
         else valid = field.options.includes(value);
         if (!valid) throw new RangeError('Check the setting for ' + field.label + '.');
-        result[key] = value;
+        // A typed -0 must agree with the zero saved in JSON and in the run ID.
+        result[key] = Object.is(value, -0) ? 0 : value;
     }
     return result;
 }
