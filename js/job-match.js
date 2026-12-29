@@ -1,6 +1,6 @@
 import { exact } from './assistant-client.js';
 import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js';
-import { requirements } from './requirements.js';
+import { assessmentCredential, assessmentWork, requirements } from './requirements.js';
 
 const modes = {
     required: /\b(?:must(?:[- ]haves?)?|require(?:d|s|ments?)?|essential|mandatory|minimum|needed|necessary|basic qualifications?)\b/i,
@@ -10,7 +10,7 @@ const modes = {
 export const priority = { required: 'Required', preferred: 'Preferred', stated: 'Listed', excluded: 'Excluded', clarify: 'Clarify' };
 const order = ['required', 'clarify', 'stated', 'preferred', 'excluded'];
 const unique = values => [...new Set(values)];
-const evidenceRank = ['leadership','reports','platform','assessment','verification','retrieval','verse-design','verse-simulation','curiosity','sugar','hackcu'];
+const evidenceRank = ['assessment','reports','leadership','platform','verification','retrieval','verse-design','verse-simulation','curiosity','sugar','hackcu'];
 
 function group(text, previous) {
     if (modes.excluded.test(text) || /^not (?!only|limited to)/i.test(text)) return 'excluded';
@@ -20,6 +20,7 @@ function group(text, previous) {
 }
 
 const embedded = requirements.find(rule => rule.id === 'flight').test;
+const framework = requirements.find(rule => rule.id === 'audits').test;
 const targetHardware = new RegExp('\\b(?:for|on|in|within|aboard|targeting) (?:the )?(?:safety[ -]critical )?' + embedded.source, 'i');
 const embeddedLanguage = new RegExp(embedded.source + ' (?:c\\b|python3?\\b|java\\b|rust\\b)', 'i');
 const providers = requirements.filter(rule => ['aws', 'other-cloud'].includes(rule.id));
@@ -167,6 +168,16 @@ const professionalWork = new Set([...productionWork, 'current', 'assessment', 'l
 const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
 function fields(rule, { text, production, professional, otherCloud, flight, kernel }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
+    // The accreditation packages document the assessments themselves.
+    // Leading the team that built a review tool is a separate claim.
+    if (id === 'security' && assessmentWork.test(text)) {
+        direct = direct.filter(key => key === 'assessment');
+        if (framework.test(text) || provider.test(text) || /\b(?:physical|network|hardware|cloud|frameworks?)\b/i.test(text)) {
+            adjacent = direct;
+            direct = [];
+            boundary = 'The example covers software security reviews. Confirm the requested specialty or standard with Roman.';
+        }
+    }
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
         const exact = direct.filter(key => terms.every(term => named(index.get(key).text).includes(named(term))));
@@ -306,7 +317,7 @@ export function compareJob(raw, index) {
         const choice = degreeChoice(clause.text);
         const recognized = requirements.filter(r => r.test.test(clause.text) && !(choice === 'bachelor' && r.id === 'graduate'));
         const credential = recognized.some(r => r.id === 'other-cert') &&
-            (namedCredential.test(clause.text) || !securityPlus.test(clause.text));
+            (namedCredential.test(clause.text) || assessmentCredential.test(clause.text) || !securityPlus.test(clause.text));
         const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
         const education = recognized.some(r => r.id === 'degree');
         const specificTitle = /\bdeveloper\b/i.test(clause.text) && recognized.some(rule =>
@@ -325,7 +336,7 @@ export function compareJob(raw, index) {
             if (specialized && rule.id === 'software') return false;
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
-            if (rule.id === 'cloud' && (/\bcloud security\b/i.test(clause.text) ||
+            if (rule.id === 'cloud' && (/\bcloud security\b/i.test(clause.text) || assessmentWork.test(clause.text) ||
                 recognized.some(r => ['aws','other-cloud','infrastructure-code'].includes(r.id)))) return false;
             return true;
         });

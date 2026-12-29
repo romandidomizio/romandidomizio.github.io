@@ -174,6 +174,21 @@ test('a separate AWS requirement does not erase the DigitalOcean platform work',
     await expect(row('Kubernetes')).toContainText('Required · Adjacent experience');
 });
 
+test('software assurance roles lead with assessments and separate credentials', async ({ page }) => {
+    await page.goto('/ask.html?mode=job');
+    await submit(page, 'Software Assurance Engineer\nRequired: leadership, Python and security assessments\nPreferred: RMF, CISSP');
+    const result = page.locator('#answer-body');
+    await expect(result).toContainText('4,000+ STIG checks and static application security testing');
+    const rows = page.locator('#job-detail .job-row');
+    await expect(rows.filter({ hasText: 'Software security and assurance' })).toContainText('Required · Direct evidence');
+    await page.locator('[data-view=ramp]').click();
+    await expect(rows.filter({ hasText: 'Compliance frameworks' })).toContainText('Preferred · Adjacent experience');
+    await expect(rows.filter({ hasText: 'CISSP' })).toContainText('Evidence gap');
+    await page.locator('#again').click();
+    await submit(page, 'Software Engineer');
+    await expect(result).toContainText('Python pipeline');
+});
+
 test('a technical skill does not satisfy a publication or certification request', async ({ page }) => {
     await page.goto('/ask.html?mode=job');
     await submit(page, 'Required: Python and published papers on AI\nCertified Scrum Master preferred');

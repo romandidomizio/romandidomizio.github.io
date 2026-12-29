@@ -835,3 +835,49 @@ test('Source and test requests are local navigation, never a provider-selected U
         assert.equal(ask(text).available, true, text);
     }
 });
+
+test('Software assurance and security assessments use the accreditation work', () => {
+    for (const text of ['Software Assurance Engineer', 'Software-assurance analyst',
+        'Required: software assurance', 'Perform a security assessment',
+        'Professional experience conducting security assessments', 'Security-assessment experience']) {
+        const job = analyze(text);
+        assert.deepEqual(job.rows.map(r => [r.id, r.kind, r.fact]), [['security', 'direct', 'assessment']], text);
+        assert.deepEqual(jobInput(job).requirements[0].direct, ['assessment'], text);
+        assert.equal(interview(job)[0].id, 'assessment', text);
+        assert.throws(() => applyJob({ matches: [{ id: 'security', fact: 'leadership' }] }, job));
+    }
+    for (const text of ['Quality assurance', 'Software quality assurance engineer']) {
+        assert.deepEqual(analyze(text).rows.map(r => r.id), ['testing'], text);
+    }
+    for (const text of ['Assurance manager', 'Assessments', 'Software assurance certification', 'Software assurance credential',
+        'Certified Software Assurance Engineer', 'Security assessment certificate']) {
+        assert.equal(analyze(text).strongest, null, text);
+    }
+    const credential = analyze('Software assurance credential or Security+');
+    assert.equal(find(credential, 'other-cert').kind, 'gap');
+    assert.equal(find(credential, 'security-plus').fact, 'security-plus');
+    assert.equal(find(credential, 'security'), undefined);
+    for (const text of ['NIST security assessments', 'Software assurance under DO-178C',
+        'ISO/IEC 27001 security assessments', 'Cloud software assurance', 'Security assessment framework',
+        'Cloud security assessment', 'Physical security assessments', 'Production software assurance']) {
+        const job = analyze(text);
+        assert.equal(job.strongest.kind, 'adjacent', text);
+        assert.ok(jobInput(job).requirements.every(row => !row.direct.length), text);
+    }
+});
+
+test('Job ties favor assessment work and the Python pipeline while preserving explicit priorities', () => {
+    const role = analyze('Software Assurance Engineer\nRequired: leadership, Python and security assessments' +
+        '\nPreferred: RMF, CISSP');
+    assert.equal(role.strongest.fact, 'assessment');
+    assert.equal(find(role, 'audits').kind, 'adjacent');
+    assert.equal(find(role, 'other-cert').kind, 'gap');
+    assert.equal(find(role, 'team').fact, 'leadership');
+    for (const text of ['Software Engineer', 'Software development', 'Professional software developer',
+        'Required: leadership and Python', 'Team lead and software engineering']) {
+        assert.equal(analyze(text).strongest.fact, 'reports', text);
+    }
+    for (const text of ['Team lead', 'Team leadership and Kubernetes', 'Required: leadership\nPreferred: software assurance and Python']) {
+        assert.equal(analyze(text).strongest.fact, 'leadership', text);
+    }
+});

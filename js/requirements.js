@@ -5,6 +5,9 @@ import { unsupportedCredential, classifiedWork, publication, namedCredential, cr
 const requirement = (id, title, test, direct = [], adjacent = [], boundary = '') =>
     ({ id, title, test, direct, adjacent, boundary });
 const gap = (id, title, test, reason) => requirement(id, title, test, [], [], reason);
+export const assessmentWork = /\b(?:software[ -]assurance|(?:cyber[ -]?)?security[ -]assessments?)\b/i;
+export const assessmentCredential = new RegExp(assessmentWork.source + ' (?:credentials?|certificates?|certifications?)\\b', 'i');
+const securityWork = /\b(?:cyber\s*security|(?:software|systems?|cloud|application|product) security|security engineer(?:ing)?|sast|static analysis|appsec|accreditation|stigs?|security reviews?)\b/i;
 
 export const requirements = [
     gap('eligibility', 'Clearance or work eligibility',
@@ -22,7 +25,8 @@ export const requirements = [
     gap('publication', 'Research publications', publication,
         'The public projects show evaluation and documentation. Authorship of a research paper is unverified.'),
     gap('patent', 'Patents', /\bpatents?\b/i, 'Public project work does not establish a patent.'),
-    gap('other-cert', 'Additional certification or license', new RegExp(namedCredential.source + '|' + credentialWord.source, 'i'),
+    gap('other-cert', 'Additional certification or license',
+        new RegExp(namedCredential.source + '|' + credentialWord.source + '|' + assessmentCredential.source, 'i'),
         'Check the credential list. Related work does not establish this certification.'),
     requirement('degree', 'Bachelor’s degree', /\b(?:bachelor(?:[’']s|s)?|bs|b\.s\.?|bsc|undergraduate degree|(?:computer science|cs) degree|degree in (?:computer science|cs))\b/i, ['degree'], [],
         'The degree is in computer science. Check whether the stated major is accepted.'),
@@ -45,9 +49,10 @@ export const requirements = [
     requirement('observability', 'Model monitoring', /\b(?:braintrust|model monitoring|model observability)\b/i, ['retrieval']),
     requirement('monitoring', 'Service observability', /\b(?:slo|sli|prometheus|grafana|opentelemetry|datadog)\b/i, [], ['retrieval'],
         'Model monitoring is related. The named observability stack or reliability target needs verification.'),
-    requirement('security', 'Software security and assurance', /\b(?:cyber\s*security|(?:software|systems?|cloud|application|product) security|security engineer(?:ing)?|sast|static analysis|appsec|accreditation|stigs?|security reviews?)\b/i, ['assessment', 'leadership', 'verification']),
+    requirement('security', 'Software security and assurance', new RegExp(securityWork.source + '|' + assessmentWork.source, 'i'),
+        ['assessment', 'leadership', 'verification']),
     requirement('security-controls', 'Credential management', /\b(?:secret[s]? management|credential rotation|infisical)\b/i, ['workflows']),
-    requirement('audits', 'Compliance frameworks', /\b(?:nist|rmf|soc\s?2|fedramp|iso\s*27001|do-?178c|fisma)\b/i, [], ['assessment'],
+    requirement('audits', 'Compliance frameworks', /\b(?:nist|rmf|soc[ -]?2|fedramp|iso(?:\/iec)?[ -]?27001|do[ -]?178c|fisma)\b/i, [], ['assessment'],
         'Evidence review transfers. Work under this particular standard is unconfirmed.'),
     requirement('agents', 'Multi-agent systems', /\b(?:agents?|agentic|multi[ -]?agent|agent orchestration)\b/i, ['reports', 'verse-design', 'memory-demo']),
     requirement('llm', 'Applied AI and model integration', /\b(?:generative ai|genai|artificial intelligence|applied ai|ai|llms?|large language models?|openrouter)\b/i,
@@ -89,7 +94,7 @@ export const requirements = [
         'The public materials do not confirm this language. Check the exact requirement with Roman.'),
     requirement('graphics', 'Graphics programming', /\b(?:opengl|computer graphics|3d graphics)\b/i, ['ufo']),
     requirement('software', 'Software engineering', /\b(?:software engineer(?:ing)?|software development|developer)\b/i,
-        ['leadership', 'reports', 'sugar']),
+        ['reports', 'leadership', 'sugar']),
     requirement('testing', 'Testing and simulation', /\b(?:testing|quality assurance|simulation|tests?|regression testing|test automation)\b/i, ['verse-simulation', 'story-demo']),
     requirement('team', 'Small-team leadership', /\b(?:lead(?:ership|ing)?|mentor(?:ing|ship)?|(?:people|staff|team|engineering) manage(?:ment|r)|manag(?:e|ing) (?:a |an |the )?(?:small )?(?:engineering )?(?:teams?|engineers?|staff)|team lead|coaching)\b/i, ['leadership', 'verse-team', 'hackcu'], [],
         'These examples establish project leadership and onboarding. Direct reports or formal performance management are unverified.'),
