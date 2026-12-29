@@ -90,6 +90,8 @@ function decision(state, referenceDistance) {
     const score = reviewer.score;
     const display = score < 0.001 ? 'below 0.001' : score > 0.999 ? 'above 0.999' : score.toFixed(3);
     get('reviewer-note').textContent = `Score ${display} · Cutoff 0.5`;
+    get('model-summary').textContent = `Samples ${range(start)}. Forest ${label(detector.decision)}, ` +
+        `${detector.votes} of 200 votes at cutoff ${votes}. Reviewer ${label(reviewer.decision)}, score ${display} at cutoff 0.5.`;
     const automaticError = !disputed && !correct;
     title.classList.toggle('lab-warn', automaticError);
     title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :
@@ -220,9 +222,7 @@ function initialize() {
         if (announce) announceSelection();
     }
     function announceSelection() {
-        const { start, row } = state;
-        get('lab-announcement').textContent =
-            `Samples ${range(start)}. Forest ${label(row.detector.decision)}. Reviewer ${label(row.reviewer.decision)}. ` +
+        get('lab-announcement').textContent = get('model-summary').textContent + ' ' +
             `${get('lab-verdict').textContent}. ${get('lab-answer').textContent}`;
     }
     function writeHistory(push) {
@@ -322,12 +322,18 @@ function initialize() {
             }
         }
         if (!session || previous.mode !== state.mode || state.mode !== 'original') modeView();
-        else render(!playing);
+        else render(!playing && !focus);
         if (focus) {
-            const target = state.mode === 'original' ? get('decision') : get('main');
+            // Move to the outcome. The heading describes the same result we
+            // announce separately for in-place changes.
+            get('lab-announcement').textContent = '';
+            const target = state.mode === 'original' ? get('lab-verdict') : get('main');
             if (next.start === 4635 && state.votes <= 116) evidence.open = true;
             target.focus({ preventScroll: true });
-            target.scrollIntoView({ block: 'start', behavior: 'instant' });
+            (state.mode === 'original' ? get('decision') : target).scrollIntoView({ block: 'start', behavior: 'instant' });
+            if (state.mode === 'original' && target.getBoundingClientRect().bottom > innerHeight * 0.6) {
+                target.scrollIntoView({ block: 'start', behavior: 'instant' });
+            }
         }
     }
     for (const a of document.querySelectorAll('[data-mode]')) {
@@ -363,7 +369,8 @@ function initialize() {
         b.addEventListener('click', () => {
             pause();
             state = session.decide(b.dataset.choice);
-            render();
+            render(false);
+            get('lab-announcement').textContent = get('lab-answer').textContent;
             labStep();
             get('lab-answer').scrollIntoView({ block: 'nearest', behavior: 'instant' });
             keepInView(b);

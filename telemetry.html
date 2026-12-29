@@ -112,7 +112,7 @@ try {
     <link rel="stylesheet" href="/css/site.css?v=bf60195e8dd9">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=b0988a5936be">
-    <link rel="stylesheet" href="/css/telemetry.css?v=e3f532b70ab7">
+    <link rel="stylesheet" href="/css/telemetry.css?v=8715704a3787">
     <script type="module" src="/js/telemetry.js"></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ try {
             </nav>
             <p class="hm-sr-only" role="status" id="lab-announcement" aria-atomic="true"></p>
             <section id="original" aria-label="Original study with interactive review">
-                <div class="lab-console" id="decision" role="group" aria-label="Signal and model decisions" tabindex="-1">
+                <div class="lab-console" id="decision" role="group" aria-label="Signal and model decisions">
                     <div class="lab-signal">
                         <div class="lab-bar">
                             <label for="lab-window">P-10 samples</label>
@@ -211,7 +211,7 @@ try {
                     </div>
                     <div class="lab-decision">
                         <div class="lab-bar">
-                            <h2 id="lab-verdict">Your call</h2>
+                            <h2 id="lab-verdict" tabindex="-1" aria-describedby="model-summary lab-answer">Your call</h2>
                             <button type="button" id="lab-reset" class="lab-link">Reset demo</button>
                         </div>
                         <dl class="lab-agents">
@@ -225,8 +225,9 @@ try {
                             </div>
                         </dl>
                         <p id="lab-explain"></p>
+                        <span id="model-summary" hidden></span>
                         <div id="lab-choice" role="group" aria-label="Your decision">
-                            <button type="button" data-choice="alert">Flag signal</button>
+                            <button type="button" data-choice="alert" aria-describedby="model-summary">Flag signal</button>
                             <button type="button" data-choice="clear">Clear signal</button>
                         </div>
                         <p id="lab-answer" class="lab-answer"></p>
@@ -243,10 +244,17 @@ try {
                             <p id="distance-note" class="lab-note"></p>
                         </details>
                     </div>
+                    <section class="lab-guide" aria-labelledby="guide-title">
+                        <div>
+                            <h2 id="guide-title">One minute in the reviewer’s seat</h2>
+                            <p id="guide-text"></p>
+                        </div>
+                        <button type="button" id="guide-next" class="hm-btn hm-btn-primary" aria-describedby="guide-text"></button>
+                    </section>
                     <div class="lab-threshold">
                         <div class="lab-bar">
                             <label for="lab-cutoff">Forest cutoff</label>
-                            <output class="lab-value" id="lab-votes" for="lab-cutoff"></output>
+                            <output class="lab-value" id="lab-votes" for="lab-cutoff" aria-live="off"></output>
                         </div>
                         <input id="lab-cutoff" type="range" min="1" max="200" step="1" value="31" aria-describedby="cutoff-help">
                         <div class="lab-bar cutoff-links">
@@ -259,13 +267,6 @@ try {
                         <p class="lab-muted" id="cutoff-help">A tie flags the window. Each new cutoff clears your decisions.</p>
                     </div>
                 </div>
-                <section class="lab-guide" aria-labelledby="guide-title">
-                    <div>
-                        <h2 id="guide-title">One minute in the reviewer’s seat</h2>
-                        <p id="guide-text"></p>
-                    </div>
-                    <button type="button" id="guide-next" class="hm-btn hm-btn-primary"></button>
-                </section>
                 <div class="lab-actions lab-presets" role="group" aria-label="Jump to an example">
                     <button type="button" data-start="3550">Small shifts</button>
                     <button type="button" data-start="4635">One vote</button>

@@ -13,8 +13,11 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     await expect(sample).toHaveValue('3550');
     await expect(page.locator('#detector-note')).toContainText('34 of 200');
     await expect(answer).toBeHidden();
+    await expect(page.locator('[data-choice=alert]')).toHaveAccessibleDescription(
+        'Samples 3,550 to 3,599. Forest Flag, 34 of 200 votes at cutoff 31. Reviewer Clear, score 0.173 at cutoff 0.5.');
     await page.locator('[data-choice=clear]').press('Enter');
     await expect(answer).toContainText('correct clear');
+    await expect(page.locator('#lab-announcement')).toHaveText(await answer.innerText());
     const review = JSON.parse(await download(page.locator('#lab-export')));
     expect(review.windows).toHaveLength(243);
     expect(review.results.human.pending).toBe(3);
@@ -35,7 +38,10 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     await expect(votes).toHaveValue('117');
     await expect(page.locator('#lab-verdict')).toHaveText('Cleared in error');
     await expect(page.locator('#lab-explain')).toContainText('116');
-    await expect(page.locator('#lab-announcement')).toContainText('Cleared in error');
+    const outcome = page.locator('#lab-verdict');
+    await expect(outcome).toBeFocused();
+    await expect(outcome).toHaveAccessibleDescription(/116 of 200 votes at cutoff 117.*Differs from the label/);
+    await expect(page.locator('#lab-announcement')).toBeEmpty();
     await expect(answer).toContainText('Differs');
     await expect(page.locator('#lab-choice')).toBeHidden();
     const report = JSON.parse(await download(page.locator('#lab-incident')));

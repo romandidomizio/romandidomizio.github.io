@@ -19,19 +19,20 @@
 .lab-console {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-areas: "signal decision" "threshold decision";
-    grid-template-rows: auto 1fr;
+    grid-template-areas: "signal decision" "threshold decision" "guide guide";
+    grid-template-rows: auto 1fr auto;
     background: linear-gradient(125deg, var(--lab-surface), var(--lab-panel) 80%);
     border: 1px solid var(--hm-border);
     border-radius: var(--hm-radius);
     --lab-pad: clamp(1rem, 2.3vw, 1.75rem);
 }
-#decision:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 3px; }
+#lab-verdict { scroll-margin-block: 1rem; }
+#lab-verdict:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 3px; }
 .lab-signal { grid-area: signal; align-self: start; }
 .lab-signal, .lab-decision, .lab-threshold { min-width: 0; padding: var(--lab-pad); }
 .lab-signal { padding-bottom: 1.1rem; }
 .lab-decision { grid-area: decision; border-left: 1px solid var(--hm-border); }
-.lab-console h2, .lab-guide h2 { font-size: clamp(1.17rem, 1rem + 0.5vw, 1.35rem); }
+.lab-console h2 { font-size: clamp(1.17rem, 1rem + 0.5vw, 1.35rem); }
 .lab-console label { font-weight: 650; }
 #lab-window { font: 500 0.88rem var(--hm-font-accent); padding-inline-start: 0.7rem; }
 .signal-figure { margin: 0.55rem 0 0; }
@@ -82,15 +83,16 @@
 #lab-choice button[aria-pressed=true] { background: var(--hm-accent); color: var(--hm-bg-0); }
 #lab-answer { margin-top: 0.8rem; }
 .lab-guide {
+    grid-area: guide;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 1.3rem;
-    border-bottom: 1px solid var(--hm-border);
+    padding: 1.3rem var(--lab-pad);
+    border-top: 1px solid var(--hm-border);
 }
-.lab-guide button { flex-shrink: 0; }
 .rover .lab-guide p { margin-top: 0.4rem; }
+.lab-guide button { flex-shrink: 0; }
 .lab-outcomes, .lab-method { margin-top: var(--hm-section-gap); }
 #lab-results tr > :nth-child(3) { color: var(--hm-accent-2); }
 .lab-outcomes .lab-scroll :is(td, th):not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
@@ -109,11 +111,11 @@
 .lab-method { padding-block: var(--hm-divider-gap) 0; border-top: 1px solid var(--hm-border); }
 .rover .rover-links { margin-top: 1.25rem; column-gap: 1.75rem; }
 @container page (width <= 51rem) {
-    .lab-console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "signal" "decision" "threshold"; grid-template-rows: auto; }
+    .lab-console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "signal" "decision" "guide" "threshold"; grid-template-rows: auto; }
     .lab-decision { border-left: none; border-top: 1px solid var(--hm-border); padding-block: 0.5rem; }
     .lab-agents { margin: 0 0 0.5rem; }
     .lab-agents > div { padding-block: 0.5rem; }
-    .lab-guide { flex-direction: column; align-items: flex-start; }
+    .lab-guide { flex-direction: column; align-items: stretch; padding-block: 1rem; }
 }
 @container page (width < 42rem) {
     .lab-modes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 0.7rem; margin-bottom: 0.85rem; }

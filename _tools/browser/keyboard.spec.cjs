@@ -33,10 +33,41 @@ test('a blocked claim can be reopened and followed back to the evidence with a k
     await active(page.locator('#record-location summary'));
 });
 
+test('the rover guide follows the evidence and lands on a readable outcome', async ({ page }) => {
+    await enlarged(page, '/telemetry.html');
+    const result = page.locator('#lab-verdict');
+    const step = page.locator('#guide-next');
+    const clear = page.locator('[data-choice=clear]');
+    await expect(clear).toBeVisible();
+    await clear.press('Enter');
+    await page.keyboard.press('Tab');
+    await active(page.locator('#lab-evidence summary'));
+    await page.keyboard.press('Tab');
+    await active(step);
+    await expect(step).toHaveAccessibleDescription(/training examples/);
+    for (const cutoff of [31, 116, 117]) {
+        await step.press('Enter');
+        await active(result);
+        await expect(result).toHaveAccessibleDescription(
+            new RegExp('^Samples 4,635 to 4,684.*116 of 200 votes at cutoff ' + cutoff + '\\.'));
+        const bounds = await result.boundingBox();
+        expect(bounds.y).toBeGreaterThan(3);
+        expect(bounds.y + bounds.height).toBeLessThan(page.viewportSize().height - 3);
+        if (cutoff === 116) await page.locator('[data-choice=alert]').press('Enter');
+    }
+    await expect(result).toHaveText('Cleared in error');
+    await page.locator('[data-votes="116"]').press('Enter');
+    await expect(page.locator('#lab-announcement')).toContainText('Your call');
+    await expect(page.locator('#lab-announcement')).not.toContainText('Differs');
+});
+
 test('both ends of rover playback retain keyboard control', async ({ page }) => {
     await enlarged(page, '/telemetry.html');
     const seek = page.locator('#seek');
-    await page.locator('#playback summary').press('Enter');
+    const playback = page.locator('#playback summary');
+    await expect(playback).toBeVisible();
+    await playback.press('Enter');
+    await expect(seek).toBeVisible();
     await seek.press('Home');
     await page.locator('#step-forward').press('Enter');
     await page.locator('#step-back').press('Enter');
