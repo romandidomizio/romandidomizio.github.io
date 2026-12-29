@@ -154,6 +154,26 @@ test('a lost job module provides a working reload and direct sources', async ({ 
     await expect(page.locator('#submit')).toHaveText('Compare locally');
 });
 
+test('a separate AWS requirement does not erase the DigitalOcean platform work', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    const row = name => rows.filter({ has: page.getByRole('heading', { name, exact: true }) });
+    for (const separator of [',', ';']) {
+        await submit(page, 'Platform Engineer\nRequired: Experience operating production Kubernetes clusters ' +
+            'on DigitalOcean' + separator + ' shipping Python services, and maintaining Terraform infrastructure on AWS.\n' +
+            'Preferred: Experience with PostgreSQL and Helm.');
+        await expect(row('Kubernetes')).toContainText('Required · Direct evidence');
+        await expect(row('Kubernetes').locator('a').first()).toHaveAttribute('href', '/experience.html#weownnet');
+        await expect(row('DigitalOcean')).toContainText('Required · Direct evidence');
+        await expect(row('AWS')).toContainText('Required · Adjacent experience');
+        await expect(row('Helm')).toContainText('Preferred · Direct evidence');
+        await page.locator('#again').click();
+    }
+    await submit(page, 'Required: operate Kubernetes on DigitalOcean and AWS');
+    await expect(row('Kubernetes')).toContainText('Required · Adjacent experience');
+});
+
 test('a technical skill does not satisfy a publication or certification request', async ({ page }) => {
     await page.goto('/ask.html?mode=job');
     await submit(page, 'Required: Python and published papers on AI\nCertified Scrum Master preferred');

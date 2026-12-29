@@ -24,7 +24,14 @@ const targetHardware = new RegExp('\\b(?:for|on|in|within|aboard|targeting) (?:t
 const embeddedLanguage = new RegExp(embedded.source + ' (?:c\\b|python3?\\b|java\\b|rust\\b)', 'i');
 const providers = requirements.filter(rule => ['aws', 'other-cloud'].includes(rule.id));
 const provider = new RegExp(providers.map(rule => rule.test.source).join('|'), 'i');
-const deployment = new RegExp('\\b(?:on|in|within|via|using) (?:(?:amazon|microsoft) )?(?:' + provider.source + ')', 'i');
+const digitalOcean = requirements.find(rule => rule.id === 'digitalocean').test;
+const deploymentPrefix = '\\b(?:on|in|within|via|using|to) ';
+const providerName = '(?:(?:amazon|microsoft) )?(?:' + provider.source + ')';
+const deployment = new RegExp(deploymentPrefix + providerName, 'i');
+const oceanTarget = new RegExp('(?:' + deploymentPrefix + '|\\()' + digitalOcean.source + '|' + digitalOcean.source +
+    '[ -](?:hosted|managed|kubernetes|k8s|docker|helm|cloud|infrastructure)\\b', 'i');
+const anotherProvider = new RegExp('^(?:also )?(?:' + deployment.source + '|' + providerName +
+    '(?:\\.?$|[ /](?:' + provider.source + '|clusters?|deployments?|environments?|(?:is |are )?(?:required|mandatory|needed))\\b))', 'i');
 const hosted = new RegExp('(?:' + provider.source + ')[ -]hosted\\b', 'i');
 const kernelTarget = /\b(?:for|on|in|within|targeting) (?:the )?(?:linux )?kernel\b/i;
 const qualifier = /\b(?:required|mandatory|preferred|optional|needed|helpful|a plus)\.?$/i;
@@ -32,9 +39,10 @@ const qualifier = /\b(?:required|mandatory|preferred|optional|needed|helpful|a p
 // Close a tool list at its target, before any independent preference.
 // In “C and C++ for avionics, Python preferred” only the first two
 // languages require avionics work. “C and avionics” is a plain list.
-function targets(parts) {
+function targets(parts, mixedProviders) {
     const result = [];
-    const suffix = part => targetHardware.test(part) || deployment.test(part) || kernelTarget.test(part);
+    const ocean = part => mixedProviders && oceanTarget.test(part);
+    const suffix = part => targetHardware.test(part) || deployment.test(part) || ocean(part) || kernelTarget.test(part);
     for (let first = 0, last = 0; last < parts.length; last++) {
         const text = parts[last], next = parts[last + 1];
         if (next && !suffix(text) && !qualifier.test(text) &&
@@ -42,7 +50,10 @@ function targets(parts) {
         const head = parts[first];
         const flight = targetHardware.test(text) || embeddedLanguage.test(head);
         const kernel = kernelTarget.test(text) || /\bkernel\b.*\b(?:with|using|in)\b/i.test(head);
-        const otherCloud = deployment.test(text) || hosted.test(head);
+        // “on DigitalOcean, Terraform on AWS” has two targets. A bare
+        // “and AWS” extends the same deployment to a second provider.
+        const otherCloud = ocean(text) ? provider.test(text) || anotherProvider.test(next ?? '') :
+            deployment.test(text) || hosted.test(head);
         for (; first <= last; first++) result.push({ flight, kernel, otherCloud });
     }
     return result;
@@ -83,9 +94,12 @@ function parts(text) {
             // Carry an explicit deployment constraint through a list like
             // “Kubernetes and Helm on AWS”. A separate AWS preference does
             // not constrain otherwise unqualified container experience.
-            const split = groupText.split(/\s*,\s*|\s+and\s+/i)
+            const mixedProviders = digitalOcean.test(groupText) && provider.test(groupText);
+            const separator = mixedProviders ?
+                /\s*,\s*|\s+(?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while)\s+/i : /\s*,\s*|\s+and\s+/i;
+            const split = groupText.split(separator)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
-            const scopes = targets(split);
+            const scopes = targets(split, mixedProviders);
             // A trailing qualifier on a bare pair ("X and Y preferred")
             // covers both. Keep explicit headings and comma lists separate.
             const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);

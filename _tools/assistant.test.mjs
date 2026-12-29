@@ -702,6 +702,51 @@ test('A named cloud provider takes precedence over generic infrastructure eviden
     }
 });
 
+test('DigitalOcean closes its own deployment list before a separate provider requirement', () => {
+    const job = analyze('Platform Engineer\nRequired: Experience operating production Kubernetes clusters ' +
+        'on DigitalOcean, shipping Python services, and maintaining Terraform infrastructure on AWS.\n' +
+        'Preferred: Experience with PostgreSQL and Helm.');
+    assert.equal(job.strongest.id, 'kubernetes');
+    assert.equal(job.strongest.fact, 'platform');
+    assert.equal(job.strongest.boundary, '');
+    assert.deepEqual(job.ramp.map(r => r.id), ['python', 'aws', 'infrastructure-code']);
+    for (const id of ['kubernetes', 'digitalocean', 'helm']) {
+        const row = find(job, id);
+        assert.equal(row.group, id === 'helm' ? 'preferred' : 'required');
+        assert.deepEqual(row.direct, ['platform']);
+    }
+    for (const id of ['aws', 'infrastructure-code', 'python']) {
+        assert.deepEqual(jobInput(job).requirements.find(r => r.id === id).direct, []);
+    }
+    for (const text of [
+        'Kubernetes on DigitalOcean and Terraform on AWS',
+        'DigitalOcean-hosted Kubernetes plus Terraform on AWS',
+        'K8s within Digital Ocean as well as Terraform on Microsoft Azure',
+        'Kubernetes (DigitalOcean) while maintaining Terraform on AWS',
+        'Helm on GCP and Kubernetes on DigitalOcean',
+        'AWS-hosted Docker and Kubernetes on DigitalOcean',
+        'Kubernetes on DigitalOcean, AWS preferred'
+    ]) {
+        assert.equal(find(analyze(text), 'kubernetes').kind, 'direct', text);
+    }
+    const mixed = analyze('Required: Kubernetes on DigitalOcean, preferred: Docker and Helm on AWS');
+    assert.equal(find(mixed, 'kubernetes').kind, 'direct');
+    assert.equal(find(mixed, 'kubernetes').group, 'required');
+    for (const id of ['docker', 'helm', 'aws']) {
+        assert.equal(find(mixed, id).group, 'preferred');
+        assert.equal(find(mixed, id).kind, 'adjacent');
+    }
+    const shared = analyze('Docker, Helm and K8s on DigitalOcean, Security Plus and Terraform on AWS');
+    for (const id of ['docker', 'helm', 'kubernetes', 'security-plus']) assert.equal(find(shared, id).kind, 'direct');
+    for (const text of ['Kubernetes, Helm, Docker on AWS', 'Kubernetes on DigitalOcean and on AWS',
+        'Kubernetes on DigitalOcean and AWS', 'Kubernetes on DigitalOcean, Kubernetes on AWS',
+        'Kubernetes and Helm on DigitalOcean or AWS', 'Kubernetes on DigitalOcean and Amazon EKS',
+        'Kubernetes on DigitalOcean and on AWS for production',
+        'Kubernetes and Helm on DigitalOcean and Azure', 'Kubernetes on AWS, Helm on DigitalOcean']) {
+        assert.deepEqual(find(analyze(text), 'kubernetes').direct, [], text);
+    }
+});
+
 test('Linux shell experience and master data have distinct meanings in a job description', () => {
     for (const text of ['Linux kernel development', 'C for Linux kernel modules', 'Linux kernel engineer']) {
         const result = analyze(text);
