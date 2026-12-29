@@ -84,7 +84,7 @@ The 1200 × 630 previews live in `img/share/`. Update their headlines and visual
 
 ## Reproduce the telemetry demo
 
-Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a detector with a two-agent workflow. Model inference runs locally when the lab or its Operations Center mission needs it. The site keeps review decisions on the device. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
+Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a single detector with a reviewer workflow. Two software roles use trained classifiers and explicit coordination rules. Model inference runs locally when the lab or its Operations Center mission needs it. The site keeps review decisions on the device. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
 
 The data source is [NASA/JPL MSL P-10, Hundman et al. (2018)](https://arxiv.org/abs/1802.04431). Use [the pinned project revision](https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection/data) with `test/P-10.npy` and `labeled_anomalies.csv` in a separate directory. The exporter checks both source hashes. To reproduce the checked-in artifact, use Python 3.12 with NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0.
 

@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
@@ -170,6 +170,11 @@ try {
                     <a href="#configure" id="tune">Change inputs</a>
                 </div>
             </div>
+            <details class="term-help" id="queue-terms">
+                <summary>What do inference and p95 mean?</summary>
+                <p><dfn>Inference</dfn> means using a trained model to produce an answer. This demo estimates the time for that work without calling a model.</p>
+                <p><dfn>The 95th percentile (p95)</dfn> is the time by which at least 95% of completed requests finish. A plan can meet that target while dropping requests, so I also check how many finish.</p>
+            </details>
         </section>
         <div id="workbench" hidden>
             <section class="lab-section" aria-labelledby="queue">

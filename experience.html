@@ -23,12 +23,12 @@
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Work experience in software assurance and AI platforms, Roman Di Domizio">
+    <meta property="og:image:alt" content="Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Software security and AI experience | Roman Di Domizio">
     <meta name="twitter:description" content="Explore my work at Lockheed Martin Space, WeOwnNet, The Verse and HackCU, from automating reviews of 366 security rules to running AI on Kubernetes.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/experience.jpg">
-    <meta name="twitter:image:alt" content="Work experience in software assurance and AI platforms, Roman Di Domizio">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
 </head>
 <body>
@@ -173,6 +173,11 @@ try {
                 <div class="hm-role-layout">
                     <div>
                         <p>I review satellite ground software for national security space systems. I’ve delivered accreditation packages covering <strong>4,000+ checks and findings</strong> in total across Security Technical Implementation Guides (STIGs) and static application security testing (SAST).</p>
+                        <details class="term-help" id="review-terms">
+                            <summary>How do the two kinds of checks differ?</summary>
+                            <p><dfn>A STIG review</dfn> compares a product’s configuration with a security rule. A missing record leaves that question open.</p>
+                            <p><dfn>A SAST finding</dfn> flags a pattern in source code for investigation. The reviewer can compare findings across two scans to see which ones remain.</p>
+                        </details>
                         <p>Of the three AI tools I designed to automate reviews, <strong>two received prototype funding</strong>. I test and maintain both and review AI-generated code.</p>
                     </div>
                     <aside class="hm-role-results" aria-labelledby="work-results">
@@ -255,6 +260,11 @@ try {
                 <p>I moved retrieval-augmented generation (RAG) storage to PostgreSQL with pgvector, monitored models with Braintrust, and automated database and API credential rotation with Infisical.</p>
                 <p>I built n8n workflows and used GitHub Actions to automate pull requests, branch checks, security scans, and alerts for exposed tokens.</p>
                 <p>I proposed moving inference to vLLM. I estimated potential server cost reductions of <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>. Both figures were projections.</p>
+                <details class="term-help" id="platform-terms">
+                    <summary>How do retrieval and inference fit together?</summary>
+                    <p><dfn>Retrieval</dfn> looks up material that may help answer a question. A vector index such as the one supported by pgvector can find similar passages.</p>
+                    <p><dfn>Inference</dfn> runs a trained model on an input. Sending more passages can improve context and also make a request slower or more expensive.</p>
+                </details>
                 <p><a href="/inference.html">Try an outage in my inference simulator</a> using a separate fictional workload and prices. <a href="/memory.html?example=ranking">Compare two retrieval methods</a> on a short archive brief.</p>
             </article>
 

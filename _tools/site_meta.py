@@ -29,15 +29,15 @@ PAGES = {
     "report": "A fictional report with a changed observation, by Roman Di Domizio",
     "verification": "Security verification lab with fictional observatory evidence, by Roman Di Domizio",
     'index': 'Roman Di Domizio, software engineering, cybersecurity and applied AI',
-    'experience': 'Work experience in software assurance and AI platforms, Roman Di Domizio',
+    'experience': 'Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.',
     'projects': 'Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps',
     'curiosity': 'Curiosity rover telemetry case study with a chart of channel P-10',
-    'telemetry': 'Curiosity alert lab, an interactive two-agent review of a rover signal',
+    'telemetry': 'Curiosity alert lab, a review of one recorded rover signal with two classifiers',
     'sugar': 'Sugar, a neighborhood food marketplace and a zero-dollar listing',
     'education': 'Computer science at the University of Colorado Boulder, Roman Di Domizio',
     'certifications': 'CompTIA Security+ and NASA Open Science 101, Roman Di Domizio',
     'labs': 'Interactive portfolio labs by Roman Di Domizio, with a signal from Curiosity',
-    'playground': 'Sugar engineering playground, a free listing from the form to the cart',
+    'playground': 'Sugar engineering playground, following a fictional free listing from the form to the cart',
     'about': 'Roman Di Domizio on the ice for CU Boulder',
 }
 STUDIES = {'curiosity', 'sugar'}

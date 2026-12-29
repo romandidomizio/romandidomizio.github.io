@@ -98,7 +98,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <script defer src="/js/contact.js"></script>
     <link rel="stylesheet" href="/css/film.css?v=f44da4feeea9">
@@ -268,7 +268,12 @@ try {
                 <article class="hm-card hm-skill-card">
                     <h3>AI Automation</h3>
                     <p>I build agents that draft and verify reports at <a href="/experience.html#assurance">Lockheed Martin Space</a>. I connected models to external tools at <a href="/experience.html#weownnet">WeOwnNet</a>. At <a href="/experience.html#walkxr">The Verse</a>, I built a retrieval pipeline and designed how multiple agents would share context.</p>
-                    <a class="hm-arrow" href="/telemetry.html">Try my two-agent demo <span aria-hidden="true">→</span></a>
+                    <a class="hm-arrow" href="/telemetry.html">Review a rover alert <span aria-hidden="true">→</span></a>
+                    <details class="term-help" id="ai-terms">
+                        <summary>How do RAG and MCP help an agent?</summary>
+                        <p><dfn>Retrieval-augmented generation (RAG)</dfn> gives a model relevant source material before it writes. A reviewer can check whether a claim matches those sources.</p>
+                        <p><dfn>Model Context Protocol (MCP)</dfn> gives an application a standard way to connect to tools and data. The application still decides which actions to allow.</p>
+                    </details>
                     <div class="hm-tags">
                         <span class="hm-tag">Multi-agent workflows</span>
                         <span class="hm-tag">Shared memory</span>
@@ -299,6 +304,11 @@ try {
                 <article class="hm-card hm-skill-card">
                     <h3>DevSecOps</h3>
                     <p>I automate security scans, rotate credentials, and <a href="/experience.html#assurance">verify findings</a> against configuration requirements and engineering evidence.</p>
+                    <details class="term-help" id="security-terms">
+                        <summary>What do STIG and SAST checks cover?</summary>
+                        <p><dfn>A Security Technical Implementation Guide (STIG)</dfn> describes how to configure a product securely. A reviewer checks a setting against its rule and records the evidence.</p>
+                        <p><dfn>Static application security testing (SAST)</dfn> looks for potential issues in code without running it. Someone still needs to check whether each finding applies.</p>
+                    </details>
                     <div class="hm-tags">
                         <span class="hm-tag">Git</span>
                         <span class="hm-tag">GitHub Actions</span>

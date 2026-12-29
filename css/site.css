@@ -1087,3 +1087,11 @@ html:has(.palette[open]) { overflow: hidden; }
     h1, h2, h3 { break-after: avoid; }
     figure, tr, img { break-inside: avoid; }
 }
+
+/* Inline definitions use native disclosure controls and stay readable offline. */
+details.term-help { margin-top: 0.9rem; padding-top: 0.15rem; max-width: var(--hm-reading-width); }
+details.term-help summary { min-height: 44px; padding-block: 0.65rem; font-size: 0.98rem; line-height: 1.45; }
+details.term-help[open] summary { margin-bottom: 0.2rem; }
+details.term-help[open] { margin-bottom: 1rem; }
+details.term-help p { font-size: 1rem; line-height: 1.6; }
+details.term-help dfn { color: var(--hm-text); font-style: normal; font-weight: 650; }

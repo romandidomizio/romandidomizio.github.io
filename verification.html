@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/assurance.css?v=ec0266074b49">
@@ -165,6 +165,11 @@ try {
                 </div>
             </div>
             <p class="lab-note" id="fallback">A missing record leaves the location check unresolved. The password finding still stands because it uses its own record. Enable JavaScript to try the five checks and compare the supplied scans.</p>
+            <details class="term-help" id="lab-terms">
+                <summary>What are STIG and SAST checks?</summary>
+                <p><dfn>A STIG</dfn> is a Security Technical Implementation Guide. Here the question is whether a browser setting matches a rule. The setting needs a supporting record.</p>
+                <p><dfn>SAST</dfn> stands for static application security testing. The lab compares supplied findings from fictional files. It never scans your code.</p>
+            </details>
         </section>
         <div id="workbench" hidden>
             <section class="lab-section" aria-labelledby="records">

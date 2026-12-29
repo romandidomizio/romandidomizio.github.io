@@ -67,7 +67,7 @@ cards = {
     'curiosity': ('Case study', 'Detecting anomalies', 'on Curiosity', signal(4580), '6,100 rover readings'),
     'sugar': ('Case study', 'Sugar, a local', 'food marketplace',
               '<div class="price">$0.00</div><div class="caption">A free listing</div>', 'React Native, Node.js and MongoDB'),
-    'telemetry': ('Interactive demo', 'Curiosity', 'alert lab', signal(4625), 'Review a signal with two AI agents'),
+    'telemetry': ('Interactive demo', 'Curiosity', 'alert lab', signal(4625), 'Compare two classifiers on a rover signal'),
 }
 
 

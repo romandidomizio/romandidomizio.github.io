@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/operations.css?v=9784d1426d86">
@@ -206,6 +206,11 @@ try {
                 </div>
                 <p role="status" id="builder-note"></p>
                 <p class="lab-muted">Previewing replaces this tab’s run. Nothing executes until you choose a step. Only the approved components here can run. There are no external tools, custom URLs or arbitrary code.</p>
+            </details>
+            <details class="term-help" id="handoff-terms">
+                <summary>What are a handoff and a review gate?</summary>
+                <p><dfn>A handoff</dfn> is the structured information one step passes to the next. In the observatory example the report can use only the rules and evidence it receives.</p>
+                <p><dfn>A review gate</dfn> pauses the run so a person can inspect the handoff before the next step. You can cancel or try a different plan.</p>
             </details>
             <details class="lab-section" id="save">
                 <summary>Save, reopen or share a scenario</summary>

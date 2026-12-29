@@ -93,7 +93,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <script defer src="/js/projects.js"></script>
 </head>
@@ -158,7 +158,7 @@ try {
         <header class="hm-page-header">
             <p class="hm-eyebrow">Projects</p>
             <h1 class="hm-page-title">Selected projects</h1>
-            <p class="hm-page-sub">Review a rover alert with two AI agents or see how my team built a food marketplace. You can also explore my <a href="#in-progress">current work</a> and <a href="#more-projects">earlier projects</a>.</p>
+            <p class="hm-page-sub">Review a rover alert with two trained models or see how my team built a food marketplace. You can also explore my <a href="#in-progress">current work</a> and <a href="#more-projects">earlier projects</a>.</p>
         </header>
 
         <div class="hm-grid hm-grid-2 study-cards">
@@ -172,7 +172,7 @@ try {
                     </div>
                 </div>
                 <p>I compared four classifiers on <strong>6,100 power readings</strong>. Across 243 test windows, the random forest flagged all seven that overlapped one event and raised one false alert.</p>
-                <p>In the interactive demo, you can change the alert cutoff and review disagreements between two agents.</p>
+                <p>In the interactive demo, you can change the alert cutoff and review disagreements between the forest and a logistic regression model.</p>
                 <div class="study-links">
                     <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
                     <a href="/curiosity.html" aria-label="Read case study on Curiosity rover telemetry">Read case study</a>

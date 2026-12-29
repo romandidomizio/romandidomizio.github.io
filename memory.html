@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
@@ -164,6 +164,11 @@ try {
                 </div>
             </div>
             <p id="fallback" class="lab-note">With private notes and no handoff, the coordinator sees the old allocation. Sharing the research or forwarding it reveals the new three-worker limit. Enable JavaScript to test alternative paths through the records.</p>
+            <details class="term-help" id="retrieval-terms">
+                <summary>What are embeddings and retrieval?</summary>
+                <p><dfn>An embedding</dfn> represents a note as a list of numbers. Notes with similar patterns can end up close together. Here I use vectors fitted to the fictional archive.</p>
+                <p><dfn>Retrieval</dfn> ranks notes for a question. The closest match can be out of date. Check the version that reached the coordinator.</p>
+            </details>
             <p id="load-status" role="status"></p>
             <button type="button" id="retry" hidden>Retry loading the records</button>
         </section>

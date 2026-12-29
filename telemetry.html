@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Curiosity alert lab | Interactive AI demo by Roman Di Domizio</title>
-    <meta name="description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta name="description" content="Review recorded NASA Curiosity telemetry. Compare two classifiers, inspect the training evidence and see how one vote changes the decision.">
     <meta name="theme-color" content="#060913">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
@@ -17,18 +17,18 @@
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Curiosity alert lab | Interactive AI demo by Roman Di Domizio">
-    <meta property="og:description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta property="og:description" content="Review recorded NASA Curiosity telemetry. Compare two classifiers, inspect the training evidence and see how one vote changes the decision.">
     <meta property="og:url" content="https://romandidomizio.com/telemetry.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/telemetry.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Curiosity alert lab, an interactive two-agent review of a rover signal">
+    <meta property="og:image:alt" content="Curiosity alert lab, a review of one recorded rover signal with two classifiers">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Curiosity alert lab | Interactive AI demo by Roman Di Domizio">
-    <meta name="twitter:description" content="Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.">
+    <meta name="twitter:description" content="Review recorded NASA Curiosity telemetry. Compare two classifiers, inspect the training evidence and see how one vote changes the decision.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/telemetry.jpg">
-    <meta name="twitter:image:alt" content="Curiosity alert lab, an interactive two-agent review of a rover signal">
+    <meta name="twitter:image:alt" content="Curiosity alert lab, a review of one recorded rover signal with two classifiers">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,7 +50,7 @@
       "@id": "https://romandidomizio.com/telemetry.html#page",
       "url": "https://romandidomizio.com/telemetry.html",
       "name": "Curiosity alert lab | Interactive AI demo by Roman Di Domizio",
-      "description": "Try two AI agents on NASA Curiosity telemetry. Adjust a random forest cutoff, inspect the evidence, and resolve disagreements with a second model.",
+      "description": "Review recorded NASA Curiosity telemetry. Compare two classifiers, inspect the training evidence and see how one vote changes the decision.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -110,7 +110,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/telemetry.css?v=65fc796c5375">
@@ -334,12 +334,18 @@ try {
         </div>
 
         <section id="method" aria-labelledby="method-heading" class="lab-method">
-            <h2 id="method-heading">How the agents work</h2>
+            <h2 id="method-heading">How the review works</h2>
             <p>I trained both models in Python for my original study. I added this review workflow for my portfolio. The models and the retrieval tool run on your device. Your choices stay on this page and reset when you change the cutoff.</p>
+            <details class="term-help" id="signal-terms">
+                <summary>What do window, vote and detection delay mean?</summary>
+                <p><dfn>A window</dfn> is the group of 50 consecutive readings the models inspect together. Nearby windows can contain many of the same readings.</p>
+                <p><dfn>A vote</dfn> is one tree’s classification. I count how many trees flagged the window. That count can trigger a review without telling us the chance of hardware failure.</p>
+                <p><dfn>Detection delay</dfn> in the extended evaluation counts samples from the start of a labeled interval until a new alert begins inside it. A miss has no delay value. The data doesn’t tell us the elapsed time.</p>
+            </details>
             <details>
                 <summary>From signal to human review</summary>
-                <p>The detector counts votes from 200 decision trees. I set the original cutoff at 31 votes using validation data. A separate reviewer uses logistic regression on the same 23 signal features with a fixed 0.5 cutoff. The two scores use different scales and neither is a calibrated probability of failure.</p>
-                <p>When the agents disagree, the reviewer searches 726 training windows by Euclidean distance in standardized feature space. It skips overlapping windows and brings back three examples for a human decision. Only after routing does the evaluator compare each decision with the test labels.</p>
+                <p>The detector and reviewer are two software roles with fixed rules. The detector counts votes from 200 decision trees. I set the original cutoff at 31 votes using validation data. A separate reviewer uses logistic regression on the same 23 signal features with a fixed 0.5 cutoff. The two scores use different scales and neither is a calibrated probability of failure.</p>
+                <p>When the classifiers disagree, the reviewer searches 726 training windows by Euclidean distance in standardized feature space. It skips overlapping windows and brings back three examples for a human decision. Only after routing does the evaluator compare each decision with the test labels.</p>
             </details>
             <details>
                 <summary>What the experiment can tell us</summary>
