@@ -40,7 +40,11 @@ export async function mount({ host, data, state, session, getSignals, current })
         el('details', {}, el('summary', {}, 'How I change the signal'),
             el('p', {}, 'The spike moves a seeded reading toward the opposite side of zero by level / 10. Drift ramps toward a change of that size. Noise is uniform within ±level / 20. Simulated edits stay between −1 and 1.'),
             el('p', {}, 'Missing removes a contiguous block as long as the level. I fill it from the preceding reading, or the next available reading for a leading gap. That repair can look ahead. The models see the filled signal.'),
-            el('p', {}, 'I calculate 23 features with the original preprocessing and run the same trees and logistic weights. The download contains scores and settings. It omits raw samples.')),
+            el('p', {}, 'I calculate 23 features with the original preprocessing and run the same trees and logistic weights. The download contains scores and settings. It omits raw samples.'),
+            el('div', { class: 'lab-actions' },
+                el('a', { href: 'https://github.com/romandidomizio/romandidomizio.github.io/blob/c106e53850209f45195e044bedd34f79d0e8fc9d/_tools/signal_study.py' }, 'Reproduce the features'),
+                el('a', { href: 'https://github.com/romandidomizio/romandidomizio.github.io/blob/c106e53850209f45195e044bedd34f79d0e8fc9d/_tools/signal.test.mjs' }, 'Sandbox tests'),
+                el('a', { href: '/curiosity.html' }, 'Read the study'))),
         el('details', {}, el('summary', {}, 'Use the exact study file on this device'),
             el('p', {}, 'Choose the ', el('a', { href: 'https://github.com/romandidomizio/space-autonomy/blob/' + data.revision +
                 '/AegisNav-Anomaly-Detection/data/test/P-10.npy' }, 'published P-10 test file'),

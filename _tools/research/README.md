@@ -34,6 +34,7 @@ Obtain the [Telemanom data mirror, version 1](https://www.kaggle.com/datasets/pa
 ARCHIVE=../msl-v1.zip
 curl --fail --location --output "$ARCHIVE" \
   https://www.kaggle.com/api/v1/datasets/download/patrickfleith/nasa-anomaly-detection-dataset-smap-msl
+python _tools/research/archive_counts.py "$ARCHIVE"
 python _tools/research/run.py "$ARCHIVE" --audit
 python _tools/research/run.py "$ARCHIVE" --check
 ```

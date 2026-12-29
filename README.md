@@ -50,7 +50,7 @@ The 1200 × 630 previews live in `img/share/`. Update their headlines and visual
 
 ## Reproduce the telemetry demo
 
-Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a detector with a two-agent workflow. The static site loads the models only here. Inference runs locally, and the site never sends review decisions to a server. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
+Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a detector with a two-agent workflow. Model inference runs locally when the lab or its Operations Center mission needs it. The site keeps review decisions on the device. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
 
 The data source is [NASA/JPL MSL P-10, Hundman et al. (2018)](https://arxiv.org/abs/1802.04431). Use [the pinned project revision](https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection/data) with `test/P-10.npy` and `labeled_anomalies.csv` in a separate directory. The exporter checks both source hashes. To reproduce the checked-in artifact, use Python 3.12 with NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0.
 
@@ -59,9 +59,20 @@ python3 _tools/build_telemetry.py ../space-autonomy/AegisNav-Anomaly-Detection/d
 PYTHON_REFERENCE=../reference.json node --test _tools/telemetry.test.mjs
 ```
 
-Omit `--check` to regenerate `data/curiosity.json`. Review any numerical differences across platforms. The Node parity test compares all 243 windows with the Python models. Only derived features, training labels, fitted parameters and five-sample means ship to the browser. The chart uses sample indices and normalized values.
+Omit `--check` to regenerate `data/curiosity.json`. Review any numerical differences across platforms. The Node parity test compares all 243 windows with the Python models. The browser uses derived features, training labels, fitted parameters and five-sample means. The sandbox adds aggregate study metadata and recorded edits in `data/signal.json`. The chart uses sample indices and normalized values.
 
 The notebook split has overlapping windows from one event. Its outlier bounds use the full series and the scaler uses the training partition. This reproduces the original experiment for inspection. Performance does not establish generalization to new events. The JavaScript workflow adds a logistic review step at a fixed 0.5 cutoff and retrieves three non-overlapping training examples for each disagreement. Evaluation applies test annotations after routing. Decisions stay in memory unless a visitor downloads a JSON report.
+
+To check the original notebook and edited signals against Python, provide the pinned files and choose a fresh output path outside the site.
+
+```sh
+DATA=../space-autonomy/AegisNav-Anomaly-Detection/data
+python3 _tools/signal_study.py "$DATA" --notebook "$DATA/../anomaly_detection_final.ipynb" --check --reference ../signal-reference.json
+P10_FILE="$DATA/test/P-10.npy" SIGNAL_REFERENCE=../signal-reference.json node --test _tools/signal.test.mjs
+node --test _tools/rover.test.mjs
+```
+
+[Reproduce MSL-1](_tools/research/README.md) separately. The extended lab replays recorded scores and recomputes routing. Its [frozen protocol](_tools/research/PROTOCOL.md) and [results](_tools/research/RESULTS.md) explain the two experiments, event matching and the post-freeze count check. The published and held-out channel results have different populations.
 
 ## Check before release
 

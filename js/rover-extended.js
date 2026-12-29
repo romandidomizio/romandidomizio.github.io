@@ -103,8 +103,11 @@ export async function mount({ host, current }) {
         el('p', {}, 'For the published split I fit each reference on the first 75% of its unlabeled training stream. I set score cutoffs on the last 25% at the 99th percentile. I do not assume every training reading is normal.'),
         el('p', {}, 'For supervised transfer I repurpose the published test streams. I fit F, M and T families, select cutoffs that maximize F1 on D and S, and hold C and P out for evaluation. Splitting first keeps adjacent raw samples together. I do not reuse the original P-10 model.'),
         el('p', {}, 'The upstream data used test extrema for scaling and has known normalization issues. P-10 and P-14 share identical test values with different annotations. I keep them in the same split. Try excluding P-14 in the comparison. These limitations rule out operational claims.'),
-        el('p', {}, 'The arrays contain 73,729 test readings. The paper reports 66,709 evaluated values. I give my own eligible counts and exclusions in the manifest. The published benchmark and this workflow use different protocols.'),
+        el('p', {}, 'The archive has 73,729 test readings and 260 fewer predictions per channel. That leaves 66,709 predictions, exactly the count in the paper. My 50-sample windows need 49 earlier readings on each channel, leaving 72,406 eligible endpoints. The protocols differ.'),
         el('div', { class: 'lab-actions' },
+            el('a', { href: 'https://github.com/romandidomizio/romandidomizio.github.io/blob/64b8ae1e8ffdc0faf1089d53d7e99f3e5dd21fe4/_tools/research/PROTOCOL.md' }, 'Frozen study protocol'),
+            el('a', { href: 'https://github.com/romandidomizio/romandidomizio.github.io/blob/64b8ae1e8ffdc0faf1089d53d7e99f3e5dd21fe4/_tools/research/test_public.py' }, 'Check the published scores'),
+            el('a', { href: '/curiosity.html' }, 'Curiosity case study'),
             el('a', { href: '/data/research/manifest.json' }, 'Data manifest'),
             el('a', { href: '/data/research/calibration.json' }, 'Frozen cutoffs'),
             el('a', { href: '/data/research/results.json' }, 'All metrics'),
@@ -162,10 +165,13 @@ export async function mount({ host, current }) {
             picker.replaceChildren(...cases.cases.filter(x => x.experiment === exp.id)
                 .map(x => el('option', { value: x.id }, x.channel + ' · ' + fmt(x.start) + '–' + fmt(x.end))));
             presets.replaceChildren();
+            const used = new Set();
             for (const [tag, title] of [['counterpart','P-10 at 4,635'],['one-flag','Disagreement'],['shared-error','Shared error'],
                 ['insufficient-evidence','Weak evidence'],['positive-neighbor','Conflicting reference'],['missed','Missed interval']]) {
-                const dest = cases.cases.find(r => r.experiment === exp.id && r.tags.includes(tag));
+                const dest = cases.cases.find(r => r.experiment === exp.id && r.tags.includes(tag) &&
+                    !used.has(r.id) && (tag !== 'shared-error' || r.route !== 'review'));
                 if (!dest) continue;
+                used.add(dest.id);
                 const b = el('button', { type: 'button' }, title);
                 b.addEventListener('click', () => display(dest, true, true));
                 presets.append(b);

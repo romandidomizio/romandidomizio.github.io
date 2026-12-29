@@ -5,6 +5,12 @@
 
 I count two things separately. Did an alert start inside the interval? How many individual readings did the checks actually flag? A detector can alert continuously before an interval begins and never give a reviewer a fresh signal when the interval starts.
 
+## Post-freeze check of the paper’s sample count
+
+On December 29, 2026, after freezing MSL-1, I checked the archived forecast and smoothed error shapes in the May 19, 2018 run. Each of the 27 labeled MSL channels has 260 fewer forecasts than test readings. That accounts for the number in [Table 1](https://arxiv.org/abs/1802.04431v3) exactly. The archive contains 73,729 − 27 × 260 = 66,709 predictions. The run log lists a 250-sample history and 10 predictions.
+
+MSL-1 counts the last point of each 50-reading window, leaving 73,729 − 27 × 49 = 72,406 endpoints. The [shape check](archive_counts.py) reads only headers after verifying the pinned archive. It explains the difference in denominators. It cannot recover which of the 36 intervals shared any of the 19 incident reports. The frozen protocol and all scores are unchanged.
+
 ## Published streams
 
 I used the supplied training streams as unlabeled references. The test arrays had 73,729 rows. The first 49 in each channel supplied history, leaving 72,406 eligible readings, 7,766 of them marked. The three-check workflow matched 28 of 36 intervals. It also started 406 unmatched alert episodes, or 5.61 per 1,000 eligible readings. The median delay among matches was 17 samples.

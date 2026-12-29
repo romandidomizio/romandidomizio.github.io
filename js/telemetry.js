@@ -207,7 +207,7 @@ function initialize(data) {
             else a.removeAttribute('aria-current');
             get(a.dataset.mode).hidden = !active;
         }
-        get('method').hidden = mode === 'challenge';
+        get('method').hidden = mode !== 'original';
         document.querySelector('.lab-intro h1').textContent = {
             original: 'Would you clear this alert?', challenge: 'Blind challenge',
             extended: 'Can the model generalize?', sandbox: 'What changes the vote?'
