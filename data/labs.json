@@ -125,7 +125,7 @@
       "variants": [
         ["What changes at exactly 116 votes?", "/telemetry.html?start=4635&votes=116"],
         ["Can the checks transfer to held-out channels?", "/telemetry.html?mode=extended"],
-        ["What if the closest reference is still too far away?", "/telemetry.html?mode=extended&case=published-c-1-550"],
+        ["What if only one of three references is close enough?", "/telemetry.html?mode=extended&case=published-c-1-550"],
         ["Can a simulated spike change the vote?", "/telemetry.html?mode=sandbox"],
         ["Can you judge six signals without labels?", "/telemetry.html?mode=challenge"]
       ]

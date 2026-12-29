@@ -26,6 +26,7 @@ test('evidence can prevent an automatic clear, but cannot guarantee a correct de
         assert.equal(c.label, 1);
         assert(c.checks.every(x => !x.flag));
     }
+    assert.deepEqual(weak.evidence.neighbors.map(n => n.distance <= weak.evidence.limit), [true, false, false]);
     assert.equal(coordinate(weak.checks, weak.evidence).reason, 'insufficient-evidence');
     assert.equal(coordinate(weak.checks, weak.evidence, 'withoutEvidence').route, 'clear');
     assert.equal(coordinate(misleading.checks, misleading.evidence).route, 'clear');

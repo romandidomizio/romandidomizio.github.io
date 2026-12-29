@@ -125,6 +125,20 @@ test('distant references cannot cancel a three-flag alert but a missing file sto
     await expect(replay).toContainText('Route · Issue an alert');
 });
 
+test('the Labs question about one nearby reference matches all three distances', async ({ page }) => {
+    await page.goto('/labs.html');
+    const card = page.locator('#curiosity');
+    await card.getByText('More experiments').click();
+    await card.getByRole('link', { name: 'What if only one of three references is close enough?' }).click();
+    const replay = page.locator('#extended .lab-panel').first();
+    await expect(page.locator('#replay-case')).toHaveValue('published-c-1-550');
+    await expect(replay).toContainText('blocks an automatic clear');
+    await replay.getByText('Inspect the references').click();
+    await expect(replay).toContainText('The third neighbor is 6.95717 away. The limit is 5.8001');
+    const rows = replay.getByRole('table', { name: 'Original training references' });
+    await expect(rows.locator('td:nth-child(3)')).toHaveText(['5.0714', '6.29443', '6.95717']);
+});
+
 test('weak support blocks clearance and a replay records the changed policy', async ({ page }) => {
     const files = [];
     page.on('request', req => files.push(new URL(req.url()).pathname));
