@@ -4,7 +4,7 @@ import { requirements } from './requirements.js';
 
 const modes = {
     required: /\b(?:must(?:[- ]haves?)?|require(?:d|s|ments?)?|essential|mandatory|minimum|needed|necessary|basic qualifications?)\b/i,
-    preferred: /\b(?:prefer(?:red|ences?)?|bonus|ideal|nice[- ]to[- ]haves?|desired|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
+    preferred: /\b(?:prefer(?:red|ences?|ably)?|bonus|ideal|nice[- ]to[- ]haves?|desired|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
     excluded: /\b(?:without (?!sponsorship)|no(?:t)?(?:\s+longer)? (?:need|require|necessary)|no (?:prior )?.{0,42}?(?:needed|required|necessary)|not (?:a |an )?(?:required|necessary|requirement)|do(?:es)?n['’]t require)\b/i
 };
 export const priority = { required: 'Required', preferred: 'Preferred', stated: 'Listed', excluded: 'Excluded', clarify: 'Clarify' };
@@ -13,7 +13,7 @@ const unique = values => [...new Set(values)];
 const evidenceRank = ['leadership','reports','platform','assessment','verification','retrieval','verse-design','verse-simulation','curiosity','sugar','hackcu'];
 
 function group(text, previous) {
-    if (modes.excluded.test(text)) return 'excluded';
+    if (modes.excluded.test(text) || /^not (?!only|limited to)/i.test(text)) return 'excluded';
     if (modes.preferred.test(text)) return 'preferred';
     if (modes.required.test(text)) return 'required';
     return previous;
@@ -51,16 +51,22 @@ function parts(text) {
             const production = /\b(?:production(?:-grade)?|deployed|shipped|commercial|in prod|live service)\b/i.test(groupText) ||
                 ['commercial','production'].includes(scope);
             const professional = /\b(?:professional|workplace|on the job|industry experience)\b/i.test(groupText) || scope === 'professional';
+            // Carry an explicit deployment constraint through a list like
+            // “Kubernetes and Helm on AWS”. A separate AWS preference does
+            // not constrain otherwise unqualified container experience.
+            const otherCloud = /\b(?:on|in|within|via|using) (?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b|\b(?:aws|azure|gcp)[ -]hosted\b/i.test(groupText);
             const split = groupText.split(/\s*,\s*|\s+and\s+/i)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
-            const flags = split.map(t => group(t, '')).filter(Boolean);
-            const single = new Set(flags).size === 1;
-            let prefix = single ? flags[0] : section;
+            // Respect a heading until an item supplies its own qualifier.
+            // Only a plural suffix such as “are required” overrides it for
+            // the whole list. A bare “Go preferred” applies to Go alone.
+            const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);
+            let prefix = shared ? group(shared[0], section) : section;
             for (const text of split) {
-                if (/^(?:we\s+)?(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
+                if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional });
+                rows.push({ text, group: group(text, prefix), production, professional, otherCloud });
             }
         }
     }
@@ -96,7 +102,8 @@ function named(text) {
 const productionWork = new Set(['platform', 'retrieval', 'tools']);
 const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
     'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
-function fields(rule, { text, production, professional }, index) {
+const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
+function fields(rule, { text, production, professional, otherCloud }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -117,13 +124,18 @@ function fields(rule, { text, production, professional }, index) {
         }
         direct = qualified;
     }
-    if (id === 'api' && /\b(?:rest(?:ful)?|back[ -]?end|full[ -]?stack|api development|develop(?:ing)? apis?)\b/i.test(text)) {
-        direct = production || professional ? [] : ['sugar'];
-        adjacent = direct.length ? ['tools'] : ['sugar','tools'];
-        boundary = 'Sugar’s team built an API for a capstone. The production platform work covers model integration. Verify the requested API design and delivery scope.';
-        if (/\brest(?:ful)?\b/i.test(text)) {
-            direct = [];
-            adjacent = ['sugar','tools'];
+    if (id === 'api') {
+        const integration = /\b(?:integrat\w*|consum\w*|connect\w*|calling|using)\b/i.test(text);
+        const protocol = /\b(?:rest(?:ful)?|graphql|grpc|soap)\b/i.test(text);
+        const build = delivery.test(text) || /\b(?:back[ -]?end|full[ -]?stack|design\w*|maintain\w*)\b/i.test(text);
+        if (protocol || build || ((production || professional) && !integration)) {
+            title = 'API design and delivery';
+            direct = protocol || production || professional ? [] : ['sugar'];
+            adjacent = direct.length ? ['tools'] : ['sugar','tools'];
+            boundary = 'Sugar’s team built an API for a capstone. The production platform work covers model integration. Verify the requested API design and delivery scope.';
+        } else if (integration) {
+            direct = ['tools'];
+            adjacent = ['sugar'];
         }
     }
     if (id === 'ci' && /\b(?:ci\s*[/ -]?\s*cd|continuous integration|devsecops)\b/i.test(text)) {
@@ -137,10 +149,21 @@ function fields(rule, { text, production, professional }, index) {
         boundary = 'Operating Kubernetes provides relevant experience. Formal reliability objectives or on-call duties are unverified.';
     }
     if (['kubernetes','helm','docker'].includes(id) &&
-        /\b(?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b/i.test(text)) {
+        (otherCloud || /\b(?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b/i.test(text))) {
         direct = [];
         adjacent = ['platform'];
         boundary = 'The tool is documented on DigitalOcean. Deployment on the requested platform is unconfirmed.';
+    }
+    if (['langgraph','agents'].includes(id) && /\blanggraph\b/i.test(text) && delivery.test(text)) {
+        direct = [];
+        adjacent = ['verse-design'];
+        boundary = 'Roman designed the LangGraph system and handed it off. The public account does not establish implementation or deployment.';
+    }
+    if (id === 'llm' && /\b(?:llms?|large language models?)\b/i.test(text) && !/\bintegrat\w*\b/i.test(text) &&
+        (delivery.test(text) || /\b(?:host\w*|serving)\b/i.test(text))) {
+        direct = [];
+        adjacent = ['tools', 'platform'];
+        boundary = 'Roman integrated model APIs and helped operate an AI platform. Delivery of the models themselves is unverified.';
     }
     if (['agents','llm'].includes(id) && /\b(?:(?:pre)?training|fine[ -]?tuning|rlhf|foundation models?|pytorch|deep learning)\b/i.test(text)) {
         direct = [];
@@ -182,14 +205,19 @@ export function compareJob(raw, index) {
             hidden++;
             continue;
         }
-        const education = requirements.some(r => ['degree','graduate'].includes(r.id) && r.test.test(clause.text));
-        const matches = requirements.filter(rule => {
+        const recognized = requirements.filter(r => r.test.test(clause.text));
+        const education = recognized.some(r => ['degree','graduate'].includes(r.id));
+        const specialized = recognized.some(r => ['flight','other-language'].includes(r.id));
+        const matches = recognized.filter(rule => {
             // The field in a degree requirement is not a second professional role.
             if (education && ['space','flight','systems','software','ml','security'].includes(rule.id)) return false;
+            // A generic software example cannot support a flight or
+            // language-specific role on the strength of "developer" alone.
+            if (specialized && rule.id === 'software') return false;
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
             if (rule.id === 'cloud' && /\b(?:google cloud|aws|azure|infrastructure as code|cloudformation|cloud security)\b/i.test(clause.text)) return false;
-            return rule.test.test(clause.text);
+            return true;
         });
         if (!matches.length) {
             matches.push({ id: 'other-' + ++unmatched, title: 'Review this wording', direct: [], adjacent: [],

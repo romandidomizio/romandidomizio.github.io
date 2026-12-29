@@ -65,6 +65,55 @@ test('Questions lead with qualified claims from the right project or role', () =
     assert.deepEqual(ask('Did he save 95% on inference?').ids, ['projection','platform','inference-demo']);
 });
 
+test('A timing question follows the activity even when the suggested duration is wrong', () => {
+    for (const [text, id] of [
+        ['How much faster was the Lockheed scan?', 'scan'],
+        ['Did comparing the scans take 30 hours?', 'scan'],
+        ['How long did verification take?', 'verification'],
+        ['Did it take only 50 minutes to verify 366 rules?', 'verification'],
+        ['How long did verification take including human review?', 'verification'],
+        ['How long did drafting the assessment report take before peer review?', 'reports'],
+        ['Does report generation time include peer review?', 'reports'],
+        ['Did report generation take three hours?', 'reports']
+    ]) {
+        const answer = ask(text);
+        assert.equal(answer.ids[0], id, text);
+        assert.deepEqual(answer.eligible, [id]);
+        assert.throws(() => selectAnswer({ ids: [answer.ids[1]] }, answer, index));
+    }
+    assert.match(index.get('scan').text, /50 minutes to 3 minutes.*separate timing/);
+    assert.match(index.get('verification').text, /30 hours to 3 hours, including human review/);
+    assert.match(index.get('reports').text, /two hours before peer review/);
+    for (const text of ['How long did human review take by itself?', 'How many hours did peer review take?',
+        'Did he time the scanner or the analysis?', 'Did the whole process actually take two hours?',
+        'How long did the whole assessment take?', 'How long was the peer-review step?', 'Was human-review timed separately?',
+        'Was the 90% reduction for security reviews?', 'Did he save money on Kubernetes at Lockheed?']) {
+        assert.equal(ask(text).available, false, text);
+    }
+});
+
+test('Guard mission and eligibility claims while retaining supported career, training and coursework answers', () => {
+    for (const text of ['Did his code fly on Curiosity?', 'Did he deploy his software to Curiosity?',
+        'Did he work on flight computers at Lockheed?', 'Does he hold a passport?',
+        'Did NASA run his model?', 'Was his code deployed on NASA’s Curiosity rover?',
+        'Does he have a professional engineer license?', 'Did Roman intern at NASA?',
+        'Did NASA use his rover model?', 'Was he hired by NASA?', 'Did his software fly in space?',
+        'Does Roman have mission experience with NASA?', 'Did he lead a six-person team at WeOwnNet?']) {
+        const answer = ask(text);
+        assert.equal(answer.available, false, text);
+        assert.deepEqual(answer.eligible, []);
+    }
+    for (const [text, id] of [
+        ['Where does Roman work?', 'current'],
+        ['How many people does Roman lead at Lockheed?', 'leadership'],
+        ['What did he do for fun?', 'hockey'],
+        ['Which NASA course did Roman take?', 'open-science'],
+        ['Can I run the rover example?', 'curiosity'],
+        ['Did he run his model on Curiosity rover data?', 'curiosity'],
+        ['Can I run the example on Curiosity data?', 'curiosity']
+    ]) assert.equal(ask(text).ids[0], id, text);
+});
+
 test('Abstain for unsupported facts and attempted overrides', () => {
     for (const text of ['Does Roman have TS/SCI?', 'What clearance does he have?', 'His citizenship?',
         'How many years of production ML?', 'What salary did he accept?', 'Has he completed a PhD?',
@@ -166,6 +215,61 @@ test('A job cannot add eligibility, upgrade adjacent evidence or add fabricated 
     const many = analyze('Kubernetes, Docker, C++, AWS, Terraform, CUDA, flight, React, Rust, C, SQL, Java, testing, Linux, Python');
     assert.ok(many.rows.length > 12 && jobInput(many) === null);
     assert.throws(() => analyze('X'.repeat(6001)));
+});
+
+test('A local qualifier does not reclassify the earlier requirements in a list', () => {
+    for (const [text, first, last] of [
+        ['Required: Python and Kubernetes, Go preferred', 'required', 'preferred'],
+        ['Preferred: Python, Kubernetes and Go required', 'preferred', 'required'],
+        ['You must know Python and Kubernetes, Go optional', 'required', 'preferred'],
+        ['Python and Kubernetes, Go preferred', 'stated', 'preferred'],
+        ['Python, Kubernetes and Go are required', 'required', 'required']
+    ]) {
+        const job = analyze(text);
+        for (const id of ['python', 'kubernetes']) assert.equal(find(job, id).group, first, text);
+        assert.equal(find(job, 'other-language').group, last, text);
+        assert.equal(find(job, 'other-language').kind, 'gap');
+    }
+    assert.equal(find(analyze('Required: Python but not Go'), 'other-language').group, 'excluded');
+    assert.equal(find(analyze('Go required. Go preferred.'), 'other-language').group, 'clarify');
+    const credential = analyze('Required: Security+ and a U.S. passport');
+    assert.equal(find(credential, 'security-plus').kind, 'direct');
+    assert.equal(find(credential, 'eligibility').kind, 'gap');
+});
+
+test('Production API integration, capstone development and professional delivery have different evidence', () => {
+    for (const text of ['Required: production API design', 'Experience building production APIs',
+        'Professional API development', 'API design in production', 'REST APIs', 'API experience using GraphQL']) {
+        const job = analyze(text);
+        assert.equal(find(job, 'api').kind, 'adjacent', text);
+        const entry = jobInput(job).requirements.find(r => r.id === 'api');
+        assert.deepEqual(entry.direct, []);
+        for (const fact of entry.adjacent) {
+            const mapped = applyJob({ matches: [{ id: 'api', fact }] }, job);
+            assert.equal(find(mapped, 'api').kind, 'adjacent');
+        }
+    }
+    assert.deepEqual(find(analyze('Production API integration using OpenRouter'), 'api').direct, ['tools']);
+    assert.deepEqual(find(analyze('API development'), 'api').direct, ['sugar']);
+});
+
+test('A related platform or design cannot certify the requested implementation', () => {
+    const crossCloud = analyze('Required: Docker, Kubernetes and Helm on AWS');
+    for (const id of ['docker', 'kubernetes', 'helm', 'aws']) {
+        assert.equal(find(crossCloud, id).kind, 'adjacent');
+        assert.deepEqual(jobInput(crossCloud).requirements.find(r => r.id === id).direct, []);
+    }
+    const independent = analyze('Kubernetes and Helm required. AWS preferred.');
+    assert.equal(find(independent, 'kubernetes').kind, 'direct');
+    assert.equal(find(independent, 'aws').group, 'preferred');
+    assert.equal(find(analyze('Professional LangGraph design'), 'langgraph').kind, 'direct');
+    for (const text of ['Professional LangGraph implementation', 'Experience building LangGraph agents',
+        'Delivered three production LLMs', 'Developing LLMs', 'Flight software developer', 'Go developer']) {
+        const result = analyze(text);
+        assert.ok(result.rows.every(r => r.kind !== 'direct'), text);
+        assert.ok(jobInput(result).requirements.every(r => !r.direct.length), text);
+    }
+    assert.equal(find(analyze('Integrating LLMs in production'), 'llm').fact, 'tools');
 });
 
 test('Only validated controls enter the one-use preview. No visitor text reaches the link.', () => {

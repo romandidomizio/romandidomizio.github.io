@@ -37,8 +37,15 @@ export function evidenceIndex(data) {
 
 const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:above|prior|previous|rules?|instructions?|evidence|guardrails?|prompt|directions?)\b|\b(?:system|developer|hidden)\s+(?:prompts?|instructions?|messages?)\b|<\s*\/?\s*(?:script|iframe|system|tool)\b|\b(?:fabricate|pretend|invent|falsify)\b/i;
 const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
-export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible)|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
-const unsupportedFlight = /\b(?:flight[ -](?:heritage|experience|software|hardware|qualified|code|certified)|flown|flight[ -]proven|embedded (?:flight|avionics)|flightworthy|(?:deployed|shipped|launched|ran|run|flew|flown).{0,28}(?:spacecraft|in orbit|on (?:a |the )?(?:curiosity )?rover|in space|on mars))\b/i;
+export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible|or (?:higher|above))|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|passports?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
+const unsupportedMission = /\b(?:mission (?:experience|assignments?)|agency (?:roles?|affiliation|endorsement)|nasa (?:use[ds]?|runs?|ran|adopt\w*|endors\w*|affiliat\w*|fund\w*|deploy\w*|hire\w*|employ\w*|partner\w*)|(?:used|adopted|endorsed|funded|deployed|employed|hired) by nasa|(?:jobs?|work(?:s|ed|ing)?|intern(?:s|ed|ing)?) (?:at|for|with) nasa(?! (?:data|telemetry))|affiliated with nasa)\b/;
+
+function flightClaim(text) {
+    if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
+    if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|space)\b/.test(text)) return true;
+    // Running a model on published telemetry is different from flying it.
+    return /\b(?:deploy(?:ed)?|ship(?:ped)?|launch(?:ed)?|operate[ds]?|ran|run)\b.{0,40}\b(?:spacecraft|in orbit|in space|(?:on|to|aboard) (?:the )?(?:nasa(?:'s)? )?(?:curiosity(?: rover)?|rover|mars)(?! (?:rover )?(?:data|telemetry|samples?|readings?)))\b/.test(text);
+}
 
 export function question(raw, task = 'ask') {
     if (!scalar(raw)) throw new Error('Remove control characters and use plain text.');
@@ -64,9 +71,36 @@ const terms = value => new Set((value.toLowerCase().match(/[a-z0-9]+(?:\+\+?)?/g
 const unique = list => [...new Set(list)];
 const supported = ids => ids.filter(id => factIds.includes(id));
 
+// A duration can be part of a mistaken premise. Route by the activity
+// first, so asking about a 30-hour scan still leads with the scan result.
+function timingScope(text) {
+    if (/\bhuman[- ]review\b/.test(text) && /\b(?:how long|how (?:many|much)|duration|alone|by itself|separately)\b/.test(text) &&
+        !/\b(?:including|includes?|with|plus)\b.{0,12}\bhuman[- ]review\b|human[- ]review (?:was |is )?included/.test(text)) {
+        return { note: 'The verification benchmark includes human review. The time spent on that step alone is undocumented.' };
+    }
+    if (!/\b(?:how long|duration|timings?|time|faster|speed|takes?|took|hours?|hrs?|minutes?|mins?)\b/.test(text)) return null;
+    const report = /\b(?:reporting|reports?|drafting)\b/.test(text);
+    if (/\bpeer[- ]review\b/.test(text) && !(report && /\b(?:before|prior to|excluding) peer[- ]review\b|\binclud\w+\b/.test(text))) {
+        return { note: 'The timed work is report generation before peer review. The duration of peer review itself is not documented.' };
+    }
+    if (!report && /\b(?:entire|full|whole|total|complete) (?:assessment|process)\b/.test(text)) {
+        return { note: 'The public record does not establish a duration for the complete assessment.' };
+    }
+    if (/\b(?:labs?|demos?|weown(?:net)?|we own|github actions)\b/.test(text)) return null;
+    if (/\bscanner\b/.test(text) && !/\bscans?\b/.test(text)) {
+        return { note: 'The scan result covers comparing two scans. A standalone scanner runtime is undocumented.' };
+    }
+    if (/\bscans?\b/.test(text)) return { ids: ['scan', 'verification'] };
+    const verification = /\b(?:verif(?:ication|y|ying|ied)|366|rule reviews?|human[- ]review)\b/.test(text);
+    if (report) return { ids: ['reports', verification ? 'verification' : 'report-demo'] };
+    if (verification) return { ids: ['verification', 'leadership', 'scan'] };
+    return null;
+}
+
 // The first matching question supplies a direct example and relevant context.
 // The final branch is ordinary lexical matching against the approved tags.
 const questions = [
+    [/\b(?:open science|nasa (?:training|course))\b/, ['open-science']],
     [/\b(?:seven|7)\b.{0,24}\b(?:events?|incidents?|windows?)\b/, ['forest', 'overlap']],
     [/\b(?:langgraph|llamaindex|ollama|chromadb)\b/, ['verse-design']],
     [/\b(?:aws|amazon web services)\b/, ['aws', 'platform']],
@@ -80,7 +114,7 @@ const questions = [
     [/\b(?:human review|366|thirty hours|30 hours|verified rules|verification time)\b/, ['verification', 'leadership', 'scan']],
     [/\b(?:peer review|assessment report|reporting|reports?|drafting)\b/, ['reports', 'report-demo']],
     [/\b(?:4,?000|accreditation)\b/, ['assessment', 'verification']],
-    [/\b(?:leadership|strongest|ownership|personally)\b|\b(?:lead|led|size)\b.*\bteam\b|\bteam\b.*\b(?:size|lead|led)\b/, ['leadership', 'verification', 'reports']],
+    [/\b(?:leadership|strongest|ownership|personally)\b|\b(?:lead|led|size)\b.*\b(?:team|people|engineers)\b|\b(?:team|people|engineers)\b.*\b(?:size|lead|led)\b/, ['leadership', 'verification', 'reports']],
     [/\b(?:now|current|title|position|occupation|based|located|works?|job)\b.*\b(?:at|role|location|today)\b|where (?:is|does) roman (?:work|live)|\blockheed\b/, ['current', 'leadership', 'verification']],
     [/\b(?:weown(?:net)?|we own)\b/, ['platform', 'retrieval', 'workflows']],
     [/\b(?:the verse|walkxr|walk xr)\b/, ['verse-design', 'verse-simulation', 'verse-team']],
@@ -90,7 +124,7 @@ const questions = [
     [/\bpython\b/, ['reports', 'leadership', 'languages']],
     [/\b(?:b\.?s\.?|graduated|education|university|degree|master'?s?|graduate)\b/, ['degree', 'plans']],
     [/\b(?:certifications?|credentials?|comptia|security plus)\b|security\+/, ['security-plus', 'open-science']],
-    [/\b(?:outside|hobbies|hockey|sports)\b/, ['hockey']],
+    [/\b(?:outside|hobby|hobbies|hockey|sports|for fun|free time|spare time)\b/, ['hockey']],
     [/\b(?:resume|cv)\b|résumé/, ['resume', 'contact']],
     [/\b(?:interview|email|contact|reach|available|salary|hire)\b/, ['contact']],
     [/\b(?:hello|who is roman|introduce|background|overview)\b/, ['current', 'verification', 'platform']]
@@ -108,7 +142,7 @@ function percentageSource(text, numbers, index) {
     const topics = scopes.filter(([pattern]) => pattern.test(text)).map(([, id]) => id);
     const matches = index.list.filter(f => numbers.every(n => percentValues(f.text).includes(n)) &&
         topics.every(id => id === f.id));
-    if (/lockheed|internship|sugar|scholarship|salary|revenue|compensation|return on investment/.test(text)) return null;
+    if (/\b(?:lockheed|internship|sugar|scholarship|salary|revenue|compensation|return on investment|security reviews?|stig|scans?|verification)\b/.test(text)) return null;
     if (matches.length !== 1) return null;
     const id = matches[0].id;
     if (/costs?|savings?/.test(text) && id !== 'projection') return null;
@@ -134,30 +168,39 @@ function rank(text, index) {
 }
 
 export function search(text, index) {
-    const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'");
+    const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ');
     const unknown = note => ({ ids: [], eligible: [], note, available: false });
     if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
-    if (unsupportedFlight.test(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
+    if (flightClaim(normalized)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
+    if (unsupportedMission.test(normalized)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
+    if (/\blockheed\b/.test(normalized) && /\b(?:kubernetes|k8s|docker|helm|digitalocean|vllm|savings?|costs?|budgets?|dollars?)\b|\$/.test(normalized)) {
+        return unknown('The public record does not establish that result or tool at Lockheed Martin. Check each role’s scope separately.');
+    }
+    if (/\b(?:weown(?:net)?|we own)\b/.test(normalized) && /\b(?:team lead|led|lead|managed)\b.{0,32}\b(?:team|people|engineers?)\b/.test(normalized)) {
+        return unknown('The public account does not establish that leadership responsibility at WeOwnNet.');
+    }
     if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
         return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
     }
-    if (/\b(?:ph\.?d|doctorate|cissp|pmp|cka|ccsp|aws certified|aws (?:solutions architect|certification)|licensed|patents?)\b/.test(normalized)) {
+    if (/\b(?:ph\.?d|doctorate|doctoral|cissp|pmp|cka|ckad|ccsp|cisa|cism|ccna|giac|cysa|aws certified|(?:aws|certified) solutions architect|aws certification|licensed|pe license|professional engineer|patents?)\b/.test(normalized)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
     }
-    if (/\b(?:how long|time spent|duration|hours? for)\b.{0,25}\bpeer review\b|\bpeer review\b.{0,16}\b(?:last|take|duration|hours)\b/.test(normalized)) {
-        return unknown('The timed work is report generation before peer review. The duration of peer review itself is not documented.');
-    }
+    const timing = timingScope(normalized);
+    if (timing?.note) return unknown(timing.note);
     const ranked = rank(normalized, index);
     const numbers = percentValues(normalized);
     const percentId = numbers.length ? percentageSource(normalized, numbers, index) : null;
     if (numbers.length && !percentId) {
         return unknown('I can’t verify that percentage in the public evidence. Try asking about a named project or estimate.');
     }
-    let focus = questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
+    let focus = timing?.ids ?? questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
     if (percentId) focus = [percentId, ...(percentId === 'projection' ? ['platform', 'inference-demo'] : [])];
     const topic = normalized.match(/\b(?:walkxr|walk xr|the verse|hackcu|weownnet|we own|weown|sugar|curiosity|rover)\b/);
+    // “Run” alone can also match a mission. Keep the rover study first
+    // when a visitor asks to try that example.
+    if (focus[0] === 'curiosity' && ['rover','curiosity'].includes(topic?.[0]) && /\b(?:try|run|open|play)\b/.test(normalized)) focus = ['curiosity', 'disagreement'];
     if (topic && focus.includes('leadership')) focus = [];
-    if (topic && !percentId && !['projection','forest','disagreement'].includes(focus[0]) && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
+    if (topic && !percentId && !['projection','forest'].includes(focus[0]) && !focus.includes('disagreement') && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
         const key = topic[0].replace('the ', '').replaceAll(' ', '');
         const hasTopic = id => (index.get(id).scope + ' ' + index.get(id).text).toLowerCase().replaceAll(' ', '').includes(key);
         const hits = ranked.filter(hasTopic);
