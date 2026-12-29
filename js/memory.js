@@ -1,6 +1,6 @@
 import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
-import { controls, resetDetails, seekResult } from './control-fields.js';
+import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
 import { memoryDefaults, memoryFields, compareMemory, memoryTrace } from './memory-engine.js';
 
 const trace = inspector();
@@ -201,8 +201,7 @@ get('apply').addEventListener('click', () => {
         get('decision').focus({ preventScroll: true });
         get('decision').scrollIntoView({ block: 'start', behavior: 'instant' });
     } catch (error) {
-        get('pending-settings').textContent = get('settings-status').textContent = error.message;
-        seekResult(get('settings-status'));
+        showInputError(error);
     }
 });
 get('discard').addEventListener('click', () => {

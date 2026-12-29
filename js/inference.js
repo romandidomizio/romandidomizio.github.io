@@ -1,6 +1,6 @@
 import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
-import { controls, resetDetails, seekResult } from './control-fields.js';
+import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
 import { inferenceDefaults, inferenceFields, compareInference, inferenceTrace, memoryAmount } from './inference-engine.js';
 
 const names = { self: 'Self-hosted', hybrid: 'Hybrid', hosted: 'Hosted' };
@@ -172,9 +172,7 @@ function apply(overrides = {}) {
         seekResult(total);
         return true;
     } catch (error) {
-        get('configure').open = true;
-        get('settings-status').textContent = get('pending-settings').textContent = error.message;
-        seekResult(get('settings-status'));
+        showInputError(error);
         return false;
     }
 }

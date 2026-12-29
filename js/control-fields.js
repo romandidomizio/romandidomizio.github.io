@@ -20,7 +20,10 @@ export function controls(fields, groups, onEdit, container = byId('settings')) {
             const note = el('p', { id: id + '-note', class: 'lab-muted' }, help + range);
             items.append(el('div', { class: 'setting' }, caption, type === 'checkbox' ? null : control, note));
             inputs.set(key, control);
-            control.addEventListener('input', () => onEdit(key));
+            control.addEventListener('input', () => {
+                control.removeAttribute('aria-invalid');
+                onEdit(key);
+            });
         }
         group.append(items);
         container.append(group);
@@ -28,6 +31,7 @@ export function controls(fields, groups, onEdit, container = byId('settings')) {
     return {
         fill(config) {
             for (const [key, input] of inputs) {
+                input.removeAttribute('aria-invalid');
                 if (fields[key].type === 'checkbox') input.checked = config[key];
                 else input.value = config[key];
             }
@@ -37,7 +41,6 @@ export function controls(fields, groups, onEdit, container = byId('settings')) {
             for (const [key, input] of inputs) {
                 const field = fields[key];
                 if (!input.validity.valid) {
-                    input.focus();
                     throw new RangeError(`Check ${field.label}. Use ${field.min} to ${field.max} in steps of ${field.step}.`);
                 }
                 result[key] = field.type === 'checkbox' ? input.checked :
@@ -46,6 +49,20 @@ export function controls(fields, groups, onEdit, container = byId('settings')) {
             return result;
         }
     };
+}
+
+export function showInputError(error) {
+    const container = byId('configure');
+    container.open = true;
+    const status = byId('settings-status');
+    status.textContent = error.message;
+    byId('pending-settings').textContent = error.message;
+    const field = container.querySelector('input:invalid, select:invalid');
+    if (!field) return seekResult(status);
+    field.setAttribute('aria-invalid', 'true');
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: 'center', behavior: 'instant' });
+    field.reportValidity();
 }
 
 export function seekResult(node) {
