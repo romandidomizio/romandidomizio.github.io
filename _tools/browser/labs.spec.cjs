@@ -41,11 +41,15 @@ test('verification rechecks the affected record and passes the result once to re
     await expect(verdict).toContainText('Pass');
     await page.locator('#drop').press('Enter');
     await expect(verdict).toContainText('Pass → Missing evidence');
-    await expect(page.locator('#audit-status')).toContainText('Kept 4 results');
+    const update = page.locator('#audit-status');
+    await expect(update).toHaveRole('status');
+    await expect(update).toContainText('Location requests · Missing evidence');
+    await expect(update).toContainText('Kept 4 results');
     await page.locator('#conflict').click();
     await expect(verdict).toContainText('Conflicting');
     await page.locator('#restore').click();
     await expect(verdict).toContainText('→ Pass');
+    await expect(update).toContainText('Location requests · Pass');
     await page.locator('#record-location summary').click();
     await page.locator('#confirm-DTBC-0002').click();
     await page.locator('#slot-DTBC-0002').selectOption('stale');
@@ -99,6 +103,7 @@ test('signoff reopens the affected claims and rejects a stale or altered report'
     const status = page.locator('#headline');
     const sign = async () => {
         await page.locator('#check-all').press('Enter');
+        await expect(page.locator('#report-update')).toContainText(/Ready for signoff.*All findings are confirmed/);
         await page.locator('#sign').press('Enter');
         await expect(status).toContainText('Signed');
     };
@@ -106,6 +111,9 @@ test('signoff reopens the affected claims and rejects a stale or altered report'
     await page.locator('#pending').press('Enter');
     await expect(status).toContainText('Signoff blocked');
     await expect(status).toContainText('1 remains unresolved');
+    const change = page.locator('#report-update');
+    await expect(change).toHaveRole('status');
+    await expect(change).toContainText(/Signoff blocked\. Revision \d+\. 1 of 2 unresolved\. The password section is still approved\./);
     await expect(page.locator('#sign')).toBeDisabled();
     await expect(page.locator('#diff')).toContainText('Review totals · Reopened');
     await expect(page.locator('#diff')).toContainText('Location requests · Reopened');
@@ -114,7 +122,9 @@ test('signoff reopens the affected claims and rejects a stale or altered report'
     await expect(page.locator('#slot-DTBC-0002')).toHaveValue('pending');
     await page.locator('#restore').click();
     await expect(status).toContainText('Draft');
+    await expect(change).toContainText(/^Draft.*0 of 2 unresolved/);
     await sign();
+    await expect(change).toContainText(/^Signed\./);
     await page.locator('#transfer summary').click();
     const file = await download(page.locator('#save-file'));
     const changed = JSON.parse(file);
@@ -149,6 +159,17 @@ test('inference accounts for every arrival, works offline and recovers from inva
     await page.locator('[data-route=hybrid]').press('Enter');
     await expect(result).toContainText('Target met');
     await expect(result).toContainText('26 routed');
+    const live = page.locator('#model-update');
+    await expect(live).toHaveRole('status');
+    await expect(live).toContainText(/Hybrid · Target met\. 200 done.*26 routed/);
+    await expect(live).not.toContainText('7 rerouted');
+    await page.locator('#seek').press('End');
+    await expect(live).toContainText(/90 s.*26 rerouted/);
+    await page.locator('#events [data-second="25"]').click();
+    await expect(live).toContainText(/^25 s/);
+    await page.getByText('Follow one request', { exact: true }).click();
+    await page.locator('#job').fill('7');
+    await expect(live).toContainText(/^Request 7/);
     await page.locator('#seek').press('End');
     await expect(page.locator('#queue-info')).toContainText('90 s');
     const comparison = JSON.parse(await download(page.locator('#save')));
@@ -177,6 +198,9 @@ test('memory keeps a missing constraint out of the plan and replays a seeded ret
     await expect(result).toContainText('2 of 3');
     await page.locator('#forward').press('Enter');
     await expect(result).toContainText('3 of 3');
+    const live = page.locator('#model-update');
+    await expect(live).toHaveRole('status');
+    await expect(live).toContainText(/handoffs on.*3 local workers.*5000 ms p95 deadline.*3 of 3/);
     await expect(page.locator('#role-detail')).toContainText('allocation.v2');
     await page.locator('[data-example=correction]').click();
     await expect(result).toContainText('competing');

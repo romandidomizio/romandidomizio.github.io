@@ -1,7 +1,7 @@
 import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars, labStep } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
-import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
+import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';
 import { inferenceDefaults, inferenceFields, compareInference, inferenceTrace, memoryAmount } from './inference-engine.js';
 
 const names = { self: 'Self-hosted', hybrid: 'Hybrid', hosted: 'Hosted' };
@@ -72,7 +72,7 @@ function drawQueue() {
     get('events').replaceChildren(...[...times].map(second => {
         const labels = events.filter(e => e.second === second).map(e => titles[e.kind]);
         const button = el('button', { type: 'button', 'data-second': second }, second + ' s · ' + labels.join(' · '));
-        button.addEventListener('click', () => { seek.value = second; point(); });
+        button.addEventListener('click', () => { seek.value = second; inspectPoint(); });
         return button;
     }));
     point();
@@ -90,6 +90,14 @@ function point() {
         el('p', { class: 'lab-label' }, `${t.second} s · ${t.online} local workers online · ${fmt(t.queued)} waiting`),
         el('p', {}, `${fmt(t.arrivals)} arrivals = ${fmt(t.completed)} done + ${fmt(t.failed)} failed + ${fmt(t.inFlight)} in flight (${fmt(t.running)} running, ${fmt(t.queued)} queued).`),
         el('p', { class: 'lab-muted' }, `${fmt(t.rerouted)} rerouted · ${fmt(t.lost)} lost in an outage. ${message}`));
+}
+function inspectPoint() {
+    point();
+    readResult(get('queue-info'));
+}
+function inspectRequest() {
+    describeRequest();
+    readResult(get('job-info'));
 }
 function describeRequest() {
     const r = current.requests[request.valueAsNumber - 1];
@@ -157,6 +165,7 @@ function draw(output) {
     get('interesting').disabled = !interrupted;
     describeRequest();
     drawQueue();
+    if (!get('routes').hidden) readResult(total);
     trace(...inferenceTrace(current));
 }
 function run(c) {
@@ -193,7 +202,7 @@ for (const button of document.querySelectorAll('[data-route]')) {
 }
 get('interesting').addEventListener('click', () => {
     request.value = current.requests.find(r => r.interrupted)?.id ?? 1;
-    describeRequest();
+    inspectRequest();
 });
 get('outage').addEventListener('click', () => apply({ outage: !current.config.outage }));
 get('recover').addEventListener('click', () => apply({ recover: !current.config.recover }));
@@ -211,8 +220,8 @@ get('discard').addEventListener('click', () => {
     dirty = false;
 });
 get('tune').addEventListener('click', () => { get('configure').open = true; });
-seek.addEventListener('input', point);
-request.addEventListener('input', describeRequest);
+seek.addEventListener('input', inspectPoint);
+request.addEventListener('input', inspectRequest);
 get('save').addEventListener('click', () => download('inference.json', {
     schema: 'inference-comparison/1', origin: 'Independent demo · Fictional rates and prices, December 2026',
     mode: 'Local queue simulation', selected: current.config.strategy, plans

@@ -13,7 +13,10 @@ for (const [mission, schema, first, second] of [
         await expect(page.locator('#advance')).toBeVisible();
         await page.locator('#advance').press('Enter');
         await expect(progress).toContainText('Checkpoint');
-        await expect(page.locator('#outcome')).toBeFocused();
+        const result = page.locator('#outcome');
+        await expect(result).toBeFocused();
+        await expect(result).toHaveAccessibleDescription(/.+/);
+        const initial = await result.innerText();
         await page.locator('#handoff summary').click();
         const handoff = JSON.parse(await download(page.locator('#handoff button').first()));
         expect(handoff.schema).toBe(schema);
@@ -29,6 +32,10 @@ for (const [mission, schema, first, second] of [
         await expect(progress).toContainText('Run finished');
         await expect(cards.first()).toContainText(first);
         await expect(cards.last()).toContainText(second);
+        await expect(result).toBeFocused();
+        await expect(result).not.toHaveText(initial);
+        await expect(result).toHaveAccessibleDescription(new RegExp(mission === 'capacity' ?
+            'Local 198 of 200 completed.*Hybrid 200 of 200 completed.*Simulation withheld' : first + '.*' + second));
         const original = await cards.allInnerTexts();
         await page.locator('#retry').click();
         await expect(progress).toContainText('Checkpoint');

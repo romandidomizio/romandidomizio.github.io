@@ -178,7 +178,8 @@ try {
                 <button type="button" data-route="hybrid">Hybrid</button>
                 <button type="button" data-route="hosted">Hosted</button>
             </div>
-            <div id="inference-result" role="status"></div>
+            <div id="inference-result"></div>
+            <span id="model-update" class="hm-sr-only" role="status" aria-atomic="true"></span>
             <div id="no-inference" data-reserve>
                 <p class="lab-note">Under my example assumptions, two local requests fail. Hosted service meets the latency target and exceeds the budget. Hybrid routing sends 26 requests to the hosted service, completes all 200 and costs about $0.13. Enable JavaScript to try different assumptions.</p>
                 <a href="#case">Read the case study</a>
@@ -211,7 +212,7 @@ try {
                 </figure>
                 <label for="seek">Inspect a simulated second</label>
                 <input id="seek" type="range" min="0" max="90" step="1" value="30">
-                <div id="queue-info" role="status"></div>
+                <div id="queue-info"></div>
                 <div class="lab-actions" id="events" role="group" aria-label="Jump to a milestone"></div>
                 <details>
                     <summary>Follow one request</summary>
@@ -219,7 +220,7 @@ try {
                         <label>Request number <input type="number" min="1" id="job" value="1" step="1" inputmode="numeric" required></label>
                         <button id="interesting" type="button">Find an interrupted request</button>
                     </div>
-                    <p id="job-info" role="status"></p>
+                    <p id="job-info"></p>
                 </details>
             </section>
             <details class="lab-section lab-settings" id="configure">

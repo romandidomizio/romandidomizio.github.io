@@ -131,9 +131,20 @@ export function showOutcome(current) {
         byId('handoff').replaceChildren();
         return;
     }
-    byId('outcome').textContent = event.index ? {
+    const heading = event.index ? {
         audit: 'Two claims and their totals', rover: 'Incident summary', capacity: 'Recovery plans'
     }[plan.preset] : names[plan.steps[0]] + ' · Results';
+    // Use a fresh heading so focus identifies the new result even if the
+    // handoff completed in one frame.
+    byId('outcome-text').textContent = event.rows.map(({ step, output, explanation }, i) => {
+        let result = explanation.split('. ')[0];
+        if (step === 'curiosity') result = output.route === 'review' ? 'Human review' : 'Models ' + output.route;
+        if (step === 'inference') result = output.plans.length ? output.plans.map(p =>
+            (p.config.strategy === 'self' ? 'Local ' : 'Hybrid ') + p.stats.completed + ' of ' + p.stats.arrivals + ' completed'
+        ).join(', ') : 'Simulation withheld';
+        return settings(choices[i]) + '. ' + result.replace(/\.$/, '') + '.';
+    }).join(' ');
+    byId('outcome').replaceWith(el('h2', { id: 'outcome', tabindex: -1, 'aria-describedby': 'outcome-text' }, heading));
     byId('outcome-lead').textContent = (plan.compare ? m.alternative + '. ' : '') +
         (status === 'gate' ? 'Inspect the evidence before continuing.' : m.origin + ' · ' + m.execution);
     byId('comparison').replaceChildren(...event.rows.map((row, i) => card(row, i, current)));

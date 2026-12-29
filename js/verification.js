@@ -66,7 +66,9 @@ function render(next) {
         el('p', { class: 'lab-muted' }, f.uncertainty));
     const facts = [['Passed', c.pass], ['Failed', c.fail], ['Excluded', c.notApplicable], ['Open', c.unresolved]];
     byId('summary').replaceChildren(...facts.map(([name, value]) => el('p', {}, el('strong', {}, value), name)));
-    status.textContent = `Revision ${a.revision} · ${a.rerun.length === c.total ? 'Ran all ' + c.total + ' checks.' :
+    const change = a.rerun.length === 1 && a.findings.find(item => item.id === a.rerun[0]);
+    const label = change ? change.title + ' · ' + findingLabel(change.status) + '. ' : '';
+    status.textContent = label + `Revision ${a.revision} · ${a.rerun.length === c.total ? 'Ran all ' + c.total + ' checks.' :
         'Rechecked ' + a.rerun.join(', ') + ' only. Kept ' + (c.total - a.rerun.length) + ' results.'} ${c.confirmed} of ${c.total} confirmed.`;
     recordList(a, byId('findings'), apply);
     scanTable(byId('scan-table'), a.scan);

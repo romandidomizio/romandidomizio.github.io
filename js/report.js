@@ -103,7 +103,7 @@ function render(r) {
     const unchanged = r.sections.find(x => x.id === 'DTBC-0011').approved;
     const blocked = r.status === 'blocked';
     const status = signed ? 'Signed' : blocked ? 'Signoff blocked' : r.canSign ? 'Ready for signoff' : 'Draft';
-    const changed = !signed && unchanged;
+    const changed = !signed && !r.canSign && unchanged;
     const note = signed ? 'Try marking the location record pending. Which approval should survive?' :
         changed ? 'The password section is still approved. Recheck only the changed evidence and the totals.' :
         blocked ? 'Resolve the open evidence before signing this report.' :
@@ -118,6 +118,8 @@ function render(r) {
     const quick = small && !blocked && !r.canSign && !signed;
     byId('headline').replaceChildren(el('p', { class: 'lab-label' }, status + ' · Revision ' + r.revision),
         el('p', {}, r.summary.claim.text), ...(quick && !changed ? [] : [el('p', { class: 'lab-muted' }, note)]));
+    // Announce one decision even when several paragraphs change together.
+    byId('report-update').textContent = `${status}. Revision ${r.revision}. ${c.unresolved} of ${c.total} unresolved. ${note}`;
     const incomplete = a.findings.filter(f => f.action !== 'confirm');
     byId('check-all').textContent = !incomplete.length ? 'Findings confirmed' :
         incomplete.length === 1 ? 'Confirm ' + incomplete[0].title.toLowerCase() : 'Confirm both';

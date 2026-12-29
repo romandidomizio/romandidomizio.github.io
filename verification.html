@@ -179,7 +179,7 @@ try {
                     <button id="restore" type="button">Restore record</button>
                     <button id="conflict" type="button">Try a conflict</button>
                 </div>
-                <div id="verdict" class="audit-verdict" role="status"></div>
+                <div id="verdict" class="audit-verdict"></div>
                 <div id="summary" class="audit-counts"></div>
                 <div class="lab-actions">
                     <a href="#records">Examine each check</a>
@@ -200,7 +200,7 @@ try {
             <section class="lab-section" aria-labelledby="records">
                 <h2 id="records" tabindex="-1">Check the evidence</h2>
                 <p>Change an observation to run just its dependent check. Confirming a finding means you agree with the result, including any failure. Request new evidence to pause a decision.</p>
-                <p id="audit-status" role="status" class="lab-note"></p>
+                <p id="audit-status" role="status" aria-atomic="true" class="lab-note"></p>
                 <div id="findings"></div>
                 <div class="lab-actions">
                     <button id="draft-report" class="hm-btn hm-btn-primary" type="button">Draft report</button>

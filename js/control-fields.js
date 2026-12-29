@@ -65,6 +65,15 @@ export function showInputError(error) {
     field.reportValidity();
 }
 
+// Only the result requested by the visitor should be announced. In particular,
+// redrawing a queue cursor cannot speak over the totals for a whole run.
+export function readResult(node) {
+    const parts = node.children.length ? Array.from(node.children) : [node];
+    const message = parts.map(p => p.textContent.trim().replace(/([^.!?])$/, '$1.')).join(' ');
+    const region = byId('model-update');
+    if (region.textContent !== message) region.textContent = message;
+}
+
 export function seekResult(node) {
     const box = node.getBoundingClientRect();
     if (box.top >= 0 && box.bottom <= innerHeight) return;

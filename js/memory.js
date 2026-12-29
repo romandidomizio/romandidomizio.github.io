@@ -1,7 +1,7 @@
 import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
-import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
+import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';
 import { memoryDefaults, memoryFields, compareMemory, memoryTrace } from './memory-engine.js';
 
 const trace = inspector();
@@ -132,6 +132,7 @@ function draw() {
         (c.retrieval === 'off' ? 'search off' : c.retrieval + ' search')),
         el('p', { class: active.constraint ? 'lab-ok' : 'lab-warn' }, rec.summary),
         el('p', { class: 'lab-muted' }, `${active.metrics.retained} of ${active.metrics.total} current constraints retained. Scenario · ${active.scenarioNote}`));
+    if (!get('decision-tools').hidden) readResult(panel);
     compareView();
     showRole(role);
     showSources();
