@@ -24,12 +24,16 @@ function reveal(node, focus = false) {
     const box = node.getBoundingClientRect();
     if (box.top < 0 || box.bottom > innerHeight) node.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
+function describePath() {
+    const mission = missions[source.value];
+    const steps = count.value === 'two' ? mission.steps : mission.steps.slice(0, 1);
+    get('builder-path').textContent = mission.source + ' · ' + steps.map(id => names[id]).join(' → ');
+}
 function populate(p) {
     const m = missions[p.preset];
     source.value = p.preset;
-    count.replaceChildren(el('option', { value: 'two' }, m.steps.map(s => names[s]).join(' → ')),
-        el('option', { value: 'one' }, names[m.steps[0]] + ' only'));
     count.value = p.steps.length === 2 ? 'two' : 'one';
+    describePath();
     get('seed').value = p.seed;
     get('review').checked = p.review;
     get('review').disabled = p.steps.length === 1;
@@ -180,9 +184,10 @@ function fromURL() {
     if (alert) get('progress').textContent = alert;
 }
 
-for (const m of Object.values(missions)) source.append(el('option', { value: m.id }, m.source));
+for (const m of Object.values(missions)) source.append(el('option', { value: m.id }, m.source.split(' · ')[0]));
 source.addEventListener('change', () => populate(plan(source.value)));
 count.addEventListener('change', () => {
+    describePath();
     get('review').disabled = count.value === 'one';
     get('review').checked = count.value !== 'one';
 });

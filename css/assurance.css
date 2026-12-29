@@ -25,7 +25,7 @@
 .lab-transfer input::file-selector-button { font: inherit; color: inherit; background: var(--lab-stripe); border: 0; cursor: pointer; }
 .lab-page .lab-transfer { margin-top: 1.5rem; }
 .lab-page .lab-transfer + details { margin-top: 0.5rem; }
-@media (max-width: 42rem) {
+@container page (width <= 42rem) {
     .audit-evidence, .review-text, .audit-outcome { grid-template-columns: minmax(0, 1fr); }
     .audit-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .audit-finding summary strong { float: none; display: block; margin-left: 1.3rem; }

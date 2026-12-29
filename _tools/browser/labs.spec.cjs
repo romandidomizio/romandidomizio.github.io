@@ -49,6 +49,7 @@ test('verification rechecks the affected record and passes the result once to re
     await page.locator('#record-location summary').click();
     await page.locator('#confirm-DTBC-0002').click();
     await page.locator('#slot-DTBC-0002').selectOption('stale');
+    await expect(page.locator('#record-location')).toContainText('Older than 30 days');
     await expect(page.locator('#confirm-DTBC-0002')).toBeDisabled();
     await expect(page.locator('#audit-status')).toContainText('0 of 5 confirmed');
     await page.locator('#reset').click();
@@ -250,4 +251,47 @@ test('story repairs have different consequences and imported seeds reproduce a r
     await page.locator('#reset').click();
     await page.evaluate(() => window.releaseRead());
     await expect(result).toContainText('7 of 24');
+});
+
+test('builder choices describe the precise handoff and a shorter path at double text size', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/operations.html');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.locator('#builder summary').press('Enter');
+    const path = page.locator('#builder-path');
+    await expect(path).toHaveText('Nightfall · Two records · Check evidence → Draft report');
+    await page.locator('#source-select').selectOption('capacity');
+    await expect(path).toHaveText('Harbor · Updated allocation · Retrieve limit → Simulate recovery');
+    await page.locator('#step-select').selectOption('one');
+    await expect(path).toHaveText('Harbor · Updated allocation · Retrieve limit');
+    await expect(page.locator('#review')).toBeDisabled();
+    await page.locator('#source-select').selectOption('rover');
+    await expect(path).toHaveText('Curiosity · P-10 · Review signal → Summarize alert');
+    await expect(page.locator('#review')).toBeEnabled();
+});
+
+test('trace selection pairs a changed outcome with the same seed in the original story', async ({ page }) => {
+    await page.goto('/simulation.html');
+    await page.locator('#fix-a').click();
+    const kind = page.locator('#trace-kind');
+    await kind.selectOption('after');
+    const seeds = page.locator('#walk-seed');
+    await expect(seeds.locator('option')).toHaveCount(24);
+    await expect(seeds.locator('optgroup')).toHaveCount(2);
+    await expect(seeds).toHaveValue('42');
+    const walk = page.locator('#walk');
+    await expect(walk).toContainText('Original · Rule violation. Selected · Completed.');
+    await expect(walk).toContainText('Selected story · Seed 42 · Completed');
+    await kind.selectOption('before');
+    await expect(walk).toContainText('Original story · Seed 42 · Rule violation');
+    const unchanged = seeds.locator('optgroup[label="Same status"] option').first();
+    const value = await unchanged.getAttribute('value');
+    await seeds.selectOption(value);
+    await kind.selectOption('after');
+    await expect(seeds).toHaveValue(value);
+    await expect(walk).toContainText('Original · Completed. Selected · Completed.');
+    await expect(walk).toContainText('Selected story · Seed ' + value + ' · Completed');
+    await kind.selectOption('failure');
+    await expect(seeds).toBeHidden();
+    await expect(walk).toContainText('Original story · Shortest failure');
 });

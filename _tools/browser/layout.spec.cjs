@@ -124,6 +124,41 @@ test('portrait, heading, proof and primary actions do not collide on resize', as
     }
 });
 
+test('expanded settings leave room for every menu choice at 320 and 768 pixels', async ({ page }) => {
+    for (const url of ['/operations.html', '/verification.html', '/report.html', '/pruning.html',
+        '/simulation.html', '/capacity.html', '/inference.html']) {
+        await page.goto(url);
+        await expect(page.locator(ready[url])).toBeVisible();
+        await page.evaluate(() => {
+            for (const panel of document.querySelectorAll('main details')) panel.open = true;
+        });
+        for (const width of [320, 768]) {
+            await page.setViewportSize({ width, height: 800 });
+            for (const scale of [100, 200]) {
+                const clipped = await page.evaluate(async size => {
+                    document.documentElement.style.fontSize = size + '%';
+                    await document.fonts.ready;
+                    const ctx = document.createElement('canvas').getContext('2d');
+                    const controls = [...document.querySelectorAll('main select')].filter(n => n.offsetWidth);
+                    if (!controls.length) return ['No visible choices'];
+                    const errors = [];
+                    for (const control of controls) {
+                        const css = getComputedStyle(control);
+                        ctx.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+                        const arrow = css.appearance === 'none' ? 0 : 18;
+                        const space = control.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - arrow;
+                        for (const option of control.options) {
+                            if (ctx.measureText(option.label).width > space + 1) errors.push(control.id + ' ' + option.label);
+                        }
+                    }
+                    return errors;
+                }, scale);
+                expect(clipped, url + ' at ' + width + 'px and ' + scale + '%').toEqual([]);
+            }
+        }
+    }
+});
+
 test('enlarged text and narrow lab controls reflow without sideways page scrolling', async ({ page }) => {
     for (const url of ['/', '/experience.html', '/telemetry.html', '/operations.html', '/verification.html']) {
         await page.goto(url);

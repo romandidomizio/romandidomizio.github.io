@@ -213,10 +213,14 @@ try {
                 <summary>Build your own scenario</summary>
                 <p>Pick a data source and a compatible next step. Compare two runs that differ by one setting or follow a single path. Fixed records stay fixed. A seed can pick new controls and sets the simulated arrival times and retrieval query in the capacity mission.</p>
                 <div class="lab-controls">
-                    <label>Source <select id="source-select"></select></label>
-                    <label>Steps <select id="step-select"></select></label>
+                    <label>Source <select id="source-select" aria-describedby="builder-path"></select></label>
+                    <label>Steps <select id="step-select" aria-describedby="builder-path">
+                        <option value="two">Both steps</option>
+                        <option value="one">First only</option>
+                    </select></label>
                     <label>Seed <input id="seed" type="number" inputmode="numeric" min="0" max="999999" step="1" required value="42"></label>
                 </div>
+                <p id="builder-path" class="lab-muted" role="status"></p>
                 <div class="lab-controls" id="inputs"></div>
                 <div class="mission-options">
                     <label><input type="checkbox" id="compare" checked> Compare a second run</label>

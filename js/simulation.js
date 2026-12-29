@@ -78,17 +78,32 @@ function explain() {
     });
 }
 
+const traceChoices = {
+    selected: ['Example', 'Selected story · Example path'],
+    failure: ['Failure', 'Original story · Shortest failure'],
+    lost: ['Lost route', 'Original story · Shortest route lost'],
+    after: ['Run seed', 'Selected story'],
+    before: ['Base seed', 'Original story']
+};
+
 function traces() {
     const { before, after, options, comparison } = current;
-    const fields = [option('selected', 'Selected story · example')];
-    if (before.shortestFailure) fields.push(option('failure', 'Original · shortest failure'));
-    if (comparison.shortestLost) fields.push(option('lost', 'Original · shortest route lost'));
-    fields.push(option('after', 'Selected story · by seed'), option('before', 'Original · by seed'));
-    get('trace-kind').replaceChildren(...fields);
+    const fields = ['selected'];
+    if (before.shortestFailure) fields.push('failure');
+    if (comparison.shortestLost) fields.push('lost');
+    fields.push('after', 'before');
+    get('trace-kind').replaceChildren(...fields.map(key => option(key, traceChoices[key][0])));
     if (options.fix === 'original' && before.shortestFailure) get('trace-kind').value = 'failure';
-    const seeds = current.seeds.map((seed, i) =>
-        option(seed, `${seed} · ${label(before.samples[i].status)} → ${label(after.samples[i].status)}`));
-    get('walk-seed').replaceChildren(...seeds);
+    const changed = [], same = [];
+    current.seeds.forEach((seed, i) => {
+        const group = before.samples[i].status === after.samples[i].status ? same : changed;
+        group.push(option(seed, String(seed)));
+    });
+    // Keep seeds with a changed outcome easy to find in the native menu.
+    get('walk-seed').replaceChildren(...(changed.length ? [
+        el('optgroup', { label: 'Status changed' }, changed),
+        ...(same.length ? [el('optgroup', { label: 'Same status' }, same)] : [])
+    ] : same));
     follow();
 }
 function follow() {
@@ -103,7 +118,11 @@ function follow() {
         el('dl', {}, state('Before', s.before), state('After', s.after)),
         s.problem ? text(s.problem, 'lab-warn') : s.reviewer ? text(s.reviewer, 'lab-ok') : null));
     const source = walk.seed == null ? 'Graph search' : 'Seed ' + walk.seed;
-    get('walk').replaceChildren(text(source + ' · ' + label(walk.status), 'lab-label'),
+    const i = seeded ? current.seeds.indexOf(walk.seed) : -1;
+    const summary = i < 0 ? traceChoices[kind][1] :
+        'Original · ' + label(current.before.samples[i].status) + '. Selected · ' + label(current.after.samples[i].status) + '.';
+    const path = seeded ? traceChoices[kind][1] + ' · ' : '';
+    get('walk').replaceChildren(text(summary, 'lab-muted'), text(path + source + ' · ' + label(walk.status), 'lab-label'),
         el('ol', { class: 'walk-steps' }, steps), text(walk.reason, 'lab-lead'));
     get('editor').hidden = !current.advice;
     const original = kind === 'before' || kind === 'lost';

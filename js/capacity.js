@@ -36,7 +36,7 @@ const groups = [
         ['Key/value cache', ['layers', 'kvHeads', 'headDim', 'kvBits']]
     ], edit, byId('shape'))
 ];
-for (const option of byId('opt-memory').options) option.textContent = label[option.value];
+for (const option of byId('opt-memory').options) option.textContent = option.value === 'unified' ? 'Unified' : label[option.value];
 
 function diagram({ config: c, perDevice: m }) {
     const scale = 600 / Math.max(m.availableGiB, m.requiredGiB);

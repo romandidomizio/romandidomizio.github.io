@@ -65,12 +65,25 @@ export function scanTable(host, scan) {
     );
 }
 
+// Keep the native menu usable at high magnification. The selected record
+// also carries its unabridged description, independent of the rule outcome.
+function recordChoice(id, option) {
+    const labels = {
+        verified: { scan: 'Updated', exports: 'No exports' }[id] ?? 'As required',
+        repaired: 'Repaired', enabled: 'With review',
+        noncompliant: id === 'exports' ? 'No review' : 'Other value',
+        unset: 'Unset', pending: 'Pending', stale: 'Stale',
+        conflict: 'Conflict', missing: 'Remove'
+    };
+    return labels[option.value] ?? option.label;
+}
+
 export function recordList(a, host, apply, allowReview = true) {
     const entries = a.findings.map((f, i) => {
         const rule = a.rules[i];
         const r = a.records.find(record => record.id === f.refs[0]);
         const select = el('select', { id: 'slot-' + f.id },
-            ...r.options.map(o => el('option', { value: o.value, selected: o.value === r.state }, o.label)));
+            ...r.options.map(o => el('option', { value: o.value, selected: o.value === r.state }, recordChoice(r.id, o))));
         select.addEventListener('change', () => {
             try { apply(() => updateEvidence(a, r.id, select.value)); }
             finally { if (select.isConnected) select.value = r.state; }
@@ -83,7 +96,7 @@ export function recordList(a, host, apply, allowReview = true) {
                     el('p', {}, rule.requirement),
                     el('a', { href: rule.sourceUrl }, rule.source),
                     el('label', { for: select.id }, 'Record · ' + r.name), select,
-                    el('p', { class: 'lab-muted' }, `${r.source} · v${r.version} · ${r.present ? r.observed : 'No current record'}`),
+                    el('p', { class: 'lab-muted' }, `${r.options.find(o => o.value === r.state).label} · ${r.source} · v${r.version} · ${r.present ? r.observed : 'No current record'}`),
                     el('p', { class: 'lab-muted' }, 'Raw → normalized ', el('code', {}, r.raw + ' → ' + r.normalized))),
                 el('div', {},
                     el('p', { class: 'lab-label' }, 'Result · revision ' + f.checkedAt),

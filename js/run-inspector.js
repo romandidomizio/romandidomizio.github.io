@@ -37,7 +37,7 @@ export function inspector(host = byId('inspector')) {
     const detail = el('div', { class: 'lab-component' });
     const view = el('select', { 'aria-label': 'Filter events' },
         el('option', { value: 'all' }, 'All steps'),
-        el('option', { value: 'open' }, 'Needs attention'),
+        el('option', { value: 'open' }, 'To review'),
         el('option', { value: 'timed' }, 'Timed steps'));
     const events = el('div');
     const save = el('button', { type: 'button' }, 'Export trace (JSON)');

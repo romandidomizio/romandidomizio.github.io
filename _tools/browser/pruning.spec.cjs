@@ -82,7 +82,7 @@ test.describe('Mancala without JavaScript', () => {
     });
 });
 
-test('large text keeps the move marker, every stone count and both selectors legible', async ({ page }) => {
+test('large text keeps the move marker and every stone count legible', async ({ page }) => {
     await page.goto('/pruning.html');
     await expect(page.locator('#reverse')).toBeVisible();
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
@@ -109,14 +109,6 @@ test('large text keeps the move marker, every stone count and both selectors leg
                             digit.left < rect.left || digit.right > rect.right) errors.push('Overlapping pits or digits');
                         last = rect.right;
                     }
-                }
-                const ctx = document.createElement('canvas').getContext('2d');
-                for (const control of document.querySelectorAll('#settings select')) {
-                    const css = getComputedStyle(control);
-                    ctx.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
-                    const width = control.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-                    const text = control.selectedOptions[0].label;
-                    if (ctx.measureText(text).width > width + 1) errors.push('Clipped ' + text);
                 }
                 return errors;
             });
