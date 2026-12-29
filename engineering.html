@@ -179,26 +179,26 @@ try {
             <p>My test checks that the count of windows awaiting review falls from five to four, and that the system records one miss. The test passes when both counts change.</p>
             <div class="note-links">
                 <a class="hm-btn hm-btn-primary" href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes <span aria-hidden="true">→</span></a>
-                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/_tools/rover.test.mjs#L33-L58">Read the test</a>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/_tools/rover.test.mjs#L33-L58">Read the test</a>
             </div>
         </section>
         <section id="evaluation" class="proof-section">
             <h2>Reproduce the tests</h2>
-            <p>In the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/README.md#check-the-experiments">portfolio repository</a>, start with Python 3.12 and Node 24. The short check runs offline with the standard libraries.</p>
+            <p>In the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/README.md#check-the-experiments">portfolio repository</a>, start with Python 3.12 and Node 24. The short check runs offline with the standard libraries.</p>
             <p class="example-command"><code>python3 _tools/evaluate.py</code></p>
             <h3>Evaluation on December 29, 2026</h3>
-            <p>I tested a clean copy of <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7">revision d9bb75b</a>. The short command runs the first set of tests. Add the original inputs to reproduce the model comparisons.</p>
+            <p>I tested a clean copy of <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/dd8042514405fb86587326674f30c0e403f3b7d0">revision dd80425</a>. The short command runs the first set of tests. Add the original inputs to reproduce the model comparisons.</p>
             <dl class="proof-counts">
-                <div><dt>Local tests</dt><dd>215 passed, 0 failed, 2 skipped in Node. Six Python tests independently recounted the recorded results.</dd></div>
-                <div><dt>With original data</dt><dd>218 passed, 0 failed, 0 skipped in Node. The two skipped checks ran, plus the comparison against Python for all 243 windows.</dd></div>
+                <div><dt>Local tests</dt><dd>224 passed, 0 failed, 2 skipped in Node. Six Python tests independently recounted the recorded results.</dd></div>
+                <div><dt>With original data</dt><dd>227 passed, 0 failed, 0 skipped in Node. The two skipped checks ran, plus the comparison against Python for all 243 windows.</dd></div>
                 <div><dt>Extended study</dt><dd>27 Python tests passed, including the six recounts. Rebuilding the study reproduced 57 recorded cases over two experiments.</dd></div>
                 <div><dt>Live services</dt><dd>Outside this run. No hosted or local language model contributed to a score.</dd></div>
             </dl>
             <details>
                 <summary>Inputs, versions and tolerances</summary>
                 <p>I used Node 24.22.3, Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. The split seed was 42. Votes and labels had to match exactly. The logistic score had to agree within an absolute difference below 0.00000001.</p>
-                <p>The <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/_tools/signal.test.mjs">signal tests</a> check 48,600 tree votes, 5,589 feature substitutions and 32 simulated edits. The optional <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/README.md#rebuild-from-source-data">source inputs</a> are separate downloads from their publishers.</p>
-                <p>For the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/_tools/research/PROTOCOL.md">extended evaluation</a> I compare the stored calibration and all channel files against a fresh run. The source data uses test extrema in scaling. Holding out channels still doesn’t establish performance on independent incidents.</p>
+                <p>The <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/_tools/signal.test.mjs">signal tests</a> check 48,600 tree votes, 5,589 feature substitutions and 32 simulated edits. The optional <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/README.md#rebuild-from-source-data">source inputs</a> are separate downloads from their publishers.</p>
+                <p>For the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/_tools/research/PROTOCOL.md">extended evaluation</a> I compare the stored calibration and all channel files against a fresh run. The source data uses test extrema in scaling. Holding out channels still doesn’t establish performance on independent incidents.</p>
             </details>
             <details>
                 <summary>Why I also count review requests</summary>
@@ -238,7 +238,7 @@ try {
             <div class="code-source">
                 <h3>Portfolio alert lab</h3>
                 <p class="lab-muted">Snapshot · December 29, 2026</p>
-                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/js/telemetry-engine.js#L72-L80">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/d9bb75b7c9ec8546c3e7fd9a8421e51a8e9b69f7/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
+                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/js/telemetry-engine.js#L72-L80">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/dd8042514405fb86587326674f30c0e403f3b7d0/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
             </div>
             <div class="code-source">
                 <h3>Sugar</h3>
