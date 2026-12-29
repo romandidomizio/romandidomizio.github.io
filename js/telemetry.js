@@ -13,11 +13,18 @@ const pressed = (button, active) => button.setAttribute('aria-pressed', String(a
 function paintTable({ results, choices, rows }) {
     const positives = results.solo.hits + results.solo.misses;
     const negatives = rows.length - positives;
-    const counts = (name, stats) => tableRow([name, stats.hits, stats.falseAlerts,
-        negatives - stats.falseAlerts - (stats.pending - stats.pendingPositive), stats.misses, stats.pending]);
-    const body = get('lab-results').tBodies[0];
-    body.replaceChildren(counts('Forest', results.solo), counts('Two models', results.pair));
-    if (choices.size) body.append(counts('With you', results.human));
+    const variants = [results.solo, results.pair];
+    if (choices.size) variants.push(results.human);
+    const table = get('lab-results');
+    // Keep the results side by side even when the screen is narrow.
+    table.tHead.replaceChildren(tableRow(['Result', 'Forest', 'Pair', 'With you'].slice(0, variants.length + 1), true));
+    const count = (name, read) => tableRow([name, ...variants.map(read)]);
+    table.tBodies[0].replaceChildren(
+        count('Hits', s => s.hits),
+        count('False alerts', s => s.falseAlerts),
+        count('Correct clears', s => negatives - s.falseAlerts - (s.pending - s.pendingPositive)),
+        count('Misses', s => s.misses),
+        count('Pending', s => s.pending));
     const { pendingPositive, pending } = results.pair;
     get('lab-impact').textContent =
         `The models referred ${pending} windows to a person, including ${pendingPositive} that overlap the event. ` +
@@ -29,12 +36,16 @@ function paintTable({ results, choices, rows }) {
 }
 
 function comparison(session) {
-    get('vote-comparison').replaceChildren(table('P-10 at 4,635 · Two-model totals across 243 windows',
-        ['Cutoff', 'Votes', 'Route', 'Hits', 'Misses', 'Pending'],
-        [116,117].map(value => {
-            const r = compareVote(session.compare(value), 4635);
-            return [value, r.votes, label(r.route), r.hits, r.misses, r.pending];
-        })));
+    const pair = [116, 117].map(value => compareVote(session.compare(value), 4635));
+    const count = (name, read) => [name, ...pair.map(read)];
+    get('vote-comparison').replaceChildren(table('Route at 4,635 and totals across all 243 windows',
+        ['Cutoff', '116', '117'], [
+            count('Forest votes', r => r.votes),
+            count('Route', r => label(r.route)),
+            count('Hits', r => r.hits),
+            count('Misses', r => r.misses),
+            count('Pending', r => r.pending)
+        ]));
 }
 
 function guide({ start, votes, row, choices }) {
@@ -43,8 +54,8 @@ function guide({ start, votes, row, choices }) {
         'Raise to 117', { votes: 117 }
     ];
     if (start === 4635 && votes === 117) return [
-        'What if the model had never seen this event?',
-        'Both models clear it. One review disappears and the missed-window count rises by one. Try the separate evaluation on held-out channels.',
+        'One vote removes the review',
+        'At 116 a person reviews the window. At 117 both models clear it and miss the label. The training set includes the same event. What would change if the model had never seen this event?',
         'See held-out results', { mode: 'extended' }
     ];
     if (start === 4635) return [
@@ -103,7 +114,7 @@ function decision(state, referenceDistance) {
         answer.dataset.match = String(correct);
         answer.textContent = (correct ? 'Matches the label. ' : 'Differs from the label. ') +
             (inside ? `${inside} of 50 readings overlap the recorded event.` : 'All 50 readings fall outside the recorded event.') +
-            (disputed ? ` Your call adds one ${inside ? correct ? 'hit' : 'miss' : correct ? 'correct clear' : 'false alert'}. ${results.human.pending} pending.` : '');
+            (disputed ? ` Your call adds one ${inside ? correct ? 'hit' : 'miss' : correct ? 'correct clear' : 'false alert'}. ${results.human.pending} more to review.` : '');
     }
     const next = get('next-review');
     const remaining = results.human.pending;

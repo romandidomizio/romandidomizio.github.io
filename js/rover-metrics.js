@@ -25,7 +25,7 @@ function methodSelector(experiment, id) {
 export function renderMetrics(exp, selected, replay) {
     const controls = el('div', { class: 'lab-controls' });
     const summary = el('p', { class: 'lab-note', role: 'status' });
-    const view = el('div');
+    const view = el('div', { class: 'lab-scoreboard' });
     const a = methodSelector(exp, 'workflow');
     const b = methodSelector(exp, exp.id === 'published' ? 'isolation' : 'forest');
     const channel = el('select', {}, el('option', { value: 'all' }, 'All evaluation channels'),

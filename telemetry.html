@@ -113,7 +113,7 @@ try {
     <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
-    <link rel="stylesheet" href="/css/telemetry.css?v=65fc796c5375">
+    <link rel="stylesheet" href="/css/telemetry.css?v=2306fd8fcc58">
     <script type="module" src="/js/telemetry.js"></script>
 </head>
 <body>
@@ -304,13 +304,14 @@ try {
                 <div id="inspector"></div>
                 <section aria-labelledby="outcomes-heading" class="lab-outcomes">
                     <h2 id="outcomes-heading">Results across 243 windows</h2>
-                    <p>Seven test windows overlap <strong>one labeled event</strong>. A hit flags one of those windows. A pending case counts as neither a hit nor a miss. Each row uses the same test windows and forest cutoff.</p>
+                    <p>Seven test windows overlap <strong>one labeled event</strong>. All 5,425 distinct test readings also appear in training windows. These results describe that split. <a href="/rover-windows.html">See how the windows overlap</a>.</p>
                     <div class="lab-scroll" role="region" aria-label="Window counts by workflow" tabindex="0">
                         <table id="lab-results" aria-labelledby="outcomes-heading">
-                            <thead><tr><th scope="col">Workflow</th><th scope="col">Hits</th><th scope="col">False alerts</th><th scope="col">Correct clears</th><th scope="col">Misses</th><th scope="col">Pending</th></tr></thead>
+                            <thead><tr><th scope="col">Result</th><th scope="col">Forest</th><th scope="col">Pair</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
+                    <p>The pair sends disagreements to a person. A pending case counts as neither a hit nor a miss. “With you” includes your decisions at this cutoff.</p>
                     <p id="cutoff-summary"></p>
                     <p id="lab-impact"></p>
                     <details id="one-vote">

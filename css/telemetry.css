@@ -93,7 +93,16 @@
 .lab-guide button { flex-shrink: 0; }
 .rover .lab-guide p { margin-top: 0.4rem; }
 .lab-outcomes, .lab-method { margin-top: var(--hm-section-gap); }
-#lab-results tbody tr:nth-child(2) { color: var(--hm-accent-2); }
+#lab-results tr > :nth-child(3) { color: var(--hm-accent-2); }
+.lab-outcomes .lab-scroll :is(td, th):not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
+.lab-outcomes .lab-scroll :is(th, td), .lab-scoreboard > .lab-scroll :is(th, td) { min-width: 0; }
+.lab-scoreboard > .lab-scroll :is(td, th):not(:first-child) { text-align: right; }
+@container page (width < 27rem) {
+    .lab-outcomes .lab-scroll :is(th, td), .lab-scoreboard > .lab-scroll :is(th, td) {
+        padding-inline: 0.24rem; line-height: 1.35;
+    }
+    .lab-scoreboard > .lab-scroll th { overflow-wrap: anywhere; hyphens: auto; }
+}
 .lab-method { padding-block: var(--hm-divider-gap) 0; border-top: 1px solid var(--hm-border); }
 .lab-method .hm-arrow { margin-right: 1.75rem; }
 @container page (width <= 51rem) {
