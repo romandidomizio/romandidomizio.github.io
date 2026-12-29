@@ -45,7 +45,7 @@ function flightClaim(text) {
     if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
     if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|space)\b/.test(text)) return true;
     // Running a model on published telemetry is different from flying it.
-    return /\b(?:deploy(?:ed)?|ship(?:ped)?|launch(?:ed)?|operate[ds]?|ran|run)\b.{0,40}\b(?:spacecraft|in orbit|in space|(?:on|to|aboard) (?:the )?(?:nasa(?:'s)? )?(?:curiosity(?: rover)?|rover|mars)(?! (?:rover )?(?:data|telemetry|samples?|readings?)))\b/.test(text);
+    return /\b(?:deploy(?:ed)?|ship(?:ped)?|launch(?:ed)?|operate[ds]?|ran|run)\b.{0,40}\b(?:spacecraft|in orbit|in space|(?:on|to|aboard) (?:a |the )?(?:nasa(?:'s)? )?(?:curiosity(?: rover)?|rover|mars)(?! (?:rover )?(?:data|telemetry|samples?|readings?)))\b/.test(text);
 }
 
 export function question(raw, task = 'ask') {

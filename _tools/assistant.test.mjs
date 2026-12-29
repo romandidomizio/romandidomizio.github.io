@@ -320,11 +320,13 @@ test('eligibility aliases and flight heritage abstain even with a tempting publi
         assert.deepEqual([...rule.direct, ...rule.adjacent], []);
     }
     for (const text of ['Does Roman have flight heritage at Lockheed?', 'Has he written embedded flight software?',
-        'Did he run the anomaly detector on the rover?', 'How long did peer review take?', 'Did he save 93 percent?']) {
+        'Did he run the anomaly detector on the rover?', 'Did Roman deploy code on a rover?',
+        'Did he launch code to a rover?', 'How long did peer review take?', 'Did he save 93 percent?']) {
         assert.equal(ask(text).available, false, text);
     }
     assert.equal(ask('Did he save 95 percent?').ids[0], 'projection');
     assert.equal(ask('Can I run the rover example?').available, true);
+    assert.equal(ask('Did he run on data from a rover?').ids[0], 'curiosity');
     assert.equal(ask('Was the scan timing separate?').ids[0], 'scan');
 });
 
