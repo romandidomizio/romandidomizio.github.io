@@ -49,6 +49,10 @@ test('link counts describe activation, without sending a destination or assuming
         [resume, 'resume_click'], [origin + packet, 'portfolio_export'],
         ['https://github.com/romandidomizio', 'source_click'], ['https://arxiv.org/abs/1802.04431', 'source_click'],
         ['mailto:didomizio214@gmail.com', 'contact_click'],
+        ['mailto:didomizio214@gmail.com?subject=Rangebook%20repository%20request', 'contact_click'],
+        ['mailto:person@example.org?body=didomizio214@gmail.com'],
+        ['mailto:didomizio214@gmail.com.example.org?subject=Example'],
+        ['mailto:didomizio214@gmail.com,person@example.org'],
         ['https://www.linkedin.com/in/roman-di-domizio', 'contact_click'],
         ['https://example.org' + packet], ['mailto:person@example.org'],
         ['https://github.com.example.org'], ['blob:https://example.org/file'], ['#work'], ['/ask.html']

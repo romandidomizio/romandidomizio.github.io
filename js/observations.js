@@ -33,7 +33,9 @@ export function linkAction(href, origin) {
         if (url.pathname === '/Roman-Di-Domizio-Resume.pdf') return 'resume_click';
         if (url.pathname === '/downloads/Roman-Di-Domizio-Portfolio.pdf') return 'portfolio_export';
     }
-    if (url.href === 'mailto:didomizio214@gmail.com' ||
+    // Project requests include a suggested subject. Only the recipient
+    // determines the event. Never collect a subject, body or address.
+    if ((url.protocol === 'mailto:' && url.pathname === 'didomizio214@gmail.com') ||
         url.href === 'https://www.linkedin.com/in/roman-di-domizio') return 'contact_click';
     if (url.origin === 'https://github.com' || url.origin === 'https://arxiv.org') return 'source_click';
 }
