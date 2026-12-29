@@ -126,7 +126,7 @@ function render(r) {
     setButton('restore', locationRecord.state !== 'verified', locationRecord.state !== 'verified');
     renderDiff(r);
     byId('verification').textContent = `${r.verification.claims} statements and ${r.verification.citations} record links checked against evidence revision ${a.evidenceRevision}. ` +
-        (r.mode === 'local' ? 'Local drafting rules.' : assistedHere ? 'AI-selected wording checked locally.' : 'Replayed wording from the saved file.');
+        (r.mode === 'local' ? 'Local drafting rules.' : assistedHere ? (provider?.fixture ? 'Provider fixture checked locally.' : 'AI-selected wording checked locally.') : 'Replayed wording from the saved file.');
     byId('summary').replaceChildren(displayClaim(r.summary, r));
     updateRegion(byId('sections'), r.sections.map(s => displayClaim(s, r)));
     byId('issue-list').replaceChildren(...(r.issues.length ? r.issues : [signed ? 'All sections signed.' :
@@ -189,6 +189,7 @@ async function configureDrafting() {
         const corpus = await loadJSON('/data/evidence.json');
         provider = await client.prepare(corpus.version);
         if (!provider) return;
+        if (provider.fixture) byId('redraft').textContent = 'Send verified statements to provider fixture';
         byId('provider').textContent = disclosure(provider) +
             ' Sending shares only the fictional statements, variants, references and revision. The provider may reorder them or select wording. You must sign a revised draft again.';
         byId('draft-tools').hidden = false;

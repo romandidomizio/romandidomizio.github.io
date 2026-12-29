@@ -1,0 +1,54 @@
+/* Task order and evidence are visible without a canvas. */
+.mission-tabs, .mission-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-bottom: 1rem; }
+.mission-tabs a, .mission-options label { display: inline-flex; align-items: center; min-height: 44px; gap: 0.45rem; }
+.mission-tabs a { color: var(--hm-muted); text-decoration: none; padding: 0.45rem 0.7rem; border-bottom: 2px solid transparent; }
+.mission-tabs a:hover { color: var(--hm-text); }
+.mission-tabs a[aria-current=page] { color: var(--hm-accent-2); border-color: currentColor; font-weight: 650; }
+.mission-tabs #build-own { color: var(--hm-accent); margin-left: auto; text-decoration: underline; }
+.mission-steps { display: flex; flex-wrap: wrap; gap: 0.7rem 1.7rem; margin-block: 1.1rem; padding: 0; list-style: none; counter-reset: step; }
+.mission-steps li {
+    display: flex; align-items: center; gap: 0.5rem; counter-increment: step; color: var(--hm-muted); line-height: 1.4;
+}
+.mission-steps li::before {
+    content: counter(step); display: inline-grid; place-items: center; min-width: 1.85rem; min-height: 1.85rem;
+    border: 1px solid var(--hm-control-border); border-radius: 50%; font: 500 0.92rem var(--hm-font-accent);
+}
+.mission-steps li[aria-current] { font-weight: 600; color: var(--hm-text); }
+.mission-steps li[aria-current]::before { background: #5deedb; border-color: transparent; color: #04121e; font-weight: 650; }
+#console, #outcome, #builder { scroll-margin-top: 1rem; }
+#console .lab-note { margin-bottom: 0; }
+#preview { border-inline-start: 2px solid var(--hm-accent); padding-inline-start: 0.9rem; }
+#preview p { font-size: 0.96rem; margin-top: 0.2rem; }
+.mission-results {
+    display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(25rem,100%),1fr)); margin-top: 1rem;
+}
+.mission-card {
+    padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--hm-border);
+    border-radius: var(--hm-radius); background: var(--hm-panel); min-width: 0;
+}
+.mission-card:last-child:not(:only-child) { background: var(--lab-surface); }
+.mission-card h3 { margin-top: 0.45rem; }
+.mission-card .lab-actions { margin-block: 0.75rem 0; }
+.mission-card p + p { margin-top: 0.65rem; }
+#handoff h3 { margin-block: 1rem 0.5rem; }
+#handoff pre {
+    padding: 1rem; background: var(--lab-panel); border: 1px solid var(--hm-border); max-height: 22rem;
+    font: 400 0.9rem/1.6 var(--hm-font-accent); white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere;
+}
+#builder-tools details + details { margin-top: 0.7rem; }
+#builder-tools summary { font-size: 1.12rem; font-weight: 600; }
+.mission-options input { width: 1.2rem; }
+#save label { max-width: 100%; }
+#save input { display: block; width: 100%; }
+#save input::file-selector-button { font: inherit; background: var(--lab-stripe); color: inherit; border: none; cursor: pointer; }
+@media (max-width: 38rem) {
+    .mission-tabs { gap: 0.15rem 0.35rem; }
+    .mission-tabs a { padding-inline: 0.38rem; font-size: 0.94rem; }
+    .mission-tabs #build-own { margin-left: 0; }
+    .mission-steps { gap: 0.55rem 0.9rem; }
+}
+
+.mission-card .lab-scroll td { white-space: nowrap; }
+@media (max-width: 27rem) {
+    .mission-card .lab-scroll :is(th,td) { min-width: 0; padding-inline: 0.27rem; font-size: 0.87rem; }
+}

@@ -41,14 +41,16 @@ const options = signal => ({
 });
 
 async function health(version, signal) {
-    const h = await json(await fetch('/api/health', options(signal)));
+    const response = await fetch('/api/health', options(signal));
+    const h = await json(response);
     requireMatch(exact(h, ['v', 'ready', 'provider', 'model', 'corpus']) && h.v === 1 && h.ready === true &&
         ['openai', 'ollama'].includes(h.provider) && typeof h.model === 'string' && label.test(h.model) &&
         h.corpus === version && id.test(version));
-    return Object.freeze(h);
+    return Object.freeze({ ...h, fixture: response.headers.get('X-Portfolio-Fixture') === '1' });
 }
 
 export function disclosure(h) {
+    if (h.fixture) return 'Provider fixture · Isolated test. Responses are synthetic.';
     return h.provider === 'openai'
         ? 'OpenAI · ' + h.model + '. OpenAI may retain submitted content for abuse monitoring for up to 30 days or longer for legal or safety reasons.'
         : 'Ollama · ' + h.model + '. Inference runs on the site operator’s private host. Host logs are separate from the site.';
@@ -89,9 +91,11 @@ export function liveClient() {
         return bounded(26000, async (signal, check) => {
             const h = await health(shown.corpus, signal);
             check();
-            requireMatch(h.provider === shown.provider && h.model === shown.model);
-            const value = await json(await fetch('/api/assist', { ...options(signal), method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Portfolio-Provider': h.provider + '/' + h.model }, body }));
+            requireMatch(h.provider === shown.provider && h.model === shown.model && h.fixture === shown.fixture);
+            const response = await fetch('/api/assist', { ...options(signal), method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Portfolio-Provider': h.provider + '/' + h.model }, body });
+            requireMatch((response.headers.get('X-Portfolio-Fixture') === '1') === h.fixture);
+            const value = await json(response);
             check();
             requireMatch(exact(value, ['v', 'requestId', 'task', 'corpus', 'provider', 'model', 'mode', 'result']) &&
                 value.v === 1 && value.requestId === requestId && value.task === task &&

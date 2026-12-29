@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "operations": ("Interactive engineering", "What changes", "downstream?", illustration('<path d="M61 106h61v66H61zM182 56h59v56h-59zM182 188h59v56h-59z" stroke="#58d4ed"/><path d="M122 139h30V84h30m-30 55v77h30" stroke="#f2f7ff"/>'), "Choose a record, a signal or a worker limit"),
     "report": ("Independent demo", "One record", "changes", "<div class=\"benchmark\">1 → 2</div><div class=\"caption\">One source · Two claims</div>", "Inspect a report before and after review"),
     "verification": ("Independent demo", "Does a pass", "still hold?", check, "Review fictional observatory records"),
     'index': ('Engineering portfolio', 'Software engineering,<br>cybersecurity,', '& applied AI',
