@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sugar’s zero-dollar listing | Engineering playground | Roman Di Domizio</title>
+    <meta name="description" content="Test how blank, negative, zero and positive prices move through a local simulation of Sugar’s listing form, price model and cart.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/playground.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Sugar’s zero-dollar listing | Engineering playground | Roman Di Domizio">
+    <meta property="og:description" content="Test how blank, negative, zero and positive prices move through a local simulation of Sugar’s listing form, price model and cart.">
+    <meta property="og:url" content="https://romandidomizio.com/playground.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/playground.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sugar engineering playground, a free listing from the form to the cart">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Sugar’s zero-dollar listing | Engineering playground | Roman Di Domizio">
+    <meta name="twitter:description" content="Test how blank, negative, zero and positive prices move through a local simulation of Sugar’s listing form, price model and cart.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/playground.jpg">
+    <meta name="twitter:image:alt" content="Sugar engineering playground, a free listing from the form to the cart">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/playground.html#page",
+      "url": "https://romandidomizio.com/playground.html",
+      "name": "Sugar’s zero-dollar listing | Engineering playground | Roman Di Domizio",
+      "description": "Test how blank, negative, zero and positive prices move through a local simulation of Sugar’s listing form, price model and cart.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/playground.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Can a neighbor list food for free?",
+            "item": "https://romandidomizio.com/playground.html"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
+    <script defer src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/labs.css?v=7b0c128fc698">
+    <link rel="stylesheet" href="/css/studies.css?v=6fbe5e1b138e">
+    <script type="module" src="/js/playground.js"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main lab-page study" tabindex="-1">
+        <header class="hm-page-header">
+            <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Playground</p>
+            <h1>Can a neighbor list food for free?</h1>
+            <p class="hm-page-sub">A blank price and a free listing are two different things. I wanted a gardener to be able to give away tomatoes without guessing what to type.</p>
+        </header>
+        <div class="lab-split">
+            <section class="lab-panel" aria-labelledby="price-heading">
+                <p class="hm-eyebrow">Fictional listings · Local simulation</p>
+                <h2 id="price-heading">A bag of tomatoes</h2>
+                <p>Try leaving the price blank. Then enter zero and add two bags.</p>
+                <div id="price-demo" hidden>
+                    <div class="lab-controls">
+                        <label>Price per bag (USD)
+                            <input type="text" inputmode="decimal" id="price" maxlength="10" value="0.00" autocomplete="off">
+                        </label>
+                    </div>
+                    <div class="lab-actions" id="price-presets">
+                        <button type="button" data-price="">Blank</button>
+                        <button type="button" data-price="-1.00">−$1</button>
+                        <button type="button" data-price="0.00">$0</button>
+                        <button type="button" data-price="2.50">$2.50</button>
+                    </div>
+                    <div id="price-result" aria-live="polite" aria-atomic="true"></div>
+                    <div class="lab-actions">
+                        <button type="button" class="hm-btn hm-btn-primary" id="add-tomato">Add bag</button>
+                        <button type="button" id="add-herbs">Add free basil</button>
+                    </div>
+                    <p class="lab-muted">The cart keeps the original price of each listing. Reset to try a different price.</p>
+                </div>
+                <noscript><p>Blank and negative prices fail the form. A zero price passes. The first bag adds one row. Another bag increments the quantity in that row. Basil adds a separate row.</p></noscript>
+            </section>
+            <section class="lab-panel" aria-labelledby="cart-heading">
+                <div class="lab-bar"><h2 id="cart-heading">Your cart</h2><button type="button" id="cart-reset" class="lab-link" hidden>Reset</button></div>
+                <p id="cart-summary" role="status">No items yet. The cart exists only on this page.</p>
+                <div id="cart-rows"></div>
+                <button type="button" id="cart-export" hidden>Export example (JSON)</button>
+            </section>
+        </div>
+        <section class="study-close">
+            <h2>Where the price changes meaning</h2>
+            <p>The <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/screens/PostScreen.tsx#L43-L54">mobile form</a> accepts whole dollar amounts and exactly two decimal places. Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/backend/models/FoodItem.js#L25-L29">database model</a> accepts zero. The <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/backend/routes/listingRoutes.js#L133-L148">route’s numeric conversion</a> also defaults an unreadable price to zero. I’d require an explicit price at both boundaries so a mistake can’t become a giveaway.</p>
+            <p>Two bags with the same listing ID share one <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/contexts/CartContext.tsx#L41-L54">cart row</a>. Adding basil tests the opposite case. This independent exercise reproduces those decisions locally and caps each item at 10 units and each price at $999.99. It never calls the original service.</p>
+            <details>
+                <summary>When would I move this out of the playground?</summary>
+                <p>I’d run the same cases through the mobile form and an isolated copy of the API, then watch first-time users list and find a free item. I’d promote the experiment after verifying agreement between the layers and resolving any confusion in those sessions.</p>
+            </details>
+            <a class="hm-arrow" href="/sugar.html#listing">Follow the original listing in Sugar <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'; connect-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='; connect-src 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Curiosity alert lab | Interactive AI demo by Roman Di Domizio</title>
@@ -76,8 +76,8 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Projects",
-            "item": "https://romandidomizio.com/projects.html"
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
           },
           {
             "@type": "ListItem",
@@ -105,9 +105,14 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=270d6f96915f">
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=aa6e4d37e48a">
+    <link rel="stylesheet" href="/css/labs.css?v=7b0c128fc698">
     <link rel="stylesheet" href="/css/telemetry.css?v=8cd5ec6926a8">
     <script type="module" src="/js/telemetry.js"></script>
 </head>
@@ -129,13 +134,30 @@
             <div id="site-navigation">
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
-                    <a href="/projects.html" aria-current="location" class="hdr-btn">Projects</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">

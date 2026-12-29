@@ -1,11 +1,11 @@
 /* Shared controls and the decision inspector. */
 :root {
-    --lab-surface: #0c192b;
-    --lab-panel: #0b1423;
-    --lab-stripe: #12334b;
-    --lab-hint: #84dcff;
-    --lab-warn: #ffd18b;
-    --lab-ok: #78ead1;
+    --lab-surface: var(--panel-a, #0c192b);
+    --lab-panel: var(--panel-b, #0b1423);
+    --lab-stripe: var(--stripe, #12334b);
+    --lab-hint: var(--hint, #84dcff);
+    --lab-warn: var(--warning, #ffd18b);
+    --lab-ok: var(--success, #78ead1);
 }
 .lab-page [hidden] { display: none !important; }
 .lab-page { max-width: 72rem; }
@@ -133,4 +133,33 @@
     .lab-page button { transition: color 140ms, border-color 140ms, background-color 140ms; }
     .lab-page :is(details[open] > div, .lab-answer:not(:empty)) { animation: reveal 145ms ease-out; }
     @keyframes reveal { from { opacity: 0.75; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+}
+
+.lab-feature, .lab-index article {
+    display: grid; gap: clamp(1rem, 4vw, 2.8rem); align-items: center;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.lab-feature {
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background: linear-gradient(125deg, var(--hm-sheen, #132840b0), var(--hm-panel));
+    border: 1px solid var(--hm-border);
+    border-radius: var(--hm-radius);
+}
+.lab-feature figure { margin: 0; color: var(--hm-accent-2); }
+.lab-feature .signal-band { fill: var(--lab-stripe); }
+.lab-feature figcaption { color: var(--hm-muted); font: 400 0.85rem/1.5 var(--hm-font-accent); }
+.lab-index { margin-top: 1rem; border-top: 1px solid var(--hm-border); }
+.lab-index article { padding: 1.5rem 0; border-bottom: 1px solid var(--hm-border); grid-template-columns: minmax(0, 1fr); }
+.lab-index article:has(img) { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); }
+.lab-index img { width: 100%; height: auto; border-radius: 9px; }
+.lab-index h3 { font-size: 1.25rem; }
+.lab-index h3 a { color: var(--hm-text); text-decoration-color: var(--hm-control-border); }
+.lab-index h3 a:hover { color: var(--hm-accent); }
+.lab-index ul { margin: 0; padding-left: 1.3rem; }
+.lab-index li { margin-block: 0.5rem; }
+.lab-index li a { display: inline-block; padding-block: 0.25rem; }
+.lab-index details { border: none; padding: 0; margin-top: 0.35rem; }
+@container page (width < 43rem) {
+    .lab-feature, .lab-index article:has(img) { grid-template-columns: minmax(0,1fr); }
+    .lab-feature figure, .lab-index img { max-width: 18rem; }
 }

@@ -7,7 +7,8 @@ from textwrap import indent
 TOOLS = Path(__file__).resolve().parent
 HEADER = (TOOLS / 'header.html').read_text().rstrip()
 FOOTER = (TOOLS / 'footer.html').read_text().rstrip()
-PROJECT_PAGES = {'curiosity', 'sugar', 'telemetry'}
+PROJECT_PAGES = {'curiosity', 'sugar'}
+LAB_PAGES = {'telemetry', 'playground'}
 
 
 def components(slug):
@@ -21,6 +22,8 @@ def components(slug):
         current = 'page'
         if slug in PROJECT_PAGES:
             route, current = '/projects.html', 'location'
+        if slug in LAB_PAGES:
+            route, current = '/labs.html', 'location'
         href = f'href="{route}"'
         if header.count(href) != 1:
             raise ValueError(f'No unique menu item for {slug}')

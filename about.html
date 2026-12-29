@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About Roman Di Domizio | AI, aerospace and hockey</title>
@@ -93,7 +93,12 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=270d6f96915f">
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
     <script defer src="/js/navigation.js"></script>
 </head>
 <body>
@@ -115,12 +120,29 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
                     <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" aria-current="page" class="hdr-btn">About</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -156,7 +178,7 @@
             <h2 class="hm-h2" id="work">How I learned to build multi-agent systems</h2>
             <p>One of my first AI projects fit on a <a href="/projects.html#mancala">Mancala board</a>. I took classes in artificial intelligence and programming with large language models at CU. For Mancala, I wrote two Python agents. The fun part was getting one to skip entire branches of the search without changing its move.</p>
             <p>At <a href="/experience.html#walkxr">The Verse</a>, the challenge was getting agents to work together. I built WalkXR’s first retrieval pipeline and designed a multi-agent system in LangGraph, deciding what each agent needed to know and what to pass along to the next one.</p>
-            <p>I went on to deploy and run <a href="/experience.html#weownnet">WeOwnNet’s</a> production AI platform on Kubernetes. Connecting models to tools and evaluating the cost of hosting them got me interested in the infrastructure behind each request.</p>
+            <p>I went on to help deploy and run <a href="/experience.html#weownnet">WeOwnNet’s</a> production AI platform on Kubernetes. Connecting models to tools and evaluating the cost of hosting them got me interested in the infrastructure behind each request.</p>
             <p>I use AI coding assistants to build my <a href="/projects.html#in-progress">side projects</a> and keep experimenting with AI features of my own. I’m designing a <a href="/projects.html#local-ai">local AI system</a> with shared memory so my agents can pick up a project after a week away and remember why I made a decision.</p>
         </section>
 

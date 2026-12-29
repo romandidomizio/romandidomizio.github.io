@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "labs": [
+    {
+      "id": "curiosity",
+      "version": 1,
+      "route": "/telemetry.html?start=3550",
+      "title": "When should two models ask for help?",
+      "summary": "Change the vote cutoff, inspect training examples and resolve a disagreement.",
+      "duration": "1–3 min",
+      "origin": "Recorded NASA data",
+      "execution": "Browser inference",
+      "topics": ["AI", "Space", "Software"],
+      "roles": [["Curiosity project", "/projects.html#curiosity"], ["Case study", "/curiosity.html"]],
+      "controls": {"start": [3550,4625,4630,4635], "votes": {"min":1,"max":200}},
+      "example": {"start":3550,"votes":31},
+      "output": "rover-evidence/1",
+      "limits": "The 243 test windows contain a single labeled event. All share readings with training.",
+      "reset": "Reset demo",
+      "export": "Download decisions (JSON)",
+      "test": "_tools/rover.test.mjs",
+      "fallback": "/curiosity.html",
+      "variants": [
+        ["What changes at exactly 116 votes?", "/telemetry.html?start=4635&votes=116"],
+        ["Can the checks transfer to held-out channels?", "/telemetry.html?mode=extended"],
+        ["What if the closest reference is still too far away?", "/telemetry.html?mode=extended&case=published-c-1-550"],
+        ["Can a simulated spike change the vote?", "/telemetry.html?mode=sandbox"],
+        ["Can you judge six signals without labels?", "/telemetry.html?mode=challenge"]
+      ]
+    },
+    {
+      "id": "sugar",
+      "version": 1,
+      "route": "/playground.html",
+      "title": "Can a neighbor list food for free?",
+      "summary": "Compare a blank price with zero, then add two bags of tomatoes and a different free item.",
+      "duration": "1 min",
+      "origin": "Fictional listings",
+      "execution": "Local simulation",
+      "topics": ["Software"],
+      "roles": [["Sugar project", "/projects.html#sugar"], ["Case study", "/sugar.html"]],
+      "controls": {"price": ["","-1.00","0.00","2.50"]},
+      "example": {"price":"0.00"},
+      "output": "sugar-exercise/1",
+      "limits": "No account, backend request or actual purchase. Ten units per item.",
+      "reset": "Reset",
+      "export": "Export example (JSON)",
+      "test": "_tools/price.test.mjs",
+      "fallback": "/sugar.html#listing",
+      "playground": true
+    }
+  ]
+}

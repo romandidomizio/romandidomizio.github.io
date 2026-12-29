@@ -1,0 +1,92 @@
+import { el } from './lab-ui.js';
+
+const pages = [
+    ['Home','/'], ['Download engineering résumé (PDF)','/Roman-Di-Domizio-Resume.pdf', 'cv resume background'],
+    ['Contact Roman', '/#contact', 'email linkedin github'],
+    ['Work experience','/experience.html','roles team leadership'],
+    ['Engineering labs','/labs.html','interactive demos experiments'],
+    ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
+    ['Education and courses','/education.html','cu boulder computer science'],
+    ['Certifications and training','/certifications.html','comptia security+ nasa open science'],
+    ['About Roman','/about.html','hockey colorado goals'],
+    ['Lockheed Martin Space · Security reviews','/experience.html#assurance','STIG SAST Python'],
+    ['Lockheed Martin Space · Internship','/experience.html#internship'],
+    ['WeOwnNet · AI platform','/experience.html#weownnet','kubernetes cloud digitalocean rag'],
+    ['The Verse · WalkXR','/experience.html#walkxr','simulation retrieval AI'],
+    ['HackCU 11 · Website launch','/experience.html#hackcu','React'],
+    ['Curiosity alert lab','/telemetry.html?start=3550','NASA model rover'],
+    ['Rover case study','/curiosity.html','machine learning'],
+    ['Extended evaluation','/telemetry.html?mode=extended','NASA benchmark'],
+    ['Fault sandbox','/telemetry.html?mode=sandbox','signal spike'],
+    ['Blind challenge','/telemetry.html?mode=challenge','training'],
+    ['Sugar · Food marketplace','/sugar.html','React Native Node MongoDB'],
+    ['Playground · Zero-dollar listings','/playground.html','Sugar free'],
+    ['Local AI research','/projects.html#local-ai','memory GPUs'],
+    ['Current projects','/projects.html#in-progress','private AI'],
+    ['Mancala agents','/projects.html#mancala','minimax'],
+    ['Property Predictor','/projects.html#property'], ['Mountain Hike Planner','/projects.html#hike'],
+    ['A Love Letter to Love Letter','/projects.html#love-letter','video'], ['3D UFO Adventure','/projects.html#ufo','video'],
+    ['Dungeon Escape','/projects.html#dungeon'], ['This website','/projects.html#website']
+];
+
+const folded = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+export function show(trigger) {
+    const input = el('input', { id: 'palette-search', type: 'search', placeholder: 'Try “Python” or “rover”',
+        maxlength: 80, autocomplete: 'off', autocapitalize: 'none', enterkeyhint: 'go' });
+    const list = el('nav', { 'aria-label': 'Matching pages' });
+    const status = el('p', { role: 'status' });
+    const exit = el('button', { type: 'button' }, 'Close');
+    const modal = el('dialog', { class: 'palette', 'aria-labelledby': 'palette-label' },
+        el('div', {}, el('label', { id: 'palette-label', for: input.id }, 'Find a page or project'), exit),
+        input, status, list);
+    function refresh() {
+        const terms = folded(input.value.trim()).split(/\s+/);
+        const matches = pages.filter(([title, , tags = '']) => terms.every(t => folded(title + ' ' + tags).includes(t)));
+        status.textContent = matches.length ?
+            matches.length + (matches.length === 1 ? ' result' : ' results') + ' · Use ↑ ↓ and Enter to open.' :
+            'No matches. Try a project, role or skill.';
+        list.replaceChildren(...matches.map(([name, href]) => el('a', { href, download: href.endsWith('.pdf') }, name)));
+        list.scrollTop = 0;
+    }
+    input.addEventListener('input', refresh);
+    modal.addEventListener('keydown', e => {
+        if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.key === 'Escape') {
+            // Search inputs otherwise consume the first Escape to clear a query.
+            e.preventDefault();
+            modal.close();
+            return;
+        }
+        if (e.key === 'Enter' && e.target === input) {
+            e.preventDefault();
+            list.firstElementChild?.click();
+        }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const links = [input, ...list.children];
+        const index = links.indexOf(e.target);
+        if (index < 0) return;
+        e.preventDefault();
+        links[(index + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+    });
+    let destination;
+    list.addEventListener('click', e => {
+        const link = e.target.closest('a');
+        if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (link.pathname === location.pathname && link.hash) destination = document.getElementById(link.hash.slice(1));
+        modal.close();
+    });
+    exit.addEventListener('click', () => modal.close());
+    modal.addEventListener('close', () => {
+        modal.remove();
+        if (destination) {
+            if (!destination.hasAttribute('tabindex')) destination.tabIndex = -1;
+            destination.focus({ preventScroll: true });
+            destination.scrollIntoView({ block: 'start', behavior: 'instant' });
+        } else trigger.focus({ preventScroll: true });
+    }, { once: true });
+    refresh();
+    document.body.append(modal);
+    modal.showModal();
+    input.focus();
+}

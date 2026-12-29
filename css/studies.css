@@ -24,7 +24,7 @@
 .study h2 + p { margin-top: 0.85rem; }
 .study-columns > section > p + h2 { margin-top: var(--hm-section-gap); }
 .study-aside {
-    background: linear-gradient(125deg, rgba(19, 40, 64, 0.69), var(--hm-panel));
+    background: linear-gradient(125deg, var(--hm-sheen, rgba(19, 40, 64, 0.69)), var(--hm-panel));
     border: 1px solid var(--hm-border);
     border-radius: var(--hm-radius);
     padding: var(--hm-entry-inset);

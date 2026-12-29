@@ -41,3 +41,54 @@ new ResizeObserver(([entry]) => {
     if (!entry.contentRect.width && menu.open) closeMenu();
 }).observe(menu);
 window.addEventListener('pagehide', closeMenu);
+
+// Palette and appearance are optional enhancements to the normal links.
+const theme = document.getElementById('theme-select');
+const palette = document.getElementById('open-palette');
+if (theme && palette) {
+    const setTheme = choice => {
+        const root = document.documentElement;
+        if (choice === 'light' || choice === 'dark') root.dataset.theme = choice;
+        else delete root.dataset.theme;
+        theme.value = root.dataset.theme || 'system';
+        const light = theme.value === 'light' || (theme.value === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f4f8fc' : '#060913');
+    };
+    setTheme(document.documentElement.dataset.theme);
+    theme.addEventListener('change', () => {
+        setTheme(theme.value);
+        try {
+            if (theme.value === 'system') localStorage.removeItem('portfolio-theme');
+            else localStorage.setItem('portfolio-theme', theme.value);
+        } catch { /* Apply in this view without persisting. */ }
+    });
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => setTheme(theme.value));
+    window.addEventListener('storage', e => {
+        if (e.key === 'portfolio-theme') setTheme(e.newValue);
+    });
+    window.addEventListener('pageshow', e => {
+        if (e.persisted) {
+            try { setTheme(localStorage.getItem('portfolio-theme')); } catch { /* Keep the current choice. */ }
+        }
+    });
+    document.querySelector('.site-tools').classList.add('ready');
+    let opening = false;
+    async function openPalette() {
+        if (opening || document.querySelector('dialog[open]')) return;
+        opening = true;
+        const returnTo = menu.offsetWidth ? toggle : palette;
+        if (menu.open) closeMenu();
+        try {
+            const { show } = await import('./palette.js');
+            show(returnTo);
+        } catch {
+            const note = document.createElement('span');
+            note.setAttribute('role', 'status');
+            note.textContent = 'Search is unavailable. Use the page links.';
+            document.querySelector('main').prepend(note);
+            setTimeout(() => note.remove(), 6000);
+        } finally { opening = false; }
+    }
+    palette.addEventListener('click', openPalette);
+    // The native button is keyboard reachable. Leave browser search shortcuts alone.
+}

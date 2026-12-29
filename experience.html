@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Software security and AI experience | Roman Di Domizio</title>
@@ -70,7 +70,12 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=270d6f96915f">
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=aa182f95a014">
     <script defer src="/js/navigation.js"></script>
 </head>
 <body>
@@ -92,12 +97,29 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" aria-current="page" class="hdr-btn">Experience</a>
                     <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -187,11 +209,11 @@
                     <img src="/img/WeOwn.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
                         <h2 class="hm-entry-title">AI Platform Engineer</h2>
-                        <p class="hm-entry-org">WeOwnNet</p>
+                        <p class="hm-entry-org"><a href="https://weown.net/">WeOwnNet</a></p>
                         <p class="hm-entry-meta"><span>Denver, CO · Hybrid</span> <span>July 2025 to June 2026</span></p>
                     </div>
                 </div>
-                <p>I deployed and ran a production AI platform on <strong>DigitalOcean Kubernetes</strong> using Docker and Helm. I integrated model APIs through OpenRouter and connected models to external tools through Model Context Protocol (MCP) servers.</p>
+                <p>I helped deploy and operate a production AI platform on <strong>DigitalOcean Kubernetes</strong> using Docker and Helm. I integrated model APIs through OpenRouter and connected models to external tools through Model Context Protocol (MCP) servers.</p>
                 <p>I moved retrieval-augmented generation (RAG) storage to PostgreSQL with pgvector, monitored models with Braintrust, and automated database and API credential rotation with Infisical.</p>
                 <p>I built n8n workflows and used GitHub Actions to automate pull requests, branch checks, security scans, and alerts for exposed tokens.</p>
                 <p>I proposed moving inference to vLLM. I estimated that the change could cut server costs by <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>.</p>
@@ -209,6 +231,7 @@
                 <p>As WalkXR’s first AI team member, I helped recruit, screen, and onboard six to seven software engineering interns. I led weekly sprints and organized the product roadmap into epics.</p>
                 <p>My simulator automated storyboard testing, logged results in a spreadsheet, and cut test time by <strong>about 90%</strong>.</p>
                 <p>I built the first retrieval pipeline with LlamaIndex, ChromaDB, and Ollama. I also designed a multi-agent system in LangGraph and planned how agents would share context and hand off tasks.</p>
+                <p>See The Verse’s public work on <a href="https://www.versebuilding.com/games/walkxr">WalkXR</a> and <a href="https://www.versebuilding.com/games/smallmomentwalk">Small Moments Walk</a>. My contribution above covers the 2025 team and design handoff.</p>
             </article>
 
             <article id="hackcu" class="hm-entry">
@@ -220,7 +243,7 @@
                         <p class="hm-entry-meta"><span>Boulder, CO · Volunteer</span> <span>August 2024 to March 2025</span></p>
                     </div>
                 </div>
-                <p>I led a three-person Scrum team that took the <a href="https://hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
+                <p>I led a three-person Scrum team that took the <a href="https://www.hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
                 <p>I coordinated releases with marketing, finance, and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
             </article>
         </div>

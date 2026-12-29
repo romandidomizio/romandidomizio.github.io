@@ -1,4 +1,5 @@
 """Synchronize document policies, static metadata, breadcrumbs, crawler rules and the canonical sitemap."""
+from base64 import b64encode
 from hashlib import sha256
 from html import escape, unescape
 import json
@@ -11,6 +12,8 @@ SITE = 'https://romandidomizio.com/'
 NAME = 'Roman Di Domizio'
 PERSON = SITE + '#roman'
 WEBSITE = SITE + '#website'
+THEME = (ROOT / '_tools/theme.js').read_text().strip()
+THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
     'index': 'Roman Di Domizio, software engineering, cybersecurity and applied AI',
     'experience': 'Work experience in software assurance and AI platforms, Roman Di Domizio',
@@ -20,6 +23,8 @@ PAGES = {
     'sugar': 'Sugar, a neighborhood food marketplace and a zero-dollar listing',
     'education': 'Computer science at the University of Colorado Boulder, Roman Di Domizio',
     'certifications': 'CompTIA Security+ and NASA Open Science 101, Roman Di Domizio',
+    'labs': 'Interactive portfolio labs by Roman Di Domizio, with a signal from Curiosity',
+    'playground': 'Sugar engineering playground, a free listing from the form to the cart',
     'about': 'Roman Di Domizio on the ice for CU Boulder',
 }
 STUDIES = {'curiosity', 'sugar'}
@@ -37,7 +42,7 @@ def secure_document(slug, body):
         "trusted-types 'none'", "require-trusted-types-for 'script'"
     ]
     if slug != 'training':
-        rules.append("script-src 'self'")
+        rules.append(f"script-src 'self' 'sha256-{THEME_HASH}'")
     if slug == 'telemetry':
         rules.append("connect-src 'self'")
     if slug == 'projects':
@@ -60,6 +65,11 @@ def version_styles(body):
         version = sha256((ROOT / url[1:]).read_bytes()).hexdigest()[:12]
         return f'href="{url}?v={version}"'
 
+    # A hashed, synchronous preference read avoids both a flash and a blocking request.
+    theme = f'    <script data-theme-init>{THEME}</script>\n'
+    body = re.sub(r'    <script (?:data-theme-init|src="/js/theme.js")>.*?</script>\n', '', body, flags=re.S)
+    if 'src="/js/navigation.js"' in body:
+        body = body.replace('    <link rel="stylesheet" href="/css/site.css', theme + '    <link rel="stylesheet" href="/css/site.css')
     return re.sub(r'href="(/css/[a-z-]+\.css)(?:\?v=[a-f0-9]+)?"', with_version, body)
 
 
@@ -81,7 +91,7 @@ def structured(slug, title, description, heading, image):
             'knowsAbout': ['Software engineering', 'Cybersecurity', 'Applied AI', 'Cloud infrastructure'],
         })
     page = {
-        '@type': {'about': 'ProfilePage', 'projects': 'CollectionPage'}.get(slug, 'WebPage'),
+        '@type': {'about': 'ProfilePage', 'projects': 'CollectionPage', 'labs': 'CollectionPage'}.get(slug, 'WebPage'),
         '@id': url + '#page', 'url': url, 'name': title, 'description': description,
         'inLanguage': 'en-US', 'isPartOf': {'@id': WEBSITE}, 'author': {'@id': PERSON},
         'primaryImageOfPage': {'@type': 'ImageObject', 'url': image, 'width': 1200, 'height': 630}
@@ -89,12 +99,13 @@ def structured(slug, title, description, heading, image):
     graph = [website, author, page]
     if slug in ('index', 'about'):
         page['mainEntity'] = {'@id': PERSON}
-    if slug in STUDIES or slug == 'telemetry':
+    if slug in STUDIES or slug in ('telemetry', 'playground'):
+        section = 'Projects' if slug in STUDIES else 'Labs'
         page['breadcrumb'] = {
             '@type': 'BreadcrumbList',
             'itemListElement': [
                 {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE},
-                {'@type': 'ListItem', 'position': 2, 'name': 'Projects', 'item': address('projects')},
+                {'@type': 'ListItem', 'position': 2, 'name': section, 'item': address(section.lower())},
                 {'@type': 'ListItem', 'position': 3, 'name': heading, 'item': url}
             ]
         }
@@ -115,6 +126,15 @@ def structured(slug, title, description, heading, image):
             'learningResourceType': 'Interactive demonstration', 'isAccessibleForFree': True,
             'author': {'@id': PERSON}, 'isBasedOn': address('curiosity'),
             'teaches': 'How two classifiers route conflicting telemetry alerts for human review'
+        }
+    if slug == 'labs':
+        entries = json.loads((ROOT / 'data/labs.json').read_text())['labs']
+        page['mainEntity'] = {
+            '@type': 'ItemList', 'name': 'Engineering labs',
+            'itemListElement': [
+                {'@type': 'ListItem', 'position': n, 'url': SITE + row['route'][1:].split('?')[0],
+                 'name': row['title']} for n, row in enumerate(entries, start=1)
+            ]
         }
     if slug == 'projects':
         page['mainEntity'] = {
