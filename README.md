@@ -12,15 +12,50 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C. Serve the repository root over HTTP because links start at the domain root and the telemetry lab loads its local data over HTTP. The local server does not emulate GitHub Pages error handling. Open `/404.html` directly, or use a test server that returns that file with status 404 at an unknown nested path.
 
+## Check the experiments
+
+Use Python 3.12 and Node 24 from the repository root. This command needs only the standard libraries. It runs the local lab tests, regenerates the three fictional static-analysis findings in memory and independently recounts the published channel decisions.
+
+```sh
+python3 _tools/evaluate.py
+```
+
+Use `--verbose` for individual test names. The standalone run reports two skipped signal checks. A third test, the Python comparison of 243 predictions, is conditional on the coursework exporter. The full command below requires all three to pass. It writes fresh temporary references outside the site, verifies the pinned input hashes and removes its temporary files. No command invokes a model provider, publishes a change or needs account access.
+
+### Rebuild from source data
+
+1. Use Python 3.12 with the pinned [scientific packages](_tools/research/requirements.txt) in a separate virtual environment. Keep source data and the virtual environment outside the website.
+2. Obtain the [coursework snapshot at a71ac9d](https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection). Keep its notebook, `data/labeled_anomalies.csv` and `data/test/P-10.npy` together in their original layout.
+3. For the independent MSL-1 evaluation, follow the [version 1 archive instructions and terms](_tools/research/README.md#rebuild-the-results). The source ZIP is read in place.
+4. Use either optional flag alone or both. A network connection is unnecessary once the inputs are present.
+
+```sh
+python3 _tools/evaluate.py \
+  --coursework ../space-autonomy/AegisNav-Anomaly-Detection/data \
+  --research ../msl-v1.zip
+```
+
+The study uses seed 42. Original tree votes, sample positions and labels must agree exactly. The allowed absolute difference for the logistic score is less than 1e-8. The sandbox also [checks per-feature differences, retrieval distances and perturbations](_tools/signal.test.mjs). The extended study compares serialized tables, channel files, calibration and the [MSL-1 protocol](_tools/research/PROTOCOL.md). Different partitions answer different questions.
+
+### Inspect an expected failure
+
+- In the [vote test](_tools/rover.test.mjs), a cutoff of 116 sends the window at 4,635 to review. At 117 both classifiers clear a positive window. The test passes when that miss is visible.
+- The [observatory fixtures](data/verification) are original fictional inputs for this site. [Catalog Lint](_tools/verification/catalog_lint.py) parses three fixed text files without executing them. [Report tests](_tools/report.test.mjs) remove one record and check that the unrelated approval survives.
+- The [memory example](_tools/hardware.test.mjs) crosses a byte boundary between 7,642 and 7,643 tokens per conversation. Both rounded totals display 48.00 GiB. The calculator compares unrounded byte counts.
+
+The cases above use site-authored test inputs or derived results. See [data credit, license and limits](_tools/research/README.md#data-credit-and-limits) for the published research data. The public material includes no employer fixtures. Browser behavior, performance, CI, external providers and production availability require separate checks.
+
 ## Edit the site
 
 - The six main pages are `index.html`, `experience.html`, `projects.html`, `education.html`, `certifications.html` and `about.html`. The old `training.html` route redirects to Certifications.
+- The [lab registry](data/labs.json) drives the directory, Operations Center quick links and small browser catalog. Run `python3 _tools/lab_pages.py` after registry edits. Keep generated HTML usable without scripts.
 - The shared navigation and footer are part of each page. Edit `_tools/header.html` and `_tools/footer.html`, then run `python3 _tools/navigation.py` to update the static copies, including the active menu link. Use `--check` to check for drift.
 - At widths up to `62rem`, the native Menu disclosure shows the page links and profiles. With JavaScript the menu overlays the page, closes on Escape, outside focus, link activation or a breakpoint change, and stays within the available screen height. A ResizeObserver in `js/navigation.js` also handles changes to the text size.
 - Responsive photos, logos, screenshots and posters live in `img/web`. Regenerate from the original files with `sh _tools/optimize_images.sh` using ImageMagick 7 with WebP support. Check intrinsic sizes, responsive image choices, quality, and file sizes after replacing an original.
 - `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`. The two Roboto Mono files use the Fontsource 5.3.1 Latin subset. U+00A0 uses a simple empty glyph with the original advance width to avoid an empty composite warning in Firefox.
 - Add a featured project as an article in `projects.html`. For earlier work, use a native `details` entry with a short result in its summary. Keep the ID on the outer element so `js/projects.js` can open old bookmarks. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
-- The site runs without analytics, tracking cookies or third-party scripts. Keep executable dependencies local and check network activity on every route.
+- The static build has no active visitor tracking or live model requests. Keep executable dependencies local and check network activity on every route. Do not put credentials, provider configuration or visitor submissions in this tree.
+- Review the individual entries in `data/evidence.json` when a source changes. A refreshed digest alone cannot confirm a claim. After editing the sources, regenerate the navigation and metadata, then run `python3 _tools/evidence.py` and `python3 _tools/data_integrity.py` in that order. Check all five generators with `--check`. Rebuild the relevant social cards separately.
 
 ## Security and hosting
 
