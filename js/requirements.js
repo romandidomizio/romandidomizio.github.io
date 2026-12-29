@@ -17,7 +17,7 @@ export const requirements = [
         'Role dates are public. Overlapping roles cannot establish a required number of years in a skill.'),
     gap('seniority', 'Seniority or level', /\b(?:senior|sr\.?|staff|principal|distinguished|director|vice president|vp|junior|jr\.?)\b/i,
         'Job levels vary. The public evidence does not establish an equivalent level.'),
-    gap('graduate', 'Graduate degree', /\b(?:(?<!\d\s)ms(?!\s*(?:sql|office|teams|excel|word|azure|windows|project|access|latency|response)\b)|m\.s\.?|m\.?sc|(?<!scrum )master(?:['’]?s)?|graduate degree|ph\.?d\.?|doctorate|doctoral|mba)\b/i,
+    gap('graduate', 'Graduate degree', /\b(?:(?<!\d\s)ms(?!\s*(?:sql|office|teams|excel|word|azure|windows|project|access|latency|response)\b)|m\.s\.?|m\.?sc|(?<!scrum )master(?![ -](?:data|schedule|plan|branch|node)\b)(?:['’]?s)?|graduate degree|ph\.?d\.?|doctorate|doctoral|mba)\b/i,
         'Roman has a B.S. and is applying to graduate programs. A graduate degree is not documented.'),
     gap('publication', 'Research publications', publication,
         'The public projects show evaluation and documentation. Authorship of a research paper is unverified.'),

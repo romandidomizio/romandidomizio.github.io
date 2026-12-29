@@ -174,6 +174,24 @@ test('the bachelor’s alternative cites education without claiming a graduate d
     await expect(row).toContainText('A graduate degree is not documented');
 });
 
+test('the comparison separates language evidence from delivery on specialized platforms', async ({ page }) => {
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('.job-row');
+    await submit(page, 'Required: C and C++ for avionics');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Adjacent experience' })).toHaveCount(3);
+    await expect(page.locator('#answer-body')).toContainText('embedded hardware is unverified');
+    await page.locator('#again').click();
+    await submit(page, 'Required: GCP infrastructure engineer');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Adjacent experience');
+    await expect(page.locator('#answer-body')).toContainText('DigitalOcean');
+    await page.locator('[data-view="strong"]').click();
+    await expect(rows).toHaveCount(0);
+    await page.locator('[data-view="ramp"]').click();
+    await expect(rows).toHaveCount(1);
+});
+
 test('opening a source keeps the job comparison in memory without retaining the posting', async ({ page, context }) => {
     const text = 'SampleRoleFoxtrot\nRequired: Python and a CS degree\nPreferred: Terraform';
     await page.goto('/ask.html?mode=job');

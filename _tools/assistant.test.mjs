@@ -634,3 +634,53 @@ test('standalone times keep the measured population and do not imply a workplace
     assert.equal(ask('How did Roman integrate models at WeOwnNet?').available, true);
     assert.equal(ask('How many combined checks and findings did Roman review?').available, true);
 });
+
+test('Shared deployment constraints follow the tool list, not an independent preference', () => {
+    for (const text of ['Required: C and C++ for avionics', 'Python and C++ on embedded systems',
+        'Python, C and C++ for flight software', 'Embedded C and C++', 'C and C++ targeting microcontrollers']) {
+        const job = analyze(text);
+        assert.ok(job.rows.length >= 3, text);
+        assert.ok(job.rows.every(row => row.kind === 'adjacent'), text);
+        assert.ok(jobInput(job).requirements.every(row => !row.direct.length), text);
+        for (const row of job.rows) assert.match(row.boundary, /flight|embedded/);
+    }
+    for (const text of ['Python required and avionics preferred', 'Required: Python, C and embedded systems',
+        'Python required, C++ for avionics preferred', 'Python and C++ required. Embedded experience preferred.']) {
+        assert.equal(find(analyze(text), 'python').kind, 'direct', text);
+    }
+});
+
+test('A named cloud provider takes precedence over generic infrastructure evidence', () => {
+    for (const name of ['AWS', 'Amazon Web Services', 'GCP', 'Google Cloud', 'Azure',
+        'EKS', 'EC2', 'AKS', 'GKE', 'S3', 'Lambda']) {
+        const role = analyze(`Required: ${name} infrastructure engineer`);
+        assert.equal(role.rows.length, 1, name);
+        assert.equal(role.strongest.kind, 'adjacent', name);
+        assert.equal(find(role, 'cloud'), undefined, name);
+        const shared = analyze(`Cloud infrastructure, Docker and Helm on ${name}`);
+        assert.ok(shared.rows.every(row => row.kind === 'adjacent'), name);
+        assert.ok(jobInput(shared).requirements.every(row => !row.direct.length), name);
+    }
+    assert.equal(find(analyze('Docker required, Helm on GCP preferred'), 'docker').kind, 'direct');
+    for (const text of ['Infrastructure as code', 'Infrastructure-as-code', 'Terraform infrastructure']) {
+        assert.equal(analyze(text).strongest.kind, 'adjacent', text);
+    }
+    for (const text of ['Cloud infrastructure', 'Cloud platform on DigitalOcean', 'Infrastructure required, AWS preferred']) {
+        assert.equal(find(analyze(text), 'cloud').kind, 'direct', text);
+    }
+});
+
+test('Linux shell experience and master data have distinct meanings in a job description', () => {
+    for (const text of ['Linux kernel development', 'C for Linux kernel modules', 'Linux kernel engineer']) {
+        const result = analyze(text);
+        assert.ok(result.rows.every(row => row.kind !== 'direct'), text);
+        assert.match(find(result, 'unix').boundary, /kernel/i);
+    }
+    assert.equal(find(analyze('Linux and Bash'), 'unix').kind, 'direct');
+    for (const text of ['Master data management', 'Maintain the master schedule', 'Master-data migration']) {
+        assert.ok(!find(analyze(text), 'graduate'), text);
+    }
+    for (const text of ['Master of Science', 'Master degree', 'A master’s degree in data science']) {
+        assert.equal(find(analyze(text), 'graduate').kind, 'gap', text);
+    }
+});

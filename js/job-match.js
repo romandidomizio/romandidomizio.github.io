@@ -19,6 +19,13 @@ function group(text, previous) {
     return previous;
 }
 
+const embedded = requirements.find(rule => rule.id === 'flight').test;
+const targetHardware = new RegExp('\\b(?:for|on|in|within|aboard|targeting) (?:the )?' + embedded.source, 'i');
+const embeddedLanguage = new RegExp(embedded.source + ' (?:c\\b|python3?\\b|java\\b|rust\\b)', 'i');
+const providers = requirements.filter(rule => ['aws', 'other-cloud'].includes(rule.id));
+const provider = new RegExp(providers.map(rule => rule.test.source).join('|'), 'i');
+const deployment = new RegExp('\\b(?:on|in|within|via|using) (?:' + provider.source + ')|(?:' + provider.source + ')[ -]hosted\\b', 'i');
+
 function parts(text) {
     // A heading applies to subsequent lines. Prefixes and suffixes inside a
     // line only qualify that clause. Keep every excerpt available for review.
@@ -54,9 +61,14 @@ function parts(text) {
             // Carry an explicit deployment constraint through a list like
             // “Kubernetes and Helm on AWS”. A separate AWS preference does
             // not constrain otherwise unqualified container experience.
-            const otherCloud = /\b(?:on|in|within|via|using) (?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b|\b(?:aws|azure|gcp)[ -]hosted\b/i.test(groupText);
             const split = groupText.split(/\s*,\s*|\s+and\s+/i)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+            const sharedTarget = !split.slice(0, -1).some(t => /\b(?:required|mandatory|preferred|optional|needed)$/i.test(t));
+            const otherCloud = sharedTarget && deployment.test(groupText);
+            // Share an explicit target ("C and C++ for avionics") without
+            // turning "C, Python and embedded experience" into a mandate.
+            const flight = sharedTarget && split.length > 1 &&
+                (targetHardware.test(split.at(-1)) || embeddedLanguage.test(split[0]));
             // A trailing qualifier on a bare pair ("X and Y preferred")
             // covers both. Keep explicit headings and comma lists separate.
             const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);
@@ -67,7 +79,7 @@ function parts(text) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional, otherCloud });
+                rows.push({ text, group: group(text, prefix), production, professional, otherCloud, flight });
             }
         }
     }
@@ -122,8 +134,7 @@ const productionWork = new Set(['platform', 'retrieval', 'tools']);
 const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
     'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
 const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
-const embedded = requirements.find(rule => rule.id === 'flight').test;
-function fields(rule, { text, production, professional, otherCloud }, index) {
+function fields(rule, { text, production, professional, otherCloud, flight }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -179,11 +190,10 @@ function fields(rule, { text, production, professional, otherCloud }, index) {
         adjacent = ['platform'];
         boundary = 'Operating Kubernetes provides relevant experience. Formal reliability objectives or on-call duties are unverified.';
     }
-    if (['kubernetes','helm','docker'].includes(id) &&
-        (otherCloud || /\b(?:aws|amazon web services|eks|azure|aks|gcp|google cloud|gke)\b/i.test(text))) {
+    if (['kubernetes','helm','docker','cloud'].includes(id) && (otherCloud || provider.test(text))) {
         direct = [];
         adjacent = ['platform'];
-        boundary = 'The tool is documented on DigitalOcean. Deployment on the requested platform is unconfirmed.';
+        boundary = 'His platform work was on DigitalOcean. Deployment on the requested provider is unconfirmed.';
     }
     if (['langgraph','agents'].includes(id) && /\blanggraph\b/i.test(text) && delivery.test(text)) {
         direct = [];
@@ -212,7 +222,13 @@ function fields(rule, { text, production, professional, otherCloud }, index) {
         adjacent = ['degree'];
         boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
     }
-    if (embedded.test(text) && (direct.length || adjacent.length) && !['flight', 'degree', 'security-plus'].includes(id)) {
+    if (/\bkernels?\b/i.test(text) && direct.length && !['degree', 'security-plus'].includes(id)) {
+        if (id === 'unix') title = 'Kernel development';
+        adjacent = unique([...direct, ...adjacent]);
+        direct = [];
+        boundary = 'The example supports the underlying skill. Kernel development is unverified.';
+    }
+    if ((flight || embedded.test(text)) && (direct.length || adjacent.length) && !['flight', 'degree', 'security-plus'].includes(id)) {
         adjacent = unique([...direct, ...adjacent]);
         direct = [];
         boundary = 'This example covers the underlying skill. Delivery on flight or embedded hardware is unverified.';
@@ -278,7 +294,8 @@ export function compareJob(raw, index) {
             if (specialized && rule.id === 'software') return false;
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
-            if (rule.id === 'cloud' && /\b(?:google cloud|aws|azure|infrastructure as code|cloudformation|cloud security)\b/i.test(clause.text)) return false;
+            if (rule.id === 'cloud' && (/\bcloud security\b/i.test(clause.text) ||
+                recognized.some(r => ['aws','other-cloud','infrastructure-code'].includes(r.id)))) return false;
             return true;
         });
         if (!matches.length) {
