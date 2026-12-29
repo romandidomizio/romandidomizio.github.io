@@ -7,6 +7,9 @@ import { choices, plan, section, selectDraft, verifyClaims } from './report-clai
 export { artifactLimit } from './verification-format.js'
 const schema = 'archive-report/1'
 const trusted = new WeakSet()
+// A saved file can describe a source. Only an in-memory selection from
+// the current page establishes that this page received a response.
+const received = new WeakSet()
 const maxSteps = 128
 
 function difference(previous, state, source) {
@@ -108,12 +111,21 @@ export function draftRequest(value) {
     return {revision: revisionKey(r), statements: plan(r.assessment).map(choices)}
 }
 
-export function applyDraft(value, result) {
+export function applyDraft(value, result, source) {
+    const updated = selectWording(value, result, source)
+    if (source !== undefined) received.add(updated.log.at(-1))
+    return updated
+}
+
+function selectWording(value, result, source) {
     const current = verifyReport(value)
+    if (source !== undefined && source !== 'fixture' && source !== 'service') stale()
     if (!exactKeys(result, ['revision', 'ids']) || result.revision !== revisionKey(current)) stale()
     const draft = selectDraft(plan(current.assessment), result.ids)
+    const step = {type: 'draft', ids: [...result.ids]}
+    if (source !== undefined) step.source = source
     return finish({
-        ...advance(current, {type: 'draft', ids: [...result.ids]}),
+        ...advance(current, step),
         ...draft, mode: 'assisted'
     }, current, 'draft')
 }
@@ -135,8 +147,10 @@ export function verifyReport(value) {
         if (step?.type === 'revise' && exactKeys(step, ['type', 'revision']) &&
             step.revision === current.assessment.revision + 1 && states[step.revision - 1]) {
             current = reviseReport(current, states[step.revision - 1])
-        } else if (step?.type === 'draft' && exactKeys(step, ['type', 'ids'])) {
-            current = applyDraft(current, {revision: revisionKey(current), ids: step.ids})
+        } else if (step?.type === 'draft' && (exactKeys(step, ['type', 'ids']) ||
+            exactKeys(step, ['type', 'ids', 'source']))) {
+            // Older exports lack a source label. No file can attest to a live call.
+            current = selectWording(current, {revision: revisionKey(current), ids: step.ids}, step.source)
         } else if (step?.type === 'sign' && exactKeys(step, ['type'])) {
             current = signReport(current)
         } else invalid()
@@ -162,13 +176,31 @@ export function importReport(text, current = null) {
     return restored
 }
 
+export function wordingSource(value) {
+    const selection = verifyReport(value).log.findLast(step => step.type === 'draft')
+    if (!selection) return {
+        reason: 'local-wording', mode: 'Local generation', note: 'Local drafting rules.'
+    }
+    if (!received.has(selection)) return selection.source === 'fixture' ? {
+        reason: 'fixture-replay', mode: 'Synthetic fixture replay', note: 'Replayed fixture wording from the saved file.'
+    } : {
+        reason: 'saved-selection', mode: 'Saved wording replay', note: 'Replayed wording from the saved file.'
+    }
+    return selection.source === 'fixture' ? {
+        reason: 'synthetic-selection', mode: 'Synthetic provider fixture', note: 'Provider fixture checked locally.'
+    } : {
+        reason: 'provider-selection', mode: 'AI selection checked locally', note: 'AI-selected wording checked locally.'
+    }
+}
+
 export function reportTrace(value) {
     const r = verifyReport(value)
     const a = r.assessment
     const sources = r.summary.claim.refs
+    const wording = wordingSource(r)
     const run = {
         id: revisionKey(r), lab: 'report', origin: a.provenance.origin,
-        mode: 'Local generation and verification'
+        mode: r.mode === 'local' ? 'Local generation and verification' : 'Local verification'
     }
     const steps = [
         {
@@ -187,7 +219,7 @@ export function reportTrace(value) {
         },
         {
             id: 'draft', parent: 'select', name: 'Drafting', input: 'references', output: 'claims', sources,
-            reason: r.mode === 'local' ? 'local-wording' : 'verified-selection',
+            reason: wording.reason, mode: wording.mode,
             description: r.mode === 'local' ? 'I generate each sentence from the checked status and its evidence.' :
                 'I use validated selections among local statements. An imported selection is a replay.',
             assumption: 'A wording choice cannot change evidence, confirm findings or approve a report.',

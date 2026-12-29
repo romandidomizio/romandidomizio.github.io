@@ -238,9 +238,38 @@ test('the maximum draft history remains bounded, reversible and recoverable', ()
     let a = createAssessment()
     for (let i = 0; i < 96; i++) a = updateEvidence(a, 'location', i % 2 ? 'verified' : 'missing')
     let report = createReport(a)
-    for (let i = 0; i < 128; i++) report = applyDraft(report, alternate(report))
+    for (let i = 0; i < 128; i++) report = applyDraft(report, alternate(report), 'fixture')
     assert.throws(() => applyDraft(report, alternate(report)), /edit limit/)
     const file = exportReport(report)
     assert.ok(Buffer.byteLength(file) < artifactLimit)
     assert.deepEqual(importReport(file), report)
+})
+
+test('file labels survive the trip without turning a replay into a live selection', () => {
+    const trace = report => tracePacket(...reportTrace(report)).events.find(row => row.stepId === 'draft')
+    const source = createReport()
+    for (const [kind, fresh, replay] of [
+        ['fixture', 'synthetic-selection', 'fixture-replay'],
+        ['service', 'provider-selection', 'saved-selection']
+    ]) {
+        const selected = applyDraft(source, alternate(source), kind)
+        assert.equal(selected.log.at(-1).source, kind)
+        assert.equal(trace(selected).reasonCode, fresh)
+        const signed = signReport(confirmAll(selected))
+        assert.equal(trace(signed).reasonCode, fresh)
+        const text = exportReport(signed)
+        const loaded = importReport(text)
+        assert.deepEqual(loaded, signed)
+        assert.equal(trace(loaded).reasonCode, replay)
+        assert.match(trace(loaded).execution, /replay/i)
+        assert.equal(trace(edit(loaded,'location','pending')).reasonCode, replay)
+        assert.equal(trace(signed).reasonCode, fresh)
+        const changed = JSON.parse(text)
+        changed.log[0].source = 'unsupported'
+        assert.throws(() => importReport(JSON.stringify(changed)))
+    }
+    const legacy = applyDraft(source, alternate(source))
+    assert.equal(trace(importReport(exportReport(legacy))).reasonCode, 'saved-selection')
+    assert.throws(() => applyDraft(source, {...alternate(source), source: 'service'}))
+    assert.throws(() => applyDraft(source, alternate(source), 'unknown'))
 })

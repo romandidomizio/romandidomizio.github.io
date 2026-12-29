@@ -2,7 +2,7 @@ import { byId, el, keepInView, loadJSON, labStep, startTask } from './lab-ui.js'
 import { inspector } from './run-inspector.js';
 import { updateEvidence, importAssessment, reviewFinding } from './verification-engine.js';
 import { createReport, importReport, exportReport, reviseReport, signReport,
-    reportTrace, draftRequest, applyDraft } from './report-engine.js';
+    reportTrace, draftRequest, applyDraft, wordingSource } from './report-engine.js';
 import { followSections } from './history.js';
 import { prepare, files, recordList, scanTable, reviewer, updateRegion, verdict } from './assurance-ui.js';
 import { takeAssessment } from './assessment-relay.js';
@@ -12,7 +12,6 @@ const trace = inspector();
 const client = liveClient();
 const discovery = liveClient();
 let report, provider, pending, generation = 0;
-let assistedHere = false;
 const notice = byId('open-notice');
 
 function interrupt(message = '') {
@@ -137,7 +136,7 @@ function render(r) {
     setButton('restore', locationRecord.state !== 'verified', locationRecord.state !== 'verified');
     renderDiff(r);
     byId('verification').textContent = `${r.verification.claims} statements and ${r.verification.citations} record links checked against evidence revision ${a.evidenceRevision}. ` +
-        (r.mode === 'local' ? 'Local drafting rules.' : assistedHere ? (provider?.fixture ? 'Provider fixture checked locally.' : 'AI-selected wording checked locally.') : 'Replayed wording from the saved file.');
+        wordingSource(r).note;
     byId('summary').replaceChildren(displayClaim(r.summary, r));
     updateRegion(byId('sections'), r.sections.map(s => displayClaim(s, r)));
     byId('issue-list').replaceChildren(...(r.issues.length ? r.issues : [signed ? 'All sections signed.' :
@@ -164,14 +163,12 @@ const invalidateFile = files(() => report, exportReport, text => {
     try { next = importAssessment(text, report.assessment); }
     catch {
         const restored = importReport(text, report);
-        assistedHere = false;
         render(restored);
         return;
     }
     if (next.runId === report.runId && next.revision <= report.assessment.revision) {
         throw new Error('This assessment is already included. Reset to start a separate draft.');
     }
-    assistedHere = false;
     render(createReport(next));
     notice.textContent = 'Started a report from the assessment file.';
 }, 'report');
@@ -193,7 +190,6 @@ action('sign', () => signReport(report));
 action('pending', () => reviseReport(report, updateEvidence(report.assessment, 'location', 'pending')));
 action('restore', () => reviseReport(report, updateEvidence(report.assessment, 'location', 'verified')));
 action('reset', () => {
-    assistedHere = false;
     for (const d of document.querySelectorAll('main details')) d.open = false;
     return createReport();
 });
@@ -221,9 +217,10 @@ byId('redraft').addEventListener('click', async () => {
     byId('provider-result').textContent = 'Requesting wording for the verified statements…';
     trace(...reportTrace(start), () => byId('cancel-draft').click());
     try {
-        const result = await client.submit(provider, 'report', draftRequest(start), choices => applyDraft(start, choices));
+        const source = provider.fixture ? 'fixture' : 'service';
+        const result = await client.submit(provider, 'report', draftRequest(start),
+            choices => applyDraft(start, choices, source));
         if (ticket !== generation || report !== start) return;
-        assistedHere = true;
         render(result);
         byId('provider-result').textContent = 'Draft rechecked. Review the wording and sign again.';
     } catch {
