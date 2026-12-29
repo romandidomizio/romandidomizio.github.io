@@ -1,4 +1,4 @@
-import { el, fmt, table, loadJSON, copyLink, download } from './lab-ui.js';
+import { el, fmt, table, loadJSON, copyLink, download, keepInView } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';
@@ -81,19 +81,21 @@ export async function mount({ host, current }) {
     const picker = el('select');
     const desc = el('p', { class: 'lab-muted' });
     const presets = el('div', { class: 'lab-actions' });
-    const header = el('h2', { tabindex: -1 });
+    const header = el('h2', { id: 'replay-question', tabindex: -1 });
     const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chart.setAttribute('class', 'signal-chart');
     chart.setAttribute('role', 'img');
     chart.setAttribute('aria-labelledby', 'replay-note');
     const caption = el('p', { class: 'lab-muted', id: 'replay-note' });
+    const readings = el('details', { class: 'lab-scoreboard' });
     const checkTable = el('div');
-    const outcome = el('p', { role: 'status', class: 'lab-note' });
+    const outcome = el('p', { role: 'status', 'aria-atomic': 'true', class: 'lab-note' });
     const choice = el('div', { class: 'lab-actions', role: 'group', 'aria-label': 'Practice decision' });
-    const policy = el('select', {}, methods.map(([key,label]) => el('option', { value: key }, label)));
+    const policy = el('select', { id: 'replay-policy' }, methods.map(([key,label]) => el('option', { value: key }, label)));
     const verdict = el('p', { class: 'lab-lead' });
     const rationaleText = el('p');
-    const comparison = el('p', { class: 'lab-muted' });
+    const comparison = el('p', { role: 'status', 'aria-atomic': 'true', class: 'lab-muted' });
+    const policyResult = el('div', {}, el('label', {}, 'Try a change ', policy), comparison);
     const evidence = el('details', {}, el('summary', {}, 'Inspect the references'));
     const summary = el('div');
     const timeline = el('div');
@@ -105,9 +107,9 @@ export async function mount({ host, current }) {
     const share = el('button', { type: 'button', class: 'lab-link' }, 'Copy example link');
     const view = el('div', { class: 'lab-panel' }, header,
         el('div', { class: 'lab-split' },
-            el('div', {}, chart, caption, checkTable),
+            el('div', {}, chart, caption, readings, checkTable),
             el('div', {}, el('p', { class: 'lab-label' }, 'Recorded scores · Local decision rule'),
-                verdict, rationaleText, choice, outcome, el('label', {}, 'Try a change ', policy), comparison, evidence)));
+                verdict, rationaleText, choice, outcome, policyResult, evidence)));
     const method = el('details', {}, el('summary', {}, 'What I held out and what still overlaps'),
         el('p', {}, 'MSL-1 uses the first column of all 27 annotated Mars Science Laboratory channels. The 36 marked sequences come from 19 incident reports in the paper. The CSV lacks incident IDs, so I cannot establish independence across families.'),
         el('p', {}, 'For the published split I fit each reference on the first 75% of its unlabeled training stream. I set score cutoffs on the last 25% at the 99th percentile. I do not assume every training reading is normal.'),
@@ -137,18 +139,20 @@ export async function mount({ host, current }) {
     function route() {
         const key = policy.value;
         const decision = coordinate(c.checks, key === 'missing' ? null : c.evidence, key === 'missing' ? 'workflow' : key);
-        checkTable.replaceChildren(table('Scores use different scales', ['Check','Score','Cutoff','Flag'],
-            c.checks.map(v => [names[v.id], score(v.score), v.operator + ' ' + score(v.cutoff),
+        checkTable.replaceChildren(table('Scores use different scales', ['Check','Score / cutoff','Flag'],
+            c.checks.map(v => [names[v.id], el('span', {}, score(v.score), el('br'),
+                el('span', { class: 'hm-sr-only' }, 'Cutoff '), (v.operator === '>=' ? '≥' : '>') + ' ' + score(v.cutoff)),
                 checkEnabled(v.id, key) ? v.flag ? 'Yes' : 'No' : 'Excluded'])));
         verdict.textContent = 'Route · ' + ({ alert: 'Issue an alert', review: 'Ask a person', clear: 'Clear automatically' })[decision.route];
         rationaleText.textContent = rationale[decision.reason];
-        comparison.textContent = key === 'workflow' ?
-            'I require two flags for an alert. A single flag or weak support for clearing sends a case to review.' :
-            `Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
-        outcome.hidden = !action;
-        outcome.textContent = action ? (action === 'review' ? 'You deferred the decision. ' :
+        const change = key === 'workflow' ?
+            `Full workflow → ${c.route}. Two flags trigger an alert. One flag or weak evidence triggers review.` :
+            `${policy.selectedOptions[0].label}. Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
+        if (comparison.textContent !== change) comparison.textContent = change;
+        const answer = action ? (action === 'review' ? 'You deferred the decision. ' :
             (action === 'alert') === Boolean(c.label) ? 'Your choice matches. ' : 'Your choice differs. ') +
-            `Endpoint ${fmt(c.end)} is ${c.label ? 'inside' : 'outside'} a marked interval. These practice decisions never count toward the metrics.` : '';
+            `Endpoint ${fmt(c.end)} is ${c.label ? 'marked' : 'unmarked'}. Practice only.` : '';
+        if (outcome.textContent !== answer) outcome.textContent = answer;
         for (const b of choice.children) b.setAttribute('aria-pressed', String(b.dataset.action === action));
         summary.replaceChildren(el('p', {}, 'The third neighbor is ' + score(c.evidence.distance) +
             ' away. The limit is ' + score(c.evidence.limit) + ', the 95th percentile on reserved development data.'),
@@ -165,6 +169,7 @@ export async function mount({ host, current }) {
             action = id;
             route();
             outcome.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            keepInView(b);
         });
         choice.append(b);
     }
@@ -198,6 +203,9 @@ export async function mount({ host, current }) {
         }
         picker.value = c.id;
         header.textContent = `${c.channel} · Would you trust the route at ${fmt(c.end)}?`;
+        readings.replaceChildren(el('summary', {}, 'Read the plotted values'),
+            table(`Normalized means by sample offset from ${fmt(c.start)}`, ['Bin', 'Mean'],
+                c.means.map((v, i) => [`${i * c.bin}–${(i + 1) * c.bin - 1}`, v.toFixed(5)])));
         evidence.replaceChildren(evidence.querySelector('summary'), summary);
         const stream = streamPanel(c, results);
         timeline.replaceChildren(stream.node);
@@ -208,13 +216,24 @@ export async function mount({ host, current }) {
         if (navigate && location.href !== url()) {
             try { history.pushState(null,'',url()); } catch { /* Core selection stays available. */ }
         }
-        if (focus) header.focus();
+        if (focus) {
+            header.focus({ preventScroll: true });
+            header.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
     }
     experiment.addEventListener('change', () => display(cases.cases.find(x =>
         x.experiment === experiment.value && x.tags.includes('counterpart'))));
     picker.addEventListener('change', () => display(bank.get(picker.value)));
-    policy.addEventListener('change', () => { action = null; route(); });
-    reset.addEventListener('click', () => display(defaultCase, true, true));
+    policy.addEventListener('change', () => {
+        action = null;
+        route();
+        policyResult.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        keepInView(policy);
+    });
+    reset.addEventListener('click', () => {
+        readings.open = false;
+        display(defaultCase, true, true);
+    });
     save.addEventListener('click', () => download(c.id + '.json', {
         schema: 'msl-replay/1', protocol: results.protocol, protocolHash: results.protocolSha256,
         origin: 'Recorded MSL research scores', execution: 'Local routing on a fixed case',

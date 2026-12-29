@@ -266,7 +266,7 @@ function initialize() {
                 if (!current()) return;
                 startStudy(source, search, mode);
             } catch {
-                if (current()) modelUnavailable();
+                if (current()) modelUnavailable(mode);
                 return;
             }
         }
@@ -275,16 +275,20 @@ function initialize() {
         if (mode === 'original') return render(false);
         const host = get(mode);
         host.replaceChildren(el('p', { role: 'status' }, 'Loading the experiment…'));
+        let loaded = false;
         try {
             const module = await modules[mode]();
+            loaded = true;
             if (!current()) return;
             const stop = await module.mount({ host, data, state, session, getSignals, current, go });
             if (current()) cleanup = stop;
             else stop?.();
         } catch {
             if (!current()) return;
-            const retry = el('button', { type: 'button' }, 'Retry');
-            retry.addEventListener('click', modeView);
+            // A failed dynamic import can stay rejected until a new document.
+            // A failed data fetch can be retried without losing prior decisions.
+            const retry = el('button', { type: 'button' }, loaded ? 'Retry' : 'Reload lab');
+            retry.addEventListener('click', loaded ? modeView : () => location.reload());
             host.replaceChildren(el('p', { role: 'alert' }, 'The experiment could not load. Check your connection and try again.'), retry);
         }
     }
@@ -398,9 +402,9 @@ function initialize() {
     new ResizeObserver(draw).observe(get('signal-chart'));
 }
 
-function modelUnavailable() {
+function modelUnavailable(mode) {
     get('lab').hidden = true;
-    get('method').hidden = false;
+    get('method').hidden = mode !== 'original';
     get('lab-fallback').classList.add('unavailable');
     get('lab-fallback').hidden = false;
     const retry = el('button', { type: 'button' }, 'Reload lab');
