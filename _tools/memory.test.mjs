@@ -74,10 +74,13 @@ test('private notes need an explicit handoff to restore an otherwise stale propo
     [before, after].forEach(checkEvidence);
     assert.ok(before.steps[1].visible.includes('allocation.v2'));
     assert.ok(!before.steps[2].visible.includes('allocation.v2'));
+    assert.ok(!before.steps[2].searchable.includes('allocation.v2'));
     assert.equal(before.recommendation.replicas, 6);
     assert.equal(before.metrics.retention, 2 / 3);
     assert.equal(before.recommendation.status, 'blocked');
     assert.ok(after.steps[2].received.includes('allocation.v2'));
+    assert.ok(last(after).visible.includes('allocation.v2'));
+    assert.ok(!last(after).searchable.includes('allocation.v2'));
     assert.ok(!ids(last(after).retrieved).includes('allocation.v2'));
     assert.equal(after.metrics.recallAtK, 2 / 3);
     assert.equal(after.metrics.retention, 1);

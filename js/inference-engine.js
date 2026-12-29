@@ -1,6 +1,6 @@
 // A discrete-event queue with a finite observation window. All rates and costs
 // are fictional scenario inputs. No request is sent to an inference provider.
-import { seedGenerator } from './lab-ui.js';
+import { seedGenerator, dollars } from './lab-ui.js';
 import { numberField, choiceField, toggleField, seedField, settings, runKey } from './inference-fields.js';
 
 const HORIZON = 90000, DEMAND = 60000, DOWN = 25000, UP = 45000;
@@ -291,6 +291,13 @@ export function compareInference(overrides = {}) {
     return POLICIES.map(strategy => simulateInference({ ...config, strategy }));
 }
 
+export function memoryAmount(value, headroom) {
+    // At the boundary, increase precision until the sign of the gap is clear.
+    const gap = Math.abs(headroom);
+    const digits = gap > 0 && gap < 0.01 ? Math.min(10, 1 - Math.floor(Math.log10(gap))) : 2;
+    return value.toFixed(digits);
+}
+
 export function inferenceTrace(result) {
     const { config: c, stats: s, capacity: m, costs, status } = result;
     const local = c.strategy !== 'hosted';
@@ -315,7 +322,7 @@ export function inferenceTrace(result) {
             status: !local ? 'skipped' : m.fits && c.replicas ? 'complete' : 'blocked',
             description: 'Reserve one full model per worker with a cache for every slot.',
             inputText: c.modelB + ' billion parameters, ' + c.concurrency + ' slots.',
-            outputText: m.requiredGiB.toFixed(2) + ' GiB required per local worker.',
+            outputText: memoryAmount(m.requiredGiB, m.headroomGiB) + ' GiB required per local worker.',
             assumption: '4-bit weights with 12% overhead, 16-bit cache entries and 2 GiB runtime space.',
             failure: 'Block local work. Hybrid can route to the hosted service.'
         },
@@ -343,7 +350,7 @@ export function inferenceTrace(result) {
             sources: ['pricing.v1', 'service.v1'], reason: status, status: status === 'met' ? 'complete' : 'review',
             description: 'Require complete delivery, a p95 within target and spend within budget.',
             outputText: s.completed + ' completed, ' + s.failed + ' failed, ' + s.inFlight + ' in flight. ' +
-                'Illustrative spend $' + costs.totalUsd.toFixed(4) + '.',
+                'Illustrative spend $' + dollars(costs.totalUsd) + '.',
             assumption: 'Local reservations cover all 90 seconds. Hosted prices apply at admission.',
             failure: 'Inspect a different recovery plan on the same arrivals.'
         }

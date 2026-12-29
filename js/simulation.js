@@ -21,6 +21,7 @@ function issue() {
     get('festival-name').textContent = story.title;
     get('question').textContent = story.question;
     get('setup').textContent = story.intro;
+    get('invariant').textContent = 'Rule · ' + story.invariant;
     if (advice) {
         get('route').replaceChildren(el('blockquote', {}, '“' + advice.instruction + '”'),
             ...advice.doors.map(d => text(`${d.title} · ${d.matches.length}/${d.total} clues (${names(d.matches)})`, 'lab-muted')));
@@ -54,8 +55,8 @@ function explain() {
             'The rule holds and every previously successful route stays open, including the blue ribbon.';
     } else {
         finding = after.stats.violations ?
-            `${after.stats.violations} of ${options.trials} simulated walks reach the press without a card.` :
-            'These walks missed the failure. The search still found a route to the press without a card.';
+            `${after.stats.violations} of ${options.trials} simulated walks attempt to use the seal without a card.` :
+            'These walks missed the failure. The search still found an attempt to use the seal without a card.';
     }
     const notes = [text(finding, after.shortestFailure || after.stats.review || c.lostEndings.length ? 'lab-warn' : 'lab-lead'),
         text(chosen.detail, 'lab-muted')];
@@ -98,7 +99,9 @@ function follow() {
     get('walk').replaceChildren(text(source + ' · ' + label(walk.status), 'lab-label'),
         el('ol', { class: 'walk-steps' }, steps), text(walk.reason, 'lab-lead'));
     get('editor').hidden = !current.advice;
-    get('editor').textContent = current.advice ? 'Editorial note · ' + current.advice.note : '';
+    const original = kind === 'before' || kind === 'lost';
+    get('editor').textContent = current.advice ? 'Editorial note · ' + (original ?
+        'The original instruction names only stripes and steps. Both doors fit.' : current.advice.note) : '';
 }
 
 function compare() {

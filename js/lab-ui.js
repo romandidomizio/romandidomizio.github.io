@@ -1,7 +1,19 @@
+import { inputs } from './data-integrity.js';
+
 // Small, CSP-compatible UI primitives. Data is always written as text.
 export const byId = id => document.getElementById(id);
 export const fmt = n => n.toLocaleString('en-US');
-export const rate = n => n == null ? 'Unavailable' : (100 * n).toFixed(1) + '%';
+export function rate(n) {
+    if (n == null) return 'Unavailable';
+    const formatted = (100 * n).toFixed(1);
+    if (n < 1 && formatted === '100.0') return '>99.9%';
+    if (n > 0 && formatted === '0.0') return '<0.1%';
+    return formatted + '%';
+}
+
+// The simulator counts in hundred-millionths of a dollar. Preserve small
+// differences near a budget boundary without exposing floating point noise.
+export const dollars = value => value.toFixed(8).replace(/(\.\d{2}\d*?)0+$/, '$1');
 
 export function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
@@ -34,7 +46,8 @@ export function download(filename, report, mime = 'application/json') {
 }
 
 export async function loadJSON(path, signal) {
-    const response = await fetch(path, { credentials: 'omit', signal });
+    if (!Object.hasOwn(inputs, path)) throw new Error('Unknown data');
+    const response = await fetch(path, { credentials: 'omit', signal, integrity: inputs[path] });
     if (!response.ok) throw new Error('Unavailable data');
     return response.json();
 }

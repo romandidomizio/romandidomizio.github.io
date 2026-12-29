@@ -189,3 +189,24 @@ test('seeded runs are isolated and every simulated second balances', () => {
         }));
     }
 });
+
+import { rate, dollars } from '../js/lab-ui.js';
+import { memoryAmount } from '../js/inference-engine.js';
+test('Displayed precision preserves the side of a budget, memory or completion boundary', () => {
+    const x = simulateInference({ context: 10000, strategy: 'self' }).capacity;
+    assert.ok(!x.fits && Number(memoryAmount(x.requiredGiB, x.headroomGiB)) > 16);
+    assert.ok(Number(memoryAmount(-x.headroomGiB, x.headroomGiB)) > 0);
+    const hosted = simulateInference({ context: 1000, output: 1, inputUsdMillion: 1, outputUsdMillion: 0.01, strategy: 'hosted' });
+    assert.equal(hosted.costs.withinBudget, false);
+    assert.equal(dollars(hosted.costs.totalUsd), '0.200002');
+    assert.match(inferenceTrace(hosted)[1].at(-1).outputText, /\$0\.200002\./);
+    assert.equal(dollars(0.00000001), '0.00000001');
+    assert.equal(dollars(0.09), '0.09');
+    assert.equal(dollars(20), '20.00');
+    const near = simulateInference({ strategy: 'self', rps: 20, burst: 6, replicas: 8, modelB: 3, context: 128, output: 1, batch: 1 });
+    assert.equal(near.stats.completed, 3199);
+    assert.equal(rate(near.stats.completion), '>99.9%');
+    assert.equal(rate(1 / 3200), '<0.1%');
+    assert.equal(rate(1), '100.0%');
+    assert.equal(rate(0), '0.0%');
+});

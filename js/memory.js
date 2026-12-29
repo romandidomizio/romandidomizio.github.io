@@ -31,7 +31,7 @@ const fields = controls(memoryFields, [
 function value(v) { return typeof v === 'boolean' ? v ? 'on' : 'off' : String(v); }
 function rows(step) {
     return [
-        ['Searchable', joined(step.visible)], ['Received', joined(step.received)],
+        ['Searchable', joined(step.searchable)], ['Received', joined(step.received)],
         ['Attached separately', joined(step.attached)], ['Dropped for space', joined(step.dropped)],
         ['Passed forward', joined(step.handoff)]
     ];
@@ -105,7 +105,10 @@ function showSources() {
             c.supported ? 'Supported' : cited ? 'Outdated' : 'Uncited';
         return el('li', {},
             el('strong', {}, claims[c.key] + ' · ' + (c.value ?? '–') + ' · ' + state),
-            el('p', {}, record ? (cited ? 'Cited ' : 'Inspected ') + record.id + ' · ' + record.text : 'No single record supports a value.'));
+            el('p', {}, record ? (cited ? 'Cited ' : 'Inspected ') + record.id + ' · ' + record.text :
+                c.conflict ? 'The sources conflict. Request a correction.' :
+                c.value == null ? 'No value survived in context.' :
+                    (c.current ? 'Current value. ' : 'Earlier value. ') + 'Citations are off. Enable them to check the source.'));
     });
     get('claims').replaceChildren(el('ol', {}, list),
         el('p', { class: 'lab-muted' }, 'The verifier checks the proposed values against the current source IDs. A proposal needs three supported claims and active verification to proceed.'));

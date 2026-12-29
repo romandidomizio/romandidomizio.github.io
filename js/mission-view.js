@@ -1,4 +1,4 @@
-import { byId, download, el, fmt, table } from './lab-ui.js';
+import { byId, download, el, fmt, table, dollars } from './lab-ui.js';
 import { labs, missions } from './lab-catalog.js';
 import { changes } from './scenarios.js';
 
@@ -56,7 +56,7 @@ function evidence(row) {
     return [table('Recovery under identical arrivals', ['Metric', 'Local', 'Hybrid'], [
         ['Completed', ...value.plans.map(p => p.stats.completed + '/' + p.stats.arrivals)],
         ['p95 (ms)', ...value.plans.map(p => p.stats.p95Ms == null ? '–' : fmt(p.stats.p95Ms))],
-        ['USD', ...value.plans.map(p => p.costs.totalUsd.toFixed(4))],
+        ['USD', ...value.plans.map(p => dollars(p.costs.totalUsd))],
         ['Target', ...value.plans.map(p => p.status)]
     ]),
         el('p', { class: 'lab-muted' }, `Target · Finish every request, p95 at most ${fmt(value.constraint.targetMs)} ms, up to $${value.constraint.budgetUsd.toFixed(2)}. Costs are simulated.`)];

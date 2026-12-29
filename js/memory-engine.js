@@ -166,7 +166,8 @@ function roleStep(role, index, lookup, query, incoming, relevant, config) {
     const planner = role === 'planner';
     const available = index.filter(row => planner ? row.id === 'plan.v1' :
         config.memory === 'shared' || row.owner === 'team' || role === 'researcher');
-    const visible = [...new Set([...available.map(row => row.id), ...incoming])];
+    const searchable = available.map(row => row.id);
+    const visible = [...new Set([...searchable, ...incoming])];
     const retrieved = planner ? [] : rank(available, query, config, relevant);
     // The conflict exercise attaches the counterclaim separately. It never
     // inflates top-k recall. Access rules apply to the attachment too.
@@ -182,7 +183,7 @@ function roleStep(role, index, lookup, query, incoming, relevant, config) {
     const reason = planner ? 'original-brief' : limit.conflict ? 'conflicting-sources' :
         dropped.length ? 'context-truncated' : config.retrieval === 'off' ? 'retrieval-off' :
         incoming.length ? 'records-received' : 'local-search';
-    return { role, visible, retrieved, received: [...incoming], attached, context, dropped, handoff, tokens, reason, summary };
+    return { role, searchable, visible, retrieved, received: [...incoming], attached, context, dropped, handoff, tokens, reason, summary };
 }
 
 function decide(step, config, required) {
