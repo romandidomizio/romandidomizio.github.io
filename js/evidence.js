@@ -54,7 +54,7 @@ function agencyClaim(text) {
 
 function flightClaim(text) {
     if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
-    if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|space)\b/.test(text)) return true;
+    if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|p10|space)\b/.test(text)) return true;
     // Running a model on published telemetry is different from flying it.
     return /\b(?:deploy(?:ed)?|ship(?:ped)?|launch(?:ed)?|operate[ds]?|ran|run)\b.{0,40}\b(?:spacecraft|in orbit|in space|(?:on|to|aboard) (?:a |the )?(?:nasa(?:'s)? )?(?:curiosity(?: rover)?|rover|mars)(?! (?:rover )?(?:data|telemetry|samples?|readings?)))\b/.test(text);
 }
@@ -122,7 +122,7 @@ function timingScope(text) {
     if (report) return { ids: ['reports', verification ? 'verification' : 'report-demo'] };
     if (verification) return { ids: ['verification', 'leadership', 'scan'] };
     if (/\bassessment\b/.test(text)) return { note: 'The complete assessment has no documented duration. Report generation is timed separately.' };
-    if (/\b(?:internship|hackcu|walkxr|the verse|rover|curiosity|sugar|hockey|course|job|week|day)\b/.test(text)) return null;
+    if (/\b(?:internship|hackcu|walkxr|the verse|rover|curiosity|p10|sugar|hockey|course|job|week|day)\b/.test(text)) return null;
     if (twoHours) return { ids: ['reports'] };
     if (/\b(?:three|3|thirty|30)[- ](?:hours?|hrs?)\b/.test(text)) return { ids: ['verification'] };
     if (/\b(?:three|3|fifty|50)[- ](?:minutes?|mins?)\b/.test(text)) return { ids: ['scan'] };
@@ -170,7 +170,7 @@ function percentageSource(text, numbers, index) {
         [/\bhackcu\b|attendance/, 'hackcu'],
         [/\b(?:walkxr|walk xr|the verse|storyboards?)\b/, 'verse-simulation'],
         [/\b(?:weownnet|we own|weown|inference|vllm|savings?|server costs?)\b/, 'projection'],
-        [/\b(?:precision|forest|curiosity|rover)\b/, 'forest'],
+        [/\b(?:precision|forest|curiosity|rover|p10)\b/, 'forest'],
         [/\b(?:property|sales|regression)\b/, 'property']
     ];
     const topics = scopes.filter(([pattern]) => pattern.test(text)).map(([, id]) => id);
@@ -201,8 +201,20 @@ function rank(text, index) {
     return results.sort((a, b) => b.score - a.score).map(x => x.id);
 }
 
+// A channel ID is one term. Splitting P-10 would match a “top 10” tag
+// on an unrelated role. A named metric takes precedence over the overview.
+function p10Answer(text) {
+    if (/\b(?:held[- ]out|holdout|689 unmatched|22,?612 endpoints?)\b/.test(text)) return ['holdout', 'curiosity'];
+    if (/\b(?:extended|27 (?:msl )?channels|eligible endpoints?|406 unmatched|72,?406 endpoints?)\b/.test(text)) return ['evaluation', 'curiosity'];
+    if (/\b(?:116|117|4,?635|one.vote|disagree\w*|both models|two models|shared error|missed)\b/.test(text)) return ['disagreement'];
+    if (/\b(?:precision|recall|ap|forest|cutoff|seven|7|false alerts?)\b/.test(text)) return ['forest', 'overlap'];
+    if (/\b(?:overlap\w*|leakage|training|shared?|new incident|unseen|independent)\b/.test(text)) return ['overlap', 'curiosity'];
+    return ['curiosity'];
+}
+
 export function search(text, index) {
-    const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ');
+    const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
+        .replace(/\bp[ ‐‑–−-]?10\b(?![.-]\d)/g, 'p10');
     const unknown = note => ({ ids: [], eligible: [], note, available: false });
     if (classifiedWork.test(normalized)) {
         return unknown('The public record does not establish access to classified material or work on a classified project.');
@@ -229,7 +241,12 @@ export function search(text, index) {
     if (namedCredential.test(normalized) || specificCredential || /\b(?:ph\.?d|doctorate|doctoral|patents?)\b/.test(normalized)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
     }
-    const timing = timingScope(normalized);
+    const channel = /\bp10\b/.test(normalized);
+    if (/\bp(?:[ ‐‑–−-]\d+|10\d+)\b/.test(normalized) ||
+        (channel && /\b(?:weown(?:net)?|we own|walkxr|the verse|lockheed|hackcu|savings?|costs?|hours?|minutes?)\b/.test(normalized))) {
+        return unknown('The coursework covers P-10 only. Check the rover study separately from workplace results.');
+    }
+    const timing = channel ? null : timingScope(normalized);
     if (timing?.note) return unknown(timing.note);
     const ranked = rank(normalized, index);
     const numbers = percentValues(normalized);
@@ -239,12 +256,13 @@ export function search(text, index) {
     }
     let focus = timing?.ids ?? questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
     if (percentId) focus = [percentId, ...(percentId === 'projection' ? ['platform', 'inference-demo'] : [])];
+    if (channel && !percentId) focus = p10Answer(normalized);
     const topic = normalized.match(/\b(?:walkxr|walk xr|the verse|hackcu|weownnet|we own|weown|sugar|curiosity|rover)\b/);
     // “Run” alone can also match a mission. Keep the rover study first
     // when a visitor asks to try that example.
     if (focus[0] === 'curiosity' && ['rover','curiosity'].includes(topic?.[0]) && /\b(?:try|run|open|play)\b/.test(normalized)) focus = ['curiosity', 'disagreement'];
     if (topic && focus.includes('leadership')) focus = [];
-    if (topic && !percentId && !['projection','forest','evaluation','holdout'].includes(focus[0]) && !focus.includes('disagreement') && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
+    if (topic && !channel && !percentId && !['projection','forest','evaluation','holdout'].includes(focus[0]) && !focus.includes('disagreement') && !/langgraph|ollama|chromadb|llamaindex/.test(normalized)) {
         const key = topic[0].replace('the ', '').replaceAll(' ', '');
         const hasTopic = id => (index.get(id).scope + ' ' + index.get(id).text).toLowerCase().replaceAll(' ', '').includes(key);
         const hits = ranked.filter(hasTopic);
@@ -257,7 +275,7 @@ export function search(text, index) {
         ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';
     const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'report-demo', 'assessment', 'intern',
         'platform', 'aws', 'verse-design', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
-    const eligible = scoped.includes(ids[0]) && !ids.includes('languages') ? [ids[0]] : ids;
+    const eligible = channel || (scoped.includes(ids[0]) && !ids.includes('languages')) ? [ids[0]] : ids;
     return { ids, eligible, note, available: true };
 }
 

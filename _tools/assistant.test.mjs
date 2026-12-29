@@ -684,3 +684,32 @@ test('Linux shell experience and master data have distinct meanings in a job des
         assert.equal(find(analyze(text), 'graduate').kind, 'gap', text);
     }
 });
+
+test('A P-10 question stays with the rover even when a number also matches a workplace result', () => {
+    for (const channel of ['P-10','p10','P 10','P‐10','P‑10','P–10','P−10']) {
+        for (const [template, fact] of [
+            ['What is _?', 'curiosity'], ['What did Roman personally build for _?', 'curiosity'],
+            ['Which Python tools did he use on _?', 'curiosity'],
+            ['Did _ catch seven separate events?', 'forest'], ['What is average precision on _?', 'forest'],
+            ['Was _ precision 87.5%?', 'forest'], ['Did _ share readings with training?', 'overlap'],
+            ['Why did _ miss the window at 117?', 'disagreement'], ['What changed at 116 for _?', 'disagreement']
+        ]) {
+            const text = template.replace('_', channel);
+            const result = ask(text);
+            assert.equal(result.ids[0], fact, text);
+            assert.deepEqual(result.eligible, [fact], text);
+            assert.throws(() => selectAnswer({ ids: ['intern'] }, result, index));
+        }
+        for (const template of ['Did _ save 62%?', 'How did _ reach 95%?', 'Did _ have 95 percent recall?',
+            'Did Roman fly on _?', 'Did NASA use your _ code?', 'Does _ require clearance?']) {
+            const text = template.replace('_', channel);
+            assert.equal(ask(text).available, false, text);
+        }
+    }
+    assert.match(index.get('curiosity').text, /P-10.*power channel/);
+    assert.match(index.get('disagreement').text, /116.*200.*alert/);
+    assert.equal(ask('What is P-100?').available, false);
+    assert.equal(ask('Was Roman a top 10 intern?').ids[0], 'intern');
+    assert.equal(ask('Did P-10 use the 27 channels?').ids[0], 'evaluation');
+    assert.equal(ask('How does the P-10 result compare with the held-out channels?').ids[0], 'holdout');
+});

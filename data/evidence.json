@@ -1,5 +1,5 @@
 {
-  "version": "public-ed8a251b51c0034805beca85",
+  "version": "public-4bbbd1f6bd96b1f80bf90680",
   "facts": [
     {
       "id": "current",
@@ -448,11 +448,11 @@
     },
     {
       "id": "curiosity",
-      "text": "Roman used Python, NumPy, pandas and SciPy to turn 6,100 Curiosity P-10 readings into 23 features per window. He compared four classifiers in scikit-learn and a stratified random baseline. The labeled data covers one event.",
+      "text": "P-10 is a power channel in the published Curiosity rover telemetry. Roman used Python, NumPy, pandas and SciPy to extract 23 features per window from 6,100 readings. He compared four classifiers in scikit-learn with a stratified random baseline. The labeled data covers one event.",
       "url": "/curiosity.html",
       "scope": "Curiosity · 2025 coursework",
       "date": "2026-12-29",
-      "revision": "8eafd1ab9e209f4302f6",
+      "revision": "e4333286a0104fc44db8",
       "attribution": "Roman’s analysis of published NASA/JPL data",
       "tags": [
         "curiosity",
@@ -514,11 +514,11 @@
     },
     {
       "id": "disagreement",
-      "text": "At sample 4,635, the forest had 116 votes. At a cutoff of 116 it disagreed with the logistic model and triggered a review. At 117 both models cleared the window and missed the recorded label. This portfolio example uses public data from one event.",
+      "text": "In the window starting at sample 4,635, 116 of 200 trees voted to alert. At a cutoff of 116 the forest disagreed with the logistic model and triggered a review. At 117 both models cleared the window and missed the recorded label. This portfolio example uses public data from one event.",
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "c9bd6251c6c78c8c263e",
+      "revision": "364b899dcdd3da1490d9",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -1100,7 +1100,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "bd51e7c4f1b8c9d81a64",
+      "revision": "6cb48b148f76e5948137",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",

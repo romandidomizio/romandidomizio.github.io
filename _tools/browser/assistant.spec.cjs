@@ -36,6 +36,25 @@ test('ask about three different timings, follow their evidence and recover from 
     await expect(page.locator('#message')).toHaveValue('');
 });
 
+test('the rover question, cutoff and unsupported percentage stay on the right evidence', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    await page.goto('/ask.html');
+    const body = page.locator('#answer-body');
+    await submit(page, 'What is P‑10?');
+    await expect(body).toContainText('power channel');
+    await expect(body.locator('a.citation')).toHaveAttribute('href', '/curiosity.html');
+    await page.locator('#again').click();
+    await submit(page, 'Did P10 reach 95%?');
+    await expect(page.locator('#answer-title')).toHaveText('An open question');
+    await expect(body).not.toContainText('WeOwnNet');
+    await page.locator('#again').click();
+    await submit(page, 'How did one vote change the P-10 review?');
+    await expect(body).toContainText('116 of 200 trees voted to alert');
+    await body.locator('a.citation').click();
+    await expect(page.locator('#walkthrough')).toContainText('116 of 200 trees vote to alert');
+    await expect(page.locator('#walkthrough')).toContainText('one labeled event');
+});
+
 test('job gaps keep independent priorities and the comparison stays in this document', async ({ page }) => {
     const urls = [];
     page.on('request', request => urls.push(request.url()));
