@@ -407,13 +407,13 @@ test('distinct unconfirmed languages and certifications keep their own prioritie
 
 test('Developer titles preserve specialization and distinguish ordinary training from model training', () => {
     for (const text of ['Training software developer', 'Principal software developer for training simulators',
-        'Senior developer', 'Developer']) {
+        'Senior developer', 'Developer', 'Principal developer.', 'Developer.']) {
         const role = analyze(text);
         assert.equal(find(role, 'software').kind, 'direct', text);
         assert.ok(!role.rows.some(row => row.id === 'training'), text);
     }
     for (const text of ['Developer training required', 'Developer with graduate training in computer science',
-        'COBOL developer', 'Salesforce developer', 'Professional LangChain developer']) {
+        'COBOL developer', 'COBOL developer.', 'Salesforce developer', 'Professional LangChain developer']) {
         const role = analyze(text);
         const row = find(role, 'software');
         assert.equal(row.kind, 'adjacent', text);

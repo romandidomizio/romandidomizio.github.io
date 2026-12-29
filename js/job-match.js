@@ -127,7 +127,7 @@ function fields(rule, { text, production, professional, otherCloud }, index) {
     if (id === 'software') {
         title = 'General software engineering';
         if (/\bdeveloper\b/i.test(text) && !/\bsoftware\b/i.test(text) &&
-            !/^(?:(?:lead|senior|junior|staff|principal|professional) )?developer$/i.test(text)) {
+            !/^(?:(?:lead|senior|junior|staff|principal|professional) )?developer\.?$/i.test(text)) {
             adjacent = unique([...direct, ...adjacent]);
             direct = [];
             boundary = 'Roman has built software. Confirm the specific tools or domain in this developer role.';
