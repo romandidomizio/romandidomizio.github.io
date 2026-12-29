@@ -17,8 +17,16 @@ const measures = [
     ['Eligible endpoints', m => fmt(m.eligible)], ['Marked endpoints', m => fmt(m.positive)]
 ];
 
+// The full method names and descriptions accompany the comparison table.
+const menu = {
+    workflow: 'Workflow', statistical: 'Level', temporal: 'Change',
+    isolation: 'Isolation', logistic: 'Logistic', forest: 'Forest',
+    svm: 'RBF SVM', boosting: 'Boosting', dummy: 'Dummy',
+    withoutEvidence: 'Bypass', withoutStatistical: 'Skip level',
+    withoutTemporal: 'Skip change', withoutLearned: 'Skip model'
+};
 function methodSelector(experiment, id) {
-    const options = experiment.methods.map(m => el('option', { value: m.id, selected: m.id === id }, m.name));
+    const options = experiment.methods.map(m => el('option', { value: m.id, selected: m.id === id }, menu[m.id] ?? m.name));
     return el('select', {}, options);
 }
 
@@ -28,8 +36,8 @@ export function renderMetrics(exp, selected, replay) {
     const view = el('div', { class: 'lab-scoreboard' });
     const a = methodSelector(exp, 'workflow');
     const b = methodSelector(exp, exp.id === 'published' ? 'isolation' : 'forest');
-    const channel = el('select', {}, el('option', { value: 'all' }, 'All evaluation channels'),
-        el('option', { value: 'omit' }, 'All except duplicate P-14'),
+    const channel = el('select', {}, el('option', { value: 'all' }, 'All channels'),
+        el('option', { value: 'omit' }, 'Omit P-14'),
         exp.channels.map(c => el('option', { value: c.id }, c.id)));
     controls.append(el('label', {}, 'Population', channel), el('label', {}, 'First method', a), el('label', {}, 'Compare with', b));
     const methods = new Map(exp.methods.map(m => [m.id,m]));
@@ -42,7 +50,7 @@ export function renderMetrics(exp, selected, replay) {
         summary.textContent = `${methods.get(a.value).name} detected ${m.detected} of ${m.events} intervals, produced ${m.falseEpisodes} unmatched alert episodes and sent ${fmt(m.pending)} of ${fmt(m.eligible)} endpoints to review.`;
         view.replaceChildren(...all.map(id => el('p', { class: 'lab-muted' }, el('strong', {}, methods.get(id).name + '. '),
             methods.get(id).description)),
-            table(exp.title + ' · ' + channel.selectedOptions[0].textContent,
+            table(exp.title + ' · ' + (item ? item.id : excluded ? 'All except duplicate P-14' : 'All evaluation channels'),
                 ['Measure', ...all.map(id => methods.get(id).name)],
                 measures.map(([name, read]) => [name, ...all.map(id => read(metrics[id]))])));
         if (channel.value === 'all') {

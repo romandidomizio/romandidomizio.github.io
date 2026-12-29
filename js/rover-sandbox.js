@@ -9,9 +9,10 @@ export async function mount({ host, data, state, session, getSignals, current })
     if (!current()) return;
     let model = api;
     const select = options => el('select', {}, options.map(([value, text]) => el('option', { value }, text)));
-    const mode = select([['simulation','Seeded simulation'], ['preset','Recorded P-10 variants']]);
+    const mode = select([['simulation','Simulated'], ['preset','Recorded']]);
     const windows = select([]);
-    const fault = select([['spike','Spike'], ['drift','Drift'], ['noise','Noise'], ['missing','Missing readings']]);
+    windows.id = 'fault-window';
+    const fault = select([['spike','Spike'], ['drift','Drift'], ['noise','Noise'], ['missing','Missing']]);
     const level = el('input', { type: 'range', min: 0, max: 10, step: 1, value: 6 });
     const seed = el('input', { type: 'number', min: 0, max: 999999, required: true, value: 42, inputmode: 'numeric' });
     const severity = el('span');
@@ -152,7 +153,7 @@ export async function mount({ host, data, state, session, getSignals, current })
         model = api;
         upload.value = '';
         erase.hidden = true;
-        mode.options[0].textContent = 'Seeded simulation';
+        mode.options[0].textContent = 'Simulated';
         sourceStatus.textContent = 'Local copy cleared.';
     }
     erase.addEventListener('click', () => { discard(); run(); });
@@ -174,7 +175,7 @@ export async function mount({ host, data, state, session, getSignals, current })
             const samples = await lib.readP10(file);
             if (id !== generation || !current()) return;
             model = lib.createSignalLab(data, metadata, samples);
-            mode.options[0].textContent = 'Verified P-10 file';
+            mode.options[0].textContent = 'P-10 file';
             mode.value = 'simulation';
             populate(Number(windows.value));
             erase.hidden = false;

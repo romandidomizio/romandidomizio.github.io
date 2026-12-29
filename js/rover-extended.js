@@ -20,9 +20,12 @@ const rationale = {
 const fullRule = 'With valid inputs, two or more flags trigger an alert. One sends the case to review. With no flags, a distant or marked reference blocks an automatic clear.';
 const score = n => Number(n.toPrecision(6));
 const methods = [
-    ['workflow','All components'],['withoutEvidence','Bypass verification'],
-    ['withoutLearned','Remove learned check'],['withoutStatistical','Remove level check'],
-    ['withoutTemporal','Remove change check'],['missing','Remove evidence file']
+    ['workflow','Full rule','All components'],
+    ['withoutEvidence','Bypass','Bypass verification'],
+    ['withoutLearned','Skip model','Remove learned check'],
+    ['withoutStatistical','Skip level','Remove level check'],
+    ['withoutTemporal','Skip change','Remove change check'],
+    ['missing','File lost','Remove evidence file']
 ];
 function trace(example, decision, policy, action) {
     const { id, checks, evidence } = example;
@@ -78,8 +81,8 @@ export async function mount({ host, current }) {
     let c = params.getAll('case').length === 1 ? bank.get(params.get('case')) ?? defaultCase : defaultCase;
     let active, stop, action;
     const experiment = el('select', {}, results.experiments.map(x =>
-        el('option', { value: x.id }, x.id === 'published' ? 'Published streams' : 'Held-out channels')));
-    const picker = el('select');
+        el('option', { value: x.id }, x.id === 'published' ? 'Published' : 'Held out')));
+    const picker = el('select', { id: 'replay-case' });
     const desc = el('p', { class: 'lab-muted' });
     const presets = el('div', { class: 'lab-actions' });
     const header = el('h2', { id: 'replay-question', tabindex: -1 });
@@ -126,7 +129,7 @@ export async function mount({ host, current }) {
             el('a', { href: '/data/research/results.json' }, 'All metrics'),
             el('a', { href: 'https://arxiv.org/abs/1802.04431' }, 'Research paper')));
     host.replaceChildren(el('div', { class: 'lab-controls' }, el('label', {}, 'Protocol', experiment),
-        el('label', {}, 'Recorded example', picker)), desc, view, presets, timeline, traceHost, method,
+        el('label', {}, 'Recorded example · End sample', picker)), desc, view, presets, timeline, traceHost, method,
         el('div', { class: 'lab-actions' }, save, reset, share),
         el('p', { class: 'lab-muted' }, 'The replay file includes the recorded case, your selected rule and any practice decision.'), metrics);
     function draw() {
@@ -148,7 +151,7 @@ export async function mount({ host, current }) {
         rationaleText.textContent = rationale[decision.reason];
         const change = key === 'workflow' ?
             `Full workflow → ${c.route}. ${fullRule}` :
-            `${policy.selectedOptions[0].label}. Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
+            `${methods[policy.selectedIndex][2]}. Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
         if (comparison.textContent !== change) comparison.textContent = change;
         const answer = action ? (action === 'review' ? 'You deferred the decision. ' :
             (action === 'alert') === Boolean(c.label) ? 'Your choice matches. ' : 'Your choice differs. ') +
@@ -189,7 +192,7 @@ export async function mount({ host, current }) {
                 'I kept all six C and P channels out of fitting and calibration. I score the final sample to test transfer across channels. The archive can’t establish whether the same incident affected other channels.' :
                 'I use each channel’s earlier unlabeled stream as its reference. I apply the frozen cutoffs to the separate test stream and score only the final sample.';
             picker.replaceChildren(...cases.cases.filter(x => x.experiment === exp.id)
-                .map(x => el('option', { value: x.id }, x.channel + ' · ' + fmt(x.start) + '–' + fmt(x.end))));
+                .map(x => el('option', { value: x.id }, x.channel + ' · ' + fmt(x.end))));
             presets.replaceChildren();
             const used = new Set();
             for (const [tag, title] of [['counterpart','P-10 at 4,635'],['one-flag','Disagreement'],['shared-error','Shared error'],

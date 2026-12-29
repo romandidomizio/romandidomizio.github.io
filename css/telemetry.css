@@ -149,3 +149,10 @@
 #sandbox select, #sandbox input[type=number] { width: 100%; }
 #sandbox input[type=file] { display: block; width: 100%; }
 .rover #extended > .lab-panel { margin-top: 1rem; }
+
+/* Use the same compact digits for recorded endpoints and sandbox ranges. */
+#replay-case, #fault-window { font: 500 0.88rem var(--hm-font-accent); }
+@container page (width < 18rem) {
+    .rover :is(#extended, #sandbox) .lab-panel { padding-inline: 3.5vw; }
+    .rover :is(#extended, #sandbox) select { padding-inline: 0.35rem 1.75rem; }
+}

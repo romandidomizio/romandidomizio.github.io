@@ -126,6 +126,10 @@ test('weak support blocks clearance and a replay records the changed policy', as
     await page.locator('a[href*="case=published-c-1-550"]').click();
     const replay = page.locator('#extended');
     await expect(replay).toContainText('blocks an automatic clear');
+    await page.evaluate(() => {
+        for (const id of ['playback', 'contributions']) document.getElementById(id).open = true;
+    });
+    await expect(replay.locator('#replay-case')).toHaveValue('published-c-1-550');
     expect(files).not.toContain('/data/curiosity.json');
     const policy = replay.getByLabel('Try a change');
     await policy.selectOption('withoutEvidence');
@@ -141,6 +145,11 @@ test('weak support blocks clearance and a replay records the changed policy', as
     await expect(seek).toHaveAttribute('aria-valuetext', /No score/);
     await replay.getByRole('button', { name: 'Shared error' }).click();
     await expect(page).toHaveURL(/case=published-c-1-2155/);
+    expect(files).not.toContain('/data/signal.json');
+    expect(files).not.toContain('/data/curiosity.json');
+    await page.locator('[data-mode=original]').click();
+    await expect(page.locator('#timeline-label')).toContainText('of 243');
+    await expect(page.locator('#explanation')).toContainText('log odds');
 });
 
 test('seeded practice hides answers until each choice and keeps them outside the study', async ({ page }) => {

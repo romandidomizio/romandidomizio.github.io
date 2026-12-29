@@ -190,9 +190,9 @@ function initialize() {
         if (!playback && get('playback').contains(document.activeElement)) keepInView(document.activeElement);
     }
     async function explain() {
-        const parent = get('explanation');
-        if (!get('contributions').open) return;
         const id = ++importID;
+        if (!session || state.mode !== 'original' || !get('contributions').open) return;
+        const parent = get('explanation');
         try {
             const [ui, signal] = await Promise.all([import('./rover-explain.js'), getSignals()]);
             if (id === importID) ui.explain(parent, signal, state);
@@ -244,6 +244,7 @@ function initialize() {
     async function modeView() {
         const { mode } = state;
         const id = ++openID;
+        ++importID;
         const current = () => id === openID;
         get('lab-announcement').textContent = '';
         cleanup?.();
@@ -389,6 +390,8 @@ function initialize() {
     copyLink(get('copy-state'), () => reviewURL(location.href, state));
     get('contributions').addEventListener('toggle', explain);
     get('playback').addEventListener('toggle', () => {
+        // A restored disclosure can toggle before the original study loads.
+        if (!session || state.mode !== 'original') return;
         if (!get('playback').open) return pause();
         timeline();
         drawTimeline(get('vote-timeline'), state);
