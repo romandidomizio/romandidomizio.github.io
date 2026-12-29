@@ -5,7 +5,8 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     page.on('request', req => files.push(new URL(req.url()).pathname));
     await page.goto('/');
     expect(files.filter(url => /^\/(?:data|videos)\/|assistant-client/.test(url))).toEqual([]);
-    await page.locator('.hm-hero a[href="/telemetry.html?start=3550"]').click();
+    await page.locator('.hm-hero a[href="/labs.html"]').click();
+    await page.locator('#curiosity a[href="/telemetry.html?start=3550"]').first().click();
     const sample = page.locator('#lab-window');
     const answer = page.locator('#lab-answer');
     const votes = page.locator('#lab-cutoff');

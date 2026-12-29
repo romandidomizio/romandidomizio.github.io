@@ -87,7 +87,7 @@ for (const [width, colorScheme] of [[390, 'dark'], [1440, 'light']]) {
 
 // Check what a visitor can see and hit, independent of font rasterization.
 // Small text differences should not mask a real overlap or a lost action.
-test('portrait, heading, proof and primary actions do not collide on resize', async ({ page }) => {
+test('portrait, heading, introduction and primary actions do not collide on resize', async ({ page }) => {
     await page.goto('/');
     for (const [width, height] of [[320, 480], [360, 568], [320, 844], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900]]) {
         await test.step(width + 'px', async () => {
@@ -97,7 +97,7 @@ test('portrait, heading, proof and primary actions do not collide on resize', as
             await page.locator('.hm-portrait').evaluate(img => img.decode());
             const collisions = await page.evaluate(() => {
                 const nodes = [...document.querySelectorAll(
-                    '.myname, .menu-toggle, .hm-portrait, h1, .hm-lead, .hm-proof, .hm-hero-cta a, .hm-shortcuts a'
+                    '.myname, .menu-toggle, .hm-portrait, h1, .hm-lead, .hm-hero-cta a, .hm-shortcuts a'
                 )].filter(el => el.offsetWidth);
                 const bad = [];
                 for (const [i, element] of nodes.entries()) {
@@ -113,7 +113,8 @@ test('portrait, heading, proof and primary actions do not collide on resize', as
             });
             expect(collisions).toEqual([]);
             if (height >= 480) {
-                await expect(page.locator('.hm-proof')).toBeInViewport({ ratio: 0.99 });
+                await expect(page.locator('.hm-lead')).toBeInViewport({ ratio: 0.99 });
+                await expect(page.locator('.hm-hero-cta a')).toHaveText([/Work experience/, 'See my projects']);
                 for (const link of await page.locator('.hm-hero-cta a').all()) {
                     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
                 }

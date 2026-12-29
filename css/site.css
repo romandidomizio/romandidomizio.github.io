@@ -332,13 +332,7 @@ details[open] summary { margin-bottom: 0.75rem; }
     }
 }
 .hm-lead { max-width: 59ch; margin-top: 1.2rem; }
-.hm-proof {
-    max-width: 56ch;
-    padding-left: 0.9rem;
-    border-left: 2px solid var(--hm-accent-2);
-    margin-block: 1rem 1.5rem;
-}
-.hm-proof strong { color: var(--hm-accent-2); }
+.hm-hero-inner .hm-hero-cta { margin-top: 1.5rem; }
 .hm-shortcuts {
     display: flex;
     flex-wrap: wrap;
@@ -682,7 +676,7 @@ video.hm-entry-media {
     .header-container { gap: 0.6rem; }
     .header-container .myname { font-size: 1rem; }
     .hm-lead { margin: 1rem 0 0; }
-    .hm-proof { margin-block: 0.85rem 1.15rem; }
+    .hm-hero-inner .hm-hero-cta { margin-top: 1.15rem; }
     .hm-hero-cta { gap: 0.65rem; }
     .hm-hero-cta .hm-btn {
         flex: 1 1 9.7rem;
@@ -708,13 +702,15 @@ video.hm-entry-media {
     .hm-entry-logo, .hm-study-logo { width: 36px; height: 36px; }
     .header-container .myname { font-size: 0.92rem; }
     .hm-hero-cta .hm-btn { flex-basis: 100%; }
+    .hm-hero .hm-btn { flex-basis: 7.25rem; text-align: center; text-wrap: balance; }
+    .hm-shortcuts { column-gap: 1rem; }
 }
 /* Keep both primary actions in view on older, short phone displays. */
 @media (max-width: 380px) and (max-height: 590px) {
     .hm-hero { padding-top: 0.7rem; }
-    .hm-hero .hm-lead, .hm-hero .hm-proof { line-height: 1.45; }
+    .hm-hero .hm-lead { line-height: 1.45; }
     .hm-hero .hm-lead { margin-top: 0.65rem; }
-    .hm-hero .hm-proof { margin-block: 0.6rem 0.75rem; }
+    .hm-hero-inner .hm-hero-cta { margin-top: 0.75rem; }
     .hm-hero .hm-btn {
         flex-basis: 7.25rem; min-height: 44px;
         text-align: center; text-wrap: balance; padding-block: 0.5rem;

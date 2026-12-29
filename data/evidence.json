@@ -1,5 +1,5 @@
 {
-  "version": "public-4bbbd1f6bd96b1f80bf90680",
+  "version": "public-6bf60c71a76635c8de18edda",
   "facts": [
     {
       "id": "current",
@@ -7,7 +7,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "c8fdff893ccb3647a53a",
+      "revision": "42faf71e8a96d1564347",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "current",
@@ -30,7 +30,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "ae7ff446e5d4773d327e",
+      "revision": "69813db834ea0c156b08",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "ownership",
@@ -52,7 +52,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "fe444656c9097e7ec4e0",
+      "revision": "dd9c3579ad9e5e1e031d",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "366",
@@ -76,7 +76,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "c29d78247df98b4a2015",
+      "revision": "d296eaa913590532e49d",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "scan comparison",
@@ -96,7 +96,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "0142ce7a1e9feee52192",
+      "revision": "b3d3c3f8a0ae7f617a3f",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "accreditation",
@@ -116,7 +116,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "eb776b4bcb653016105d",
+      "revision": "1eb3bfea64a61f9486bf",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "tools",
@@ -136,7 +136,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "a2ad7e0ab320b3d5de7f",
+      "revision": "ee94a5d10ac3fab95426",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "agents",
@@ -159,7 +159,7 @@
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
       "date": "2026-12-29",
-      "revision": "c02d730d3d9d63837296",
+      "revision": "ca159d12aac2a614c380",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "demos",
@@ -177,7 +177,7 @@
       "url": "/experience.html#internship",
       "scope": "Lockheed Martin Space · May to August 2026",
       "date": "2026-12-29",
-      "revision": "4424e6de26f8a77c0d15",
+      "revision": "b9871f1689915a07b3ed",
       "attribution": "Roman’s account of his internship",
       "tags": [
         "internship",
@@ -197,7 +197,7 @@
       "url": "/experience.html#internship",
       "scope": "Lockheed Martin Space · May to August 2026",
       "date": "2026-12-29",
-      "revision": "f74e636e0ed4553d9fc2",
+      "revision": "a2fae0fc344082a66d3b",
       "attribution": "Roman’s account of his internship",
       "tags": [
         "internship",
@@ -216,7 +216,7 @@
       "url": "/experience.html#weownnet",
       "scope": "WeOwnNet · July 2025 to June 2026",
       "date": "2026-12-29",
-      "revision": "d3f33599a88cd023a127",
+      "revision": "cfb1c1c771ff42c77131",
       "attribution": "Roman’s contribution as AI Platform Engineer",
       "tags": [
         "weownnet",
@@ -241,7 +241,7 @@
       "url": "/experience.html#weownnet",
       "scope": "WeOwnNet · July 2025 to June 2026",
       "date": "2026-12-29",
-      "revision": "b39b0b76f4e61a2432a6",
+      "revision": "31e7101909bae6ce277f",
       "attribution": "Roman’s contribution as AI Platform Engineer",
       "tags": [
         "weownnet",
@@ -262,7 +262,7 @@
       "url": "/experience.html#weownnet",
       "scope": "WeOwnNet · July 2025 to June 2026",
       "date": "2026-12-29",
-      "revision": "2113021bf29adc3fae64",
+      "revision": "2269d5c9db98ac129f16",
       "attribution": "Roman’s contribution as AI Platform Engineer",
       "tags": [
         "weownnet",
@@ -285,7 +285,7 @@
       "url": "/experience.html#weownnet",
       "scope": "WeOwnNet · July 2025 to June 2026",
       "date": "2026-12-29",
-      "revision": "91d4a981f663b027648d",
+      "revision": "06109f19031fb6fb60c9",
       "attribution": "Roman’s contribution as AI Platform Engineer",
       "tags": [
         "weownnet",
@@ -306,7 +306,7 @@
       "url": "/experience.html#weownnet",
       "scope": "WeOwnNet · July 2025 to June 2026",
       "date": "2026-12-29",
-      "revision": "38e6b900428a0631c1a1",
+      "revision": "b35ddf954148b97eaaec",
       "attribution": "Roman’s contribution as AI Platform Engineer",
       "tags": [
         "weownnet",
@@ -330,7 +330,7 @@
       "url": "/experience.html#walkxr",
       "scope": "The Verse · March to July 2025",
       "date": "2026-12-29",
-      "revision": "75c18bb9dcf9f72dd93a",
+      "revision": "1e919521004c082bff53",
       "attribution": "Roman’s contribution as AI Project Management Intern",
       "tags": [
         "the verse",
@@ -351,7 +351,7 @@
       "url": "/experience.html#walkxr",
       "scope": "The Verse · March to July 2025",
       "date": "2026-12-29",
-      "revision": "0b4b378d3b6622e9e619",
+      "revision": "631dd15ce13ed646dfb5",
       "attribution": "Roman’s contribution as AI Project Management Intern",
       "tags": [
         "the verse",
@@ -375,7 +375,7 @@
       "url": "/experience.html#walkxr",
       "scope": "The Verse · March to July 2025",
       "date": "2026-12-29",
-      "revision": "102172f395419d915d92",
+      "revision": "1f8bdca93b4bf8d74461",
       "attribution": "Roman’s contribution as AI Project Management Intern",
       "tags": [
         "the verse",
@@ -396,7 +396,7 @@
       "url": "/experience.html#hackcu",
       "scope": "HackCU · August 2024 to March 2025",
       "date": "2026-12-29",
-      "revision": "46d480bf500a6ec7e596",
+      "revision": "e1f9b2e455842372846b",
       "attribution": "Volunteer Tech Director and team",
       "tags": [
         "hackcu",
@@ -422,7 +422,7 @@
       "url": "/experience.html#valet",
       "scope": "Lone Star Valet · July 2021 to July 2022",
       "date": "2026-12-29",
-      "revision": "661044c2d67d1b98c177",
+      "revision": "95c42fc91ede1f053a9d",
       "attribution": "Roman’s earlier work",
       "tags": [
         "valet",
@@ -437,7 +437,7 @@
       "url": "/experience.html#detailing",
       "scope": "Carmel Car Wash · August 2018 to July 2021",
       "date": "2026-12-29",
-      "revision": "2eb9cdec4fef95eb7cba",
+      "revision": "5bff4348ebd3507c8571",
       "attribution": "Roman’s earlier work",
       "tags": [
         "car wash",
@@ -953,7 +953,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "1e8582bbdb4a8a50fd0d",
+      "revision": "ea42d1ec916ff538b737",
       "attribution": "Roman’s skills summary",
       "tags": [
         "languages",
@@ -972,7 +972,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "4d92e5d14d7dec89dabf",
+      "revision": "251142c8c08689667cd2",
       "attribution": "Roman’s skills summary",
       "tags": [
         "aws",
@@ -1118,7 +1118,7 @@
       "url": "/#contact",
       "scope": "Direct contact",
       "date": "2026-12-29",
-      "revision": "437c26d7bbe6e9aa2103",
+      "revision": "f35f99defb414dbefbd2",
       "attribution": "Roman’s public recruiting address",
       "tags": [
         "recruiting",
