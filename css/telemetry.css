@@ -34,7 +34,7 @@
 .lab-decision { grid-area: decision; border-left: 1px solid var(--hm-border); }
 .lab-console h2, .lab-guide h2 { font-size: clamp(1.17rem, 1rem + 0.5vw, 1.35rem); }
 .lab-console label { font-weight: 650; }
-#lab-window { font: 0.88rem var(--hm-font-accent); padding-inline: 0.7rem; }
+#lab-window { font: 0.88rem var(--hm-font-accent); padding-inline-start: 0.7rem; }
 .signal-figure { margin: 0.55rem 0 0; }
 .rover .signal-caption { font-size: 0.85rem; line-height: 1.4; }
 .rover svg:is(#signal-chart, #vote-timeline, .signal-chart) {
