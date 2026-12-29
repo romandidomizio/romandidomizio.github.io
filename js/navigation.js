@@ -52,6 +52,14 @@ new ResizeObserver(([entry]) => {
 }).observe(menu);
 window.addEventListener('pagehide', closeMenu);
 
+// A failed module leaves its static example in place. Release the space
+// for controls unless a data request is still in progress.
+document.addEventListener('DOMContentLoaded', () => {
+    for (const note of document.querySelectorAll('[data-reserve]:not([aria-busy=true])')) {
+        note.removeAttribute('data-reserve');
+    }
+});
+
 // Keep stored theme choices, computed lab results and their controls aligned
 // on Back and Forward. A page restored intact can retain its entire run.
 for (const control of document.querySelectorAll('input, select, textarea')) {

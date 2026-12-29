@@ -1,5 +1,5 @@
 {
-  "version": "public-bcc92e11635ce959c572a53a",
+  "version": "public-da94b7298d0b94dee1958559",
   "facts": [
     {
       "id": "current",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "b9cab06e8a300158140a",
+      "revision": "436133f3d3dd906e2710",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -1006,7 +1006,7 @@
       "url": "/verification.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "88b3df1906ff33ece81e",
+      "revision": "a5be033424bb84c98920",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "verification lab",
@@ -1023,7 +1023,7 @@
       "url": "/report.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "56b43c5758dbee049bb9",
+      "revision": "0f8c3e85b71b78df1abc",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "report demo",
@@ -1041,7 +1041,7 @@
       "url": "/inference.html#case",
       "scope": "Independent portfolio lab · Simulated traffic",
       "date": "2026-12-29",
-      "revision": "7a427b58dfc0e4fe71e5",
+      "revision": "7c9f8c9a7419303a2850",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "inference simulator",
@@ -1061,7 +1061,7 @@
       "url": "/memory.html#case",
       "scope": "Independent portfolio lab · Fictional archive",
       "date": "2026-12-29",
-      "revision": "36d7d7549e0ca7ccf994",
+      "revision": "ba48b15ba07fd381fbcd",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "embedding",
@@ -1081,7 +1081,7 @@
       "url": "/simulation.html#case",
       "scope": "Independent portfolio lab · Fictional stories",
       "date": "2026-12-29",
-      "revision": "6bb1b6b7f8d4dba084a6",
+      "revision": "08aa5b0adb4a268de1b0",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "story lab",
@@ -1099,7 +1099,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "ca6d0f116253d59bf204",
+      "revision": "6974d76ace2ceecf4354",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",

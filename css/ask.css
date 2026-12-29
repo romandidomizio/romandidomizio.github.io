@@ -1,4 +1,11 @@
 .ask-page { max-width: 67rem; }
+@media screen and (scripting: enabled) {
+    .ask-page #search-note[data-reserve] { min-block-size: 25.5rem; }
+    .ask-page #search-note[data-reserve] #load-status { min-height: 3.25rem; }
+    @media (max-width: 49rem) {
+        .ask-page #search-note[data-reserve] { min-block-size: 46rem; }
+    }
+}
 .ask-page .hm-page-header p:last-child { max-width: 62ch; }
 .ask-tabs {
     display: flex;

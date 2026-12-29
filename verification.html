@@ -98,9 +98,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
     <link rel="stylesheet" href="/css/assurance.css?v=ec0266074b49">
     <script type="module" src="/js/verification.js"></script>
 </head>
@@ -187,7 +187,10 @@ try {
                     <button type="button" class="lab-link" id="reset">Reset demo</button>
                 </div>
             </div>
-            <p class="lab-note" id="fallback">A missing record leaves the location check unresolved. The password finding still stands because it uses its own record. Enable JavaScript to try the five checks and compare the supplied scans.</p>
+            <div id="fallback" data-reserve>
+                <p class="lab-note">A missing record leaves the location check unresolved. The password finding still stands because it uses its own record. Enable JavaScript to try the five checks and compare the supplied scans.</p>
+                <a href="#case">Read the case study</a>
+            </div>
             <details class="term-help" id="lab-terms">
                 <summary>What are STIG and SAST checks?</summary>
                 <p><dfn>A STIG</dfn> is a Security Technical Implementation Guide. Here the question is whether a browser setting matches a rule. The setting needs a supporting record.</p>

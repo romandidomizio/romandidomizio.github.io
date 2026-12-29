@@ -107,9 +107,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/portfolio.css?v=0b314481a450">
+    <link rel="stylesheet" href="/css/portfolio.css?v=447bdc648580">
     <script type="module" src="/js/portfolio.js"></script>
 </head>
 <body>
@@ -201,8 +201,17 @@ try {
                 <p class="packet-guidance">For a custom PDF, choose Save as PDF in the print menu. Files include only public cases. No chats, job descriptions or lab runs.</p>
                 <p id="save-notice" role="status"></p>
             </form>
+            <nav class="packet-index" aria-label="All case studies" data-reserve>
+                <h2>Read a case</h2>
+                <a href="#sheet-assurance">Security reviews</a>
+                <a href="#sheet-rover">Curiosity telemetry</a>
+                <a href="#sheet-platform">AI infrastructure</a>
+                <a href="#sheet-walkxr">WalkXR simulation</a>
+                <a href="#sheet-sugar">Sugar marketplace</a>
+                <a href="#sheet-hackcu">HackCU 11 launch</a>
+                <p class="packet-guidance">All six cases appear below. The PDF includes the first three. Enable JavaScript to select your own set.</p>
+            </nav>
             <div class="packet-preview" id="pages" tabindex="-1" role="region" aria-label="Selected case studies">
-                <noscript><p>All six cases appear below. The PDF includes the first three. Enable JavaScript to select your own set.</p></noscript>
                 <article class="sheet" id="sheet-assurance" aria-labelledby="title-assurance">
                     <div class="sheet-byline">
                         <strong>Roman Di Domizio</strong>

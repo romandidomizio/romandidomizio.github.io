@@ -73,7 +73,17 @@
     gap: 0.55rem 0.7rem;
 }
 .lab-page .lab-actions { margin-block: 1rem; }
-.lab-page .lab-bar { justify-content: space-between; }
+.lab-page .lab-bar { justify-content: space-between; min-height: 44px; }
+.lab-page .lab-bar > button { margin-top: 0; }
+
+/* Reserve space for the first decision. A reader without scripts gets
+   the compact, linked walkthrough immediately. */
+@media screen and (scripting: enabled) {
+    .lab-page [data-reserve] { min-block-size: max(16rem, 100svh - 22rem); }
+    .lab-page .mission-tabs ~ [data-reserve] { min-block-size: max(18rem, 100svh - 18rem); }
+    .lab-page #price-note[data-reserve] { min-block-size: 19.6rem; }
+}
+
 .lab-page .lab-link {
     padding: 0.4rem 0.1rem;
     border: none;
@@ -186,7 +196,16 @@
 .lab-page .lab-heading .lab-bar { gap: 0.25rem 0.8rem; }
 @media (max-width: 32rem) {
     .lab-page .lab-heading .hm-eyebrow { font-size: 0.76rem; letter-spacing: 0.06em; }
-    .lab-page .lab-heading .lab-link { font-size: 0.9rem; }
+    .lab-page .lab-bar .hm-eyebrow { display: block; text-wrap: pretty; }
+    .lab-page .lab-bar .hm-eyebrow::before { display: none; }
+    .lab-page .lab-bar .hm-eyebrow a { white-space: nowrap; }
+    .lab-page .lab-heading .lab-bar { flex-wrap: nowrap; }
+    .lab-page .lab-heading .lab-link { font-size: 0.9rem; flex: 0 0 auto; max-width: 40%; }
+}
+
+@container page (width < 20rem) {
+    .lab-page .lab-heading .lab-bar { flex-wrap: wrap; }
+    .lab-page .lab-heading .lab-link { max-width: 100%; }
 }
 
 /* Native selects can have very long option labels at large text sizes. */

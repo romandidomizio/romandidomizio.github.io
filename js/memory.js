@@ -236,6 +236,8 @@ async function load() {
     attempt = new AbortController();
     const local = attempt;
     const timeout = setTimeout(() => local.abort(), 9000);
+    const note = get('fallback');
+    note.setAttribute('aria-busy', 'true');
     get('retry').hidden = true;
     get('load-status').textContent = 'Reading the fictional notes…';
     try {
@@ -254,7 +256,13 @@ async function load() {
             get('load-status').textContent = 'The records could not be verified. Check your connection and retry.';
             get('retry').hidden = false;
         }
-    } finally { clearTimeout(timeout); }
+    } finally {
+        clearTimeout(timeout);
+        if (local === attempt) {
+            note.removeAttribute('aria-busy');
+            note.removeAttribute('data-reserve');
+        }
+    }
 }
 get('retry').addEventListener('click', load);
 enablePresentation();

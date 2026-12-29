@@ -92,10 +92,10 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
-    <link rel="stylesheet" href="/css/ask.css?v=4c9fd746ab82">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
+    <link rel="stylesheet" href="/css/ask.css?v=06f68fc37710">
     <script type="module" src="/js/ask.js"></script>
 </head>
 <body>
@@ -215,8 +215,13 @@ try {
                 <div id="recent-list" class="lab-actions"></div>
             </details>
         </div>
-        <p id="load-status" role="status"></p>
-        <button id="retry-load" type="button" hidden>Try loading the evidence again</button>
+        <div id="search-note" data-reserve>
+            <p id="load-status" role="status">Local search needs JavaScript and a copy of the public evidence.</p>
+            <div class="lab-actions">
+                <button id="retry-load" type="button" hidden>Try loading the evidence again</button>
+                <a href="#direct">Go straight to the sources</a>
+            </div>
+        </div>
         <section id="direct" class="lab-section">
             <h2>Go straight to the evidence</h2>
             <div class="lab-actions">
@@ -226,7 +231,6 @@ try {
                 <a href="/Roman-Di-Domizio-Resume.pdf">Public résumé (PDF)</a>
                 <a href="/#contact">Contact Roman</a>
             </div>
-            <noscript><p>Use the links above without JavaScript. The assistant needs it to search the public material on this device.</p></noscript>
             <details>
                 <summary>How answers are checked</summary>
                 <p>Local search matches topics, terms and public project names. Job comparisons identify listed skills and link them to direct examples or transferable work. The rules can miss context or unfamiliar wording. Read the original requirements alongside each result.</p>

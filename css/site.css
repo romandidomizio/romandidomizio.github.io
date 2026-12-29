@@ -253,6 +253,7 @@ a:hover { color: var(--hm-accent-2); }
     flex-wrap: wrap;
     align-items: center;
 }
+.hm-hero-cta { align-items: stretch; }
 .hm-btn {
     display: inline-flex;
     align-items: center;
@@ -691,7 +692,7 @@ video.hm-entry-media {
     .hm-hero .hm-lead { margin-top: 0.65rem; }
     .hm-hero .hm-proof { margin-block: 0.6rem 0.75rem; }
     .hm-hero .hm-btn {
-        flex-basis: 7.25rem; align-self: stretch; min-height: 44px;
+        flex-basis: 7.25rem; min-height: 44px;
         text-align: center; text-wrap: balance; padding-block: 0.5rem;
     }
 }
@@ -847,6 +848,12 @@ body:has(.site-menu.enhanced[open]) { overflow: hidden; }
     .hm-contact-actions { grid-template-columns: minmax(0, 1fr); }
     .hm-entry-meta, h1, h2, h3 { hyphens: auto; }
     .hm-location svg { flex-shrink: 0; }
+    .hm-page-header .hm-eyebrow { display: block; }
+    .hm-page-header .hm-eyebrow::before { display: none; }
+}
+@container page (width < 15rem) {
+    h1 { font-size: 1.3rem; }
+    h2 { font-size: 1.2rem; }
 }
 
 @media (forced-colors: active) {

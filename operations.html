@@ -98,9 +98,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
     <link rel="stylesheet" href="/css/operations.css?v=9784d1426d86">
     <script type="module" src="/js/operations.js"></script>
 </head>
@@ -246,7 +246,10 @@ try {
                 <p role="status" id="file-note"></p>
             </details>
         </div>
-        <p id="fallback" class="lab-note">The interactive controls need JavaScript and the local lab files. Each walkthrough below describes the decision and the result.</p>
+        <div id="fallback" data-reserve>
+            <p class="lab-note">The interactive controls need JavaScript and the local lab files. Each walkthrough below describes the decision and the result.</p>
+            <a href="#quick-launch">Browse individual demos</a>
+        </div>
         <nav class="lab-section" id="quick-launch" aria-labelledby="quick-title">
             <h2 id="quick-title">Try one demo</h2>
             <p>Want to change a scenario? <a href="/ask.html?mode=scenario">Describe a mission</a> and review its settings before you run it.</p>

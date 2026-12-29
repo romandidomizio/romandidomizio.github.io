@@ -42,6 +42,7 @@ function add(id, cents) {
         get('cart-summary').textContent = error.message;
     }
 }
+get('price-note').hidden = true;
 get('price-demo').hidden = get('cart-reset').hidden = false;
 input.addEventListener('input', validate);
 for (const b of document.querySelectorAll('[data-price]')) b.addEventListener('click', () => {

@@ -243,6 +243,8 @@ function bind() {
 }
 
 async function load() {
+    const note = get('search-note');
+    note.setAttribute('aria-busy', 'true');
     get('retry-load').hidden = true;
     get('load-status').textContent = 'Opening the public evidence…';
     loader?.abort();
@@ -254,12 +256,19 @@ async function load() {
         get('load-status').textContent = '';
         bind();
         get('assistant').hidden = false;
+        note.hidden = true;
     } catch {
         if (attempt !== loader) return;
         get('load-status').textContent = 'The evidence index is unavailable or out of date. Use the direct links below or try again.';
         get('retry-load').hidden = false;
         return;
-    } finally { clearTimeout(timer); }
+    } finally {
+        clearTimeout(timer);
+        if (attempt === loader) {
+            note.removeAttribute('aria-busy');
+            note.removeAttribute('data-reserve');
+        }
+    }
     if (!hasService) return;
     provider = await discovery.prepare(index.version);
     if (!provider) return;

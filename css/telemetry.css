@@ -3,9 +3,8 @@
 .rover .lab-intro .hm-eyebrow { margin: 0; }
 .rover .lab-intro h1 { margin: 0.4rem 0 0.55rem; }
 .rover #lab-answer, .rover .lab-note[role="status"] { scroll-margin-block-end: 1rem; }
-.rover .lab-intro .lab-bar { min-height: 44px; }
 @media (scripting: enabled) {
-    #lab-fallback:not(.unavailable) { min-height: 50rem; }
+    #lab-fallback:not(.unavailable) { min-height: max(50rem, 100svh - 12rem); }
 }
 .lab-modes, .lab-presets, .cutoff-links, #lab-choice {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
@@ -97,6 +96,10 @@
 .lab-outcomes .lab-scroll :is(td, th):not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 .lab-outcomes .lab-scroll :is(th, td), .lab-scoreboard > .lab-scroll :is(th, td) { min-width: 0; }
 .lab-scoreboard > .lab-scroll :is(td, th):not(:first-child) { text-align: right; }
+@container page (width < 16rem) {
+    .lab-console { --lab-pad: 3.5vw; }
+    #lab-window { width: 100%; padding-inline: 0.35rem 1.75rem; }
+}
 @container page (width < 27rem) {
     .lab-outcomes .lab-scroll :is(th, td), .lab-scoreboard > .lab-scroll :is(th, td) {
         padding-inline: 0.24rem; line-height: 1.35;

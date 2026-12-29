@@ -98,9 +98,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
     <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
     <script type="module" src="/js/inference.js"></script>
 </head>
@@ -180,7 +180,10 @@ try {
                 <button type="button" data-route="hosted">Hosted</button>
             </div>
             <div id="inference-result" role="status"></div>
-            <p class="lab-note" id="no-inference">Under my example assumptions, two local requests fail. Hosted service meets the latency target and exceeds the budget. Hybrid routing sends 26 requests to the hosted service, completes all 200 and costs about $0.13. Enable JavaScript to try different assumptions.</p>
+            <div id="no-inference" data-reserve>
+                <p class="lab-note">Under my example assumptions, two local requests fail. Hosted service meets the latency target and exceeds the budget. Hybrid routing sends 26 requests to the hosted service, completes all 200 and costs about $0.13. Enable JavaScript to try different assumptions.</p>
+                <a href="#case">Read the case study</a>
+            </div>
             <div id="decisions" hidden>
                 <div class="lab-actions">
                     <button type="button" id="outage">Take worker offline</button>

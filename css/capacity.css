@@ -1,6 +1,6 @@
 .capacity-page { max-width: 54rem; }
 .capacity-page .lab-panel { font-variant-numeric: tabular-nums; }
-.capacity-page #outcome { padding: 1rem 0; border-block: 1px solid var(--hm-border); }
+.capacity-page #outcome:not(:empty) { padding: 1rem 0; border-block: 1px solid var(--hm-border); }
 #outcome strong { display: block; font-size: 1.2rem; margin-bottom: 0.4rem; }
 .capacity-map { margin: 1.35rem 0; }
 .capacity-map figcaption { font-weight: 600; }

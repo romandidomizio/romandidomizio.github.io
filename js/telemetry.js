@@ -156,7 +156,7 @@ function initialize() {
         data = source;
         session = study;
         state = study.select({ mode });
-        for (const i of study.starts) picker.add(new Option(range(i), String(i)));
+        for (const i of study.starts) picker.add(new Option(fmt(i) + '–' + fmt(i + 49), String(i)));
     }
     function draw() {
         if (!session || state.mode !== 'original') return;

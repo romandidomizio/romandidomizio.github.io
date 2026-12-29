@@ -110,10 +110,10 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
-    <link rel="stylesheet" href="/css/telemetry.css?v=aede0c880745">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
+    <link rel="stylesheet" href="/css/telemetry.css?v=bf96b98fd7f6">
     <script type="module" src="/js/telemetry.js"></script>
 </head>
 <body>
@@ -201,7 +201,8 @@ try {
                     <div class="lab-signal">
                         <div class="lab-bar">
                             <label for="lab-window">P-10 samples</label>
-                            <select id="lab-window"></select>
+                            <select id="lab-window" aria-describedby="window-guide"></select>
+                            <span id="window-guide" class="hm-sr-only">Each range gives the first and last sample in a 50-sample window.</span>
                         </div>
                         <figure class="signal-figure">
                             <svg id="signal-chart" role="img" aria-labelledby="signal-description"></svg>

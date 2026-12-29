@@ -98,11 +98,11 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=a56dcbbfc406">
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
     <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
-    <link rel="stylesheet" href="/css/capacity.css?v=837e7630e309">
+    <link rel="stylesheet" href="/css/capacity.css?v=647941bc26eb">
     <script type="module" src="/js/capacity.js"></script>
 </head>
 <body>
@@ -180,8 +180,9 @@ try {
                 <button type="button" id="split">Try two 28 GiB GPUs</button>
                 <button type="button" id="reset" class="lab-link">Reset</button>
             </div>
-            <div id="default-budget">
+            <div id="default-budget" data-reserve>
                 <p class="lab-note">The model needs about 36.67 GiB for packed weights, 10 GiB for cached conversation history and 2 GiB for the runtime. That’s 48.67 GiB, about 0.67 GiB too much. Halving the context saves 5 GiB. One copy fits on the 64 GiB disk. Enable JavaScript to edit these assumptions.</p>
+                <a href="#case">Read the case study</a>
             </div>
             <div id="outcome" role="status" aria-atomic="true" tabindex="-1"></div>
             <div id="breakdown" hidden>
