@@ -264,6 +264,72 @@
       "fallback": "/inference.html#case"
     },
     {
+      "id": "memory",
+      "version": 1,
+      "route": "/memory.html",
+      "title": "What does the next agent actually know?",
+      "summary": "Help four simulated roles keep the current budget, latency target and worker limit. Compare search and handoffs.",
+      "duration": "1–3 min",
+      "origin": "Fictional notes",
+      "execution": "Local vector or lexical search",
+      "topics": [
+        "AI",
+        "Infrastructure",
+        "Software"
+      ],
+      "roles": [
+        [
+          "The Verse",
+          "/experience.html#walkxr"
+        ],
+        [
+          "WeOwnNet",
+          "/experience.html#weownnet"
+        ]
+      ],
+      "controls": {
+        "memory": [
+          "shared",
+          "private"
+        ],
+        "handoffs": [
+          true,
+          false
+        ],
+        "retrieval": [
+          "vector",
+          "lexical",
+          "off"
+        ],
+        "seed": {
+          "min": 0,
+          "max": 999999
+        }
+      },
+      "example": {
+        "memory": "private",
+        "handoffs": false,
+        "retrieval": "vector",
+        "seed": 42
+      },
+      "output": "memory/1",
+      "limits": "Four controlled queries. Fifteen invented records. No model billing.",
+      "reset": "Clear and reset",
+      "export": "Download comparison (JSON)",
+      "test": "_tools/memory.test.mjs",
+      "fallback": "/memory.html#case",
+      "variants": [
+        [
+          "What if the top results were truncated?",
+          "/memory.html?example=context"
+        ],
+        [
+          "Which search finds the new budget?",
+          "/memory.html?example=ranking"
+        ]
+      ]
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

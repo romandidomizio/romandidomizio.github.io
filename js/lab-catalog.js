@@ -40,6 +40,16 @@ export const labs = {
         "output": "inference/1",
         "test": "_tools/inference.test.mjs"
     },
+    "memory": {
+        "id": "memory",
+        "version": 1,
+        "route": "/memory.html",
+        "title": "What does the next agent actually know?",
+        "origin": "Fictional notes",
+        "execution": "Local vector or lexical search",
+        "output": "memory/1",
+        "test": "_tools/memory.test.mjs"
+    },
     "sugar": {
         "id": "sugar",
         "version": 1,

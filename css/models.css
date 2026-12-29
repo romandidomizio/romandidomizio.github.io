@@ -34,3 +34,22 @@
     }
     .model-chart text { font-size: 15px; }
 }
+
+#memory-result .lab-label { text-transform: capitalize; }
+#role-detail h3 { margin-top: 1.1rem; }
+#role-detail h4 { font: 650 1.06rem/1.5 var(--hm-font-body); margin-block: 1.2rem 0.45rem; }
+#role-detail .lab-muted, #claims .lab-muted { margin-block: 0.55rem; overflow-wrap: anywhere; }
+#role-detail :is(ol,ul), #claims ol { list-style: none; padding: 0; margin-block: 0.65rem; }
+#role-detail li, #claims li { padding-block: 0.75rem; border-top: 1px solid var(--hm-border); }
+#role-detail dl { margin: 0; display: grid; gap: 0.7rem 1rem; grid-template-columns: auto 1fr; max-width: 66ch; }
+#role-detail dd { margin: 0; overflow-wrap: anywhere; }
+#role-detail dt { font-weight: 600; }
+#role-detail li p + p, #claims li p { margin-top: 0.4rem; }
+#comparison-table td { min-width: 6rem; }
+#comparison-table th { max-width: 16rem; }
+@media (max-width: 36rem) {
+    #role-detail dl { grid-template-columns: minmax(0, 1fr); }
+    #comparison-table td { min-width: 5rem; }
+    #comparison-table th { min-width: 6.1rem; }
+    #comparison-table :is(td,th) { padding-inline: 0.32rem; font-size: 0.89rem; }
+}
