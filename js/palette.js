@@ -4,6 +4,7 @@ const pages = [
     ['Home','/'], ['Download engineering résumé (PDF)','/Roman-Di-Domizio-Resume.pdf', 'cv resume background'],
     ['Contact Roman', '/#contact', 'email linkedin github'],
     ['Work experience','/experience.html','roles team leadership'],
+    ["Security verification lab","/verification.html","STIG SAST evidence review observatory"],
     ['Engineering labs','/labs.html','interactive demos experiments'],
     ['Projects','/projects.html'], ['Skills','/#skills','Python infrastructure cybersecurity'],
     ['Education and courses','/education.html','cu boulder computer science'],

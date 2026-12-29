@@ -15,6 +15,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "verification": "Security verification lab with fictional observatory evidence, by Roman Di Domizio",
     'index': 'Roman Di Domizio, software engineering, cybersecurity and applied AI',
     'experience': 'Work experience in software assurance and AI platforms, Roman Di Domizio',
     'projects': 'Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps',
@@ -43,6 +44,9 @@ def secure_document(slug, body):
     ]
     if slug != 'training':
         rules.append(f"script-src 'self' 'sha256-{THEME_HASH}'")
+    if slug == 'verification':
+        rules[rules.index("trusted-types 'none'")] = 'trusted-types verification-worker'
+        rules.append("worker-src 'self'")
     if slug == 'telemetry':
         rules.append("connect-src 'self'")
     if slug == 'projects':

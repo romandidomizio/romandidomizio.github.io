@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "verification": ("Independent demo", "Does a pass", "still hold?", check, "Review fictional observatory records"),
     'index': ('Engineering portfolio', 'Software engineering,<br>cybersecurity,', '& applied AI',
               '<img src="/img/headshot.jpg" alt="">', 'Boulder, Colorado'),
     'experience': ('Work experience', 'Software assurance', '& AI platforms',

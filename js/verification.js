@@ -1,0 +1,132 @@
+import { byId, download, el, table } from './lab-ui.js';
+import { inspector } from './run-inspector.js';
+import { createAssessment, updateEvidence, exportAssessment, importAssessment, assessmentTrace } from './verification-engine.js';
+import { benchmarkAssessment } from './verification-benchmark.js';
+import { files, prepare, recordList, scanTable, verdict, findingLabel } from './assurance-ui.js';
+
+const trace = inspector();
+const demo = byId('evidence-demo');
+const status = byId('audit-status');
+const result = byId('verdict');
+const params = new URLSearchParams(location.search);
+const requested = params.get('evidence');
+const preset = ['valid', 'missing', 'stale'].includes(requested) ? requested : 'valid';
+let assessment = createAssessment({ evidence: preset });
+let comparison;
+
+const invalidateFile = files(() => assessment, exportAssessment, text => {
+    const updated = importAssessment(text, assessment);
+    if (updated.scenario !== 'archive') throw new Error('Reopen a full five-check assessment from this page.');
+    render(updated);
+}, 'assessment');
+
+function cancelTiming(message = '') {
+    comparison?.abort();
+    comparison = null;
+    byId('measure').disabled = false;
+    byId('cancel').hidden = true;
+    byId('timings').replaceChildren();
+    byId('measure-status').textContent = message;
+}
+
+function apply(update) {
+    try { render(update()); }
+    catch (error) {
+        status.textContent = error.message;
+        result.textContent = error.message;
+    }
+}
+
+function render(next) {
+    invalidateFile();
+    cancelTiming(comparison ? 'Comparison canceled because the assessment changed.' : '');
+    assessment = next;
+    const a = assessment;
+    const f = a.findings.find(row => row.refs.includes('location'));
+    const c = a.counts;
+    const state = a.records.find(r => r.id === 'location').state;
+    for (const [id, value] of [['drop', 'missing'], ['restore', 'verified'], ['conflict', 'conflict']]) {
+        byId(id).setAttribute('aria-disabled', String(value === state));
+        byId(id).classList.toggle('hm-btn-primary', id === (state === 'verified' ? 'drop' : 'restore'));
+    }
+    result.replaceChildren(
+        el('p', { class: 'lab-label' }, 'Location requests · ' + f.id),
+        el('p', {}, f.previousStatus ? findingLabel(f.previousStatus) + ' → ' : '', verdict(f), '. ' + f.reason),
+        el('p', { class: 'lab-muted' }, f.uncertainty));
+    const facts = [['Passed', c.pass], ['Failed', c.fail], ['Excluded', c.notApplicable], ['Open', c.unresolved]];
+    byId('summary').replaceChildren(...facts.map(([name, value]) => el('p', {}, el('strong', {}, value), name)));
+    status.textContent = `Revision ${a.revision} · ${a.rerun.length === c.total ? 'Ran all ' + c.total + ' checks.' :
+        'Rechecked ' + a.rerun.join(', ') + ' only. Kept ' + (c.total - a.rerun.length) + ' results.'} ${c.confirmed} of ${c.total} confirmed.`;
+    recordList(a, byId('findings'), apply);
+    scanTable(byId('scan-table'), a.scan);
+    trace(...assessmentTrace(a));
+}
+
+for (const [id, value] of [['drop', 'missing'], ['restore', 'verified'], ['conflict', 'conflict']]) {
+    byId(id).addEventListener('click', () => {
+        if (byId(id).getAttribute('aria-disabled') !== 'true') apply(() => updateEvidence(assessment, 'location', value));
+    });
+}
+byId('reset').addEventListener('click', () => {
+    if (params.has('evidence')) history.replaceState(null, '', location.pathname);
+    for (const d of document.querySelectorAll('main details')) d.open = false;
+    render(createAssessment());
+});
+
+byId('measure').addEventListener('click', async () => {
+    if (comparison) return;
+    const owner = comparison = new AbortController();
+    const note = byId('measure-status');
+    const host = byId('timings');
+    const start = assessment;
+    byId('measure').disabled = true;
+    byId('cancel').hidden = false;
+    note.textContent = 'Running both methods and checking each output…';
+    host.replaceChildren();
+    trace(...assessmentTrace(start), () => byId('cancel').click());
+    try {
+        const outcome = await benchmarkAssessment(start, { signal: owner.signal });
+        if (comparison !== owner || start !== assessment) return;
+        const { sequential, parallel, checks, runs, workers, warmup, setupMs, batch } = outcome;
+        const quicker = parallel.median < sequential.median ? 'Two workers had a lower median.' :
+            parallel.median === sequential.median ? 'Medians matched at this timer resolution.' : 'One thread had a lower median.';
+        note.textContent = 'All outputs matched. ' + quicker;
+        const number = v => v < 0.01 ? '<0.01' : v.toFixed(2);
+        const stats = s => [s.median, s.min, s.max].map(number);
+        const save = el('button', { type: 'button' }, 'Download measured samples');
+        save.addEventListener('click', () => download('nightfall-timings.json', {
+            ...outcome, origin: start.provenance.origin, schema: 'nightfall-timings/1',
+            execution: 'Local browser comparison', unit: 'ms per batch', recordedAt: new Date().toISOString()
+        }));
+        host.replaceChildren(
+            table('Milliseconds per batch · This browser', ['Execution', 'Median', 'Min', 'Max'],
+                [['One thread', ...stats(sequential)], [workers + ' workers', ...stats(parallel)]]),
+            el('p', { class: 'lab-muted' }, `${runs} measured batches per method after ${warmup} warm-ups. Each batch repeats ${checks} checks ${batch} times. Transfers are included. Worker setup took ${number(setupMs)} ms separately. Timer precision varies by browser.`),
+            save);
+    } catch {
+        if (comparison === owner) note.textContent = 'Comparison unavailable. Try again in a browser with worker support. Your findings are still available.';
+    } finally {
+        if (comparison === owner) {
+            comparison = null;
+            byId('measure').disabled = false;
+            byId('cancel').hidden = true;
+            trace(...assessmentTrace(assessment));
+        }
+    }
+});
+byId('cancel').addEventListener('click', () => {
+    cancelTiming('Comparison canceled.');
+    trace(...assessmentTrace(assessment));
+    byId('measure').focus();
+});
+window.addEventListener('pagehide', () => {
+    if (comparison) {
+        cancelTiming('Comparison canceled.');
+        trace(...assessmentTrace(assessment));
+    }
+});
+render(assessment);
+if (requested != null && preset !== requested) status.textContent += ' Unknown example. Loaded the default desk.';
+prepare();
+byId('fallback').hidden = true;
+demo.hidden = byId('workbench').hidden = false;

@@ -29,6 +29,52 @@
       ]
     },
     {
+      "id": "verification",
+      "version": 1,
+      "route": "/verification.html",
+      "title": "Does a pass survive a missing record?",
+      "summary": "Change one policy record, review supplied scan findings and compare parallel and sequential checks.",
+      "duration": "1–3 min",
+      "origin": "Fictional observatory",
+      "execution": "Local checks",
+      "topics": [
+        "Security",
+        "Software"
+      ],
+      "roles": [
+        [
+          "Verification work",
+          "/experience.html#assurance"
+        ],
+        [
+          "Internship",
+          "/experience.html#internship"
+        ]
+      ],
+      "controls": {
+        "evidence": [
+          "valid",
+          "missing",
+          "stale"
+        ]
+      },
+      "example": {
+        "evidence": "valid"
+      },
+      "output": "archive-assessment/1",
+      "limits": "Five checks, 96 edits, closed records only. No target scanning.",
+      "reset": "Reset demo",
+      "export": "Download assessment (JSON)",
+      "test": "_tools/verification.test.mjs",
+      "fallback": "/verification.html#case",
+      "variants": [
+        [
+          "What if the record is stale?",
+          "/verification.html?evidence=stale"
+        ]
+      ]
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

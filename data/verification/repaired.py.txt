@@ -1,0 +1,13 @@
+"""Nightfall Observatory. Fictional catalog, public display fields only."""
+
+
+def preview(log, tile):
+    log.info(tile.sky_region)
+
+
+def publish(log, tile):
+    log.info(tile.filter_name)
+
+
+def index(log, tile):
+    log.info(tile.sky_region)

@@ -1,0 +1,14 @@
+"""Nightfall Observatory. Fictional catalog, after the display update."""
+
+
+def preview(log, tile):
+    log.info(tile.sky_region)
+    log.info(tile.review_note)
+
+
+def publish(log, tile):
+    log.info(tile.filter_name)
+
+
+def index(log, tile):
+    log.info(tile.observer_alias)

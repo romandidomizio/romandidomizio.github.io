@@ -1,0 +1,32 @@
+/* A single ledger of controls and their current evidence. */
+.audit-counts, .audit-evidence, .review-text, .audit-outcome {
+    display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.audit-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 40rem; gap: 0.6rem 1rem; }
+.lab-page .audit-counts p { margin: 0; color: var(--hm-muted); font-size: 0.94rem; }
+.audit-counts strong { margin-right: 0.48rem; font: 600 1.1rem var(--hm-font-accent); }
+.audit-verdict {
+    background: var(--lab-surface); border-left: 3px solid var(--hm-accent);
+    padding: 0.9rem 1rem; margin: 1.1rem 0; max-width: 53rem;
+}
+.audit-verdict p + p, .audit-evidence p + p, .audit-evidence select + p { margin-top: 0.55rem; }
+.audit-evidence { gap: 1rem 2rem; padding-block: 0.4rem 1rem; }
+.audit-evidence label { display: block; font-weight: 550; margin: 0.75rem 0 0.3rem; }
+.audit-evidence a, .audit-evidence code { overflow-wrap: anywhere; }
+.audit-finding, .audit-section {
+    margin-top: 0; border-top: 1px solid var(--hm-border); padding-block: 0.55rem;
+}
+.audit-finding summary { font-weight: 600; }
+.audit-finding summary strong { float: right; font-size: 0.94rem; }
+#scans { margin-top: 1rem; }
+#scans :is(td,th):first-child { min-width: 7.25rem; overflow-wrap: anywhere; }
+.lab-page .lab-transfer input { display: block; width: 100%; }
+.lab-transfer label { max-width: 100%; }
+.lab-transfer input::file-selector-button { font: inherit; color: inherit; background: var(--lab-stripe); border: 0; cursor: pointer; }
+.lab-page .lab-transfer { margin-top: 1.5rem; }
+.lab-page .lab-transfer + details { margin-top: 0.5rem; }
+@media (max-width: 42rem) {
+    .audit-evidence, .review-text, .audit-outcome { grid-template-columns: minmax(0, 1fr); }
+    .audit-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .audit-finding summary strong { float: none; display: block; margin-left: 1.3rem; }
+}
