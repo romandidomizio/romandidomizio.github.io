@@ -23,12 +23,12 @@
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AI inference simulator by Roman Di Domizio, comparing a traffic burst and a worker outage">
+    <meta property="og:image:alt" content="Roman Di Domizio’s inference simulator, with illustrative prices and a fictional worker outage">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AI inference and outage simulator | Roman Di Domizio">
     <meta name="twitter:description" content="Simulate identical traffic across hosted, self-hosted and hybrid inference. Compare backlog, latency, cost and lost requests when a worker fails.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/inference.jpg">
-    <meta name="twitter:image:alt" content="AI inference simulator by Roman Di Domizio, comparing a traffic burst and a worker outage">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s inference simulator, with illustrative prices and a fictional worker outage">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -225,7 +225,7 @@ try {
                 <p>Inference means running a trained model to produce output. This exercise calculates service times with a seeded event simulation. It never calls a model. I spread arrivals over 60 seconds, triple the default rate between seconds 20 and 40, then observe through second 90.</p>
                 <p>For p95 I sort the completed request times and take the value at rank 0.95 × count rounded up. First-token time and completion time both include the wait since arrival. A dash means the measurement is undefined.</p>
                 <p>I price local workers for all 90 seconds, including downtime. Hosted requests incur input and output token costs. Each local worker needs its own four-bit weights, a 12% packing allowance, a 16-bit attention cache for its slots and 2 GiB of runtime space.</p>
-                <p>See the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b100e1c2b8088597197293e8120cdc9f62093a45/_tools/capacity/INFERENCE.md">formulas and December 2026 assumptions</a>, <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b100e1c2b8088597197293e8120cdc9f62093a45/js/inference-engine.js">event loop</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b100e1c2b8088597197293e8120cdc9f62093a45/_tools/inference.test.mjs">reproduction tests</a>.</p>
+                <p>See the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/capacity/INFERENCE.md">formulas and December 2026 assumptions</a>, <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/js/inference-engine.js">event loop</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/inference.test.mjs">reproduction tests</a>.</p>
             </details>
             <div class="lab-actions">
                 <a href="/experience.html#weownnet">My infrastructure work</a>

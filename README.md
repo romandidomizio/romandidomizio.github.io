@@ -24,7 +24,7 @@ Visit [the local homepage](http://127.0.0.1:8765/). Stop the server with Ctrl+C.
 
 ## Security and hosting
 
-GitHub Pages enforces HTTPS for the custom domain. It does not support arbitrary response headers from this repository. The first tags after the character encoding set a Content Security Policy and a no-referrer policy. The default is to deny resource loads. Scripts, styles, fonts and images stay on this origin. Only the alert lab needs to fetch data, and only Projects needs media. Keep the policies in `_tools/site_meta.py` in sync with the pages. Avoid inline event handlers, arbitrary HTML injection and third-party embeds.
+GitHub Pages enforces HTTPS for the custom domain. It does not support arbitrary response headers from this repository. The first tags after the character encoding set a Content Security Policy and a no-referrer policy. The default is to deny resource loads. Scripts, styles, fonts and images stay on this origin. The alert, memory, reporting, Operations Center and assistant pages can fetch same-origin data. Only the verification exercise can start a worker. Home, Projects and the film page allow local media. The theme bootstrap is pinned by hash. Keep the policies in `_tools/site_meta.py` in sync with the pages. Avoid inline event handlers, arbitrary HTML injection and third-party embeds.
 
 If an HTTP edge with header controls is added, send these protections as **response headers** on every HTML route, including errors. Preserve the page policies and test the résumé download and clipboard action. Set HSTS only after checking HTTPS for the full lifetime of that policy.
 
@@ -33,7 +33,6 @@ Content-Security-Policy: frame-ancestors 'none'
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-Strict-Transport-Security: max-age=31536000
 ```
 
 ## Update the public résumé
