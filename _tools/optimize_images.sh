@@ -1,5 +1,5 @@
 #!/bin/sh
-# Generate display copies with ImageMagick 7. Keep the originals at their stable URLs.
+# Generate display copies with ImageMagick 7 and FFmpeg with WebP support. Keep the originals at their stable URLs.
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p img/web
@@ -9,7 +9,10 @@ encode() {
         -define webp:method=6 "img/web/$2.webp"
 }
 
-# The still doubles as the lightweight homepage play button.
+# Keep the watch page and home posters in sync with the same original still.
+ffmpeg -hide_banner -nostdin -loglevel error -y -i img/web/second-look.webp \
+    -map_metadata -1 -an -vf scale=960:540:flags=lanczos -frames:v 1 -c:v libwebp \
+    -compression_level 6 -quality 82 -pix_fmt yuv420p img/web/second-look-960.webp
 encode web/second-look.webp second-look-640 640 88
 
 # Photos are shown at up to 260 and 370 CSS pixels, respectively.

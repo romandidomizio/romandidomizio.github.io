@@ -16,6 +16,10 @@ async function expectPoster(page) {
         await expect(embedded).toHaveAttribute('src', movie);
         await expect(embedded).toHaveAttribute('preload', 'none');
         await expect(embedded).toHaveAttribute('poster', '/img/web/second-look-960.webp');
+        const video = await page.locator('script[type="application/ld+json"]').evaluate(node =>
+            JSON.parse(node.textContent)['@graph'].find(entry => entry.mainEntity?.['@type'] === 'VideoObject').mainEntity);
+        expect(video.thumbnailUrl[0]).toBe('https://romandidomizio.com' + await embedded.getAttribute('poster'));
+        expect(video.contentUrl).toBe('https://romandidomizio.com' + movie);
         expect(await embedded.evaluate(video => video.paused && video.readyState === 0)).toBe(true);
     } else {
         await expect(play.getByRole('img', { name: /second look/i })).toBeVisible();

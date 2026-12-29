@@ -175,7 +175,8 @@ def structured(slug, title, description, heading, image):
         page['mainEntity'] = {
             '@type': 'VideoObject', '@id': url + '#film', 'name': heading,
             'author': {'@id': PERSON}, 'description': description, 'inLanguage': 'en-US',
-            'thumbnailUrl': SITE + 'img/web/second-look.webp', 'duration': 'PT1M',
+            'thumbnailUrl': [SITE + 'img/web/second-look-960.webp', SITE + 'img/web/second-look.webp'],
+            'duration': 'PT1M',
             'contentUrl': SITE + 'videos/second-look.mp4', 'dateCreated': '2026-12-29',
             'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/second-look.vtt',
                         'encodingFormat': 'text/vtt', 'inLanguage': 'en-US'},
