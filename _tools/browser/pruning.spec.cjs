@@ -81,3 +81,46 @@ test.describe('Mancala without JavaScript', () => {
         }
     });
 });
+
+test('large text keeps the move marker, every stone count and both selectors legible', async ({ page }) => {
+    await page.goto('/pruning.html');
+    await expect(page.locator('#reverse')).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    for (const width of [320, 390, 768, 1024]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const [position, title] of [
+            ['reply', 'After three moves'], ['opening', 'Opening'], ['capture', 'North’s capture']
+        ]) {
+            await page.locator('#position').selectOption(position);
+            await expect(page.locator('#position-title')).toHaveText(title);
+            await expect(page.locator('#board .chosen')).toHaveCount(1);
+            const issues = await page.evaluate(async () => {
+                await document.fonts.ready;
+                const errors = [];
+                const range = document.createRange();
+                for (const row of document.querySelectorAll('.pit-row')) {
+                    const box = row.getBoundingClientRect();
+                    let last = box.left - 4;
+                    for (const cell of row.children) {
+                        const rect = cell.getBoundingClientRect();
+                        range.selectNodeContents(cell);
+                        const digit = range.getBoundingClientRect();
+                        if (rect.left - last < 3.9 || rect.right > box.right + 1 ||
+                            digit.left < rect.left || digit.right > rect.right) errors.push('Overlapping pits or digits');
+                        last = rect.right;
+                    }
+                }
+                const ctx = document.createElement('canvas').getContext('2d');
+                for (const control of document.querySelectorAll('#settings select')) {
+                    const css = getComputedStyle(control);
+                    ctx.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+                    const width = control.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+                    const text = control.selectedOptions[0].label;
+                    if (ctx.measureText(text).width > width + 1) errors.push('Clipped ' + text);
+                }
+                return errors;
+            });
+            expect(issues, position + ' at ' + width).toEqual([]);
+        }
+    }
+});

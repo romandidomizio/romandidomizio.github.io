@@ -24,7 +24,8 @@ function displayBoard({ board, full }) {
     get('board').setAttribute('aria-label',
         `South pits 1 through 6 contain ${bottom.join(', ')} stones, with ${board.pits[6]} banked. ` +
         `North has ${top.join(', ')} stones, with ${board.pits[13]} banked. ${mover} pit ${full.pit} is selected.`);
-    get('position-title').textContent = position.selectedOptions[0].textContent;
+    const selected = position.selectedOptions[0];
+    get('position-title').textContent = selected.dataset.heading || selected.textContent;
     get('turn').textContent = mover + ' to move';
     const score = full.value;
     const gap = Math.abs(score);

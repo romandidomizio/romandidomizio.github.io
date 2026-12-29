@@ -41,6 +41,8 @@
     display: grid;
     place-items: center;
     aspect-ratio: 1;
+    min-width: 0;
+    width: 100%;
     min-height: 2.2rem;
     border: 1px solid var(--hm-border);
     background: var(--hm-bg-0);
@@ -61,17 +63,18 @@
 }
 .search-evidence p { margin: 0.7rem 0; }
 .search-evidence details { max-width: 45rem; margin-top: 0.4rem; }
-@media (max-width: 56rem) {
+@container page (width <= 56rem) {
     .search-demo { grid-template-columns: minmax(0, 1fr); }
     .position-panel { border: none; border-top: 1px solid var(--hm-border); padding: 1rem 0 0; }
     .pit-diagram { max-width: 29rem; }
     .search-demo #see-results:not([hidden]) { display: inline-block; padding-block: 0.65rem; }
 }
-@media (max-width: 28rem) {
+@container page (width <= 30rem) {
     .position-panel .lab-controls { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 17rem) {
+@container page (width <= 18rem) {
+    .position-panel .lab-controls select { padding-left: 0.4rem; padding-right: 1.65rem; }
     .pit-row { gap: 0.18rem; }
-    .pit-row b { font-size: 0.75rem; min-height: 1.7rem; border-radius: 4px; }
+    .pit-row b { font-size: 0.75rem; min-height: 1.25rem; border-radius: 4px; }
     .pit-row b.chosen { outline-offset: 0; }
 }
