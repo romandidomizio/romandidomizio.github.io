@@ -11,7 +11,7 @@ const trace = inspector();
 const total = get('inference-result');
 const seek = get('seek');
 const request = get('job');
-let current, plans, dirty = false, cursor;
+let current, plans, dirty = false, cursor, example;
 const groups = [
     ['Traffic and demand', ['seed', 'rps', 'burst', 'context', 'output']],
     ['Each worker', ['concurrency', 'batch', 'modelB', 'memoryGiB']],
@@ -87,9 +87,11 @@ function point() {
         b.setAttribute('aria-pressed', String(Number(b.dataset.second) === t.second));
     }
     get('queue-info').replaceChildren(
-        el('p', { class: 'lab-label' }, `${t.second} s · ${t.online} local workers online · ${fmt(t.queued)} waiting`),
+        el('p', { class: 'lab-label' }, `${t.second} s · ${t.online} local worker${t.online === 1 ? '' : 's'} online · ${fmt(t.queued)} waiting`),
         el('p', {}, `${fmt(t.arrivals)} arrivals = ${fmt(t.completed)} done + ${fmt(t.failed)} failed + ${fmt(t.inFlight)} in flight (${fmt(t.running)} running, ${fmt(t.queued)} queued).`),
-        el('p', { class: 'lab-muted' }, `${fmt(t.rerouted)} rerouted · ${fmt(t.lost)} lost in an outage. ${message}`));
+        el('p', { class: 'lab-muted' }, `${fmt(t.rerouted)} rerouted · ${fmt(t.lost)} interrupted and lost. ` +
+            (t.noWorker ? `${fmt(t.noWorker)} failed without a worker. ` : '') +
+            (t.noMemory ? `${fmt(t.noMemory)} failed for lack of memory. ` : '') + message));
 }
 function inspectPoint() {
     point();
@@ -121,7 +123,8 @@ function comparison() {
         row('Peak queue', s => fmt(s.peakQueue)), row('Completion rate', s => rate(s.completion)),
         row('First token p50', s => units(s.ttftP50Ms)), row('First token p95', s => units(s.ttftP95Ms)),
         row('End to end p50', s => units(s.p50Ms)), row('End to end p95', s => units(s.p95Ms)),
-        row('Interrupted', s => fmt(s.interrupted)), row('Lost to outage', s => fmt(s.lost)),
+        row('Interrupted', s => fmt(s.interrupted)), row('Interrupted and lost', s => fmt(s.lost)),
+        row('Failed · no worker', s => fmt(s.noWorker)), row('Failed · memory', s => fmt(s.noMemory)),
         row('Rerouted', s => fmt(s.rerouted)),
         row('USD per run', (s, c) => dollars(c.totalUsd)),
         row('USD per success', s => s.costPerSuccess == null ? '–' : dollars(s.costPerSuccess))
@@ -159,10 +162,12 @@ function draw(output) {
     get('outage').disabled = c.strategy === 'hosted' || !c.replicas || !cap.fits;
     get('recover').disabled ||= get('outage').disabled;
     const interrupted = current.requests.find(r => r.interrupted);
+    example = interrupted ?? current.requests.find(r => r.state === 'failed');
+    get('interesting').textContent = example && !interrupted ? 'Find a failed request' : 'Find an interrupted request';
     request.disabled = !s.arrivals;
     request.max = Math.max(1, s.arrivals);
-    request.value = (interrupted ?? current.requests[0])?.id ?? 1;
-    get('interesting').disabled = !interrupted;
+    request.value = example?.id ?? 1;
+    get('interesting').disabled = !example;
     describeRequest();
     drawQueue();
     if (!get('routes').hidden) readResult(total);
@@ -201,7 +206,7 @@ for (const button of document.querySelectorAll('[data-route]')) {
     });
 }
 get('interesting').addEventListener('click', () => {
-    request.value = current.requests.find(r => r.interrupted)?.id ?? 1;
+    request.value = example?.id ?? 1;
     inspectRequest();
 });
 get('outage').addEventListener('click', () => apply({ outage: !current.config.outage }));

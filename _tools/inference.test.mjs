@@ -18,6 +18,9 @@ function checkAccounting(result) {
     assert.equal(s.completed, s.localCompleted + s.hostedCompleted);
     assert.equal(s.interrupted, requests.filter(job => job.interrupted).length);
     assert.equal(s.lost, requests.filter(job => job.interrupted && job.state === 'failed').length);
+    for (const [key, reason] of [['noWorker', 'no-worker'], ['noMemory', 'no-memory']]) {
+        assert.equal(s[key], requests.filter(job => job.state === 'failed' && job.reason === reason).length);
+    }
     const successful = requests.filter(job => job.state === 'completed');
     assert.equal(s.completed, successful.length);
     assert.equal(s.failed, requests.filter(job => job.state === 'failed').length);
@@ -28,13 +31,14 @@ function checkAccounting(result) {
     for (const row of timeline) {
         assert.equal(row.arrivals, row.completed + row.failed + row.inFlight);
         assert.equal(row.inFlight, row.queued + row.running);
+        assert.equal(row.failed, row.noWorker + row.noMemory + row.lost);
         assert.ok(row.queued <= s.peakQueue && row.running >= 0);
         if (row.second > 0) {
             const previous = timeline[row.second - 1];
-            for (const key of ['arrivals', 'completed', 'failed', 'lost', 'rerouted']) assert.ok(previous[key] <= row[key]);
+            for (const key of ['arrivals', 'completed', 'failed', 'lost', 'noMemory', 'noWorker', 'rerouted']) assert.ok(previous[key] <= row[key]);
         }
     }
-    for (const key of ['arrivals', 'completed', 'failed', 'inFlight', 'queued', 'running', 'rerouted', 'lost']) {
+    for (const key of ['arrivals', 'completed', 'failed', 'inFlight', 'queued', 'running', 'rerouted', 'lost', 'noMemory', 'noWorker']) {
         assert.equal(timeline.at(-1)[key], s[key]);
     }
     const hosted = requests.filter(job => job.route === 'hosted').length;
@@ -233,4 +237,38 @@ test('the largest burst preserves the export fields and keeps the stopped worker
             assert.ok(firstWorker.every(j => j.startedMs < 25000 || j.startedMs >= 45000));
         }
     }
+});
+
+test('the last idle worker can stop without interrupting any request and still cause failures', () => {
+    const plan = { strategy: 'self', replicas: 1, recover: false, seed: 42 };
+    const quiet = { ...plan, rps: 1, burst: 1, context: 1, output: 1 };
+    const inspect = result => inferenceTrace(result)[1].find(step => step.id === 'outage');
+    const idle = simulateInference(quiet);
+    checkAccounting(idle);
+    assert.equal(idle.timeline[25].online, 0);
+    assert.equal(idle.timeline[25].noWorker, 0);
+    assert.equal(idle.timeline[26].noWorker, 1);
+    assert.equal(idle.stats.completed, 25);
+    assert.equal(idle.stats.noWorker, 35);
+    assert.equal(idle.stats.interrupted, 0);
+    assert.equal(inspect(idle).status, 'failed');
+    assert.equal(inspect(idle).retry, 0);
+    assert.match(inspect(idle).outputText, /idle.*35 failed before starting/);
+    assert.equal(simulateInference({ ...quiet, outage: false }).stats.completed, 60);
+    const busy = simulateInference(plan);
+    checkAccounting(busy);
+    assert.equal(busy.stats.lost, 4);
+    assert.equal(busy.stats.noWorker, 149);
+    assert.equal(busy.stats.failed, 153);
+    assert.match(inspect(busy).outputText, /4 lost.*149 failed before starting/);
+    const absent = simulateInference({ ...quiet, replicas: 0 });
+    assert.equal(absent.stats.noWorker, 60);
+    assert.equal(inspect(absent).status, 'skipped');
+    const tooSmall = simulateInference({ ...quiet, memoryGiB: 1 });
+    assert.equal(tooSmall.stats.noMemory, 60);
+    assert.equal(inspect(tooSmall).status, 'skipped');
+    const hybrid = simulateInference({ ...plan, strategy: 'hybrid' });
+    assert.equal(hybrid.stats.noWorker, 0);
+    assert.equal(inspect(hybrid).retry, hybrid.stats.interrupted);
+    assert.equal(inspect(hybrid).status, 'complete');
 });

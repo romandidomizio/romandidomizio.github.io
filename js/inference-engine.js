@@ -207,6 +207,7 @@ function snapshots(c, jobs, simulation) {
         const ms = second * 1000;
         const offline = simulation.outage && ms >= DOWN && (!c.recover || ms < UP);
         let arrivals = 0, completed = 0, failed = 0, queued = 0, rerouted = 0, lost = 0;
+        let noWorker = 0, noMemory = 0;
         for (const job of jobs) {
             if (job.arrivalMs > ms) break;
             arrivals++;
@@ -215,13 +216,16 @@ function snapshots(c, jobs, simulation) {
                 if (job.state === 'completed') completed++;
                 else {
                     failed++;
+                    // Lost is the subset of interrupted attempts that never retry.
                     if (job.interrupted) lost++;
+                    else if (job.reason === 'no-worker') noWorker++;
+                    else if (job.reason === 'no-memory') noMemory++;
                 }
             } else if (job.initialStartMs === null || job.initialStartMs > ms) queued++;
         }
         const inFlight = arrivals - completed - failed;
         return { second, arrivals, completed, failed, inFlight, queued, running: inFlight - queued,
-            online: simulation.workers - Number(offline), rerouted, lost };
+            online: simulation.workers - Number(offline), rerouted, lost, noWorker, noMemory };
     });
 }
 
@@ -264,8 +268,9 @@ export function simulateInference(overrides = {}) {
         latencyMs: job.state === 'completed' ? job.finishedMs - job.arrivalMs : null
     }));
     const delivered = requests.filter(job => job.state === 'completed');
-    const { arrivals, completed, failed, inFlight, queued, running, rerouted, lost } = timeline.at(-1);
+    const { arrivals, completed, failed, inFlight, queued, running, rerouted, lost, noWorker, noMemory } = timeline.at(-1);
     if (arrivals !== requests.length || completed !== delivered.length ||
+        failed !== lost + noWorker + noMemory ||
         requests.filter(job => job.state === 'failed').length !== failed ||
         requests.filter(job => job.state === 'queued').length !== queued ||
         requests.filter(job => job.state === 'running').length !== running) {
@@ -277,7 +282,7 @@ export function simulateInference(overrides = {}) {
     const within = delivered.filter(job => job.latencyMs <= config.targetMs).length;
     const stats = {
         arrivals, completed, failed, inFlight, queued, running, localCompleted,
-        hostedCompleted: completed - localCompleted, rerouted, lost,
+        hostedCompleted: completed - localCompleted, rerouted, lost, noWorker, noMemory,
         interrupted: requests.filter(job => job.interrupted).length,
         peakQueue: simulation.peakQueue, peakQueueMs: simulation.peakQueueMs,
         utilization: simulation.utilization, completion: arrivals ? completed / arrivals : null,
@@ -312,6 +317,8 @@ export function memoryAmount(value, headroom) {
 export function inferenceTrace(result) {
     const { config: c, stats: s, capacity: m, costs, status } = result;
     const local = c.strategy !== 'hosted';
+    const outage = result.events.some(e => e.kind === 'outage');
+    const outageFailed = outage && s.lost + s.noWorker > 0;
     const run = {
         id: runKey('inference', inferenceFields, c), lab: 'inference',
         origin: 'Fictional workload and prices', mode: 'Local queue simulation', version: 1
@@ -348,11 +355,15 @@ export function inferenceTrace(result) {
         },
         {
             id: 'outage', parent: 'queue', name: 'Handle a loss', input: 'jobs', output: 'outcomes',
-            sources: ['failure.v1'], reason: s.lost ? 'lost-work' : s.interrupted ? 'retried' : 'no-interruption',
-            status: !result.events.some(e => e.kind === 'outage') ? 'skipped' : s.lost ? 'failed' : 'complete',
+            sources: ['failure.v1'], reason: !outage ? 'no-outage' : outageFailed ? 'lost-work' :
+                s.interrupted ? 'retried' : 'no-interruption',
+            status: !outage ? 'skipped' : outageFailed ? 'failed' : 'complete',
             retry: s.interrupted - s.lost,
             description: 'Stop the first local worker at 25 seconds when the outage is enabled.',
-            outputText: s.interrupted + ' interrupted. ' + s.lost + ' lost.',
+            outputText: !outage ? 'No local outage on this route.' :
+                (s.interrupted ? s.interrupted + ' interrupted. ' + s.lost + ' lost. ' +
+                    (s.interrupted - s.lost) + ' retried.' : 'Worker 1 was idle when it stopped.') +
+                (s.noWorker ? ' ' + s.noWorker + ' failed before starting because no worker remained.' : ''),
             assumption: 'Hybrid retries interrupted work from the beginning.',
             failure: 'A failed attempt never creates another arrival.'
         },

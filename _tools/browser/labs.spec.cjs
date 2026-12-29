@@ -319,3 +319,27 @@ test('trace selection pairs a changed outcome with the same seed in the original
     await expect(seeds).toBeHidden();
     await expect(walk).toContainText('Original story · Shortest failure');
 });
+
+test('a permanent outage explains requests that never started and points to the first one', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/inference.html?replicas=1');
+    await page.locator('#tune').click();
+    for (const id of ['rps', 'burst', 'context', 'output']) await page.locator('#opt-' + id).fill('1');
+    await page.locator('#opt-recover').uncheck();
+    await page.locator('#apply').click();
+    const total = page.locator('#inference-result');
+    await expect(total).toContainText('25 done · 35 failed');
+    await page.locator('#seek').press('End');
+    await expect(page.locator('#queue-info')).toContainText('35 failed without a worker');
+    const loss = page.locator('#metrics tr').filter({ hasText: 'Failed · no worker' });
+    await expect(loss.getByRole('cell')).toHaveText(['0', '35', '0']);
+    await page.getByText('Follow one request', { exact: true }).click();
+    await page.locator('#job').fill('1');
+    await expect(page.locator('#job-info')).toContainText('completed');
+    await page.getByRole('button', { name: 'Find a failed request' }).press('Enter');
+    await expect(page.locator('#job-info')).toContainText('Request 26 · failed');
+    await expect(page.locator('#job-info')).toContainText('no worker');
+    await page.locator('#outage').click();
+    await expect(total).toContainText('60 done · 0 failed');
+    await expect(page.locator('#interesting')).toBeDisabled();
+});
