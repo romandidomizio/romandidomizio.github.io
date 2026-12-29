@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minimax and alpha-beta on the same Mancala board | Roman Di Domizio</title>
+    <meta name="description" content="Compare node visits in two Mancala searches. Change the move order and depth, inspect a cutoff and see when pruning preserves a tied score.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/pruning.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Minimax and alpha-beta on the same Mancala board | Roman Di Domizio">
+    <meta property="og:description" content="Compare node visits in two Mancala searches. Change the move order and depth, inspect a cutoff and see when pruning preserves a tied score.">
+    <meta property="og:url" content="https://romandidomizio.com/pruning.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/pruning.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A search tree beside a comparison of minimax and alpha-beta on the same Mancala position">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Minimax and alpha-beta on the same Mancala board | Roman Di Domizio">
+    <meta name="twitter:description" content="Compare node visits in two Mancala searches. Change the move order and depth, inspect a cutoff and see when pruning preserves a tied score.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/pruning.jpg">
+    <meta name="twitter:image:alt" content="A search tree beside a comparison of minimax and alpha-beta on the same Mancala position">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/pruning.html#page",
+      "url": "https://romandidomizio.com/pruning.html",
+      "name": "Minimax and alpha-beta on the same Mancala board | Roman Di Domizio",
+      "description": "Compare node visits in two Mancala searches. Change the move order and depth, inspect a cutoff and see when pruning preserves a tied score.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/pruning.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "How much can a search skip?",
+            "item": "https://romandidomizio.com/pruning.html"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=1a659ed47007">
+    <script defer src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/labs.css?v=b8deb94bb7c3">
+    <link rel="stylesheet" href="/css/pruning.css?v=c1f0d48e24a6">
+    <script type="module" src="/js/pruning.js"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main lab-page pruning-page" tabindex="-1">
+        <header class="hm-page-header lab-heading">
+            <div class="lab-bar">
+                <p class="hm-eyebrow"><a href="/labs.html#experiments">Labs</a> / Playground</p>
+                <button type="button" id="present" class="lab-link" hidden>Focus view</button>
+            </div>
+            <h1>How much can a search skip?</h1>
+            <p class="lab-muted">Independent Mancala experiment · Constructed positions · Local calculation</p>
+        </header>
+        <div class="lab-panel search-demo">
+            <section aria-labelledby="positions">
+                <h2 id="positions" tabindex="-1">Positions visited</h2>
+                <p>I gave two searches the same board. Minimax checks every move to the chosen depth. Alpha-beta stops when a branch can’t improve the choice.</p>
+                <figure class="visit-bars">
+                    <div><span>Minimax</span><strong id="full-count">3,382</strong></div>
+                    <svg viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">
+                        <rect width="1000" height="12" />
+                    </svg>
+                    <div><span>Alpha-beta</span><strong id="pruned-count">914</strong></div>
+                    <svg viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">
+                        <rect id="short-bar" width="270.25" height="12" />
+                    </svg>
+                    <figcaption class="lab-muted">Both bars start at zero. The full search sets the scale for this board and depth.</figcaption>
+                </figure>
+                <p id="result" class="lab-lead">Both pick South’s pit 5 with a score of +5. Pruning saves 2,468 visits.</p>
+                <span id="comparison-status" class="hm-sr-only" role="status" aria-atomic="true"></span>
+                <div id="change-order" class="lab-actions" hidden>
+                    <button type="button" class="hm-btn hm-btn-primary" id="reverse">Reverse pit order</button>
+                    <button type="button" id="reset" class="lab-link">Reset</button>
+                </div>
+                <p class="lab-note" id="outcome">At five moves, starting at pit 6 instead of pit 1 brings alpha-beta down to 283 visits. The move and score stay the same.</p>
+            </section>
+            <section class="position-panel" aria-labelledby="position-title">
+                <div class="lab-bar">
+                    <h2 id="position-title">After three moves</h2>
+                    <span class="lab-label" id="turn">South to move</span>
+                </div>
+                <div class="pit-diagram" id="board" role="img" aria-label="South pits 1 through 6 contain 4, 4, 0, 5, 5, 0 stones, with 2 banked. North has 0, 6, 6, 6, 5, 5 stones, with none banked. South pit 5 is selected.">
+                    <div class="bank"><span>North</span><b>0</b></div>
+                    <div class="pit-row"><b>5</b><b>5</b><b>6</b><b>6</b><b>6</b><b>0</b></div>
+                    <div class="pit-row"><b>4</b><b>4</b><b>0</b><b>5</b><b class="chosen">5</b><b>0</b></div>
+                    <div class="bank"><span>South</span><b>2</b></div>
+                </div>
+                <p class="lab-muted">Numbers are stones. Pit 1 starts at the left for South and at the right for North. The ring marks the chosen pit.</p>
+                <p id="score" class="lab-lead">Score +5 · South leads by five banked stones at the search limit.</p>
+                <p class="lab-muted" id="order">Both sides try pits 1 to 6.</p>
+                <div id="settings" class="lab-controls" hidden>
+                    <label>Starting board
+                        <select id="position" autocomplete="off">
+                            <option value="reply">After three moves</option>
+                            <option value="opening">Opening</option>
+                            <option value="capture">North’s capture</option>
+                        </select>
+                    </label>
+                    <label>Look ahead
+                        <select id="depth" autocomplete="off">
+                            <option value="1">1 move</option><option value="2">2 moves</option>
+                            <option value="3">3 moves</option><option value="4">4 moves</option>
+                            <option value="5" selected>5 moves</option>
+                        </select>
+                    </label>
+                </div>
+                <a href="#positions" class="lab-link" id="see-results" hidden>Compare visits</a>
+                <p class="lab-muted" id="try-next" hidden>Try the opening at five moves to see a tie, or just one move to see when pruning saves nothing.</p>
+            </section>
+        </div>
+        <section class="search-evidence" id="method">
+            <h2>When is it safe to stop?</h2>
+            <p>South wants a higher score. North wants a lower one. If North can force a branch down to a score South can already guarantee elsewhere, South has no reason to switch. The same logic works in reverse.</p>
+            <details id="first-cut" hidden>
+                <summary>Inspect the first cutoff</summary>
+                <p id="cut"></p>
+                <p id="setup"></p>
+            </details>
+            <details id="breakdown" hidden>
+                <summary>Count visits by starting pit</summary>
+                <div id="move-counts"></div>
+                <p id="leaves"></p>
+                <p>The two totals include one visit to the root before any move. Only the full search supplies the score for each pit. Alpha-beta can stop with a bound.</p>
+            </details>
+            <details>
+                <summary>Rules, scoring and limits</summary>
+                <p>I start with four stones per pit. South moves first. To play, empty one pit and place one stone in each following slot. Count up toward your bank, then start at the other side’s pit 1. Skip the other bank.</p>
+                <p>Landing in your bank gives you another turn. Landing in an empty pit on your side across from an occupied pit sends the last stone and the opposite stones to your bank. When a row empties, bank all remaining stones for their owners.</p>
+                <p>Each move uses one step of depth, even on an extra turn. The score is South’s bank minus North’s. Before the game ends, it’s an estimate. I keep the first equally good move in the selected order.</p>
+                <p>Each call counts once, including the root, repeated positions and leaves. Both searches start fresh. Fewer visits alone can’t tell me how much faster a program runs.</p>
+            </details>
+            <div class="lab-actions">
+                <button type="button" id="save" hidden>Export comparison (JSON)</button>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b10972f17a62ea0c3b0a9d40712143ceb1c3c1d4/js/pruning-engine.js">Search code</a>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b10972f17a62ea0c3b0a9d40712143ceb1c3c1d4/_tools/pruning.test.mjs">Expected results</a>
+            </div>
+        </section>
+        <section class="search-evidence" id="project">
+            <h2>What the win counts left open</h2>
+            <p>In my earlier <a href="/projects.html#mancala">Mancala project</a>, two separate runs against a random player gave me win counts. They couldn’t tell me how much search work pruning saved. Here I count positions directly.</p>
+            <p>This browser experiment uses a simpler score than the <a href="https://github.com/lugo7099/Mancala/blob/10b6a7e13296dbd3cc4fd5733b8e38c8457b397a/NewMancala5.ipynb">Python notebook</a>. It follows the actual player after an extra turn. I’d benchmark more positions and measure time separately before recommending a search order.</p>
+            <a class="hm-arrow" href="/labs.html#experiments">More experiments <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

@@ -39,6 +39,7 @@ const pages = [
     ['Playground · Zero-dollar listings','/playground.html','Sugar free'],
     ['Local AI research','/projects.html#local-ai','memory GPUs'],
     ['Current projects','/projects.html#in-progress','private AI'],
+    ['Mancala · Compare searches','/pruning.html','alpha beta pruning minimax board nodes search algorithms'],
     ['Mancala agents','/projects.html#mancala','minimax'],
     ['Property Predictor','/projects.html#property'], ['Mountain Hike Planner','/projects.html#hike'],
     ['A Love Letter to Love Letter','/projects.html#love-letter','video'], ['3D UFO Adventure','/projects.html#ufo','video'],

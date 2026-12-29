@@ -41,6 +41,7 @@ PAGES = {
     'education': 'Computer science at the University of Colorado Boulder, Roman Di Domizio',
     'certifications': 'CompTIA Security+ and NASA Open Science 101, Roman Di Domizio',
     'labs': 'Interactive portfolio labs by Roman Di Domizio, with a signal from Curiosity',
+    'pruning': 'A search tree beside a comparison of minimax and alpha-beta on the same Mancala position',
     'playground': 'Sugar engineering playground, following a fictional free listing from the form to the cart',
     'about': 'Roman Di Domizio on the ice for CU Boulder',
 }

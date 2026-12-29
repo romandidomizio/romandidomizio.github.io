@@ -70,6 +70,16 @@ export const labs = {
         "output": "hardware/1",
         "test": "_tools/hardware.test.mjs"
     },
+    "pruning": {
+        "id": "pruning",
+        "version": 1,
+        "route": "/pruning.html",
+        "title": "How much can a search skip?",
+        "origin": "Constructed positions",
+        "execution": "Local search",
+        "output": "pit-search/1",
+        "test": "_tools/pruning.test.mjs"
+    },
     "sugar": {
         "id": "sugar",
         "version": 1,

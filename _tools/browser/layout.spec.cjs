@@ -3,7 +3,7 @@ const { test, expect, pages } = require('./site.cjs');
 const { writeFileSync } = require('node:fs');
 
 const ready = {
-    '/ask.html': '#message', '/capacity.html': '#quick', '/portfolio.html': '#selection',
+    '/pruning.html': '#reverse', '/ask.html': '#message', '/capacity.html': '#quick', '/portfolio.html': '#selection',
     '/telemetry.html': '#lab-window', '/verification.html': '#evidence-demo', '/report.html': '#report-demo',
     '/operations.html': '#console', '/memory.html': '#workbench', '/inference.html': '#workbench',
     '/simulation.html': '#play', '/playground.html': '#price-demo', '/labs.html': '#lab-filters'

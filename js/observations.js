@@ -1,7 +1,7 @@
 // Only the consented runtime imports this module. No selectors depend on
 // visitor-provided content and no URL or error text enters an event.
 const labs = new Set(['telemetry', 'operations', 'verification', 'report', 'inference',
-    'memory', 'simulation', 'playground', 'capacity']);
+    'memory', 'simulation', 'playground', 'capacity', 'pruning']);
 const campaigns = new Set(['application', 'profile', 'github', 'linkedin']);
 const referrals = new Map([
     ['www.google.com', 'google'], ['google.com', 'google'],

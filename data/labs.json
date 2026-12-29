@@ -522,6 +522,27 @@
       "playground": true
     },
     {
+      "id": "pruning",
+      "version": 1,
+      "route": "/pruning.html",
+      "title": "How much can a search skip?",
+      "summary": "Give minimax and alpha-beta the same Mancala position. Reverse the move order and count the positions each search visits.",
+      "duration": "1 min",
+      "origin": "Constructed positions",
+      "execution": "Local search",
+      "topics": ["Software", "AI"],
+      "roles": [["Mancala agents", "/projects.html#mancala"]],
+      "controls": {"position": ["opening","reply","capture"], "depth": [1,2,3,4,5], "order": ["ascending","descending"]},
+      "example": {"position": "reply", "depth": 5, "order": "ascending"},
+      "output": "pit-search/1",
+      "limits": "Bank difference at a fixed depth. Counts include the root and repeated positions.",
+      "reset": "Reset",
+      "export": "Export comparison (JSON)",
+      "test": "_tools/pruning.test.mjs",
+      "fallback": "/pruning.html#method",
+      "playground": true
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

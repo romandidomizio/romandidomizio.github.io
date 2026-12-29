@@ -227,6 +227,8 @@ PAGE_RULES = {
     'memory#case': ('The Verse', 'WeOwnNet', 'designed', 'retrieval'),
     'simulation#case': ('The Verse', 'separate', 'storyboard'),
     'sugar': (SUGAR_TEAM, 'React Native', 'tested with users', r'we built|our team|the team'),
+    'pruning': ('independent Mancala experiment', 'constructed positions', '3,382', '914',
+                '2,468 visits', '283 visits', 'five moves', 'separate runs', 'simpler score'),
     'curiosity': (*WINDOWS, '131 of 6,100', '23 features', '1,211', '726', '242', '31 votes',
                   r'precision at 31 votes 87\.5%', r'average precision 1\.0\b', '5,425', '35 readings',
                   r'235 [·/] 0', 'full series', *EXTENDED),
@@ -489,7 +491,9 @@ class Audit:
                     'Missing lab or mission trace, or its registry entry')
         for label, entry in entries.items():
             origin = 'recorded' if label in ('rover', 'curiosity') else 'fictional'
-            if label not in expected and label != 'sugar':
+            if label == 'pruning':
+                origin = 'constructed positions'
+            elif label not in expected and label != 'sugar':
                 origin = r'illustrative|hypothetical|fictional|recorded'
             self.check(label + ' registry', entry['origin'], origin)
             self.check(label + ' registry', entry['execution'], r'local|simulation|browser')

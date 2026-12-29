@@ -27,6 +27,7 @@ const limits = {
     '/portfolio.html': [14, 179, 32],
     '/privacy.html': [14, 141, 15],
     '/projects.html': [16, 223, 10],
+    '/pruning.html': [18, 176, 33],
     '/report.html': [28, 235, 94],
     '/rover-windows.html': [14, 137, 11],
     '/simulation.html': [24, 219, 76],
