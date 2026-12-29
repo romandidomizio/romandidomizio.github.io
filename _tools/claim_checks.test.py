@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.dont_write_bytecode = True
-from claim_checks import Audit, ROOT, RESUME, Page, pdf_text, risks, samples
+from claim_checks import Audit, ROOT, RESUME, Page, pdf_links, pdf_text, risks, samples
 
 
 class Claims(unittest.TestCase):
@@ -29,6 +29,18 @@ class Claims(unittest.TestCase):
         result.facts(self.facts)
         result.roles(self.pages['experience'], self.pdf, self.facts)
         self.assertEqual([], result.errors)
+
+    def test_role_links_survive_resume_export(self):
+        source = Page((ROOT / '_tools/resume.html').read_text()).links
+        links = pdf_links(ROOT / RESUME)
+        result = Audit()
+        result.resume_links(source, links)
+        self.assertEqual(result.errors, [])
+        self.assertIn('https://romandidomizio.com/experience.html#assurance', links)
+        for edited in [[link for link in links if '#assurance' not in link], links + ['https://example.invalid/']]:
+            result = Audit()
+            result.resume_links(source, edited)
+            self.assertTrue(any('annotation destinations' in error for error in result.errors))
 
     def test_printed_cases_track_public_copy(self):
         rendered = pdf_text(ROOT / 'downloads/Roman-Di-Domizio-Portfolio.pdf')

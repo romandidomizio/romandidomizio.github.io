@@ -67,12 +67,15 @@ class Page(HTMLParser):
         self.headings = defaultdict(list)
         self.meta = []
         self.structured = []
+        self.links = []
         self.comparisons = []
         self.feed(source)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'a' and a.get('href'):
+            self.links.append(a['href'])
         if tag == 'meta' and a.get('content') and ('property' in a or 'name' in a):
             self.meta.append(a['content'])
         for key in ['alt', 'aria-label', 'title']:
@@ -416,6 +419,18 @@ class Audit:
         self.expect('evidence', not FACT_RULES.keys() - facts.keys(),
                     'Missing entries ' + str(sorted(FACT_RULES.keys() - facts.keys())))
 
+    def resume_links(self, source, exported):
+        # Link text can be correct even if the PDF sends the reader elsewhere.
+        home = 'https://romandidomizio.com/'
+        expected = {
+            'mailto:' + EMAIL, home, 'https://github.com/romandidomizio',
+            'https://www.linkedin.com/in/roman-di-domizio',
+            *(home + page + '.html' for page in ['sugar', 'curiosity', 'telemetry']),
+            *(home + 'experience.html#' + key for key, *_ in ROLES if key not in ('valet', 'detailing'))
+        }
+        self.expect(RESUME, set(source) == expected, 'Unexpected or missing résumé destination')
+        self.expect(RESUME, set(exported) == expected, 'Check PDF annotation destinations')
+
     def resume(self, source, pdf):
         self.expect(RESUME, len([s for s in pdf.split('\f') if s.strip()]) == 1, 'Expected one page')
         self.expect(RESUME, words(pdf) == words(source), 'Text differs from _tools/resume.html')
@@ -571,6 +586,11 @@ def pdf_text(path):
                                    text=True, timeout=15)
 
 
+def pdf_links(path):
+    listing = subprocess.check_output(['pdfinfo', '-url', str(path)], text=True, timeout=15)
+    return [line.split(maxsplit=2)[2] for line in listing.splitlines() if re.match(r'^\s*\d+\s+', line)]
+
+
 def audit():
     result = Audit()
     pages = {path.stem: Page(path.read_text()) for path in ROOT.glob('*.html')}
@@ -580,7 +600,9 @@ def audit():
     facts = {row['id']: row for row in json.loads((ROOT / 'data/evidence.json').read_text())['facts']}
     result.facts(facts)
     resume = pdf_text(ROOT / RESUME)
-    result.resume(Page((ROOT / '_tools/resume.html').read_text()).text(), resume)
+    resume_source = Page((ROOT / '_tools/resume.html').read_text())
+    result.resume(resume_source.text(), resume)
+    result.resume_links(resume_source.links, pdf_links(ROOT / RESUME))
     result.roles(pages['experience'], resume, facts)
     packet = ROOT / 'downloads/Roman-Di-Domizio-Portfolio.pdf'
     result.expect('portfolio', packet.is_file(), 'Missing downloadable portfolio')
