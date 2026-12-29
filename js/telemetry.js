@@ -175,7 +175,8 @@ function initialize() {
         if (get('playback').open) drawTimeline(get('vote-timeline'), state);
     }
     function timeline() {
-        if (!get('playback').open) return;
+        // The controls can receive a key before the queued toggle event.
+        // Keep them in sync while closed. Only build the table on demand.
         const { index, start, row, rows, votes } = state;
         get('seek').value = String(index);
         get('seek').setAttribute('aria-valuetext', `Window ${index + 1}, starts at ${start}`);
@@ -186,6 +187,7 @@ function initialize() {
         }
         get('step-back').disabled = index === 0;
         get('step-forward').disabled = index === rows.length - 1;
+        if (!get('playback').open) return;
         const values = data.means.slice(start / 5, start / 5 + 10);
         get('sample-values').replaceChildren(table('Selected sample means', ['Inclusive indices', 'Normalized mean'],
             values.map((v, i) => [fmt(start + i * 5) + '–' + fmt(start + i * 5 + 4), v.toFixed(6)])));

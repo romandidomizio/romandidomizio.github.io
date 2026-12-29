@@ -61,6 +61,34 @@ test('the rover guide follows the evidence and lands on a readable outcome', asy
     await expect(page.locator('#lab-announcement')).not.toContainText('Differs');
 });
 
+test('playback matches the selected window before the first toggle event', async ({ page }) => {
+    await page.goto('/telemetry.html');
+    const picker = page.locator('#lab-window');
+    await expect(picker).toHaveValue('3550');
+    // Opening a details element reveals its controls synchronously. A key
+    // can arrive before the browser dispatches the queued toggle event.
+    const readOnOpen = () => page.locator('#playback').evaluate(panel => {
+        panel.open = true;
+        const slider = panel.querySelector('#seek');
+        const snapshot = {
+            index: slider.valueAsNumber,
+            label: slider.getAttribute('aria-valuetext'),
+            previous: !panel.querySelector('#step-back').disabled,
+            next: !panel.querySelector('#step-forward').disabled
+        };
+        panel.open = false;
+        return snapshot;
+    });
+    for (const index of [139, 0, 242]) {
+        if (index !== 139) await picker.selectOption({ index });
+        const start = await picker.inputValue();
+        expect(await readOnOpen()).toEqual({
+            index, label: 'Window ' + (index + 1) + ', starts at ' + start,
+            previous: index > 0, next: index < 242
+        });
+    }
+});
+
 test('both ends of rover playback retain keyboard control', async ({ page }) => {
     await enlarged(page, '/telemetry.html');
     const seek = page.locator('#seek');
