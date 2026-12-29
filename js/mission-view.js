@@ -14,7 +14,7 @@ export function settings(p) {
     const c = p.controls;
     return {
         audit: 'Location record · ' + label(c.evidence),
-        rover: 'Start ' + (c.start ? fmt(c.start) : '') + ' · ' + c.votes + ' votes',
+        rover: 'Start ' + (c.start ? fmt(c.start) : '') + ' · Cutoff of ' + c.votes + (c.votes === 1 ? ' vote' : ' votes'),
         capacity: c.replicas + (c.replicas === 1 ? ' worker · ' : ' workers · ') + c.memory + ' memory'
     }[p.preset];
 }

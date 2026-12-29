@@ -1,5 +1,5 @@
 import { overlap } from './telemetry-evaluation.js';
-import { reviewSession } from './rover-review.js';
+import { flagTally, reviewSession } from './rover-review.js';
 
 // Deliberately small interface between the alert lab and incident reporting.
 // Recompute at the trust boundary instead of trusting imported counters.
@@ -34,8 +34,8 @@ export function summarize(packet, data) {
     return {
         schema: 'rover-summary/1', status, evidence: expected,
         summary: [
-            `P-10 samples ${start} through ${end}. The forest voted ${forest} with ${forestVotes} of 200 votes and a cutoff of ${cutoff}.`,
-            `The logistic reviewer voted ${reviewer}. ${route === 'review' ? 'The disagreement requires review.' : 'Agreement bypassed review.'}`,
+            `P-10 samples ${start} through ${end}. ${flagTally(forestVotes)} the window. At a cutoff of ${cutoff}, the forest ${forest === 'alert' ? 'flagged' : 'cleared'} it.`,
+            `The logistic reviewer ${reviewer === 'alert' ? 'flagged' : 'cleared'} the window. ${route === 'review' ? 'The disagreement required human review.' : 'Agreement bypassed review.'}`,
             action ? `The visitor chose ${action}.` : 'No human decision recorded.',
             `${labeledSamples} of 50 samples overlap the recorded interval. ${status}.`
         ],

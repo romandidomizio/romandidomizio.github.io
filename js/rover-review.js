@@ -3,6 +3,11 @@ import { evaluate, event as interval, overlap } from './telemetry-evaluation.js'
 
 export const initial = { start: 3550, votes: 31 };
 export const modes = ['original', 'extended', 'sandbox', 'challenge'];
+// The detector counts votes for the alert class, including when it clears a window.
+export function flagTally(count) {
+    return `${count} of 200 trees voted to flag`;
+}
+
 export function parseReview(search, starts) {
     const query = new URLSearchParams(search);
     function param(name) {
@@ -74,7 +79,7 @@ export function reviewSession(data, search) {
         export() {
             return {
                 schema: 2, origin: 'Recorded MSL telemetry · original study', execution: 'Local browser inference',
-                scope: 'Overlapping test windows from one event. Decisions are a portfolio extension.',
+                scope: 'Overlapping test windows from one event. Detector counts are votes to flag. Decisions are a portfolio extension.',
                 channel: 'MSL P-10', sourceRevision: data.revision, windowLength: data.window,
                 labeledIntervalInclusive: [interval.first, interval.last], voteCutoff: votes,
                 treeCount: data.trees.length, reviewerCutoff: 0.5, selectedStart: start,

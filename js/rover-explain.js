@@ -37,11 +37,11 @@ export function explain(host, { api, metadata }, state) {
         el('p', { class: 'lab-note' }, `${top[0].name} has the largest absolute contribution here (${signed(top[0].contribution)}). Correlated features can reflect the same change twice. The scores describe model behavior. They cannot identify a physical cause.`),
         el('h3', {}, 'Random forest'),
         el('p', {}, largest.deltaVotes ?
-            `Replacing just “${largest.name}” with its training mean changes the vote count from ${r.votes} to ${largest.votesAtMean}.` :
-            'Setting any single feature to its training mean leaves this vote total unchanged.'),
+            `Replacing just “${largest.name}” with its training mean changes the number of votes to flag from ${r.votes} to ${largest.votesAtMean}.` :
+            'Setting any single feature to its training mean leaves the number of votes to flag unchanged.'),
         el('p', {}, 'I rerun the trees after each substitution. Some combinations of features are physically inconsistent. The importance column measures average impurity reduction during training across the forest. It does not assign credit for this decision.'),
         el('details', {}, el('summary', {}, 'See all 23 features'),
-            table('Sorted by absolute logistic contribution', ['Feature', 'Value', 'Standardized', 'Weight', 'Log odds added', 'Global importance', 'Votes at mean'],
+            table('Sorted by absolute logistic contribution', ['Feature', 'Value', 'Standardized', 'Weight', 'Log odds added', 'Global importance', 'Votes to flag at mean'],
                 top.map(s => [s.name, f(s.value), f(s.z), f(s.weight), signed(s.contribution), rate(s.importance), s.votesAtMean]))),
         paths, method);
 }

@@ -35,7 +35,7 @@ export async function execute(value, index, packet, read, signal) {
             output.sections[0].claim.text + ' ' + output.sections[1].claim.text;
         sources = output.summary.claim.refs;
     } else if (preset === 'rover') {
-        const [data, { reviewSession }, { incident, summarize }] = await Promise.all([
+        const [data, { flagTally, reviewSession }, { incident, summarize }] = await Promise.all([
             read('/data/curiosity.json', signal), import('./rover-review.js'), import('./rover-packet.js')
         ]);
         check();
@@ -45,7 +45,7 @@ export async function execute(value, index, packet, read, signal) {
             const session = reviewSession(data, '');
             output = incident(data, session.select(controls));
             state = output.route === 'review' ? 'review' : 'complete';
-            explanation = `${output.forestVotes} forest votes at a cutoff of ${controls.votes}. The logistic reviewer chose ${output.reviewer}. ` +
+            explanation = `${flagTally(output.forestVotes)}. At a cutoff of ${controls.votes}, the forest ${output.forest === 'alert' ? 'flagged' : 'cleared'} the window. The logistic reviewer chose ${output.reviewer}. ` +
                 (output.route === 'review' ? 'A person must decide.' : 'Both models ' + output.route + ' the window.');
         } else {
             expect(packet.start === controls.start && packet.cutoff === controls.votes && packet.action === null);

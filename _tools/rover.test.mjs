@@ -96,6 +96,22 @@ test('incident handoff is reproducible, including unresolved and incorrect human
     }
 });
 
+test('incident totals count votes for an alert even when the forest clears the window', () => {
+    const s = session();
+    for (const [start, votes, flags, verdict] of [
+        [5, 31, 0, 'cleared'], [3550, 31, 34, 'flagged'],
+        [4635, 116, 116, 'flagged'], [4635, 117, 116, 'cleared']
+    ]) {
+        const state = s.select({ start, votes });
+        const packet = incident(data, state);
+        assert.equal(packet.forestVotes, flags);
+        const { summary } = summarize(packet, data);
+        assert.equal(summary[0], `P-10 samples ${start} through ${start + 49}. ${flags} of 200 trees voted to flag the window. At a cutoff of ${votes}, the forest ${verdict} it.`);
+        assert.match(originalTrace(state, packet.neighbors)[1][1].outputText, new RegExp('^' + flags + ' of 200 trees voted to flag'));
+        assert.match(s.export().scope, /votes to flag/);
+    }
+});
+
 test('trace records observable decisions, validates every ID and cannot create loops', () => {
     const s = session();
     for (const state of [s.snapshot(), s.decide('clear'), s.select({ votes: 117, start: 4635 })]) {

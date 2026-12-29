@@ -49,7 +49,7 @@ test('the rover guide follows the evidence and lands on a readable outcome', asy
         await step.press('Enter');
         await active(result);
         await expect(result).toHaveAccessibleDescription(
-            new RegExp('^Samples 4,635 to 4,684.*116 of 200 votes at cutoff ' + cutoff + '\\.'));
+            new RegExp('^Samples 4,635 to 4,684.*116 of 200 trees voted to flag.*Cutoff ' + cutoff + '\\.'));
         const bounds = await result.boundingBox();
         expect(bounds.y).toBeGreaterThan(3);
         expect(bounds.y + bounds.height).toBeLessThan(page.viewportSize().height - 3);
@@ -59,7 +59,7 @@ test('the rover guide follows the evidence and lands on a readable outcome', asy
     await page.locator('[data-votes="116"]').press('Enter');
     await active(result);
     await expect(result).toHaveText('Your call');
-    await expect(result).toHaveAccessibleDescription(/116 of 200 votes at cutoff 116/);
+    await expect(result).toHaveAccessibleDescription(/116 of 200 trees voted to flag.*Cutoff 116/);
     await expect(result).not.toHaveAccessibleDescription(/Differs/);
     await expect(page.locator('#lab-announcement')).toBeEmpty();
 });

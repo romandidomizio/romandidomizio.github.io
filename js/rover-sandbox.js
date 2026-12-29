@@ -101,7 +101,7 @@ export async function mount({ host, data, state, session, getSignals, signal, wr
         }
         const { before, after, changed, missing, source, delta } = comparison;
         save.disabled = false;
-        status.textContent = `${before.votes} → ${after.votes} votes · ${before.route} → ${after.route}. ${changed} ${changed === 1 ? 'reading' : 'readings'} changed after filling any gaps.` +
+        status.textContent = `${before.votes} → ${after.votes} votes to flag · ${before.route} → ${after.route}. ${changed} ${changed === 1 ? 'reading' : 'readings'} changed after filling any gaps.` +
             (missing.length ? ' Missing indices ' + missing.join(', ') + '.' : '');
         note.textContent = {
             simulation: 'Simulated readings preserve the original five-sample means. Their baseline can differ from the study. I recompute features and predictions here.',
@@ -109,7 +109,7 @@ export async function mount({ host, data, state, session, getSignals, signal, wr
             preset: 'Recorded variant · Level 6 and seed 42 are fixed when applied. I computed features offline on P-10. Your browser reruns both models. Each point is a five-sample mean.'
         }[source] + ' Solid shows the original and dashed shows the edit. The scale adjusts to fit both.';
         result.replaceChildren(table('Same models and cutoff', ['Measure','Before','After','Change'], [
-            ['Forest votes', before.votes, after.votes, delta.votes],
+            ['Votes to flag', before.votes, after.votes, delta.votes],
             ['Logistic score', fixed(before.score), fixed(after.score), fixed(delta.score)],
             ['Signal range', fixed(before.features[5].value), fixed(after.features[5].value), fixed(delta.range)],
             ['Route', before.route, after.route, before.route !== after.route ? 'Changed' : 'Same']
@@ -188,7 +188,7 @@ export async function mount({ host, data, state, session, getSignals, signal, wr
         const { source, start, cutoff, kind, level, seed, before, after, delta, bin } = comparison;
         const metrics = r => ({ votes: r.votes, score: r.score, route: r.route });
         download('p10-sandbox.json', { schema: 'sandbox/1', source, revision: data.revision,
-            scope: 'Simulated fault · Separate from the original study', execution: 'Browser inference',
+            scope: 'Simulated fault · Separate from the original study · Votes count trees flagging the window', execution: 'Browser inference',
             start, cutoff, kind, level, seed, bin, before: metrics(before), after: metrics(after), delta });
     });
     populate(state.start);

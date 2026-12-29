@@ -34,6 +34,10 @@ for (const [mission, schema, first, second] of [
         await expect(cards.last()).toContainText(second);
         await expect(result).toBeFocused();
         await expect(result).not.toHaveText(initial);
+        if (mission === 'rover') {
+            await expect(cards.first()).toContainText('116 of 200 trees voted to flag the window. At a cutoff of 116, the forest flagged it.');
+            await expect(cards.last()).toContainText('116 of 200 trees voted to flag the window. At a cutoff of 117, the forest cleared it.');
+        }
         await expect(result).toHaveAccessibleDescription(new RegExp(mission === 'capacity' ?
             'Local 198 of 200 completed.*Hybrid 200 of 200 completed.*Simulation withheld' : first + '.*' + second));
         const original = await cards.allInnerTexts();

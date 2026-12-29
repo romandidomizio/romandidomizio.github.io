@@ -104,6 +104,8 @@ test('A one-vote change removes review, and an incident summary records the miss
     assert.equal(missed.status, 'Differs from the recorded label');
     assert.equal(missed.schema, 'rover-summary/1');
     assert.equal(missed.evidence.action, null);
+    assert.match(pending.summary[0], /116 of 200 trees voted to flag the window. At a cutoff of 116, the forest flagged it/);
+    assert.match(missed.summary[0], /116 of 200 trees voted to flag the window. At a cutoff of 117, the forest cleared it/);
     await assert.rejects(execute(plan('rover'), 1, { ...a, forestVotes: 115 }, read, controller.signal));
 });
 

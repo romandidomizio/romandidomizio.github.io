@@ -1,3 +1,4 @@
+import { flagTally } from './rover-review.js';
 import { overlap } from './telemetry-evaluation.js';
 
 export function originalTrace(state, nearest) {
@@ -17,12 +18,12 @@ export function originalTrace(state, nearest) {
         { id: 'models', parent: 'features', name: 'Two models', input: 'test-features', output: 'scores', sources,
             reason: 'independent-inference', ms: initMs,
             description: 'The forest and logistic model read the same features. Neither reads the other’s prediction. Timing covers setup and inference on all 243 windows.',
-            outputText: row.detector.votes + ' tree votes. Logistic score ' + row.reviewer.score.toPrecision(4) + '.',
+            outputText: flagTally(row.detector.votes) + '. Logistic score ' + row.reviewer.score.toPrecision(4) + '.',
             assumption: 'Both models can repeat the same error. The outputs use different scales.',
             failure: 'A missing classifier stops the run.' },
         { id: 'route', parent: 'models', name: 'Coordinator', input: 'scores', output: row.route, sources,
             reason: review ? 'models-disagree' : 'models-agree', ms: routeMs,
-            description: 'The coordinator compares votes with ' + votes + ' and the logistic score with 0.5. Time includes routing and evidence lookups for all windows at this cutoff.',
+            description: 'The coordinator checks the alert vote count against ' + votes + ' and the logistic score against 0.5. Time includes routing and evidence lookups for all windows at this cutoff.',
             outputText: review ? 'The two decisions disagree. Ask for evidence.' : 'Both say ' + row.route + '. Skip human review.',
             assumption: 'Each cutoff includes equality. Changing the cutoff clears prior decisions.',
             failure: 'Reject a cutoff outside 1 to 200.' },

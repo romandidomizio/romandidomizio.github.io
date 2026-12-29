@@ -1,3 +1,4 @@
+import { flagTally } from './rover-review.js';
 import { overlap } from './telemetry-evaluation.js';
 import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { download, el, fmt, keepInView, seedGenerator, table, labStep } from './lab-ui.js';
@@ -74,7 +75,7 @@ export function mount({ host, data, session }) {
                 const outcome = key === 'review' ? 'Deferred' : key === answer ? 'Matches' : 'Differs';
                 answers.push({ start: current.start, choice: key, answer, outcome, route: current.route });
                 status.textContent = `${outcome}. Samples ${fmt(current.start)}–${fmt(current.start + 49)}. ${inside} of 50 overlap the event. ` +
-                    `${current.detector.votes} forest votes, cutoff 31. The reviewer chose ${current.reviewer.decision}.`;
+                    `${flagTally(current.detector.votes)}. Cutoff 31. The reviewer chose ${current.reviewer.decision}.`;
                 const last = n + 1 === deck.length;
                 labStep(last ? 'result' : 'decision');
                 const next = el('button', { type: 'button', 'aria-describedby': status.id }, last ? 'See practice results' : 'Next case');

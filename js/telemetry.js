@@ -1,7 +1,7 @@
 import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
 import { drawSignal, drawTimeline } from './telemetry-chart.js?v=f7e5fc344aa0';
-import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
+import { flagTally, reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
 import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { originalTrace } from './rover-trace.js';
@@ -41,7 +41,7 @@ function comparison(session) {
     const count = (name, read) => [name, ...pair.map(read)];
     get('vote-comparison').replaceChildren(table('Route at 4,635 and totals across all 243 windows',
         ['Cutoff', '116', '117'], [
-            count('Forest votes', r => r.votes),
+            count('Votes to flag', r => r.votes),
             count('Route', r => label(r.route)),
             count('Hits', r => r.hits),
             count('Misses', r => r.misses),
@@ -62,7 +62,7 @@ function guide({ start, votes, row, choices }) {
     if (start === 4635) return [
         'How much can a single vote matter?',
         row.route === 'review' ?
-            `The forest has ${row.detector.votes} votes here. Inspect the distances to the nearest training examples, then try a cutoff of 116.` :
+            `${flagTally(row.detector.votes)} this window. Inspect the distances to the nearest training examples, then try a cutoff of 116.` :
             'Set the cutoff to 116 to bring back human review and inspect the three nearest training examples.',
         'Set cutoff to 116', { votes: 116 }
     ];
@@ -87,12 +87,12 @@ function decision(state, referenceDistance) {
         get(id).textContent = label(model.decision);
         get(id).dataset.decision = model.decision;
     }
-    get('detector-note').textContent = `${detector.votes} of 200 votes · Cutoff ${votes}`;
+    get('detector-note').textContent = `${detector.votes} of 200 voted to flag · Cutoff ${votes}`;
     const score = reviewer.score;
     const display = score < 0.001 ? 'below 0.001' : score > 0.999 ? 'above 0.999' : score.toFixed(3);
     get('reviewer-note').textContent = `Score ${display} · Cutoff 0.5`;
     get('model-summary').textContent = `Samples ${range(start)}. Forest ${label(detector.decision)}, ` +
-        `${detector.votes} of 200 votes at cutoff ${votes}. Reviewer ${label(reviewer.decision)}, score ${display} at cutoff 0.5.`;
+        `${flagTally(detector.votes)}. Cutoff ${votes}. Reviewer ${label(reviewer.decision)}, score ${display} at cutoff 0.5.`;
     const automaticError = !disputed && !correct;
     title.classList.toggle('lab-warn', automaticError);
     title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :

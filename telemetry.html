@@ -113,7 +113,7 @@ try {
     <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
     <link rel="stylesheet" href="/css/labs.css?v=b0988a5936be">
     <link rel="stylesheet" href="/css/telemetry.css?v=8715704a3787">
-    <script type="module" src="/js/telemetry.js?v=8759ac89a42c"></script>
+    <script type="module" src="/js/telemetry.js?v=788fc8fc8ec7"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -265,7 +265,7 @@ try {
                             <button type="button" data-votes="117">117</button>
                             <button type="button" data-votes="130">130</button>
                         </div>
-                        <p class="lab-muted" id="cutoff-help">A tie flags the window. Each new cutoff clears your decisions.</p>
+                        <p class="lab-muted" id="cutoff-help">The cutoff is the minimum number of trees that must vote to flag a window. Changing it clears your decisions.</p>
                     </div>
                 </div>
                 <div class="lab-actions lab-presets" role="group" aria-label="Jump to an example">
@@ -278,7 +278,7 @@ try {
                 </div>
                 <details id="playback">
                     <summary>Play the signal and inspect sample values</summary>
-                    <p>Each dot shows a forest vote count from 0 to 200 at a test window’s start. The dashed line is your cutoff. Gaps have no test prediction. Playback steps through test windows, independent of the rover’s original timing.</p>
+                    <p>Each dot shows how many of the 200 trees voted to flag a window, plotted at its start. The dashed line is your cutoff. Gaps have no test prediction. Playback steps through test windows, independent of the rover’s original timing.</p>
                     <svg id="vote-timeline" role="img" aria-labelledby="timeline-label"></svg>
                     <p id="timeline-label" class="lab-muted"></p>
                     <label for="seek">Seek by test window</label>
@@ -319,7 +319,7 @@ try {
                     <details id="one-vote">
                         <summary>Compare 116 and 117 votes side by side</summary>
                         <div id="vote-comparison"></div>
-                        <p>At 4,635 the forest has exactly 116 votes. Raising the cutoff by one removes the human review. Both models clear the window, which overlaps the labeled event.</p>
+                        <p>At 4,635 exactly 116 of 200 trees vote to flag the window. Raising the cutoff by one removes the human review. Both models clear the window, which overlaps the labeled event.</p>
                         <a href="/telemetry.html?start=4635&amp;votes=130" id="lab-challenge" class="hm-arrow">Try 130 votes at sample 4,635</a>
                     </details>
                     <div class="lab-actions">

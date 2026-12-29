@@ -11,10 +11,10 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     const votes = page.locator('#lab-cutoff');
     const next = page.locator('#guide-next');
     await expect(sample).toHaveValue('3550');
-    await expect(page.locator('#detector-note')).toContainText('34 of 200');
+    await expect(page.locator('#detector-note')).toContainText('34 of 200 voted to flag');
     await expect(answer).toBeHidden();
     await expect(page.locator('[data-choice=alert]')).toHaveAccessibleDescription(
-        'Samples 3,550 to 3,599. Forest Flag, 34 of 200 votes at cutoff 31. Reviewer Clear, score 0.173 at cutoff 0.5.');
+        'Samples 3,550 to 3,599. Forest Flag, 34 of 200 trees voted to flag. Cutoff 31. Reviewer Clear, score 0.173 at cutoff 0.5.');
     await page.locator('[data-choice=clear]').press('Enter');
     await expect(answer).toContainText('correct clear');
     await expect(page.locator('#lab-announcement')).toHaveText(await answer.innerText());
@@ -40,12 +40,14 @@ test('homepage to one vote, one lost review and the recorded incident', async ({
     await expect(page.locator('#lab-explain')).toContainText('116');
     const outcome = page.locator('#lab-verdict');
     await expect(outcome).toBeFocused();
-    await expect(outcome).toHaveAccessibleDescription(/116 of 200 votes at cutoff 117.*Differs from the label/);
+    await expect(outcome).toHaveAccessibleDescription(/116 of 200 trees voted to flag.*Cutoff 117.*Differs from the label/);
     await expect(page.locator('#lab-announcement')).toBeEmpty();
     await expect(answer).toContainText('Differs');
     await expect(page.locator('#lab-choice')).toBeHidden();
     const report = JSON.parse(await download(page.locator('#lab-incident')));
     expect(report.evidence).toMatchObject({ cutoff: 117, start: 4635, forestVotes: 116, action: null, route: 'clear' });
+    expect(report.summary[0]).toContain('116 of 200 trees voted to flag the window. At a cutoff of 117, the forest cleared it.');
+    await expect(page.locator('#detector-note')).toHaveText('116 of 200 voted to flag · Cutoff 117');
     const after = JSON.parse(await download(page.locator('#lab-export')));
     expect(after.results.human.misses).toBe(1);
     await expect(page.locator('#guide-text')).toContainText('training set includes');
