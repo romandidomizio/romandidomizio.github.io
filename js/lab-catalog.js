@@ -60,6 +60,16 @@ export const labs = {
         "output": "festival-simulation/1",
         "test": "_tools/simulation.test.mjs"
     },
+    "hardware": {
+        "id": "hardware",
+        "version": 1,
+        "route": "/capacity.html",
+        "title": "Will four conversations fit on one GPU?",
+        "origin": "Hypothetical hardware",
+        "execution": "Local calculation",
+        "output": "hardware/1",
+        "test": "_tools/hardware.test.mjs"
+    },
     "sugar": {
         "id": "sugar",
         "version": 1,

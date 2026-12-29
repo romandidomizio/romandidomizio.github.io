@@ -395,6 +395,133 @@
       ]
     },
     {
+      "id": "hardware",
+      "version": 1,
+      "route": "/capacity.html",
+      "title": "Will four conversations fit on one GPU?",
+      "summary": "Try a shorter context or two GPUs. Find the single token that takes you over budget.",
+      "duration": "2 min",
+      "origin": "Hypothetical hardware",
+      "execution": "Local calculation",
+      "topics": [
+        "AI",
+        "Infrastructure"
+      ],
+      "roles": [
+        [
+          "Local AI research",
+          "/projects.html#local-ai"
+        ],
+        [
+          "Inference simulator",
+          "/inference.html"
+        ]
+      ],
+      "example": {
+        "modelB": 70,
+        "weightBits": 4,
+        "overheadPct": 12.5,
+        "layers": 80,
+        "kvHeads": 8,
+        "headDim": 128,
+        "kvBits": 16,
+        "context": 8192,
+        "concurrency": 4,
+        "memory": "vram",
+        "devices": 1,
+        "replicateKv": false,
+        "memoryGiB": 48,
+        "runtimeGiB": 2,
+        "diskGiB": 64
+      },
+      "controls": {
+        "modelB": {
+          "min": 0.1,
+          "max": 2048,
+          "step": 0.1
+        },
+        "weightBits": [
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "overheadPct": {
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        "layers": {
+          "min": 1,
+          "max": 256,
+          "step": 1
+        },
+        "kvHeads": {
+          "min": 1,
+          "max": 128,
+          "step": 1
+        },
+        "headDim": {
+          "min": 1,
+          "max": 256,
+          "step": 1
+        },
+        "kvBits": [
+          8,
+          16,
+          32
+        ],
+        "context": {
+          "min": 1,
+          "max": 262144,
+          "step": 1
+        },
+        "concurrency": {
+          "min": 1,
+          "max": 32,
+          "step": 1
+        },
+        "memory": [
+          "vram",
+          "unified",
+          "ram"
+        ],
+        "devices": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "replicateKv": [
+          true,
+          false
+        ],
+        "memoryGiB": {
+          "min": 0,
+          "max": 4096,
+          "step": 0.25
+        },
+        "runtimeGiB": {
+          "min": 0,
+          "max": 256,
+          "step": 0.25
+        },
+        "diskGiB": {
+          "min": 0,
+          "max": 65536,
+          "step": 0.25
+        }
+      },
+      "output": "hardware/1",
+      "limits": "Full cache and equal weight sharding. Actual runtime support, throughput and price unmeasured.",
+      "reset": "Reset",
+      "export": "Download estimate (JSON)",
+      "test": "_tools/hardware.test.mjs",
+      "fallback": "/capacity.html#case",
+      "playground": true
+    },
+    {
       "id": "sugar",
       "version": 1,
       "route": "/playground.html",

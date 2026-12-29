@@ -38,6 +38,7 @@ degree = illustration('''<path d="M49 126l101-45 101 45-101 45zM242 132v53" stro
 check = illustration('''<path d="M150 52l74 26v73q-4 55-74 93-70-38-74-93V78z" stroke="#59dbef"/>
                       <path d="M111 145l26 26 51-55" stroke="#eef8ff"/>''')
 cards = {
+    "capacity": ("Local AI · Capacity estimate", "Will it fit", "in memory?", illustration('<g stroke="#6ddfea"><path d="M34 70h232v50H34zM34 178h232v50H34z"/><path d="M196 70v50M196 178v50M228 178v50M260 70v50" stroke="#eff6ff"/><path d="M246 40v218" stroke="#f6d086" stroke-dasharray="4 9"/></g>'), "Weights, conversation history and runtime"),
     "notes": ("Roman Di Domizio", "Engineering", "notes", illustration('<path d="M60 49h177v202H60zM92 140h115M92 180h72" stroke="#e8f0ff"/><path d="M92 98h115" stroke="#62e9ee"/>'), "Short reads with reproducible examples"),
     "evidence-change": ("Engineering note · Reporting", "One record", "goes missing.", illustration('<path d="M48 65h70v60H48z M48 173h70v60H48z M193 115h65v66h-65z" stroke="#e8f0ff"/><path d="M118 95h42l32 38" stroke="#62d7fa" stroke-dasharray="5 14"/><path d="M118 203h42l32-38" stroke="#64efdf"/>'), "Which approval still holds?"),
     "rover-windows": ("Engineering note · Curiosity", "Seven windows.", "One event.", illustration('<path d="M30 74H235V136H30Z" stroke="#58d4ed"/><path d="M53 164H258V226H53Z" stroke="#63eddc"/><path d="M53 43V254M235 43V254" stroke="#eff6ff" stroke-dasharray="4 13"/>'), "Why I changed the evaluation split"),

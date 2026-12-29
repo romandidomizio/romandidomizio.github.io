@@ -1,5 +1,5 @@
 {
-  "version": "public-1a90038cb6005e2b7e8635b9",
+  "version": "public-e7c8649547a5366f4a913096",
   "facts": [
     {
       "id": "current",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "70f47ecfb5d9836e36da",
+      "revision": "b89a8d15e92bccbc98aa",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -627,7 +627,7 @@
       "url": "/projects.html#local-ai",
       "scope": "Personal project · Research and design",
       "date": "2026-12-29",
-      "revision": "d18986e1f66b2a14f91a",
+      "revision": "914c027fb4eb7bd99ba1",
       "attribution": "Roman’s design goals",
       "tags": [
         "local ai",
@@ -649,7 +649,7 @@
       "url": "/projects.html#rangebook",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "93b637ff5f67937d4b70",
+      "revision": "31902a81da4c9bd41649",
       "attribution": "Roman’s project description",
       "tags": [
         "rangebook",
@@ -663,7 +663,7 @@
       "url": "/projects.html#research",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "ecc77eaedc06f040c1b8",
+      "revision": "3637efbb14c45bb45a1c",
       "attribution": "Roman’s project description",
       "tags": [
         "security research",
@@ -677,7 +677,7 @@
       "url": "/projects.html#tracker",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "07f74dfb206cee93b2cd",
+      "revision": "54d8389b44339ad2f830",
       "attribution": "Roman’s project description",
       "tags": [
         "tracker",
@@ -692,7 +692,7 @@
       "url": "/projects.html#mancala",
       "scope": "Earlier projects · Mancala",
       "date": "2026-12-29",
-      "revision": "8d97e11f74cd0767c857",
+      "revision": "5371d968d9ed2ad4b1c1",
       "attribution": "Roman’s project description",
       "tags": [
         "mancala",
@@ -709,7 +709,7 @@
       "url": "/projects.html#property",
       "scope": "Earlier projects · Property Predictor",
       "date": "2026-12-29",
-      "revision": "d012a106d2b58c6286c9",
+      "revision": "f4bf44195d10dbc3c5db",
       "attribution": "Roman’s project description",
       "tags": [
         "property",
@@ -727,7 +727,7 @@
       "url": "/projects.html#hike",
       "scope": "Earlier projects · Trail recommendations",
       "date": "2026-12-29",
-      "revision": "beefa4df6a1b53996cad",
+      "revision": "0df7d6a1bd2a5a1f33b8",
       "attribution": "Roman’s project description",
       "tags": [
         "hike",
@@ -743,7 +743,7 @@
       "url": "/projects.html#love-letter",
       "scope": "Earlier projects · A Love Letter to Love Letter",
       "date": "2026-12-29",
-      "revision": "3cb78cd259974a21e201",
+      "revision": "7b0d4874f3a0789cb085",
       "attribution": "Roman’s project description",
       "tags": [
         "love letter",
@@ -760,7 +760,7 @@
       "url": "/projects.html#ufo",
       "scope": "Earlier projects · 3D UFO Adventure",
       "date": "2026-12-29",
-      "revision": "afae8d66f1752c0db3cd",
+      "revision": "7bf20418f1ac706e959c",
       "attribution": "Roman’s project description",
       "tags": [
         "ufo",
@@ -777,7 +777,7 @@
       "url": "/projects.html#dungeon",
       "scope": "Earlier projects · Dungeon Escape",
       "date": "2026-12-29",
-      "revision": "a8703f11e71c8762c820",
+      "revision": "e15e635c46bba428115a",
       "attribution": "Roman’s project description",
       "tags": [
         "dungeon",
@@ -792,7 +792,7 @@
       "url": "/projects.html#website",
       "scope": "Earlier projects · Personal site",
       "date": "2026-12-29",
-      "revision": "298535eafbaf13b927d2",
+      "revision": "bd5ee3f2c652ea7a113d",
       "attribution": "Roman’s project description",
       "tags": [
         "html",
@@ -809,7 +809,7 @@
       "url": "/projects.html#in-progress",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "e83a422d2d616baddcc6",
+      "revision": "35433e29f8e38f7759a6",
       "attribution": "Roman’s prototyping process",
       "tags": [
         "assistants",
@@ -1041,7 +1041,7 @@
       "url": "/inference.html#case",
       "scope": "Independent portfolio lab · Simulated traffic",
       "date": "2026-12-29",
-      "revision": "328f8f698777a81d6f31",
+      "revision": "a0f94022e40a16de2851",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "inference simulator",
@@ -1099,7 +1099,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "bf86c104bafe56999fad",
+      "revision": "342ff1c669c131097609",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",
