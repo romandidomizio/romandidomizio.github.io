@@ -75,7 +75,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=0c3037ee361d">
+    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
     <script defer src="/js/navigation.js"></script>
 </head>
 <body>
@@ -136,16 +136,28 @@ try {
     </header>
 
     <main id="main" class="hm-main" tabindex="-1">
-        <header class="hm-page-header hm-experience-head">
-            <p class="hm-eyebrow">Experience</p>
-            <h1 class="hm-page-title">Work experience</h1>
-            <p class="hm-page-sub">I review software and build AI tools at Lockheed Martin Space. My earlier roles span cloud infrastructure, AI engineering, and product leadership.</p>
-            <a class="hm-btn hm-btn-ghost hm-resume" href="/Roman-Di-Domizio-Resume.pdf" download>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/>
-                </svg>
-                Download résumé (PDF)
-            </a>
+        <header class="hm-page-header role-intro">
+            <div>
+                <p class="hm-eyebrow">Experience</p>
+                <h1 class="hm-page-title">Work experience</h1>
+                <p class="hm-page-sub">I build AI tools for software reviews at Lockheed Martin Space. I started as an intern while I was still helping run an AI platform at WeOwnNet.</p>
+                <a class="hm-btn hm-btn-ghost hm-resume" href="/Roman-Di-Domizio-Resume.pdf" download>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/>
+                    </svg>
+                    Download résumé (PDF)
+                </a>
+            </div>
+            <nav class="role-timeline" aria-label="My roles, most recent first">
+                <ol>
+                    <li><a href="#assurance"><span>Aug 2026 to present</span> Lockheed Martin Space · Team of six</a></li>
+                    <li><a href="#internship"><span>May to Aug 2026</span> Lockheed Martin Space · Internship</a></li>
+                    <li><a href="#weownnet"><span>Jul 2025 to Jun 2026</span> WeOwnNet · Platform engineering</a></li>
+                    <li><a href="#walkxr"><span>Mar to Jul 2025</span> The Verse · WalkXR</a></li>
+                    <li><a href="#hackcu"><span>Aug 2024 to Mar 2025</span> HackCU · Team of three</a></li>
+                </ol>
+                <p><a href="#valet">Lone Star Valet</a> · <a href="#detailing">Carmel Car Wash</a></p>
+            </nav>
         </header>
 
         <div class="hm-entries hm-work-history">
@@ -160,29 +172,50 @@ try {
                 </div>
                 <div class="hm-role-layout">
                     <div>
-                        <p>I review satellite ground software for national security space systems. I’ve delivered accreditation packages covering <strong>4,000+ checks and findings</strong> across Security Technical Implementation Guides (STIGs) and static application security testing (SAST).</p>
+                        <p>I review satellite ground software for national security space systems. I’ve delivered accreditation packages covering <strong>4,000+ checks and findings</strong> in total across Security Technical Implementation Guides (STIGs) and static application security testing (SAST).</p>
                         <p>Of the three AI tools I designed to automate reviews, <strong>two received prototype funding</strong>. I test and maintain both and review AI-generated code.</p>
                     </div>
-                    <dl class="hm-benchmarks hm-role-results" aria-label="Measured review times">
-                        <div>
-                            <dt>Verifying 366 STIG rules, including human review</dt>
-                            <dd>About 30&nbsp;hours <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;hours</dd>
-                        </div>
-                        <div>
-                            <dt>Comparing two scans in a separate test</dt>
-                            <dd>About 50&nbsp;minutes <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;minutes</dd>
-                        </div>
-                        <div>
-                            <dt>Generating a full assessment report before peer review</dt>
-                            <dd>About 2&nbsp;hours</dd>
-                        </div>
-                    </dl>
+                    <aside class="hm-role-results" aria-labelledby="work-results">
+                        <h3 id="work-results">My 2026 review results</h3>
+                        <figure id="verification-time" data-comparison="verification" data-before="30" data-after="3">
+                            <figcaption>Verifying 366 Red Hat Enterprise Linux 8 STIG rules, including human review</figcaption>
+                            <div class="time-mark">
+                                <span>Before</span><strong>About 30 hours</strong>
+                                <svg aria-hidden="true" viewBox="0 0 30 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="30" height="1"/>
+                                </svg>
+                            </div>
+                            <div class="time-mark">
+                                <span>With our app</span><strong>3 hours</strong>
+                                <svg aria-hidden="true" viewBox="0 0 30 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="3" height="1"/>
+                                </svg>
+                            </div>
+                        </figure>
+                        <figure id="scan-time" data-comparison="scan" data-before="50" data-after="3">
+                            <figcaption>Comparing two scans in a separate test</figcaption>
+                            <div class="time-mark">
+                                <span>Before</span><strong>About 50 minutes</strong>
+                                <svg aria-hidden="true" viewBox="0 0 50 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="50" height="1"/>
+                                </svg>
+                            </div>
+                            <div class="time-mark">
+                                <span>In parallel</span><strong>3 minutes</strong>
+                                <svg aria-hidden="true" viewBox="0 0 50 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="3" height="1"/>
+                                </svg>
+                            </div>
+                        </figure>
+                        <p class="role-duration">Generating a full assessment report before peer review<strong>About 2 hours</strong></p>
+                        <a href="/Roman-Di-Domizio-Resume.pdf">Source · My engineering résumé (PDF)</a>
+                    </aside>
                     <div class="hm-role-work">
                         <h3>Security verification</h3>
-                        <p>On one of my three projects at Lockheed, I formed and now lead a <strong>six-person team</strong> building a full-stack Python app for Red Hat Enterprise Linux 8 STIG reviews. I sped up scan comparisons by gathering evidence up front and running independent checks in parallel.</p>
+                        <p>On one of my three projects at Lockheed, I formed and now lead a <strong>six-person team</strong> building a full-stack Python app for Red Hat Enterprise Linux 8 STIG reviews. I gathered the evidence up front so independent checks could run in parallel. That shortened the time I spent comparing scans.</p>
                         <p><a href="/verification.html">Try my independent verification lab</a> with fictional observatory records.</p>
                         <h3>Assessment reports</h3>
-                        <p>My Python pipeline coordinates agents on our internal language model platform. The agents draft, verify, and revise each report section against source records before peer review.</p>
+                        <p>I built a Python pipeline that coordinates agents on our internal language model platform. They draft, verify and revise each section against source records before an engineer reviews the report.</p>
                         <p><a href="/report.html">Review a fictional report</a> and see which sentences change with the evidence. <a href="/operations.html?mission=audit">Run both labs together</a> in a workflow I designed for this site.</p>
                         <details class="hm-role-scope">
                             <summary>Budgets, review targets, and team feedback</summary>
@@ -205,7 +238,7 @@ try {
                 <p>I sought out three concurrent projects during my 10-week internship and kept all three when I joined full time. I documented gaps in automated accreditation checks for Red Hat Enterprise Linux 8 and Windows 11.</p>
                 <p>I led a three-person team that built an AI prototype for STIG reviews in <strong>three weeks</strong>. I presented it to a director, and we placed in the <strong>top 10 out of 50+ intern projects</strong>.</p>
                 <p>I was <strong>one of four selected from 500+ interns</strong> to present on the engineering and technology internship program.</p>
-                <p><a href="/verification.html?evidence=missing">See how I handle missing evidence today</a> in a separate portfolio example.</p>
+                <p><a href="#assurance">See my current verification work</a> or <a href="/verification.html?evidence=missing">try a missing record</a> in an independent example I built for this site.</p>
             </article>
 
             <article id="weownnet" class="hm-entry">
@@ -220,7 +253,7 @@ try {
                 <p>I helped deploy and operate a production AI platform on <strong>DigitalOcean Kubernetes</strong> using Docker and Helm. I integrated model APIs through OpenRouter and connected models to external tools through Model Context Protocol (MCP) servers.</p>
                 <p>I moved retrieval-augmented generation (RAG) storage to PostgreSQL with pgvector, monitored models with Braintrust, and automated database and API credential rotation with Infisical.</p>
                 <p>I built n8n workflows and used GitHub Actions to automate pull requests, branch checks, security scans, and alerts for exposed tokens.</p>
-                <p>I proposed moving inference to vLLM. I estimated that the change could cut server costs by <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>.</p>
+                <p>I proposed moving inference to vLLM. I estimated potential server cost reductions of <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>. Both figures were projections.</p>
                 <p><a href="/inference.html">Try an outage in my inference simulator</a> using a separate fictional workload and prices. <a href="/memory.html?example=ranking">Compare two retrieval methods</a> on a short archive brief.</p>
             </article>
 
@@ -250,7 +283,7 @@ try {
                     </div>
                 </div>
                 <p>I led a three-person Scrum team that took the <a href="https://www.hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
-                <p>I coordinated releases with marketing, finance, and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
+                <p>I coordinated releases with marketing, finance and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
             </article>
         </div>
 
