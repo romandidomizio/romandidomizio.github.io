@@ -1,6 +1,6 @@
 // Only these short, acyclic chains may run. The assistant can propose a
 // registered preset and bounded controls. It cannot add a step or execute one.
-import { missions } from './lab-catalog.js';
+import { labs, missions } from './lab-catalog.js';
 import { decode, exactKeys, freeze, same } from './verification-format.js';
 import { seedGenerator } from './lab-ui.js';
 
@@ -8,6 +8,7 @@ export const scenarioBytes = 4096;
 export const stepTimeout = 10000;
 const schema = 'decision-scenario/1';
 freeze(missions);
+freeze(labs);
 
 function valid(ok) {
     if (!ok) throw new Error('Choose a current preset and its listed controls, in the displayed order. No other steps or data sources are accepted.');
@@ -54,9 +55,22 @@ export function importPlan(text) {
     }
     // The schema needs just one object, one control object and one array.
     if ((text.match(/[[{]/g) || []).length !== 3) throw new Error('Unexpected nesting. Use an original scenario file.');
-    return validatePlan(decode(text));
+    const saved = decode(text);
+    valid(saved?.schema === 'decision-scenario-file/1');
+    const { origin, execution, purpose, ...fields } = saved;
+    const checked = validatePlan({ ...fields, schema });
+    valid(same(saved, file(checked)));
+    return checked;
 }
-export function exportPlan(value) { return JSON.stringify(validatePlan(value)); }
+
+// Keep file labels separate from the run contract. Derive them from the
+// allowlisted path on every import, including a shortened one-step plan.
+function file(checked) {
+    const info = checked.steps.length === 1 ? labs[checked.steps[0]] : missions[checked.preset];
+    return { ...checked, schema: 'decision-scenario-file/1', origin: info.origin,
+        execution: info.execution, purpose: 'Independent portfolio demo · Settings only' };
+}
+export function exportPlan(value) { return JSON.stringify(file(validatePlan(value))); }
 
 export function variant(value) {
     const current = validatePlan(value);

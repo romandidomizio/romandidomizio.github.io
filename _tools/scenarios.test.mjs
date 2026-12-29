@@ -173,3 +173,21 @@ test('Tab handoffs reject duplicate keys, edits to the envelope, stale data, fut
     const data = JSON.stringify({ schema: 'example/1' });
     assert.equal(readTransfer(JSON.stringify({ saved: time, data }), 'data', 'saved', 140000, time), data);
 });
+
+test('saved scenarios carry the origin and mode for the actual step count and reject false labels', () => {
+    for (const preset of Object.keys(missions)) {
+        for (const chain of [true, false]) {
+            const p = plan(preset, undefined, { chain });
+            const item = JSON.parse(exportPlan(p));
+            assert.equal(item.schema, 'decision-scenario-file/1');
+            assert.match(item.origin, preset === 'rover' ? /Recorded NASA/ : /Fictional/);
+            assert.ok(item.execution && item.purpose.includes('Settings only'));
+            assert.deepEqual(importPlan(JSON.stringify(item)), p);
+            for (const key of ['origin','execution','purpose','schema']) {
+                assert.throws(() => importPlan(JSON.stringify({ ...item, [key]: 'Unsupported' })));
+                assert.throws(() => importPlan(JSON.stringify({ ...item, [key]: undefined })));
+            }
+            assert.throws(() => validatePlan(item));
+        }
+    }
+});

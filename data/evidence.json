@@ -1,5 +1,5 @@
 {
-  "version": "public-e7c8649547a5366f4a913096",
+  "version": "public-9b5df3501d5df6f1910652d4",
   "facts": [
     {
       "id": "current",
@@ -518,7 +518,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "b89a8d15e92bccbc98aa",
+      "revision": "c5dd81e5f637d1bc5474",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -1099,7 +1099,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "342ff1c669c131097609",
+      "revision": "d828551d353b92fe88b2",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",
