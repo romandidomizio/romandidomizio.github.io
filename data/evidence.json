@@ -1,5 +1,5 @@
 {
-  "version": "public-a5cd9ce146b9f40fe7b6f110",
+  "version": "public-81b620b4e421053b948dec2e",
   "facts": [
     {
       "id": "current",
@@ -688,14 +688,15 @@
     },
     {
       "id": "mancala",
-      "text": "Roman built two Python agents that search five moves ahead in Mancala. Alpha-beta pruning lets one skip branches. The win counts alone cannot measure how many positions that saves.",
+      "text": "Roman built two Python agents that search five moves ahead in Mancala. The win counts alone cannot show how much work alpha-beta pruning saves. In a separate browser experiment, he counts the positions visited from identical boards.",
       "url": "/projects.html#mancala",
       "scope": "Earlier projects · Mancala",
       "date": "2026-12-29",
-      "revision": "84bb332c34ef03975895",
+      "revision": "a08cd584112dbd38dfc4",
       "attribution": "Roman’s project description",
       "tags": [
         "mancala",
+        "minimax",
         "search",
         "alpha beta",
         "pruning",

@@ -2,7 +2,7 @@
 export const inputs = Object.freeze({
     "/data/benchmarks.json": "sha256-z0Lscj2Qv0kYDeWZ214VloUdhe7QbDwoTNOmsjUe6nY=",
     "/data/curiosity.json": "sha256-+dhhmKthjzmgLcwSPuaG2G/PKA0pqR5RKOGcC2XAhkc=",
-    "/data/evidence.json": "sha256-5OBc3FUM7syA5iQFuXtTqf9vpeNKhFEI8H04v8pafDQ=",
+    "/data/evidence.json": "sha256-gXr58X5Hvs34Gaomhx2o3+k6E2JeSZrC3qadXEO8voM=",
     "/data/labs.json": "sha256-JAVnoQUjHEnctChfxLXTe1PsEgNMRrYzFyPWRbE2FpQ=",
     "/data/memory/library.json": "sha256-fBCCoDrIvdXZmNmGbGuHAvrO6t9xR3/YmY2oWTpShfc=",
     "/data/research/calibration.json": "sha256-k/rbT65u1OTOyHtyyY4Q8RhslnWC9bJmWcG6X3dcTF8=",

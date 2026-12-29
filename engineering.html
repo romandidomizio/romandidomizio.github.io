@@ -179,26 +179,26 @@ try {
             <p>My test checks that the count of windows awaiting review falls from five to four, and that the system records one miss. The test passes when both counts change.</p>
             <div class="note-links">
                 <a class="hm-btn hm-btn-primary" href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes <span aria-hidden="true">→</span></a>
-                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/rover.test.mjs#L32-L57">Read the test</a>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/_tools/rover.test.mjs#L32-L57">Read the test</a>
             </div>
         </section>
         <section id="evaluation" class="proof-section">
             <h2>Reproduce the tests</h2>
-            <p>In the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/be125d12539dbd371fcfbef08d5fd6bd659fb82d/README.md#check-the-experiments">portfolio repository</a>, start with Python 3.12 and Node 24. The short check runs offline with the standard libraries.</p>
+            <p>In the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/README.md#check-the-experiments">portfolio repository</a>, start with Python 3.12 and Node 24. The short check runs offline with the standard libraries.</p>
             <p class="example-command"><code>python3 _tools/evaluate.py</code></p>
             <h3>Evaluation on December 29, 2026</h3>
-            <p>I tested a clean copy of <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/df32ca5a4ae717060a7bf568b41560cd41a5fb27">revision df32ca5</a>. The command above wraps those checks for current versions. The counts below describe that snapshot.</p>
+            <p>I tested a clean copy of <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/a07a32021d4d1d6f9e8205665067fa7428965351">revision a07a320</a>. The short command runs the first set of tests. Add the original inputs to reproduce the model comparisons.</p>
             <dl class="proof-counts">
-                <div><dt>Local tests</dt><dd>136 passed, 0 failed, 2 skipped in Node. Six Python tests independently recounted the recorded results.</dd></div>
-                <div><dt>With original data</dt><dd>139 passed, 0 failed, 0 skipped in Node. The two skipped checks ran, plus the comparison against Python for all 243 windows.</dd></div>
+                <div><dt>Local tests</dt><dd>200 passed, 0 failed, 2 skipped in Node. Six Python tests independently recounted the recorded results.</dd></div>
+                <div><dt>With original data</dt><dd>203 passed, 0 failed, 0 skipped in Node. The two skipped checks ran, plus the comparison against Python for all 243 windows.</dd></div>
                 <div><dt>Extended study</dt><dd>27 Python tests passed, including the six recounts. Rebuilding the study reproduced 57 recorded cases over two experiments.</dd></div>
                 <div><dt>Live services</dt><dd>Outside this run. No hosted or local language model contributed to a score.</dd></div>
             </dl>
             <details>
                 <summary>Inputs, versions and tolerances</summary>
                 <p>I used Node 24.22.3, Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. The split seed was 42. Votes and labels had to match exactly. The logistic score had to agree within an absolute difference below 0.00000001.</p>
-                <p>The <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/signal.test.mjs">signal tests</a> check 48,600 tree votes, 5,589 feature substitutions and 32 simulated edits. The optional <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/be125d12539dbd371fcfbef08d5fd6bd659fb82d/README.md#rebuild-from-source-data">source inputs</a> are separate downloads from their publishers.</p>
-                <p>For the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/research/PROTOCOL.md">extended evaluation</a> I compare the stored calibration and all channel files against a fresh run. The source data uses test extrema in scaling. Holding out channels still doesn’t establish performance on independent incidents.</p>
+                <p>The <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/_tools/signal.test.mjs">signal tests</a> check 48,600 tree votes, 5,589 feature substitutions and 32 simulated edits. The optional <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/README.md#rebuild-from-source-data">source inputs</a> are separate downloads from their publishers.</p>
+                <p>For the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/_tools/research/PROTOCOL.md">extended evaluation</a> I compare the stored calibration and all channel files against a fresh run. The source data uses test extrema in scaling. Holding out channels still doesn’t establish performance on independent incidents.</p>
             </details>
             <details>
                 <summary>Why I also count review requests</summary>
@@ -221,7 +221,7 @@ try {
             <p>Each cell covers 27 measured batches. The ranges overlap. For this page, I keep the default checks on one thread. I’d repeat the comparison with larger workloads before changing that choice.</p>
             <details>
                 <summary>How I timed the checks</summary>
-                <p>On December 29, 2026, I launched each headless browser three times on shared Linux x86-64 hardware. I used Chromium 156.0.8078.79 and WebKit 26.5 on revision df32ca5. I kept the original five fictional checks and repeated each 32 times per batch.</p>
+                <p>On December 29, 2026, I launched each headless browser three times on shared Linux x86-64 hardware. I used Chromium 156.0.8078.79 and WebKit 26.5 on <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/df32ca5a4ae717060a7bf568b41560cd41a5fb27">revision df32ca5</a>. I kept the original five fictional checks and repeated each 32 times per batch.</p>
                 <p>Per launch I warmed up both methods twice and measured nine batches each, alternating order. Message transfer and reassembly count. I timed worker setup separately. The timer resolution and other activity on the machine can affect short measurements.</p>
                 <p>Check the <a href="/data/benchmarks.json">raw timings and setup times (JSON)</a> against the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/js/verification-benchmark.js">timing code</a>. These observations describe the independent browser demo. My <a href="/experience.html#assurance">professional results</a> use different inputs and units.</p>
             </details>
@@ -237,8 +237,8 @@ try {
             </div>
             <div class="code-source">
                 <h3>Portfolio alert lab</h3>
-                <p class="lab-muted">Snapshot · December 24, 2026</p>
-                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/c9833fc2e3312f0237d1bf40a3e5a3ec1acd641e/js/telemetry-engine.js#L65-L73">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/c9833fc2e3312f0237d1bf40a3e5a3ec1acd641e/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
+                <p class="lab-muted">Snapshot · December 29, 2026</p>
+                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/js/telemetry-engine.js#L72-L80">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/a07a32021d4d1d6f9e8205665067fa7428965351/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
             </div>
             <div class="code-source">
                 <h3>Sugar</h3>
@@ -248,7 +248,7 @@ try {
             <div class="code-source">
                 <h3>Mancala</h3>
                 <p class="lab-muted">Snapshot · December 12, 2024</p>
-                <p>The <a href="https://github.com/lugo7099/Mancala/blob/10b6a7e13296dbd3cc4fd5733b8e38c8457b397a/NewMancala5.ipynb">two 100-game runs</a> recorded wins against a random opponent. To measure the work saved by pruning, I’d count positions searched from identical boards. <a href="/projects.html#mancala">See the recorded results</a>.</p>
+                <p>The <a href="https://github.com/lugo7099/Mancala/blob/10b6a7e13296dbd3cc4fd5733b8e38c8457b397a/NewMancala5.ipynb">two 100-game runs</a> recorded wins against a random opponent. In a <a href="/pruning.html">separate browser experiment</a>, I count the positions each search visits from an identical board. Reversing the order can change the work even when the move stays the same. <a href="/projects.html#mancala">See the recorded results</a>.</p>
             </div>
         </section>
         <nav class="note-more note-links" aria-label="Next steps">
