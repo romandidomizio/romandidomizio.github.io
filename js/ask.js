@@ -1,4 +1,4 @@
-import { byId as get, el, startTask } from './lab-ui.js';
+import { byId as get, el, startTask, withDeadline, dataUnavailable } from './lab-ui.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
 import { present } from './ask-view.js';
@@ -249,16 +249,14 @@ async function load() {
     get('load-status').textContent = 'Opening the public evidence…';
     loader?.abort();
     const attempt = loader = new AbortController();
-    const timer = setTimeout(() => attempt.abort(), 8000);
     try {
-        const ready = Promise.all([loadEvidence(attempt.signal), loadMode().catch(error => {
-            if (loader === attempt) refresh = true;
-            throw error;
-        })]);
-        const stopped = new Promise((_, reject) => {
-            attempt.signal.addEventListener('abort', () => reject(attempt.signal.reason), { once: true });
-        });
-        const loaded = await Promise.race([ready, stopped]);
+        const loaded = await withDeadline(signal => Promise.all([
+            loadEvidence(signal),
+            loadMode().catch(error => {
+                if (loader === attempt) refresh = true;
+                throw error;
+            })
+        ]), attempt.signal, 8000);
         if (attempt !== loader) return;
         [index, extension] = loaded;
         get('load-status').textContent = '';
@@ -267,6 +265,7 @@ async function load() {
         note.hidden = true;
     } catch {
         if (attempt !== loader) return;
+        dataUnavailable();
         if (refresh) {
             get('load-status').textContent = 'This tool did not load. Reload the page or use the direct links below.';
             get('retry-load').textContent = 'Reload this page';
@@ -276,7 +275,6 @@ async function load() {
         get('retry-load').hidden = false;
         return;
     } finally {
-        clearTimeout(timer);
         if (attempt === loader) {
             note.removeAttribute('aria-busy');
             note.removeAttribute('data-reserve');

@@ -79,20 +79,20 @@ export function dataUnavailable() {
     if (typeof document !== 'undefined') document.dispatchEvent(new Event('portfolio:data-error'));
 }
 
-// Stop sibling requests together. The race also bounds work like import()
-// that can finish late even after its caller leaves the experiment.
-export async function withDeadline(start, parent) {
+// Stop siblings and ignore late results, including uncancelable imports.
+export async function withDeadline(start, parent, ms = 9000) {
     if (parent?.aborted) throw parent.reason;
     const attempt = new AbortController();
     const { signal } = attempt;
     const abort = () => attempt.abort();
     parent?.addEventListener('abort', abort);
-    const timer = setTimeout(abort, 9000);
+    const timer = setTimeout(abort, ms);
     try {
         const stopped = new Promise((_, reject) => {
             signal.addEventListener('abort', () => reject(signal.reason), { once: true });
         });
-        return await Promise.race([(async () => start(signal))(), stopped]);
+        const ready = (async () => start(signal))();
+        return await Promise.race([ready, stopped]);
     } catch (error) {
         abort();
         throw error;
@@ -102,16 +102,8 @@ export async function withDeadline(start, parent) {
     }
 }
 
+// Only the active view reports failure, once per rejected group of inputs.
 export async function loadJSON(path, signal) {
-    try {
-        return await readData(path, signal);
-    } catch (error) {
-        if (!signal?.aborted) dataUnavailable();
-        throw error;
-    }
-}
-
-async function readData(path, signal) {
     if (!Object.hasOwn(inputs, path)) throw new Error('Unknown data');
     const response = await fetch(path, { credentials: 'omit', signal, integrity: inputs[path] });
     if (!response.ok) throw new Error('Unavailable data');

@@ -203,7 +203,9 @@ function initialize() {
             const [ui, signal] = await Promise.all([withDeadline(() => import('./rover-explain.js'), view.signal), getSignals()]);
             if (id === importID) ui.explain(parent, signal, state);
         } catch {
-            if (id === importID) parent.textContent = 'Could not load feature details. Close and reopen to try again.';
+            if (id !== importID) return;
+            dataUnavailable();
+            parent.textContent = 'Could not load feature details. Close and reopen to try again.';
         }
     }
     function render(announce = true) {

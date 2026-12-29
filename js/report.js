@@ -1,4 +1,4 @@
-import { byId, el, keepInView, loadJSON, labStep, startTask } from './lab-ui.js';
+import { byId, el, keepInView, loadJSON, labStep, startTask, withDeadline, dataUnavailable } from './lab-ui.js';
 import { inspector } from './run-inspector.js';
 import { updateEvidence, importAssessment, reviewFinding } from './verification-engine.js';
 import { createReport, importReport, exportReport, reviseReport, signReport,
@@ -199,14 +199,14 @@ action('reset', () => {
 async function configureDrafting() {
     if (!hasService) return;
     try {
-        const corpus = await loadJSON('/data/evidence.json');
+        const corpus = await withDeadline(signal => loadJSON('/data/evidence.json', signal));
         provider = await discovery.prepare(corpus.version);
         if (!provider) return;
         if (provider.fixture) byId('redraft').textContent = 'Send verified statements to provider fixture';
         byId('provider').textContent = disclosure(provider) +
             ' Sending shares only the fictional statements, variants, references and revision. The provider may reorder them or select wording. You must sign a revised draft again.';
         byId('draft-tools').hidden = false;
-    } catch { /* Local statement selection is independent. */ }
+    } catch { dataUnavailable(); }
 }
 byId('redraft').addEventListener('click', async () => {
     if (pending || !provider) return;

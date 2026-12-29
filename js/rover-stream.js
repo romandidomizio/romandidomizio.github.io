@@ -1,4 +1,4 @@
-import { el, fmt, loadJSON, withDeadline, table } from './lab-ui.js';
+import { el, fmt, loadJSON, withDeadline, dataUnavailable, table } from './lab-ui.js';
 import { plot } from './telemetry-chart.js';
 import { checkStream } from './rover-protocol.js';
 
@@ -88,6 +88,7 @@ export function streamPanel(example, results) {
             draw();
         } catch {
             if (controller.signal.aborted) return;
+            dataUnavailable();
             const again = el('button', { type: 'button' }, 'Retry channel');
             again.addEventListener('click', load);
             body.replaceChildren(el('p', { role: 'alert' }, 'This channel file is unavailable. The selected case still works.'), again);

@@ -1,0 +1,53 @@
+const { test, expect } = require('./site.cjs');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+async function stall({ page, delays }, target, data, trial) {
+    const gate = Promise.withResolvers();
+    await page.clock.install();
+    await page.addInitScript(() => {
+        window.failedData = 0;
+        document.addEventListener('portfolio:data-error', () => window.failedData++);
+    });
+    delays.set(data, gate.promise);
+    try {
+        await Promise.all([
+            page.waitForRequest('**' + data),
+            page.goto(target, { waitUntil: 'commit' })
+        ]);
+        await page.clock.fastForward(10_000);
+        await expect.poll(() => page.evaluate(() => window.failedData)).toBe(1);
+        await trial();
+    } finally { gate.resolve(); }
+}
+
+for (const [target, data, retry, result] of [
+    ['/memory.html', '/data/memory/library.json', '#retry', '#memory-result'],
+    ['/ask.html?mode=job', '/data/evidence.json', '#retry-load', '#message']
+]) {
+    test('retry the local data after a stalled request on ' + target, async ({ page, delays }) => {
+        await stall({ page, delays }, target, data, async () => {
+            await expect(page.locator('#load-status')).toHaveText(/retry|try again/);
+            await expect(page.locator(result)).toBeHidden();
+            await page.locator(retry).press('Enter');
+            await expect(page.locator(result)).toBeVisible();
+            await expect(page.locator(retry)).toBeHidden();
+        });
+    });
+}
+
+test('late evidence cannot activate a provider after the local draft is edited', async ({ page, delays }) => {
+    const client = readFileSync(join(process.env.SITE_ROOT, 'js/assistant-client.js'), 'utf8');
+    await page.route('/js/assistant-client.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: client.replace('const enabled = false;', 'const enabled = location.hostname === "127.0.0.1";')
+    }));
+    await stall({ page, delays }, '/report.html', '/data/evidence.json', async () => {
+        await page.locator('#pending').press('Enter');
+        await expect(page.locator('#headline')).toContainText('Signoff blocked');
+        await page.locator('#live summary').press('Enter');
+        await expect(page.locator('#provider')).toContainText('Local drafting is active');
+    });
+    await page.locator('#restore').press('Enter');
+    await expect(page.locator('#draft-tools')).toBeHidden();
+});

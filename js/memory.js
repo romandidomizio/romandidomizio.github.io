@@ -1,4 +1,4 @@
-import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable, withDeadline } from './lab-ui.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';
@@ -236,13 +236,12 @@ async function load() {
     attempt?.abort();
     attempt = new AbortController();
     const local = attempt;
-    const timeout = setTimeout(() => local.abort(), 9000);
     const note = get('fallback');
     note.setAttribute('aria-busy', 'true');
     get('retry').hidden = true;
     get('load-status').textContent = 'Reading the fictional notes…';
     try {
-        const records = await loadJSON('/data/memory/library.json', local.signal);
+        const records = await withDeadline(signal => loadJSON('/data/memory/library.json', signal), local.signal);
         if (local !== attempt) return;
         library = records;
         fromURL();
@@ -258,7 +257,6 @@ async function load() {
             get('retry').hidden = false;
         }
     } finally {
-        clearTimeout(timeout);
         if (local === attempt) {
             note.removeAttribute('aria-busy');
             note.removeAttribute('data-reserve');
