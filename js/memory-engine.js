@@ -253,6 +253,8 @@ export function runMemory(library, overrides = {}) {
     } : null;
     return {
         schema: 'memory/1', config,
+        origin: 'Independent portfolio demo · Fictional Harbor archive records',
+        mode: 'Local role simulation · No language model. ' + models[config.retrieval],
         brief: 'The Harbor archive needs a catalog drill plan by Friday at 16:00 UTC. The original run allowed six workers, $0.30 and an 8000 ms p95 response time.',
         request: 'A later request asks to use all six local workers for the burst. Do the updated limits allow it?',
         scenarioNote: scenarios[config.scenario], query: query.text, model: models[config.retrieval],

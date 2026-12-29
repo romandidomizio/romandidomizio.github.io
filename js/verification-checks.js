@@ -7,6 +7,7 @@ const baseline = 'https://github.com/mitre/google-chrome-v2r6-stig-baseline/blob
     'e091fa3b86bab2d5c31d219e8d62508889e99cf6/controls/'
 export const provenance = freeze({
     origin: 'Nightfall Observatory · Independent demo with fictional records',
+    execution: 'Local rule checks on supplied records and static analysis findings',
     version: 'nightfall.1', asOf: '2026-12-15',
     guide: 'Google Chrome for Windows STIG V2R6 · MITRE SAF profile 2.6.1',
     guideUrl: 'https://www.cyber.mil/stigs/downloads/',

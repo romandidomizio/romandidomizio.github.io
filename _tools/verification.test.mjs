@@ -160,6 +160,8 @@ test('unsupported controls, invented reviewer actions and stale or altered artif
         v => { v.records[0].extra = 'injected' },
         v => { v.log[0].value = 'verified' },
         v => { v.provenance.version = 'old' },
+        v => { delete v.provenance.execution },
+        v => { v.provenance.execution = 'changed' },
         v => { v.evidenceRevision = 99 }
     ]) {
         const tampered = structuredClone(changed)

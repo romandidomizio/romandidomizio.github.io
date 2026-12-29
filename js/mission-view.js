@@ -64,7 +64,8 @@ function evidence(row) {
 
 function packetView(packet) {
     if (packet.schema === 'memory/1') return {
-        schema: packet.schema, config: packet.config, constraint: packet.constraint, recommendation: packet.recommendation
+        schema: packet.schema, origin: packet.origin, mode: packet.mode,
+        config: packet.config, constraint: packet.constraint, recommendation: packet.recommendation
     };
     if (packet.schema === 'archive-assessment/1') return {
         schema: packet.schema, evidenceRevision: packet.evidenceRevision, provenance: packet.provenance,

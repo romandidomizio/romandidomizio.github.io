@@ -49,6 +49,15 @@ test('missing support blocks simulation and restoring shared evidence recovers',
 
 test('verified handoffs round-trip and never silently increase the worker count', () => {
     const memory = JSON.parse(JSON.stringify(runMemory(library, { scenario: 'corrected' })));
+    assert.match(memory.origin, /Fictional/);
+    assert.match(memory.mode, /Local role simulation/);
+    assert.ok(memory.mode.includes(memory.model));
+    for (const key of ['origin', 'mode']) {
+        assert.throws(() => applyCapacity(library, { ...memory, [key]: 'changed' }, 2));
+        const stripped = { ...memory };
+        delete stripped[key];
+        assert.throws(() => applyCapacity(library, stripped, 2));
+    }
     for (const requested of [1, 2, 3, 4, 8]) {
         const result = applyCapacity(library, memory, requested);
         assert.equal(result.applied, Math.min(requested, 3));
