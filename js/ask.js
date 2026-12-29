@@ -1,8 +1,6 @@
 import { byId as get, el, startTask } from './lab-ui.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
-import { compareJob, jobInput, applyJob } from './job-match.js';
-import { propose, acceptProposal } from './plan-request.js';
 import { present } from './ask-view.js';
 
 const client = liveClient();
@@ -44,7 +42,10 @@ const message = get('message');
 const submit = get('submit');
 const live = get('live');
 const status = get('notice');
-let provider, index, task, current, request = 0, busy = false, loader;
+// Only load the selected path. A question needs neither job rules nor mission code.
+const params = new URLSearchParams(location.search).getAll('mode');
+const task = params.length === 1 && Object.hasOwn(tasks, params[0]) ? params[0] : 'ask';
+let provider, index, extension, current, request = 0, busy = false, loader;
 const recent = [];
 const localLabel = { ask: 'Local evidence search', job: 'Local requirement matching', scenario: 'Local scenario builder' };
 
@@ -83,17 +84,14 @@ function wipe() {
     count();
 }
 function choose() {
-    const params = new URLSearchParams(location.search).getAll('mode');
-    const name = params.length === 1 && Object.hasOwn(tasks, params[0]) ? params[0] : 'ask';
-    task = name;
-    const t = tasks[name];
+    const t = tasks[task];
     const job = task === 'job';
     for (const tab of document.querySelectorAll('[data-task]')) {
         if (tab.dataset.task === task) tab.setAttribute('aria-current', 'page');
         else tab.removeAttribute('aria-current');
     }
     get('task-heading').textContent = t.heading;
-    get('again').textContent = job ? 'Compare another role' : name === 'scenario' ? 'Try another scenario' : 'Ask another';
+    get('again').textContent = job ? 'Compare another role' : task === 'scenario' ? 'Try another scenario' : 'Ask another';
     get('ask-label').textContent = t.label;
     message.rows = job ? 7 : 4;
     message.maxLength = job ? 6000 : 1200;
@@ -135,18 +133,11 @@ function archive(entry) {
         });
         return button;
     }));
-    present(entry, index);
+    present(entry, index, extension?.render);
 }
 
 function localResult(text) {
-    if (task === 'job') {
-        const result = compareJob(text, index);
-        return { result, input: jobInput(result), validate: raw => applyJob(raw, result) };
-    }
-    if (task === 'scenario') {
-        const local = propose(text);
-        return { result: local.proposal, input: { text }, validate: raw => acceptProposal(raw, local) };
-    }
+    if (extension) return extension.match(text, index);
     const result = search(text, index);
     return { result, input: result.available ? { text } : null, validate: raw => selectAnswer(raw, result, index) };
 }
@@ -242,7 +233,16 @@ function bind() {
     });
 }
 
+async function loadMode() {
+    if (task === 'job') return import('./ask-job.js');
+    if (task === 'scenario') return import('./ask-scenario.js');
+    return null;
+}
+
+let refresh = false;
 async function load() {
+    // A browser may remember a failed module import for this document.
+    if (refresh) return location.reload();
     const note = get('search-note');
     note.setAttribute('aria-busy', 'true');
     get('retry-load').hidden = true;
@@ -251,15 +251,28 @@ async function load() {
     const attempt = loader = new AbortController();
     const timer = setTimeout(() => attempt.abort(), 8000);
     try {
-        index = await loadEvidence(attempt.signal);
+        const ready = Promise.all([loadEvidence(attempt.signal), loadMode().catch(error => {
+            if (loader === attempt) refresh = true;
+            throw error;
+        })]);
+        const stopped = new Promise((_, reject) => {
+            attempt.signal.addEventListener('abort', () => reject(attempt.signal.reason), { once: true });
+        });
+        const loaded = await Promise.race([ready, stopped]);
         if (attempt !== loader) return;
+        [index, extension] = loaded;
         get('load-status').textContent = '';
         bind();
         get('assistant').hidden = false;
         note.hidden = true;
     } catch {
         if (attempt !== loader) return;
-        get('load-status').textContent = 'The evidence index is unavailable or out of date. Use the direct links below or try again.';
+        if (refresh) {
+            get('load-status').textContent = 'This tool did not load. Reload the page or use the direct links below.';
+            get('retry-load').textContent = 'Reload this page';
+        } else {
+            get('load-status').textContent = 'The evidence index is unavailable or out of date. Use the direct links below or try again.';
+        }
         get('retry-load').hidden = false;
         return;
     } finally {

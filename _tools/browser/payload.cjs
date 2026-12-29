@@ -9,7 +9,7 @@ const limits = {
     '/': [16, 201, 17],
     '/404.html': [9, 94, 9],
     '/about.html': [12, 152, 9],
-    '/ask.html': [28, 292, 110],
+    '/ask.html': [22, 245, 61],
     '/capacity.html': [20, 182, 37],
     '/certifications.html': [13, 144, 9],
     '/curiosity.html': [14, 139, 11],

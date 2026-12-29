@@ -76,3 +76,28 @@ test('a request becomes a one-use scenario preview and the URL contains only the
     await expect(page.locator('#progress')).toContainText('No current proposal');
     await expect(page).toHaveURL(/\/operations\.html\?mission=rover$/);
 });
+
+for (const [params, needed, unrelated] of [
+    ['', 'evidence', ['job-match', 'requirements', 'scenarios', 'lab-catalog']],
+    ['?mode=job', 'job-match', ['plan-request', 'scenarios', 'lab-catalog']],
+    ['?mode=scenario', 'plan-request', ['job-match', 'requirements']]
+]) {
+    test('load just the selected assistant tools for ' + needed, async ({ page }) => {
+        const scripts = new Set();
+        page.on('request', request => scripts.add(new URL(request.url()).pathname));
+        await page.goto('/ask.html' + params);
+        await expect(page.locator('#message')).toBeVisible();
+        expect(scripts.has('/js/' + needed + '.js')).toBe(true);
+        for (const name of unrelated) expect(scripts.has('/js/' + name + '.js')).toBe(false);
+    });
+}
+
+test('a lost job module provides a working reload and direct sources', async ({ page, disconnect }) => {
+    disconnect.add('/js/ask-job.js');
+    await page.goto('/ask.html?mode=job');
+    await expect(page.locator('#direct')).toBeVisible();
+    await expect(page.locator('#assistant')).toBeHidden();
+    await page.getByRole('button', { name: 'Reload this page' }).click();
+    await expect(page.locator('#message')).toBeVisible();
+    await expect(page.locator('#submit')).toHaveText('Compare locally');
+});
