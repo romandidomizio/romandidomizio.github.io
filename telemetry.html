@@ -82,14 +82,14 @@
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Curiosity alert lab",
+            "name": "Would you clear this alert?",
             "item": "https://romandidomizio.com/telemetry.html"
           }
         ]
       },
       "mainEntity": {
         "@type": "LearningResource",
-        "name": "Curiosity alert lab",
+        "name": "Would you clear this alert?",
         "url": "https://romandidomizio.com/telemetry.html",
         "learningResourceType": "Interactive demonstration",
         "isAccessibleForFree": true,
@@ -107,7 +107,8 @@
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/site.css?v=270d6f96915f">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/telemetry.css?v=ddc7bfd6284f">
+    <link rel="stylesheet" href="/css/labs.css?v=aa6e4d37e48a">
+    <link rel="stylesheet" href="/css/telemetry.css?v=8cd5ec6926a8">
     <script type="module" src="/js/telemetry.js"></script>
 </head>
 <body>
@@ -149,116 +150,169 @@
         </div>
     </header>
 
-    <main id="main" class="hm-main" tabindex="-1">
-        <header class="hm-page-header lab-intro">
-            <p class="hm-eyebrow"><a href="/projects.html#curiosity">Projects</a> / AI demo</p>
-            <h1 class="hm-page-title">Curiosity alert lab</h1>
-            <p class="hm-page-sub">Should this signal trigger an alert? I built two agents to review NASA’s Curiosity rover telemetry. Change the cutoff and decide what to do when they disagree.</p>
+    <main id="main" class="hm-main lab-page rover" tabindex="-1">
+        <header class="lab-intro">
+            <div class="lab-bar">
+                <p class="hm-eyebrow"><a href="/curiosity.html">Curiosity</a> / Alert lab</p>
+                <button id="present" class="lab-link" type="button" hidden>Focus view</button>
+            </div>
+            <h1>Would you clear this alert?</h1>
+            <p class="lab-muted">Recorded NASA telemetry · Two trained models run in your browser.</p>
         </header>
-
-        <div id="lab-fallback" class="hm-card">
+        <div id="lab-fallback" class="lab-panel">
             <h2>One event, two opinions</h2>
-            <p>In 243 test windows, the detector caught all seven windows that overlapped the labeled event and raised one false alert. The reviewer disagreed on four windows, including that false alert. I route those disagreements to a person.</p>
-            <p id="lab-status" role="status">The interactive version requires JavaScript and a small local model file. You can also <a href="/curiosity.html">read the study</a>.</p>
+            <p>My coursework compared classifiers on a Curiosity signal. In this extension I send disagreements to a human reviewer. At sample 3,550, 34 trees flag the signal and the second model would clear it.</p>
+            <p id="lab-status" role="status">The controls use JavaScript and a local model file. <a href="/curiosity.html">Read the study and results</a>.</p>
+            <noscript><p>At sample 4,635, changing the cutoff from 116 to 117 removes a review and both models miss the labeled window. You can follow the method below without scripts.</p></noscript>
         </div>
-
-        <section id="lab" hidden aria-label="Curiosity telemetry review">
-            <div class="lab-console">
-                <div class="lab-signal">
-                    <div class="lab-bar">
-                        <h2>Signal window</h2>
-                        <select aria-label="Choose a test window by sample index" id="lab-window"></select>
-                    </div>
-                    <div id="lab-presets" class="lab-presets" role="group" aria-label="Example windows">
-                        <button type="button" data-start="4625">Rebound</button>
-                        <button type="button" data-start="3550">Small shifts</button>
-                        <button type="button" data-start="4580">Steep drop</button>
-                        <button type="button" data-start="4715">Event edge</button>
-                    </div>
-                    <figure class="signal-figure">
-                        <div class="signal-key"><span>P-10 · Normalized</span><span>Selected window</span></div>
-                        <svg id="signal-chart" role="img" aria-labelledby="signal-description"></svg>
-                        <figcaption id="signal-description" class="hm-sr-only"></figcaption>
-                        <p class="signal-caption">Five readings per point, 50 in the shaded window. The vertical scale adjusts to each signal.</p>
-                    </figure>
-                    <div class="lab-threshold">
+        <div id="lab" hidden>
+            <nav class="lab-modes" aria-label="Choose an experiment">
+                <a data-mode="original" href="/telemetry.html">Original study</a>
+                <a data-mode="extended" href="/telemetry.html?mode=extended">Extended evaluation</a>
+                <a data-mode="sandbox" href="/telemetry.html?mode=sandbox">Fault sandbox</a>
+                <a data-mode="challenge" href="/telemetry.html?mode=challenge">Blind challenge</a>
+            </nav>
+            <p class="hm-sr-only" role="status" id="lab-announcement" aria-atomic="true"></p>
+            <section id="original" aria-label="Original study with interactive review">
+                <div class="lab-console" id="decision" tabindex="-1">
+                    <div class="lab-signal">
                         <div class="lab-bar">
-                            <label for="lab-cutoff">Alert cutoff</label>
-                            <span class="lab-value" id="lab-votes"></span>
+                            <label for="lab-window">P-10 samples</label>
+                            <select id="lab-window"></select>
                         </div>
-                        <input id="lab-cutoff" type="range" min="1" max="200" step="1" value="31" aria-describedby="cutoff-help">
-                        <p class="hm-sr-only" id="cutoff-help">The minimum number of trees needed for an alert. A higher cutoff flags fewer windows. Changing it starts a new review.</p>
-                        <div class="lab-bar cutoff-links">
-                            <button type="button" data-votes="10">Sensitive</button>
-                            <button type="button" data-votes="31">Original</button>
-                            <button type="button" data-votes="130">Strict</button>
+                        <figure class="signal-figure">
+                            <svg id="signal-chart" role="img" aria-labelledby="signal-description"></svg>
+                            <figcaption id="signal-description" class="hm-sr-only"></figcaption>
+                            <p class="signal-caption lab-muted" id="signal-caption">Five-sample means · Shaded 50-sample window · Normalized values, scale adjusts.</p>
+                        </figure>
+                    </div>
+                    <div class="lab-decision">
+                        <div class="lab-bar">
+                            <h2 id="lab-verdict">Your call</h2>
+                            <button type="button" id="lab-reset" class="lab-link">Reset demo</button>
                         </div>
-                        <p class="lab-cutoff-summary" id="cutoff-summary"></p>
-                    </div>
-                </div>
-
-                <div class="lab-decision">
-                    <div class="lab-bar">
-                        <h2>Agent decisions</h2>
-                        <button type="button" id="lab-reset" class="lab-link">Reset demo</button>
-                    </div>
-                    <ol class="lab-agents">
-                        <li>
-                            <div class="lab-bar"><h3>Detector</h3><strong id="lab-detect"></strong></div>
-                            <p id="detector-note"></p>
-                        </li>
-                        <li>
-                            <div class="lab-bar"><h3>Reviewer</h3><strong id="lab-review"></strong></div>
-                            <p id="reviewer-note"></p>
-                        </li>
-                    </ol>
-                    <div class="lab-verdict">
-                        <h3 id="lab-verdict"></h3>
+                        <dl class="lab-agents">
+                            <div>
+                                <dt>Random forest</dt><dd><strong id="lab-detect"></strong></dd>
+                                <dd id="detector-note"></dd>
+                            </div>
+                            <div>
+                                <dt>Logistic reviewer</dt><dd><strong id="lab-review"></strong></dd>
+                                <dd id="reviewer-note"></dd>
+                            </div>
+                        </dl>
                         <p id="lab-explain"></p>
+                        <div id="lab-choice" role="group" aria-label="Your decision">
+                            <button type="button" data-choice="alert">Flag signal</button>
+                            <button type="button" data-choice="clear">Clear signal</button>
+                        </div>
+                        <p id="lab-answer" class="lab-answer"></p>
                         <details id="lab-evidence">
-                            <summary>Inspect three similar windows</summary>
-                            <p>On disagreement, the reviewer retrieves the closest training examples. A smaller distance means a closer match. These examples share no readings with this window or each other.</p>
-                            <div class="lab-scroll" role="region" aria-label="Training examples">
+                            <summary>Inspect three training examples</summary>
+                            <p>Lower distance means more similar features. These windows share no readings with the selected window or one another.</p>
+                            <div class="lab-scroll" role="region" aria-label="Training examples" tabindex="0">
                                 <table>
-                                    <caption class="hm-sr-only">Nearest non-overlapping examples by distance in feature space</caption>
+                                    <caption class="hm-sr-only">Nearest examples by standardized Euclidean distance</caption>
                                     <thead><tr><th scope="col">Start</th><th scope="col">Distance</th><th scope="col">Label</th></tr></thead>
                                     <tbody></tbody>
                                 </table>
                             </div>
+                            <p id="distance-note" class="lab-note"></p>
                         </details>
-                        <div id="lab-choice" role="group" aria-label="Decide how to label this window">
-                            <button type="button" class="hm-btn hm-btn-ghost" data-choice="alert">Flag signal</button>
-                            <button type="button" class="hm-btn hm-btn-ghost" data-choice="clear">Clear signal</button>
+                    </div>
+                    <div class="lab-threshold">
+                        <div class="lab-bar">
+                            <label for="lab-cutoff">Forest cutoff</label>
+                            <output class="lab-value" id="lab-votes" for="lab-cutoff"></output>
                         </div>
-                        <p id="lab-answer"></p>
-                        <button type="button" class="lab-link" id="next-review">Next disagreement <span aria-hidden="true">→</span></button>
+                        <input id="lab-cutoff" type="range" min="1" max="200" step="1" value="31" aria-describedby="cutoff-help">
+                        <div class="lab-bar cutoff-links">
+                            <button type="button" data-votes="10">10</button>
+                            <button type="button" data-votes="31">31 · Original</button>
+                            <button type="button" data-votes="116">116</button>
+                            <button type="button" data-votes="117">117</button>
+                            <button type="button" data-votes="130">130</button>
+                        </div>
+                        <p class="lab-muted" id="cutoff-help">A tie flags the window. Each new cutoff clears your decisions.</p>
                     </div>
                 </div>
-            </div>
-            <p class="hm-sr-only" role="status" id="lab-announcement" aria-atomic="true"></p>
-            <section aria-labelledby="outcomes-heading" class="lab-outcomes">
-                <h2 id="outcomes-heading">Results across 243 windows</h2>
-                <p>Seven windows overlap a single labeled event. A hit flags one of those windows. Pending cases count as neither hits nor misses until you decide.</p>
-                <div class="lab-scroll" role="region" aria-label="Window counts by workflow">
-                    <table id="lab-results" aria-labelledby="outcomes-heading">
-                        <thead>
-                            <tr><th scope="col">Workflow</th><th scope="col">Hits</th><th scope="col">False alerts</th><th scope="col">Misses</th><th scope="col">Pending</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <section class="lab-guide" aria-labelledby="guide-title">
+                    <div>
+                        <h2 id="guide-title">One minute in the reviewer’s seat</h2>
+                        <p id="guide-text"></p>
+                    </div>
+                    <button type="button" id="guide-next" class="hm-btn hm-btn-primary"></button>
+                </section>
+                <div class="lab-actions lab-presets" role="group" aria-label="Jump to an example">
+                    <button type="button" data-start="3550">Small shifts</button>
+                    <button type="button" data-start="4635">One vote</button>
+                    <button type="button" data-start="4625">Rebound</button>
+                    <button type="button" data-start="4580">Steep drop</button>
+                    <button type="button" data-start="4715">Event edge</button>
+                    <button type="button" id="next-review" class="lab-link">Next disagreement</button>
                 </div>
-                <p id="lab-impact"></p>
-                <p class="lab-challenge">Can both agents miss the same signal? <a href="/telemetry.html?start=4635&amp;votes=130" id="lab-challenge">Try a stricter cutoff at sample 4,635</a>.</p>
-                <div class="lab-bar lab-tools">
-                    <button class="lab-link" type="button" id="lab-export">Download decisions (JSON)</button>
-                    <a href="#method">How it works</a>
-                </div>
+                <details id="playback">
+                    <summary>Play the signal and inspect sample values</summary>
+                    <p>Each dot shows a forest vote count from 0 to 200 at a test window’s start. The dashed line is your cutoff. Gaps have no test prediction. Playback steps through test windows, independent of the rover’s original timing.</p>
+                    <svg id="vote-timeline" role="img" aria-labelledby="timeline-label"></svg>
+                    <p id="timeline-label" class="lab-muted"></p>
+                    <label for="seek">Seek by test window</label>
+                    <input id="seek" type="range" min="0" max="242" value="0">
+                    <div class="lab-actions">
+                        <button id="rewind" type="button">Rewind</button>
+                        <button id="step-back" type="button">Previous</button>
+                        <button id="play" type="button">Play</button>
+                        <button id="step-forward" type="button">Next</button>
+                        <label>Windows per second
+                            <select id="speed"><option>1</option><option>2</option><option>5</option></select>
+                        </label>
+                    </div>
+                    <p class="lab-muted">Use arrow keys on the seek bar or the cutoff. Home and End jump to the limits. Space activates the focused button.</p>
+                    <div class="lab-actions">
+                        <button id="prev-alert" type="button">Previous flag or review</button>
+                        <button id="next-alert" type="button">Next flag or review</button>
+                    </div>
+                    <div id="sample-values"></div>
+                </details>
+                <details id="contributions">
+                    <summary>Why did the models disagree?</summary>
+                    <div id="explanation"></div>
+                </details>
+                <div id="inspector"></div>
+                <section aria-labelledby="outcomes-heading" class="lab-outcomes">
+                    <h2 id="outcomes-heading">Results across 243 windows</h2>
+                    <p>Seven test windows overlap <strong>one labeled event</strong>. A hit flags one of those windows. A pending case counts as neither a hit nor a miss. Each row uses the same test windows and forest cutoff.</p>
+                    <div class="lab-scroll" role="region" aria-label="Window counts by workflow" tabindex="0">
+                        <table id="lab-results" aria-labelledby="outcomes-heading">
+                            <thead><tr><th scope="col">Workflow</th><th scope="col">Hits</th><th scope="col">False alerts</th><th scope="col">Correct clears</th><th scope="col">Misses</th><th scope="col">Pending</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p id="cutoff-summary"></p>
+                    <p id="lab-impact"></p>
+                    <details id="one-vote">
+                        <summary>Compare 116 and 117 votes side by side</summary>
+                        <div id="vote-comparison"></div>
+                        <p>At 4,635 the forest has exactly 116 votes. Raising the cutoff by one removes the human review. Both models clear the window, which overlaps the labeled event.</p>
+                        <a href="/telemetry.html?start=4635&amp;votes=130" id="lab-challenge" class="hm-arrow">Try 130 votes at sample 4,635</a>
+                    </details>
+                    <div class="lab-actions">
+                        <button type="button" id="lab-export">Download decisions (JSON)</button>
+                        <button type="button" id="lab-incident">Incident summary</button>
+                        <button type="button" id="copy-state" class="lab-link">Copy example link</button>
+                        <a href="#method">How it works</a>
+                    </div>
+                    <p class="lab-muted">Downloads include test labels and any calls you made. Links share only the example and cutoff.</p>
+                </section>
             </section>
-        </section>
+            <section id="extended" hidden aria-label="Extended evaluation"></section>
+            <section id="sandbox" hidden aria-label="Simulated faults"></section>
+            <section id="challenge" hidden aria-label="Blind challenge"></section>
+        </div>
 
         <section id="method" aria-labelledby="method-heading" class="lab-method">
             <h2 id="method-heading">How the agents work</h2>
-            <p>I trained both models in Python and wrote the browser code that coordinates their decisions. The models and the retrieval tool run on your device. Your choices stay on this page and reset when you change the cutoff.</p>
+            <p>I trained both models in Python for my original study. I added this review workflow for my portfolio. The models and the retrieval tool run on your device. Your choices stay on this page and reset when you change the cutoff.</p>
             <details>
                 <summary>From signal to human review</summary>
                 <p>The detector counts votes from 200 decision trees. I set the original cutoff at 31 votes using validation data. A separate reviewer uses logistic regression on the same 23 signal features with a fixed 0.5 cutoff. The two scores use different scales and neither is a calibrated probability of failure.</p>
@@ -266,8 +320,8 @@
             </details>
             <details>
                 <summary>What the experiment can tell us</summary>
-                <p>All 131 labeled readings come from one interval, indices 4,590 through 4,720. Consecutive windows share 45 of 50 readings. Every test window shares at least 35 readings with a training window. The original notebook also uses the full series to set outlier bounds.</p>
-                <p>This demonstration shows how to route conflicting predictions on a recorded event. To test detection on future events, I’d separate events before training and fit all preprocessing on the training set.</p>
+                <p>All 131 labeled readings come from one interval, indices 4,590 through 4,720. Consecutive windows share 45 of 50 readings. All 5,425 distinct readings in the test windows appear in the training windows. Each test window shares at least 35 of 50 readings with a single training window. The original notebook also uses the full series to set outlier bounds.</p>
+                <p>I can reproduce the original result, but one event cannot tell me how a model will perform on an unseen incident. The <a href="/telemetry.html?mode=extended">extended evaluation</a> tests a separate question on held-out channels.</p>
             </details>
             <details>
                 <summary>Source data and reproducible code</summary>
@@ -275,6 +329,8 @@
                 <p>This independent demonstration extends my coursework. The browser implementation adds the review policy and human decisions. You can <a href="https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection">inspect the original notebook</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io#reproduce-the-telemetry-demo">rebuild the models and run the tests</a>.</p>
             </details>
             <a class="hm-arrow" href="/curiosity.html">Read the Curiosity case study <span aria-hidden="true">→</span></a>
+            <a class="hm-arrow" href="/experience.html#assurance">Software review work <span aria-hidden="true">→</span></a>
+            <a class="hm-arrow" href="/#contact">Contact me <span aria-hidden="true">→</span></a>
         </section>
     </main>
 

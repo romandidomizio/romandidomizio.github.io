@@ -1,0 +1,206 @@
+import { el, fmt, table, loadJSON, copyLink, download } from './lab-ui.js';
+import { inspector } from './run-inspector.js';
+import { plot } from './telemetry-chart.js';
+import { checkResearch, coordinate } from './rover-protocol.js';
+import { renderMetrics } from './rover-metrics.js';
+import { streamPanel } from './rover-stream.js';
+
+const names = {
+    statistical: 'Level', temporal: 'Recent change', isolation: 'Isolation forest', forest: 'Random forest'
+};
+const rationale = {
+    'two-or-more': 'Two or more checks flag this endpoint.',
+    'one-flag': 'One check flags this endpoint. The coordinator requests a second look.',
+    'all-clear': 'No active check flags. The selected policy allows this clear.',
+    'positive-neighbor': 'The checks are quiet, but a training example overlaps a marked endpoint.',
+    'insufficient-evidence': 'The third neighbor exceeds the validation distance limit. The workflow blocks an automatic clear.',
+    'missing-evidence': 'I removed the evidence. The verifier cannot support an automatic decision.',
+    'invalid-check': 'A score is unavailable. This case needs review.'
+};
+const score = n => Number(n.toPrecision(6));
+const methods = [
+    ['workflow','All components'],['withoutEvidence','Bypass verification'],
+    ['withoutLearned','Remove learned check'],['withoutStatistical','Remove level check'],
+    ['withoutTemporal','Remove change check'],['missing','Remove evidence file']
+];
+function trace(example, decision, policy, action) {
+    const { id, checks, evidence } = example;
+    const run = { id: id + '.' + policy, lab: 'msl', origin: 'Public MSL records', mode: 'Recorded scores + local routing' };
+    const events = checks.map(c => ({
+        id: c.id, name: names[c.id], input: id, output: c.id + '.flag', sources: [id],
+        mode: 'Recorded score', reason: c.flag ? 'flag' : 'quiet',
+        status: policy === ({ forest: 'withoutLearned', isolation: 'withoutLearned',
+            temporal: 'withoutTemporal', statistical: 'withoutStatistical' })[c.id] ? 'skipped' : 'complete',
+        description: 'I compare the offline score with its own frozen cutoff. Each check uses a different scale.',
+        inputText: '50 readings ending at sample ' + example.end + '.',
+        outputText: `Test ${c.score} ${c.operator} ${c.cutoff} returns ${c.flag}.`,
+        assumption: 'Features use only trailing history within the supplied stream.',
+        failure: 'Without a valid score the verifier requires review.'
+    }));
+    events.push(
+        { id: 'evidence', name: 'Retrieve', input: id, output: 'support', sources: [id],
+            mode: 'Recorded neighbors', reason: policy === 'missing' ? 'file-unavailable' : 'nearest-training-windows',
+            description: 'I search disjoint training windows in ten standardized dimensions.',
+            status: policy === 'missing' ? 'blocked' : policy === 'withoutEvidence' ? 'skipped' : 'complete',
+            outputText: policy === 'missing' ? 'No evidence.' : 'Third distance ' + score(evidence.distance) + '.',
+            assumption: 'Cutoffs use development data only.', failure: 'Ask for review.' },
+        { id: 'coordinator', name: 'Verify and route', input: 'flags-and-support', output: decision.route, sources: [id],
+            parent: 'evidence', reason: decision.reason, status: decision.route === 'review' ? 'review' : 'complete',
+            mode: 'Local calculation', description: rationale[decision.reason],
+            assumption: 'Two flags issue a direct alert. One triggers review. With no flags I check the training references.',
+            failure: 'Unknown evidence never counts as support.' },
+        { id: 'human', name: 'Your call', input: decision.route, output: action ?? 'undecided', sources: [id],
+            parent: 'coordinator', reason: action ? 'visitor-decision' : 'waiting-for-visitor',
+            mode: 'Independent practice', status: action ? 'complete' : 'review', action,
+            description: 'Compare your call with the recorded endpoint. This exercise cannot change the research scores.',
+            assumption: 'Only the last sample is scored.', failure: 'Skip the exercise and keep the frozen results.' }
+    );
+    return [run, events];
+}
+
+export async function mount({ host, current }) {
+    const [results, cases] = await Promise.all(['results', 'cases'].map(key => loadJSON('/data/research/' + key + '.json')));
+    if (!current()) return;
+    const bank = checkResearch(results, cases);
+    const params = new URLSearchParams(location.search);
+    const defaultCase = cases.cases.find(c => c.experiment === 'supervised' && c.tags.includes('counterpart'));
+    let c = bank.get(params.get('case')) ?? defaultCase;
+    let active, stop, action;
+    const experiment = el('select', {}, results.experiments.map(x =>
+        el('option', { value: x.id }, x.id === 'published' ? 'Published streams' : 'Held-out channels')));
+    const picker = el('select');
+    const desc = el('p', { class: 'lab-muted' });
+    const presets = el('div', { class: 'lab-actions' });
+    const header = el('h2', { tabindex: -1 });
+    const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chart.setAttribute('class', 'signal-chart');
+    chart.setAttribute('role', 'img');
+    chart.setAttribute('aria-labelledby', 'replay-note');
+    const caption = el('p', { class: 'lab-muted', id: 'replay-note' });
+    const checkTable = el('div');
+    const outcome = el('p', { role: 'status', class: 'lab-note' });
+    const choice = el('div', { class: 'lab-actions', role: 'group', 'aria-label': 'Practice decision' });
+    const policy = el('select', {}, methods.map(([key,label]) => el('option', { value: key }, label)));
+    const verdict = el('p', { class: 'lab-lead' });
+    const rationaleText = el('p');
+    const comparison = el('p', { class: 'lab-muted' });
+    const evidence = el('details', {}, el('summary', {}, 'Inspect the references'));
+    const summary = el('div');
+    const timeline = el('div');
+    const metrics = el('div');
+    const traceHost = el('div');
+    const inspect = inspector(traceHost);
+    const save = el('button', { type: 'button' }, 'Export replay');
+    const reset = el('button', { type: 'button' }, 'Reset exercise');
+    const share = el('button', { type: 'button', class: 'lab-link' }, 'Copy example link');
+    const view = el('div', { class: 'lab-panel' }, header,
+        el('div', { class: 'lab-split' },
+            el('div', {}, chart, caption, checkTable),
+            el('div', {}, el('p', { class: 'lab-label' }, 'Recorded scores · Local decision rule'),
+                verdict, rationaleText, choice, outcome, el('label', {}, 'Try a change ', policy), comparison, evidence)));
+    const method = el('details', {}, el('summary', {}, 'What I held out and what still overlaps'),
+        el('p', {}, 'MSL-1 uses the first column of all 27 annotated Mars Science Laboratory channels. The 36 marked sequences come from 19 incident reports in the paper. The CSV lacks incident IDs, so I cannot establish independence across families.'),
+        el('p', {}, 'For the published split I fit each reference on the first 75% of its unlabeled training stream. I set score cutoffs on the last 25% at the 99th percentile. I do not assume every training reading is normal.'),
+        el('p', {}, 'For supervised transfer I repurpose the published test streams. I fit F, M and T families, select cutoffs that maximize F1 on D and S, and hold C and P out for evaluation. Splitting first keeps adjacent raw samples together. I do not reuse the original P-10 model.'),
+        el('p', {}, 'The upstream data used test extrema for scaling and has known normalization issues. P-10 and P-14 share identical test values with different annotations. I keep them in the same split. Try excluding P-14 in the comparison. These limitations rule out operational claims.'),
+        el('p', {}, 'The arrays contain 73,729 test readings. The paper reports 66,709 evaluated values. I give my own eligible counts and exclusions in the manifest. The published benchmark and this workflow use different protocols.'),
+        el('div', { class: 'lab-actions' },
+            el('a', { href: '/data/research/manifest.json' }, 'Data manifest'),
+            el('a', { href: '/data/research/calibration.json' }, 'Frozen cutoffs'),
+            el('a', { href: '/data/research/results.json' }, 'All metrics'),
+            el('a', { href: 'https://arxiv.org/abs/1802.04431' }, 'Research paper')));
+    host.replaceChildren(el('div', { class: 'lab-controls' }, el('label', {}, 'Protocol', experiment),
+        el('label', {}, 'Recorded example', picker)), desc, view, presets, timeline, traceHost, method,
+        el('div', { class: 'lab-actions' }, save, reset, share), metrics);
+    function draw() {
+        plot(chart, caption, { first: c.start, bin: c.bin, values: c.means, title: c.channel + ' normalized, adaptive scale' });
+    }
+    function url() {
+        const link = new URL('/telemetry.html?mode=extended', location.href);
+        link.searchParams.set('case', c.id);
+        return link.href;
+    }
+    function route() {
+        const key = policy.value;
+        const decision = coordinate(c.checks, key === 'missing' ? null : c.evidence, key === 'missing' ? 'workflow' : key);
+        verdict.textContent = 'Route · ' + ({ alert: 'Issue an alert', review: 'Ask a person', clear: 'Clear automatically' })[decision.route];
+        rationaleText.textContent = rationale[decision.reason];
+        comparison.textContent = key === 'workflow' ?
+            'I require two flags for an alert. A single flag or weak support for clearing sends a case to review.' :
+            `Full workflow → ${c.route}. Changed rule → ${decision.route}. Only this replay changes.`;
+        outcome.hidden = !action;
+        outcome.textContent = action ? (action === 'review' ? 'You deferred the decision. ' :
+            (action === 'alert') === Boolean(c.label) ? 'Your choice matches. ' : 'Your choice differs. ') +
+            `Endpoint ${fmt(c.end)} is ${c.label ? 'inside' : 'outside'} a marked interval. These practice decisions never count toward the metrics.` : '';
+        for (const b of choice.children) b.setAttribute('aria-pressed', String(b.dataset.action === action));
+        summary.replaceChildren(el('p', {}, 'The third neighbor is ' + score(c.evidence.distance) +
+            ' away. The limit is ' + score(c.evidence.limit) + ', the 95th percentile on reserved development data.'),
+            table('Original training references', ['Source','End','Distance','Label'], c.evidence.neighbors.map(n =>
+                [n.channel,fmt(n.end),score(n.distance),n.label == null ? 'Unlabeled' : n.label ? 'Marked' : 'Outside'])));
+        if (key === 'missing') summary.replaceChildren(el('p', {}, 'No references. Restore the full workflow to recover.'));
+        inspect(...trace(c,decision,key,action));
+        return decision;
+    }
+    for (const [id,text] of [['alert','Flag'],['clear','Clear'],['review','Defer']]) {
+        const b = el('button', { type: 'button', 'data-action': id }, text);
+        b.addEventListener('click', () => { action = id; route(); });
+        choice.append(b);
+    }
+    function display(example, navigate = true, focus = false) {
+        c = example;
+        action = null;
+        stop?.();
+        policy.value = 'workflow';
+        evidence.open = false;
+        const exp = results.experiments.find(e => e.id === c.experiment);
+        if (active !== exp) {
+            experiment.value = exp.id;
+            active = exp;
+            desc.textContent = exp.id === 'supervised' ?
+                'I kept all six C and P channels out of fitting and calibration. This is a new test of transfer between channels. Here I score only the final sample.' :
+                'I use each channel’s earlier unlabeled stream as its reference. I apply the frozen cutoffs to the separate test stream and score only the final sample.';
+            picker.replaceChildren(...cases.cases.filter(x => x.experiment === exp.id)
+                .map(x => el('option', { value: x.id }, x.channel + ' · ' + fmt(x.start) + '–' + fmt(x.end))));
+            presets.replaceChildren();
+            for (const [tag, title] of [['counterpart','P-10 at 4,635'],['one-flag','Disagreement'],['shared-error','Shared error'],
+                ['insufficient-evidence','Weak evidence'],['positive-neighbor','Conflicting reference'],['missed','Missed interval']]) {
+                const dest = cases.cases.find(r => r.experiment === exp.id && r.tags.includes(tag));
+                if (!dest) continue;
+                const b = el('button', { type: 'button' }, title);
+                b.addEventListener('click', () => display(dest, true, true));
+                presets.append(b);
+            }
+        }
+        picker.value = c.id;
+        header.textContent = `${c.channel} · Would you trust the route at ${fmt(c.end)}?`;
+        checkTable.replaceChildren(table('Scores use different scales', ['Check','Score','Cutoff','Flag'],
+            c.checks.map(v => [names[v.id], score(v.score), v.operator + ' ' + score(v.cutoff), v.flag ? 'Yes' : 'No'])));
+        evidence.replaceChildren(evidence.querySelector('summary'), summary);
+        const stream = streamPanel(c, results.protocolSha256);
+        timeline.replaceChildren(stream.node);
+        stop = stream.stop;
+        metrics.replaceChildren(renderMetrics(exp, c.channel, id => display(bank.get(id), true, true)));
+        draw();
+        route();
+        if (navigate && location.href !== url()) {
+            try { history.pushState(null,'',url()); } catch { /* Core selection stays available. */ }
+        }
+        if (focus) header.focus();
+    }
+    experiment.addEventListener('change', () => display(cases.cases.find(x =>
+        x.experiment === experiment.value && x.tags.includes('counterpart'))));
+    picker.addEventListener('change', () => display(bank.get(picker.value)));
+    policy.addEventListener('change', () => { action = null; route(); });
+    reset.addEventListener('click', () => display(defaultCase, true, true));
+    save.addEventListener('click', () => download(c.id + '.json', {
+        schema: 'msl-replay/1', protocol: results.protocol, protocolHash: results.protocolSha256,
+        origin: 'Recorded MSL research scores', execution: 'Local routing on a fixed case',
+        example: c, policy: policy.value, result: route(), practiceAction: action,
+        limitation: 'No physical diagnosis. Detector scores from offline evaluation. Choices are outside research totals.'
+    }));
+    copyLink(share,url);
+    display(c,false);
+    const watch = new ResizeObserver(draw);
+    watch.observe(chart);
+    return () => { stop?.(); watch.disconnect(); host.replaceChildren(); };
+}

@@ -1,234 +1,346 @@
-import { createWorkflow } from './telemetry-engine.js';
-import { evaluate, event as interval, overlap } from './telemetry-evaluation.js';
-import { drawSignal } from './telemetry-chart.js';
+import { incident, summarize } from './rover-packet.js';
+import { overlap } from './telemetry-evaluation.js';
+import { drawSignal, drawTimeline } from './telemetry-chart.js';
+import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, loadJSON, rate, tableRow, table } from './lab-ui.js';
+import { originalTrace } from './rover-trace.js';
+import { inspector } from './run-inspector.js';
 
-const find = id => document.getElementById(id);
-const number = value => value.toLocaleString('en-US');
-const label = decision => decision === 'alert' ? 'Flag' : 'Clear';
-const sampleRange = start => number(start) + ' to ' + number(start + 49);
+const label = d => ({ alert: 'Flag', clear: 'Clear', review: 'Review' })[d];
+const range = i => fmt(i) + ' to ' + fmt(i + 49);
+const pressed = (button, active) => button.setAttribute('aria-pressed', String(active));
 
-function tableRow(cells) {
-    const row = document.createElement('tr');
-    cells.forEach((value, i) => {
-        const cell = document.createElement(i ? 'td' : 'th');
-        if (!i) cell.scope = 'row';
-        cell.textContent = value;
-        row.append(cell);
-    });
-    return row;
-}
-
-function paintTable(results, hasChoices) {
-    const table = find('lab-results').tBodies[0];
-    const counts = (name, stats) => tableRow([name, stats.hits, stats.falseAlerts, stats.misses, stats.pending]);
-    table.replaceChildren(counts('One agent', results.solo), counts('Two agents', results.pair));
-    if (hasChoices) table.append(counts('With you', results.human));
+function paintTable({ results, choices, rows }) {
+    const positives = results.solo.hits + results.solo.misses;
+    const negatives = rows.length - positives;
+    const counts = (name, stats) => tableRow([name, stats.hits, stats.falseAlerts,
+        negatives - stats.falseAlerts - (stats.pending - stats.pendingPositive), stats.misses, stats.pending]);
+    const body = get('lab-results').tBodies[0];
+    body.replaceChildren(counts('Forest', results.solo), counts('Two models', results.pair));
+    if (choices.size) body.append(counts('With you', results.human));
     const { pendingPositive, pending } = results.pair;
-    const outside = pending - pendingPositive;
-    const plural = count => count === 1 ? 'window' : 'windows';
-    const reviewCount = pending - results.human.pending;
-    const impact = hasChoices ?
-        `You reviewed ${reviewCount} of ${pending} disagreements.` :
-        pendingPositive ? 'Dismissing every disagreement would miss real signals.' :
-            'All labeled windows received automatic decisions.';
-    find('lab-impact').textContent =
-        `The agents sent ${pendingPositive} labeled ${plural(pendingPositive)} and ` +
-        `${outside} ${plural(outside)} outside the event for review. ` + impact;
+    get('lab-impact').textContent =
+        `The models referred ${pending} windows to a person, including ${pendingPositive} that overlap the event. ` +
+        `You resolved ${pending - results.human.pending} of ${pending}.`;
     const { hits, falseAlerts } = results.solo;
-    find('cutoff-summary').textContent = `Detector alone · ${hits} of 7 hits · ${falseAlerts} false ${falseAlerts === 1 ? 'alert' : 'alerts'}`;
+    const flags = hits + falseAlerts;
+    get('cutoff-summary').textContent = `Forest alone · Precision ${flags ? hits + '/' + flags + ' (' + rate(hits / flags) + ')' : 'undefined without flags'}. ` +
+        `Recall ${hits}/${positives} windows (${rate(hits / positives)}) from one interval.`;
 }
 
-function exportRun(data, threshold, rows, decisions) {
-    const report = {
-        channel: 'MSL P-10', sourceRevision: data.revision, windowLength: data.window,
-        labeledIntervalInclusive: [interval.first, interval.last], voteCutoff: threshold,
-        treeCount: data.trees.length, reviewerCutoff: 0.5,
-        results: evaluate(rows, decisions),
-        windows: rows.map(row => ({
-            ...row, labeledSamples: overlap(row.start), humanDecision: decisions.get(row.start) ?? null
-        }))
-    };
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-    link.download = `curiosity-review-${threshold}-votes.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+function comparison(session) {
+    get('vote-comparison').replaceChildren(table('P-10 at 4,635 · Two-model totals across 243 windows',
+        ['Cutoff', 'Votes', 'Route', 'Hits', 'Misses', 'Pending'],
+        [116,117].map(value => {
+            const r = compareVote(session.compare(value), 4635);
+            return [value, r.votes, label(r.route), r.hits, r.misses, r.pending];
+        })));
+}
+
+function guide({ start, votes, row, choices }) {
+    if (start === 4635 && votes === 116) return [
+        'Now raise the cutoff by one', 'A tie counts as a flag. The reviewer wants to clear this signal. Will you still get a vote?',
+        'Raise to 117', { votes: 117 }
+    ];
+    if (start === 4635 && votes === 117) return [
+        'What if the model had never seen this event?',
+        'Both models clear it. One review disappears and the missed-window count rises by one. Try the separate evaluation on held-out channels.',
+        'See held-out results', { mode: 'extended' }
+    ];
+    if (start === 4635) return [
+        'How much can a single vote matter?',
+        `The forest has ${row.detector.votes} votes here. Inspect the distances to the nearest training examples, then try a cutoff of 116.`,
+        'Set cutoff to 116', { votes: 116 }
+    ];
+    if (start === 3550 && votes === initial.votes && !choices.has(start)) return [
+        'One minute in the reviewer’s seat', 'Flag or clear the window before you see its recorded label. Or skip ahead to a closer call.',
+        'Skip to 4,635', { start: 4635, votes: 31 }
+    ];
+    return ['Next, inspect a disputed signal', 'Look closely at the three training examples. How far away is the closest one?',
+        'Review 4,635', { start: 4635, votes: 31 }];
+}
+
+function decision(state, referenceDistance) {
+    const { votes, start, row, choices, results } = state;
+    const { detector, reviewer, route } = row;
+    const disputed = route === 'review';
+    const verdict = choices.get(start) ?? route;
+    const pending = verdict === 'review';
+    const inside = overlap(start);
+    const correct = (verdict === 'alert') === (inside > 0);
+    const title = get('lab-verdict'), answer = get('lab-answer');
+    for (const [id, model] of [['lab-detect', detector], ['lab-review', reviewer]]) {
+        get(id).textContent = label(model.decision);
+        get(id).dataset.decision = model.decision;
+    }
+    get('detector-note').textContent = `${detector.votes} of 200 votes · Cutoff ${votes}`;
+    const score = reviewer.score;
+    const display = score < 0.001 ? 'below 0.001' : score > 0.999 ? 'above 0.999' : score.toFixed(3);
+    get('reviewer-note').textContent = `Score ${display} · Cutoff 0.5`;
+    title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :
+        route === 'alert' ? 'Automatic alert' : 'Automatically cleared';
+    get('lab-explain').textContent = pending ? 'The models disagree. What would you do?' :
+        disputed ? 'The models disagreed. You can change your call.' :
+        'The models agree, so this window skips human review.';
+    const evidence = get('lab-evidence');
+    evidence.hidden = !disputed;
+    if (disputed) {
+        evidence.querySelector('tbody').replaceChildren(...reviewer.examples.map(n =>
+            tableRow([fmt(n.start), n.distance.toFixed(3), n.label ? 'Anomaly' : 'Normal'])));
+        const d = reviewer.examples[0].distance;
+        get('distance-note').textContent = (start === 3550 ? 'The nearest distance here is ' + d.toFixed(3) + '.' :
+            `Compare ${d.toFixed(3)} here with ${referenceDistance.toFixed(3)} at 3,550.`) +
+            ' The nearest example can still be far away. Its label never decides the case.';
+    }
+    get('lab-choice').hidden = !disputed;
+    for (const b of document.querySelectorAll('[data-choice]')) pressed(b, b.dataset.choice === verdict);
+    answer.hidden = pending;
+    answer.removeAttribute('data-match');
+    answer.textContent = '';
+    if (!pending) {
+        answer.dataset.match = String(correct);
+        answer.textContent = (correct ? 'Matches the label. ' : 'Differs from the label. ') +
+            (inside ? `${inside} of 50 readings overlap the recorded event.` : 'All 50 readings fall outside the recorded event.') +
+            (disputed ? ` Your call adds one ${inside ? correct ? 'hit' : 'miss' : correct ? 'correct clear' : 'false alert'}. ${results.human.pending} pending.` : '');
+    }
+    const next = get('next-review');
+    const remaining = results.human.pending;
+    next.textContent = remaining ? `Next disagreement (${remaining} pending) →` : 'No pending reviews';
+    next.disabled = !remaining || (remaining === 1 && pending);
+    if (remaining === 1 && pending) next.textContent = 'Last pending window';
+    const [heading, copy, action] = guide(state);
+    get('guide-title').textContent = heading;
+    get('guide-text').textContent = copy;
+    get('guide-next').textContent = action;
 }
 
 function initialize(data) {
-    const run = createWorkflow(data);
-    const params = new URLSearchParams(location.search);
-    const votes = Number(params.get('votes'));
-    const picker = find('lab-window');
-    const slider = find('lab-cutoff');
-    const evidence = find('lab-evidence');
-    const chart = find('signal-chart');
-    const choices = new Map();
-    const startDefault = 4625;
-    let threshold = Number.isInteger(votes) && votes > 0 && votes <= 200 ? votes : data.defaultVotes;
-    let rows = run(threshold);
-    let start = Number(params.get('start'));
-    if (!rows.some(row => row.start === start)) start = startDefault;
-
-    for (const row of rows) picker.add(new Option(sampleRange(row.start), String(row.start)));
-    const draw = () => drawSignal(chart, find('signal-description'), data, start);
-
-    let chartStart;
-    function render(announce = true) {
-        const { detector, reviewer, route } = rows.find(row => row.start === start);
-        const disputed = route === 'review';
-        const verdict = choices.get(start) ?? route;
-        const pending = verdict === 'review';
-        const inside = overlap(start);
-        const correct = (verdict === 'alert') === (inside > 0);
-        const results = evaluate(rows, choices);
-        const title = find('lab-verdict');
-        const answer = find('lab-answer');
-        picker.value = String(start);
-        slider.value = String(threshold);
-        const value = `${threshold} / 200 · ${threshold / 2}%`;
-        find('lab-votes').textContent = value;
-        slider.setAttribute('aria-valuetext', `${threshold} of 200 votes, ${threshold / 2} percent`);
-        for (const b of document.querySelectorAll('[data-start]')) {
-            b.setAttribute('aria-pressed', String(Number(b.dataset.start) === start));
+    const session = reviewSession(data, location.search);
+    const referenceDistance = session.compare(31).find(r => r.start === 3550).reviewer.examples[0].distance;
+    const picker = get('lab-window'), slider = get('lab-cutoff'), evidence = get('lab-evidence');
+    const inspect = inspector();
+    let state = session.snapshot();
+    let cleanup, playback, addressTimer, signals, importID = 0;
+    let openID = 0;
+    const modules = {
+        challenge: () => import('./rover-challenge.js'),
+        sandbox: () => import('./rover-sandbox.js'),
+        extended: () => import('./rover-extended.js')
+    };
+    const getSignals = async () => {
+        if (!signals) {
+            const [lib, metadata] = await Promise.all([import('./signal-lab.js'), loadJSON('/data/signal.json')]);
+            signals = { lib, metadata, api: lib.createSignalLab(data, metadata) };
         }
-        for (const b of document.querySelectorAll('[data-votes]')) {
-            b.setAttribute('aria-pressed', String(Number(b.dataset.votes) === threshold));
-        }
-        find('lab-detect').textContent = label(detector.decision);
-        find('lab-detect').dataset.decision = detector.decision;
-        find('detector-note').textContent = `${detector.votes} of 200 trees voted to flag. The cutoff is ${threshold}.`;
-        find('lab-review').textContent = label(reviewer.decision);
-        find('lab-review').dataset.decision = reviewer.decision;
-        const score = reviewer.score < .001 ? 'below 0.1%' : reviewer.score > .999 ? 'above 99.9%' :
-            (reviewer.score * 100).toFixed(1) + '%';
-        find('reviewer-note').textContent = `Logistic regression scored this window ${score}. Its cutoff is 50%.`;
-        title.textContent = pending ? 'Your call' : disputed ? 'Your decision' :
-            route === 'alert' ? 'Automatic alert' : 'Automatically cleared';
-        find('lab-explain').textContent = pending ? 'The agents disagree. Would you flag this window?' :
-            disputed ? 'The agents disagreed. You can change your call.' :
-            'The agents agree, so this window skips human review.';
-        evidence.hidden = !disputed;
-        if (disputed) {
-            const items = reviewer.examples.map(item =>
-                tableRow([number(item.start), item.distance.toFixed(2), item.label ? 'Anomaly' : 'Normal']));
-            evidence.querySelector('tbody').replaceChildren(...items);
-        }
-        find('lab-choice').hidden = !disputed;
-        for (const button of document.querySelectorAll('[data-choice]')) {
-            button.setAttribute('aria-pressed', String(button.dataset.choice === verdict));
-        }
-        answer.hidden = pending;
-        answer.dataset.match = String(correct);
-        answer.textContent = pending ? '' : (correct ? 'Matches the label. ' : 'Differs from the label. ') +
-            (inside ? `${inside} of 50 readings fall inside the recorded event.` : 'All 50 readings fall outside the recorded event.');
-        const next = find('next-review');
-        const remaining = results.human.pending;
-        next.textContent = remaining ? `Next disagreement (${remaining} pending) →` : 'All disagreements reviewed';
-        next.disabled = !remaining || (remaining === 1 && pending);
-        if (remaining === 1 && pending) next.textContent = 'Last pending window';
-        paintTable(results, choices.size > 0);
-        if (choices.size) find('cutoff-summary').textContent = 'Changing the cutoff starts a new review.';
-        if (chartStart !== start) {
-            draw();
-            chartStart = start;
-        }
-        if (announce) {
-            find('lab-announcement').textContent =
-                `Samples ${sampleRange(start)}. Detector: ${label(detector.decision)}. Reviewer: ${label(reviewer.decision)}. ` +
-                `${title.textContent}. ${answer.textContent} ${remaining} pending.`;
-        }
+        return signals;
+    };
+    for (const i of session.starts) picker.add(new Option(range(i), String(i)));
+    function draw() {
+        if (state.mode !== 'original') return;
+        drawSignal(get('signal-chart'), get('signal-description'), data, state.start);
+        if (get('playback').open) drawTimeline(get('vote-timeline'), state);
     }
-
-    // Share the reproducible inputs only. Judgments stay in this tab.
-    let linkTimer;
-    function updateLink() {
-        clearTimeout(linkTimer);
-        const url = new URL(location.href);
-        url.search = '';
-        if (start !== startDefault) url.searchParams.set('start', start);
-        if (threshold !== data.defaultVotes) url.searchParams.set('votes', threshold);
-        if (url.href === location.href) return;
+    function timeline() {
+        if (!get('playback').open) return;
+        const { index, start, row, rows, votes } = state;
+        get('seek').value = String(index);
+        get('seek').setAttribute('aria-valuetext', `Window ${index + 1}, starts at ${start}`);
+        get('timeline-label').textContent = `Window ${index + 1} of ${rows.length} · Samples ${range(start)} · ${row.detector.votes} votes at cutoff ${votes} · ${label(row.route)}.`;
+        get('step-back').disabled = index === 0;
+        get('step-forward').disabled = index === rows.length - 1;
+        const values = data.means.slice(start / 5, start / 5 + 10);
+        get('sample-values').replaceChildren(table('Selected sample means', ['Inclusive indices', 'Normalized mean'],
+            values.map((v, i) => [fmt(start + i * 5) + '–' + fmt(start + i * 5 + 4), v.toFixed(6)])));
+        drawTimeline(get('vote-timeline'), state);
+    }
+    async function explain() {
+        const parent = get('explanation');
+        if (!get('contributions').open) return;
+        const id = ++importID;
         try {
-            history.replaceState(null, '', url);
+            const [ui, signal] = await Promise.all([import('./rover-explain.js'), getSignals()]);
+            if (id === importID) ui.explain(parent, signal, state);
         } catch {
-            // A browser may restrict History API calls. Reviewing still works.
+            if (id === importID) parent.textContent = 'Could not load feature details. Close and reopen to try again.';
         }
     }
-    function choose(startIndex) {
-        start = startIndex;
-        evidence.open = false;
-        render();
-        updateLink();
+    function render(announce = true) {
+        const { votes, start, row } = state;
+        picker.value = String(start);
+        slider.value = String(votes);
+        get('lab-votes').textContent = `${votes} / 200 · ${votes / 2}%`;
+        slider.setAttribute('aria-valuetext', `${votes} of 200 votes`);
+        for (const b of document.querySelectorAll('[data-start]')) pressed(b, Number(b.dataset.start) === start);
+        for (const b of document.querySelectorAll('[data-votes]')) pressed(b, Number(b.dataset.votes) === votes);
+        decision(state, referenceDistance);
+        paintTable(state);
+        timeline();
+        draw();
+        explain();
+        inspect(...originalTrace(state, row.reviewer.examples ?? []), playback ? pause : undefined);
+        if (announce) get('lab-announcement').textContent =
+            `Samples ${range(start)}. Forest ${label(row.detector.decision)}. Reviewer ${label(row.reviewer.decision)}. ` +
+            `${get('lab-verdict').textContent}. ${get('lab-answer').textContent}`;
     }
-    function changeThreshold(value) {
-        if (value === threshold) return;
-        threshold = value;
-        choices.clear();
-        rows = run(threshold);
-        evidence.open = false;
-        render();
+    function writeHistory(push) {
+        clearTimeout(addressTimer);
+        const url = reviewURL(location.href, state);
+        if (url === location.href) return;
+        try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch { /* Optional on restricted browsers. */ }
     }
-    picker.addEventListener('change', () => choose(Number(picker.value)));
-    for (const button of document.querySelectorAll('[data-start]')) {
-        button.addEventListener('click', () => choose(Number(button.dataset.start)));
+    function pause() {
+        const active = playback != null;
+        clearInterval(playback);
+        playback = null;
+        get('play').textContent = 'Play';
+        if (active) inspect(...originalTrace(state, state.row.reviewer.examples ?? []));
     }
-    slider.addEventListener('input', () => changeThreshold(Number(slider.value)));
-    // WebKit rate-limits URL changes when an arrow key is held down.
-    slider.addEventListener('change', () => {
-        clearTimeout(linkTimer);
-        linkTimer = setTimeout(updateLink, 200);
-    });
-    for (const button of document.querySelectorAll('[data-votes]')) {
-        button.addEventListener('click', () => {
-            changeThreshold(Number(button.dataset.votes));
-            updateLink();
-        });
-    }
-    for (const button of document.querySelectorAll('[data-choice]')) {
-        button.addEventListener('click', () => {
-            choices.set(start, button.dataset.choice);
-            render();
-        });
-    }
-    find('next-review').addEventListener('click', () => {
-        const unreviewed = rows.filter(r => r.route === 'review' && !choices.has(r.start));
-        const next = unreviewed.find(r => r.start > start) ?? unreviewed[0];
-        if (!next) return;
-        choose(next.start);
-        picker.focus({ preventScroll: true });
-        find('lab').scrollIntoView({ block: 'start' });
-    });
-    find('lab-reset').addEventListener('click', () => {
-        choices.clear();
-        changeThreshold(data.defaultVotes);
-        choose(startDefault);
-    });
-    find('lab-export').addEventListener('click', () => exportRun(data, threshold, rows, choices));
-    find('lab').hidden = false;
-    find('lab-fallback').hidden = true;
-    render(false);
-    new ResizeObserver(draw).observe(chart);
-    const tables = new ResizeObserver(entries => {
-        for (const { target } of entries) {
-            const wrapper = target.parentElement;
-            if (wrapper.scrollWidth > wrapper.clientWidth) wrapper.tabIndex = 0;
-            else wrapper.removeAttribute('tabindex');
+    async function modeView() {
+        const { mode } = state;
+        const id = ++openID;
+        get('lab-announcement').textContent = '';
+        cleanup?.();
+        cleanup = null;
+        for (const a of document.querySelectorAll('[data-mode]')) {
+            const active = a.dataset.mode === mode;
+            if (active) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+            get(a.dataset.mode).hidden = !active;
         }
+        get('method').hidden = mode === 'challenge';
+        document.querySelector('.lab-intro h1').textContent = {
+            original: 'Would you clear this alert?', challenge: 'Blind challenge',
+            extended: 'Can the model generalize?', sandbox: 'What changes the vote?'
+        }[mode];
+        document.querySelector('.lab-intro .lab-muted').textContent = {
+            original: 'Recorded NASA telemetry · Two trained models run in your browser.',
+            challenge: 'Recorded NASA telemetry · A learning exercise with hidden labels.',
+            extended: 'Mars Science Laboratory · Recorded evaluations · Dec 2026.',
+            sandbox: 'P-10 experiments · Simulated faults and local model inference.'
+        }[mode];
+        if (mode === 'original') return render(false);
+        const host = get(mode);
+        host.replaceChildren(el('p', { role: 'status' }, 'Loading the experiment…'));
+        const current = () => id === openID;
+        try {
+            const module = await modules[mode]();
+            if (!current()) return;
+            const stop = await module.mount({ host, data, state, session, getSignals, current, go });
+            if (current()) cleanup = stop;
+            else stop?.();
+        } catch {
+            if (!current()) return;
+            const retry = el('button', { type: 'button' }, 'Retry');
+            retry.addEventListener('click', modeView);
+            host.replaceChildren(el('p', { role: 'alert' }, 'The experiment could not load. Check your connection and try again.'), retry);
+        }
+    }
+    function go(next, { reset = false, push = true, fromHistory = false, focus = false, playing = false } = {}) {
+        if (!playing) pause();
+        const previous = state;
+        state = session.select(next, reset);
+        if (state.start !== previous.start || state.votes !== previous.votes || reset) evidence.open = false;
+        if (!fromHistory) {
+            if (push) writeHistory(true);
+            else {
+                clearTimeout(addressTimer);
+                addressTimer = setTimeout(() => writeHistory(false), 180);
+            }
+        }
+        if (previous.mode !== state.mode || state.mode !== 'original') modeView();
+        else render(!playing);
+        if (focus) {
+            const target = state.mode === 'original' ? get('decision') : get('main');
+            if (next.start === 4635 && state.votes <= 116) evidence.open = true;
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+    }
+    for (const a of document.querySelectorAll('[data-mode]')) {
+        a.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+            event.preventDefault();
+            if (a.dataset.mode !== state.mode) go({ mode: a.dataset.mode });
+        });
+    }
+    window.addEventListener('popstate', () => {
+        clearTimeout(addressTimer);
+        const next = parseReview(location.search, session.starts);
+        if (['extended','challenge'].includes(next.mode)) go({ mode: next.mode }, { fromHistory: true });
+        else go(next, { fromHistory: true });
     });
-    for (const table of document.querySelectorAll('.lab-scroll table')) tables.observe(table);
+    get('guide-next').addEventListener('click', () => go(guide(state)[3], { focus: true }));
+    picker.addEventListener('change', () => go({ start: Number(picker.value) }));
+    for (const b of document.querySelectorAll('[data-start]')) {
+        b.addEventListener('click', () => go({ start: Number(b.dataset.start) }, { focus: true }));
+    }
+    slider.addEventListener('input', () => go({ votes: Number(slider.value) }, { push: false }));
+    for (const b of document.querySelectorAll('[data-votes]')) {
+        b.addEventListener('click', () => go({ votes: Number(b.dataset.votes) }));
+    }
+    for (const b of document.querySelectorAll('[data-choice]')) {
+        b.addEventListener('click', () => { pause(); state = session.decide(b.dataset.choice); render(); });
+    }
+    get('next-review').addEventListener('click', () => {
+        const unreviewed = state.rows.filter(r => r.route === 'review' && !state.choices.has(r.start));
+        const next = unreviewed.find(r => r.start > state.start) ?? unreviewed[0];
+        if (next) go({ start: next.start }, { focus: true });
+    });
+    get('lab-reset').addEventListener('click', () => {
+        for (const d of get('original').querySelectorAll('details')) d.open = false;
+        go(initial, { reset: true });
+    });
+    get('lab-export').addEventListener('click', () => {
+        pause();
+        download('curiosity-review-' + state.votes + '-votes.json', session.export());
+    });
+    get('lab-incident').addEventListener('click', () => {
+        pause();
+        download('p10-incident.json', summarize(incident(data, state), data));
+    });
+    copyLink(get('copy-state'), () => reviewURL(location.href, state));
+    get('contributions').addEventListener('toggle', explain);
+    get('playback').addEventListener('toggle', () => get('playback').open ? timeline() : pause());
+    function seek(index, playing = false) {
+        if (index < 0 || index >= session.starts.length) return pause();
+        go({ start: session.starts[index] }, { playing, push: false });
+        if (index === session.starts.length - 1) pause();
+    }
+    get('seek').addEventListener('input', e => seek(Number(e.target.value)));
+    get('step-forward').addEventListener('click', () => seek(state.index + 1));
+    get('step-back').addEventListener('click', () => seek(state.index - 1));
+    get('rewind').addEventListener('click', () => seek(0));
+    function play() {
+        pause();
+        if (state.index === session.starts.length - 1) seek(0);
+        get('play').textContent = 'Pause';
+        playback = setInterval(() => seek(state.index + 1, true), 1000 / Number(get('speed').value));
+    }
+    get('play').addEventListener('click', () => playback ? pause() : play());
+    get('speed').addEventListener('change', () => { if (playback) play(); });
+    for (const dir of ['next', 'prev']) {
+        get(dir + '-alert').addEventListener('click', () => {
+            const rows = state.rows.filter(r => r.route !== 'clear');
+            const r = dir === 'next' ? rows.find(r => r.start > state.start) ?? rows[0] :
+                rows.findLast(r => r.start < state.start) ?? rows.at(-1);
+            if (r) go({ start: r.start });
+        });
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    window.addEventListener('pagehide', pause);
+    comparison(session);
+    get('lab').hidden = false;
+    get('lab-fallback').hidden = true;
+    modeView();
+    new ResizeObserver(draw).observe(get('signal-chart'));
 }
 
-async function startLab() {
-    try {
-        const response = await fetch('/data/curiosity.json');
-        if (!response.ok) throw new Error('Model request failed');
-        initialize(await response.json());
-    } catch {
-        find('lab').hidden = true;
-        find('lab-fallback').classList.add('unavailable');
-        find('lab-fallback').hidden = false;
-        find('lab-status').textContent = 'The model could not load. Reload this page to try again or read the method below.';
-    }
-}
-startLab();
+enablePresentation();
+loadJSON('/data/curiosity.json').then(initialize).catch(() => {
+    get('lab').hidden = true;
+    get('lab-fallback').classList.add('unavailable');
+    get('lab-fallback').hidden = false;
+    const retry = el('button', { type: 'button' }, 'Reload lab');
+    retry.addEventListener('click', () => location.reload());
+    get('lab-status').replaceChildren('The model could not load. Check your connection or read the method below. ', retry);
+});
