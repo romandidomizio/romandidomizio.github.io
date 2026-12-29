@@ -1,4 +1,5 @@
 import { byId as get, copyLink, download, el, enablePresentation, table } from './lab-ui.js';
+import { followSections, presetHistory } from './history.js';
 import { resetDetails, seekResult } from './control-fields.js';
 import { inspector } from './run-inspector.js';
 import { runSimulation, simulationTrace, walkSeed, exportSimulation, importSimulation, artifactLimit } from './simulation-engine.js';
@@ -15,6 +16,12 @@ const text = (value, cls = '') => el('p', { class: cls }, value);
 const items = s => s.items.length ? s.items.join(' + ') : 'Empty';
 const pressing = (node, active) => node.setAttribute('aria-pressed', String(active));
 let current, ticket = 0;
+const replacePreset = presetHistory(fromURL);
+
+function fromURL() {
+    const request = new URLSearchParams(location.search).getAll('story');
+    draw(runSimulation({ scenario: request.length === 1 && request[0] === 'directions' ? 'directions' : 'stamp' }));
+}
 
 function issue() {
     const { story, advice, before } = current;
@@ -216,7 +223,7 @@ get('read-file').addEventListener('change', async e => {
         const source = await file.text();
         if (ticket !== load) return;
         draw(importSimulation(source));
-        history.replaceState(null, '', link(current.story.id));
+        replacePreset(link(current.story.id));
         get('file-status').textContent = 'Replayed ' + current.story.title + '. Review the updated result above.';
     } catch {
         if (ticket === load) get('file-status').textContent =
@@ -224,8 +231,8 @@ get('read-file').addEventListener('change', async e => {
     }
 });
 window.addEventListener('pagehide', () => ticket++);
-const request = new URLSearchParams(location.search).getAll('story');
-draw(runSimulation({ scenario: request.length === 1 && request[0] === 'directions' ? 'directions' : 'stamp' }));
+fromURL();
+followSections('transfer');
 enablePresentation();
 get('share-example').hidden = false;
 copyLink(get('share-example'), () => link(current.story.id).href);

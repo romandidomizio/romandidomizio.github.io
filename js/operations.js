@@ -1,4 +1,5 @@
 import { byId as get, copyLink, download, el, enablePresentation } from './lab-ui.js';
+import { followSections, presetHistory } from './history.js';
 import { readTransfer } from './tab-transfer.js';
 import { inspector } from './run-inspector.js';
 import { missions } from './lab-catalog.js';
@@ -16,6 +17,7 @@ const labels = { start: 'First sample', votes: 'Forest cutoff (votes)', memory: 
     evidence: 'Location record', replicas: 'Requested workers' };
 const link = preset => new URL('/operations.html?mission=' + preset, location.origin);
 const defaultPlan = preset => plan(Object.hasOwn(missions, preset) ? preset : 'audit');
+const replacePreset = presetHistory(fromURL);
 
 function reveal(node, focus = false) {
     if (focus) node.focus({ preventScroll: true });
@@ -144,7 +146,7 @@ function edit() {
 function use(p) {
     initialize(p, selected);
     builder.open = false;
-    history.replaceState(null, '', link(p.preset));
+    replacePreset(link(p.preset));
     reveal(next, true);
     get('console').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
@@ -156,7 +158,7 @@ function fromURL() {
     let alert = q.has('mission') && (!validID || !Object.hasOwn(missions, id)) ?
         'Unknown preset. Check the setup before running.' : '';
     if (q.getAll('from').includes('assistant')) {
-        history.replaceState(null, '', link(p.preset));
+        replacePreset(link(p.preset));
         try {
             const raw = sessionStorage.getItem('mission-preview-v1');
             sessionStorage.removeItem('mission-preview-v1');
@@ -171,10 +173,6 @@ function fromURL() {
     }
     initialize(p, defaultPlan(p.preset));
     if (alert) get('progress').textContent = alert;
-    if (location.hash === '#builder') {
-        builder.open = true;
-        builder.scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
 }
 
 for (const m of Object.values(missions)) source.append(el('option', { value: m.id }, m.source));
@@ -228,18 +226,15 @@ get('import').addEventListener('change', async e => {
     }
 });
 copyLink(get('copy'), () => link(selected.preset).href);
-window.addEventListener('pagehide', () => { fileToken++; run.cancel(); });
+window.addEventListener('pagehide', () => {
+    fileToken++;
+    if (['running', 'pausing'].includes(run.snapshot().status)) run.cancel();
+});
 document.addEventListener('click', e => {
     if (e.target.closest('a[href="#save"]')) get('save').open = true;
-});
-window.addEventListener('hashchange', () => {
-    if (['#save', '#builder'].includes(location.hash)) {
-        const d = get(location.hash.slice(1));
-        d.open = true;
-        reveal(d);
-    }
 });
 enablePresentation();
 get('console').hidden = get('builder-tools').hidden = get('build-own').hidden = false;
 fromURL();
 get('fallback').hidden = true;
+followSections('save', 'builder');

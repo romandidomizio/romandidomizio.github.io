@@ -1,4 +1,5 @@
 import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars } from './lab-ui.js';
+import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
 import { inferenceDefaults, inferenceFields, compareInference, inferenceTrace, memoryAmount } from './inference-engine.js';
@@ -21,7 +22,8 @@ const settings = controls(inferenceFields, groups, () => {
     dirty = true;
     get('settings-status').textContent = get('pending-settings').textContent = 'Unapplied changes. The charts still show the last run.';
 });
-function initial() {
+const replacePreset = presetHistory(fromURL);
+function fromURL() {
     const values = { ...inferenceDefaults, strategy: 'self' };
     const params = new URLSearchParams(location.search);
     const int = (key, n, max) => {
@@ -31,7 +33,8 @@ function initial() {
     values.seed = int('seed', 42, 999999);
     values.replicas = int('replicas', 3, 8);
     if (params.getAll('strategy').length === 1 && Object.hasOwn(names, params.get('strategy'))) values.strategy = params.get('strategy');
-    return values;
+    seek.value = 30;
+    run(values);
 }
 
 function svg(tag, attrs, content = '') {
@@ -213,14 +216,13 @@ get('save').addEventListener('click', () => download('inference.json', {
 }));
 get('reset').addEventListener('click', () => {
     resetDetails();
-    seek.value = 30;
-    history.replaceState(null, '', location.pathname);
-    run({ ...inferenceDefaults, strategy: 'self' });
+    replacePreset(location.pathname);
+    fromURL();
     seekResult(total);
 });
 enablePresentation();
 copyLink(get('share-example'), () => new URL(location.pathname, location.origin).href);
-run(initial());
+fromURL();
 for (const id of ['routes', 'decisions', 'workbench', 'share-example']) get(id).hidden = false;
 get('no-inference').hidden = true;
-if (location.hash === '#configure') get('configure').open = true;
+followSections('configure');

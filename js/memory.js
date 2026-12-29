@@ -1,4 +1,5 @@
 import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table } from './lab-ui.js';
+import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError } from './control-fields.js';
 import { memoryDefaults, memoryFields, compareMemory, memoryTrace } from './memory-engine.js';
@@ -19,6 +20,10 @@ const roles = { planner: 'Planner', researcher: 'Researcher', reviewer: 'Reviewe
 const claims = { maxReplicas: 'Workers', budgetUsd: 'Budget (USD)', targetMs: 'p95 limit (ms)' };
 const joined = ids => ids.length ? ids.join(', ') : 'None';
 let library, pair, active, role = 'coordinator', dirty = false, attempt;
+const replacePreset = presetHistory(() => {
+    // A pending load reads the current URL once its records arrive.
+    if (library) fromURL();
+});
 const fields = controls(memoryFields, [
     ['Evidence', ['scenario', 'memory', 'handoffs']],
     ['Search and context', ['retrieval', 'k', 'contextTokens']],
@@ -141,8 +146,8 @@ function setPair(config, variation, text, useAfter = false) {
 function example(id) {
     const url = new URL(location.pathname, location.origin);
     if (id !== 'handoff') url.searchParams.set('example', id);
-    history.replaceState(null, '', url);
-    setPair(...examples[id]);
+    replacePreset(url);
+    fromURL();
     if (id !== 'handoff') {
         const from = get('comparison');
         from.tabIndex = -1;
@@ -162,7 +167,8 @@ function toggle(key) {
     setPair(c, { [key]: next }, 'The first column preserves the previous settings.', true);
     seekResult(panel);
 }
-function initial() {
+function fromURL() {
+    role = 'coordinator';
     const params = new URLSearchParams(location.search);
     const single = key => params.getAll(key).length === 1 ? params.get(key) : null;
     const id = single('example');
@@ -216,10 +222,9 @@ get('save').addEventListener('click', () => download('harbor-memory.json', {
     selected: active === pair.before ? 'before' : 'after', ...pair
 }));
 get('reset').addEventListener('click', () => {
-    role = 'coordinator';
-    history.replaceState(null, '', location.pathname);
+    replacePreset(location.pathname);
     resetDetails();
-    initial();
+    fromURL();
     seekResult(panel);
 });
 get('tune').addEventListener('click', () => { get('configure').open = true; });
@@ -231,12 +236,14 @@ async function load() {
     get('retry').hidden = true;
     get('load-status').textContent = 'Reading the fictional notes…';
     try {
-        library = await loadJSON('/data/memory/library.json', local.signal);
+        const records = await loadJSON('/data/memory/library.json', local.signal);
         if (local !== attempt) return;
-        initial();
+        library = records;
+        fromURL();
         get('fallback').hidden = get('retry').hidden = true;
         get('load-status').textContent = '';
         get('decision-tools').hidden = get('workbench').hidden = false;
+        followSections('comparison', 'roles', 'citations', 'configure', 'inspector');
     } catch {
         if (local === attempt) {
             library = null;

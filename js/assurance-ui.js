@@ -9,11 +9,11 @@ export const findingLabel = status => words[status] || 'Unknown';
 export const verdict = f => el('strong', { class: f.status === 'pass' ? 'lab-ok' :
     f.unresolved || f.status === 'fail' ? 'lab-warn' : '' }, findingLabel(f.status));
 
-export function prepare() {
+export function prepare(exampleURL = () => new URL(location.pathname, location.origin).href) {
     enablePresentation();
     const share = byId('share-example');
     share.hidden = false;
-    copyLink(share, () => new URL(location.pathname, location.origin).href);
+    copyLink(share, exampleURL);
 }
 
 export function reviewer(f, action) {

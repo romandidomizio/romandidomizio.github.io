@@ -1,4 +1,5 @@
 import { byId, download, el, table } from './lab-ui.js';
+import { followSections, presetHistory } from './history.js';
 import { openReport } from './assessment-relay.js';
 import { inspector } from './run-inspector.js';
 import { createAssessment, updateEvidence, exportAssessment, importAssessment, assessmentTrace } from './verification-engine.js';
@@ -9,11 +10,15 @@ const trace = inspector();
 const demo = byId('evidence-demo');
 const status = byId('audit-status');
 const result = byId('verdict');
-const params = new URLSearchParams(location.search);
-const requested = params.get('evidence');
-const preset = ['valid', 'missing', 'stale'].includes(requested) ? requested : 'valid';
-let assessment = createAssessment({ evidence: preset });
-let comparison;
+const replacePreset = presetHistory(fromURL);
+let assessment, comparison, preset;
+
+function fromURL() {
+    const requested = new URLSearchParams(location.search).getAll('evidence');
+    preset = requested.length === 1 && ['valid', 'missing', 'stale'].includes(requested[0]) ? requested[0] : null;
+    render(createAssessment({ evidence: preset ?? 'valid' }));
+    if (requested.length && !preset) status.textContent += ' Unknown example. Loaded the default desk.';
+}
 
 const invalidateFile = files(() => assessment, exportAssessment, text => {
     const updated = importAssessment(text, assessment);
@@ -70,9 +75,9 @@ for (const [id, value] of [['drop', 'missing'], ['restore', 'verified'], ['confl
     });
 }
 byId('reset').addEventListener('click', () => {
-    if (params.has('evidence')) history.replaceState(null, '', location.pathname);
+    replacePreset(location.pathname);
     for (const d of document.querySelectorAll('main details')) d.open = false;
-    render(createAssessment());
+    fromURL();
 });
 
 byId('draft-report').addEventListener('click', () => {
@@ -135,8 +140,12 @@ window.addEventListener('pagehide', () => {
         trace(...assessmentTrace(assessment));
     }
 });
-render(assessment);
-if (requested != null && preset !== requested) status.textContent += ' Unknown example. Loaded the default desk.';
-prepare();
+fromURL();
+prepare(() => {
+    const url = new URL(location.pathname, location.origin);
+    if (preset) url.searchParams.set('evidence', preset);
+    return url.href;
+});
 byId('fallback').hidden = true;
 demo.hidden = byId('workbench').hidden = false;
+followSections('measurements', 'transfer');
