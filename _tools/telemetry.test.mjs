@@ -52,6 +52,16 @@ test('all 200 settings conserve annotated windows and only disagreements request
     }
 });
 
+test('tied neighbors favor the earliest disjoint windows even in reverse order', () => {
+    const query = data.windows.find(([start]) => start === 3550)[1];
+    // 3,460 overlaps the first pick. 3,505 overlaps the query.
+    const tied = new Set([3450, 3460, 3500, 3505, 3600]);
+    const reference = data.reference.map(([start, label, x]) => [start, label, tied.has(start) ? query : x])
+        .sort(([a], [b]) => b - a);
+    const match = createWorkflow({ ...data, reference })(31).find(row => row.start === 3550);
+    assert.deepEqual(match.reviewer.examples.map(n => [n.start, n.distance]), [[3450, 0], [3500, 0], [3600, 0]]);
+});
+
 test('human decisions only resolve queued windows', () => {
     const choices = new Map([[3550, 'clear'], [4625, 'alert'], [4580, 'clear']]);
     const { human, pair } = evaluate(rows, choices);

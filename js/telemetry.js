@@ -135,6 +135,8 @@ function decision(state, referenceDistance) {
 function initialize() {
     const picker = get('lab-window'), slider = get('lab-cutoff'), evidence = get('lab-evidence');
     const inspect = inspector();
+    const chart = get('signal-chart');
+    const observeSize = typeof ResizeObserver !== 'undefined';
     // An MSL-1 replay uses recorded scores. Defer the coursework model until
     // a mode needs it, including when a visitor arrives on a shared replay.
     let data, session, referenceDistance;
@@ -153,19 +155,19 @@ function initialize() {
         }
         return signals;
     };
-    function startStudy(source, search, mode) {
-        const study = reviewSession(source, search);
+    function startStudy(source, study, mode) {
         const reference = study.compare(initial.votes).find(r => r.start === initial.start);
         referenceDistance = reference.reviewer.examples[0].distance;
         comparison(study);
         data = source;
         session = study;
         state = study.select({ mode });
-        for (const i of study.starts) picker.add(new Option(fmt(i) + '–' + fmt(i + 49), String(i)));
+        const format = new Intl.NumberFormat('en-US').format;
+        picker.replaceChildren(...study.starts.map(i => new Option(format(i) + '–' + format(i + 49), String(i))));
     }
     function draw() {
         if (!session || state.mode !== 'original') return;
-        drawSignal(get('signal-chart'), get('signal-description'), data, state.start);
+        drawSignal(chart, get('signal-description'), data, state.start);
         if (get('playback').open) drawTimeline(get('vote-timeline'), state);
     }
     function timeline() {
@@ -183,7 +185,6 @@ function initialize() {
         const values = data.means.slice(start / 5, start / 5 + 10);
         get('sample-values').replaceChildren(table('Selected sample means', ['Inclusive indices', 'Normalized mean'],
             values.map((v, i) => [fmt(start + i * 5) + '–' + fmt(start + i * 5 + 4), v.toFixed(6)])));
-        drawTimeline(get('vote-timeline'), state);
         if (!playback && get('playback').contains(document.activeElement)) keepInView(document.activeElement);
     }
     async function explain() {
@@ -209,7 +210,9 @@ function initialize() {
         decision(state, referenceDistance);
         paintTable(state);
         timeline();
-        draw();
+        // The first size notification draws both charts before paint, after
+        // layout. Reading dimensions earlier forces an extra layout pass.
+        if (!observeSize || chart.childElementCount) draw();
         explain();
         inspect(...originalTrace(state, row.reviewer.examples ?? []), playback ? pause : undefined);
         if (announce) announceSelection();
@@ -269,7 +272,12 @@ function initialize() {
             try {
                 const source = await loadJSON('/data/curiosity.json');
                 if (!current()) return;
-                startStudy(source, search, mode);
+                const study = reviewSession(source, search);
+                // Give input a turn between the model pass and building the UI.
+                // A history change during the yield can supersede this load.
+                if (globalThis.scheduler?.yield) await scheduler.yield();
+                if (!current()) return;
+                startStudy(source, study, mode);
             } catch {
                 if (current()) modelUnavailable(mode);
                 return;
@@ -378,7 +386,11 @@ function initialize() {
     });
     copyLink(get('copy-state'), () => reviewURL(location.href, state));
     get('contributions').addEventListener('toggle', explain);
-    get('playback').addEventListener('toggle', () => get('playback').open ? timeline() : pause());
+    get('playback').addEventListener('toggle', () => {
+        if (!get('playback').open) return pause();
+        timeline();
+        drawTimeline(get('vote-timeline'), state);
+    });
     function seek(index, playing = false) {
         if (index < 0 || index >= session.starts.length) return pause();
         go({ start: session.starts[index] }, { playing, push: false });
@@ -413,7 +425,7 @@ function initialize() {
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     window.addEventListener('pagehide', pause);
     modeView();
-    new ResizeObserver(draw).observe(get('signal-chart'));
+    if (observeSize) new ResizeObserver(draw).observe(chart);
 }
 
 function modelUnavailable(mode) {
