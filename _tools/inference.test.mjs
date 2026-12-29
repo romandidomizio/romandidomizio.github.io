@@ -1,0 +1,191 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+    inferenceDefaults, inferenceFields, simulateInference, compareInference, inferenceTrace
+} from '../js/inference-engine.js';
+import { tracePacket } from '../js/run-inspector.js';
+
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, String(a) + ' vs ' + b);
+const packet = result => tracePacket(...inferenceTrace(result));
+
+function checkAccounting(result) {
+    const { config: c, stats: s, timeline, requests, costs } = result;
+    assert.equal(requests.length, c.rps * (40 + 20 * c.burst));
+    assert.equal(s.arrivals, requests.length);
+    assert.equal(new Set(requests.map(job => job.id)).size, requests.length);
+    assert.equal(s.arrivals, s.completed + s.failed + s.inFlight);
+    assert.equal(s.inFlight, s.queued + s.running);
+    assert.equal(s.completed, s.localCompleted + s.hostedCompleted);
+    assert.equal(s.interrupted, requests.filter(job => job.interrupted).length);
+    assert.equal(s.lost, requests.filter(job => job.interrupted && job.state === 'failed').length);
+    const successful = requests.filter(job => job.state === 'completed');
+    assert.equal(s.completed, successful.length);
+    assert.equal(s.failed, requests.filter(job => job.state === 'failed').length);
+    assert.equal(s.queued, requests.filter(job => job.state === 'queued').length);
+    assert.equal(s.running, requests.filter(job => job.state === 'running').length);
+    assert.equal(s.rerouted, requests.filter(job => job.rerouted).length);
+    assert.equal(timeline.length, 91);
+    for (const row of timeline) {
+        assert.equal(row.arrivals, row.completed + row.failed + row.inFlight);
+        assert.equal(row.inFlight, row.queued + row.running);
+        assert.ok(row.queued <= s.peakQueue && row.running >= 0);
+        if (row.second > 0) {
+            const previous = timeline[row.second - 1];
+            for (const key of ['arrivals', 'completed', 'failed', 'lost', 'rerouted']) assert.ok(previous[key] <= row[key]);
+        }
+    }
+    for (const key of ['arrivals', 'completed', 'failed', 'inFlight', 'queued', 'running', 'rerouted', 'lost']) {
+        assert.equal(timeline.at(-1)[key], s[key]);
+    }
+    const hosted = requests.filter(job => job.route === 'hosted').length;
+    close(costs.hostedUsd, hosted * (c.context * c.inputUsdMillion + c.output * c.outputUsdMillion) / 1e6);
+    close(costs.localUsd, c.strategy === 'hosted' ? 0 : c.replicas * c.workerUsdHour * 90 / 3600);
+    close(costs.totalUsd, costs.hostedUsd + costs.localUsd);
+    assert.equal(s.costPerSuccess, s.completed ? costs.totalUsd / s.completed : null);
+    assert.equal(s.throughput, successful.length / 90);
+    assert.equal(s.outputTokensPerSecond, successful.length * c.output / 90);
+    assert.equal(s.withinTarget, s.arrivals ? successful.filter(job => job.latencyMs <= c.targetMs).length / s.arrivals : null);
+    for (const job of successful) {
+        assert.ok(job.arrivalMs <= job.startedMs && job.startedMs <= job.firstTokenMs);
+        assert.ok(job.firstTokenMs <= job.finishedMs && job.finishedMs <= 90000);
+        assert.equal(job.ttftMs, job.firstTokenMs - job.arrivalMs);
+        assert.equal(job.latencyMs, job.finishedMs - job.arrivalMs);
+        assert.ok(job.batchSize > 0 && job.batchSize <= Math.min(c.batch, c.concurrency));
+    }
+    for (const [field, p50, p95] of [['latencyMs', s.p50Ms, s.p95Ms], ['ttftMs', s.ttftP50Ms, s.ttftP95Ms]]) {
+        const sorted = successful.map(job => job[field]).sort((a, b) => a - b);
+        assert.equal(p50, sorted[Math.ceil(sorted.length / 2) - 1] ?? null);
+        assert.equal(p95, sorted[Math.ceil(sorted.length * 19 / 20) - 1] ?? null);
+    }
+    assert.ok(s.utilization === null || (s.utilization >= 0 && s.utilization <= 1));
+    assert.equal(packet(result).events.length, 5);
+}
+
+test('default burst offers a real routing decision under the same arrivals', () => {
+    const plans = compareInference();
+    for (const plan of plans) {
+        checkAccounting(plan);
+        assert.deepEqual(plan.requests.map(job => job.arrivalMs), plans[0].requests.map(job => job.arrivalMs));
+    }
+    const [hosted, self, hybrid] = plans;
+    assert.deepEqual(plans.map(p => p.status), ['missed', 'missed', 'met']);
+    assert.equal(hosted.stats.completed, 200);
+    assert.equal(hosted.stats.costUsd, 0.29696);
+    assert.equal(self.stats.lost, 2);
+    assert.equal(self.stats.p95Ms, 7916);
+    assert.equal(hybrid.stats.rerouted, 26);
+    assert.equal(hybrid.stats.costUsd, 0.1286048);
+    assert.equal(hybrid.stats.p95Ms, 3579);
+    assert.equal(hybrid.stats.completed, 200);
+    assert.deepEqual(hybrid.requests.filter(job => job.interrupted).map(job => job.id),
+        self.requests.filter(job => job.interrupted).map(job => job.id));
+    assert.ok(hybrid.requests.filter(job => job.interrupted).every(job =>
+        job.startedMs === 25000 && job.reason === 'retry' && job.state === 'completed'));
+    assert.equal(packet(hybrid).events.find(step => step.stepId === 'outage').retry, 2);
+    assert.equal(simulateInference({ budgetUsd: 0.1 }).status, 'missed');
+    assert.equal(simulateInference({ budgetUsd: 0.3, strategy: 'hosted' }).status, 'met');
+});
+
+test('single-token hand case, GiB, threshold equality and break-even units', () => {
+    const simple = simulateInference({ rps: 1, burst: 1, context: 1, output: 1, strategy: 'self', replicas: 1, outage: false });
+    assert.equal(simple.requests[0].arrivalMs, 252);
+    assert.equal(simple.requests[0].ttftMs, 32);
+    assert.equal(simple.requests[0].latencyMs, 32);
+    assert.equal(simple.stats.completed, 60);
+    close(simple.capacity.weightsGiB, 4480000000 / 1073741824);
+    close(simple.capacity.kvGiB, 2 / 1024);
+    close(simple.capacity.requiredGiB, 4480000000 / 1073741824 + 2 / 1024 + 2);
+    const standard = simulateInference();
+    close(standard.capacity.kvGiB, 1.0625);
+    assert.equal(standard.costs.breakEvenRequests, 61);
+    close(standard.costs.breakEvenRps, 0.09 / 0.0014848 / 60);
+    assert.equal(simulateInference({ targetMs: 3579 }).status, 'met');
+    assert.equal(simulateInference({ targetMs: 3578 }).status, 'missed');
+    assert.equal(simulateInference({ strategy: 'self', budgetUsd: 0.09 }).costs.withinBudget, true);
+});
+
+test('empty traffic and zero prices do not invent a distribution', () => {
+    for (const result of compareInference({ rps: 0, inputUsdMillion: 0, outputUsdMillion: 0 })) {
+        checkAccounting(result);
+        assert.equal(result.status, 'no-demand');
+        assert.equal(result.stats.completion, null);
+        assert.equal(result.costs.breakEvenRequests, null);
+        assert.equal(result.stats.costPerSuccess, null);
+        assert.equal(result.stats.p95Ms, null);
+        assert.equal(result.stats.ttftP50Ms, null);
+    }
+});
+
+test('zero workers and missing memory block local operation and preserve hosted overflow', () => {
+    for (const input of [{ replicas: 0 }, { memoryGiB: 1 }]) {
+        const [hosted, self, hybrid] = compareInference(input);
+        [hosted, self, hybrid].forEach(checkAccounting);
+        assert.equal(self.stats.failed, 200);
+        assert.equal(self.stats.inFlight, 0);
+        assert.equal(self.stats.p95Ms, null);
+        assert.equal(self.costs.breakEvenRps, null);
+        assert.equal(hybrid.stats.rerouted, 200);
+        assert.equal(hybrid.stats.p95Ms, hosted.stats.p95Ms);
+        assert.equal(hybrid.stats.localCompleted, 0);
+        assert.equal(packet(self).events[1].status, 'blocked');
+    }
+});
+
+test('queue waits for a recovering worker and a permanent loss fails outstanding arrivals', () => {
+    const base = { strategy: 'self', replicas: 1, output: 256 };
+    const temporary = simulateInference(base);
+    const permanent = simulateInference({ ...base, recover: false });
+    const stable = simulateInference({ ...base, outage: false });
+    for (const run of [temporary, permanent, stable]) checkAccounting(run);
+    assert.equal(temporary.timeline[25].online, 0);
+    assert.equal(temporary.timeline[45].online, 1);
+    assert.ok(temporary.timeline[44].queued > temporary.timeline[25].queued);
+    assert.ok(temporary.stats.queued > 0 && temporary.stats.running > 0);
+    assert.equal(permanent.stats.inFlight, 0);
+    assert.ok(temporary.stats.completed > permanent.stats.completed);
+    assert.ok(stable.stats.completed > temporary.stats.completed);
+    assert.ok(!stable.events.some(event => event.kind === 'restore'));
+});
+
+test('saturation retains running and unserved jobs without a fake latency', () => {
+    const result = simulateInference({
+        rps: 20, burst: 6, context: 32768, output: 2048, modelB: 70, memoryGiB: 256, replicas: 3
+    });
+    checkAccounting(result);
+    assert.equal(result.stats.arrivals, 3200);
+    assert.equal(result.stats.inFlight, 3200);
+    assert.equal(result.stats.completed, 0);
+    assert.equal(result.stats.p95Ms, null);
+    assert.ok(result.stats.queued > 0);
+    assert.ok(result.stats.running > result.stats.queued);
+    assert.ok(result.stats.costUsd > 0);
+});
+
+test('settings are bounded and comparison rejects unknown routing before applying overrides', () => {
+    for (const bad of [null, [], 0, 'x', { strategy: 'unknown' }, { context: 0 }, { modelB: '8' },
+        { seed: -1 }, { rps: 1.5 }, { output: 2.00000000001 }, { budgetUsd: 0.001 }, { outage: 1 },
+        { memoryGiB: NaN }, { output: Infinity }, { batch: 33 }, { concurrency: 0 }, { workerUsdHour: '1' },
+        { constructor: 'new' }, JSON.parse('{"__proto__":{}}'), { url: 'arbitrary' }]) {
+        assert.throws(() => simulateInference(bad));
+        assert.throws(() => compareInference(bad));
+    }
+    assert.deepEqual(Object.keys(inferenceDefaults), Object.keys(inferenceFields));
+});
+
+test('seeded runs are isolated and every simulated second balances', () => {
+    const first = simulateInference();
+    const snapshot = structuredClone(first);
+    first.requests[0].id = -5;
+    first.timeline[1].queued = -1;
+    assert.deepEqual(simulateInference(), snapshot);
+    assert.notDeepEqual(simulateInference({ seed: 13 }).requests, snapshot.requests);
+    for (let seed = 0; seed < 36; seed++) {
+        checkAccounting(simulateInference({
+            seed, rps: seed % 7, burst: 1 + seed % 6, replicas: seed % 9,
+            concurrency: 1 + seed % 11, batch: 1 + seed % 12, memoryGiB: 1 + seed * 3,
+            context: 1000 + seed * 321, output: 3 + seed * 33,
+            modelB: [3, 8, 13, 32, 70][seed % 5], strategy: ['self', 'hosted', 'hybrid'][seed % 3],
+            outage: seed % 3 !== 1, recover: seed % 2 === 0
+        }));
+    }
+});
