@@ -1,3 +1,13 @@
+// Only the base documents belong in search. Static declarations retain the canonical URL.
+function markTransientView() {
+    const robots = document.querySelector('meta[name="robots"]');
+    if (!robots || !document.querySelector('link[rel="canonical"]')) return;
+    robots.content = location.search ? 'noindex' : 'max-image-preview:large';
+}
+markTransientView();
+window.addEventListener('popstate', markTransientView);
+window.navigation?.addEventListener('currententrychange', markTransientView);
+
 // Native disclosure controls the adjacent link list even if this script is slow or unavailable.
 const menu = document.querySelector('.site-menu');
 const toggle = menu.querySelector('summary');

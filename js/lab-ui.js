@@ -91,21 +91,4 @@ export function seedGenerator(value) {
     };
 }
 
-export function copyLink(button, makeURL) {
-    const status = el('span', { role: 'status', class: 'lab-copy-status' });
-    button.after(status);
-    let timer;
-    button.addEventListener('click', async () => {
-        clearTimeout(timer);
-        const link = makeURL();
-        try {
-            await navigator.clipboard.writeText(link);
-            status.textContent = 'Link copied';
-            timer = setTimeout(() => { status.textContent = ''; }, 4500);
-        } catch {
-            const field = el('input', { readonly: true, 'aria-label': 'Link to copy', value: link });
-            status.replaceChildren('Select and copy this link ', field);
-            field.select();
-        }
-    });
-}
+export { copyLink } from './copy.js';

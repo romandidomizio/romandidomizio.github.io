@@ -22,28 +22,6 @@
 .note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1.5rem; margin-top: 1.25rem; }
 .note-more { border-top: 1px solid var(--hm-border); padding-top: 1.6rem; }
 .note-body + .note-more { margin-top: 2.5rem; }
-.copy-page {
-    min-height: 44px;
-    padding: 0.4rem 0.8rem;
-    font: 600 1rem/1.4 var(--hm-font-body);
-    background: transparent;
-    color: var(--hm-accent);
-    border: 1px solid var(--hm-control-border);
-    border-radius: 8px;
-    cursor: pointer;
-}
-.copy-page:hover { text-decoration: underline; }
-.note-links .lab-copy-status { min-width: 0; color: var(--hm-muted); }
-.note-links .lab-copy-status:empty { display: none; }
-.note-links .lab-copy-status input {
-    width: min(23rem, 100%);
-    font: inherit;
-    padding: 0.4rem;
-    border: 1px solid var(--hm-control-border);
-    border-radius: 6px;
-    background: var(--hm-bg-1);
-    color: var(--hm-text);
-}
 .note-page .note-origin {
     border-left: 2px solid var(--hm-accent);
     padding-left: 0.8rem;

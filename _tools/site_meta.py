@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import sys
 
+from navigation import LAB_PAGES
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://romandidomizio.com/'
 NAME = 'Roman Di Domizio'
@@ -120,14 +122,20 @@ def structured(slug, title, description, heading, image):
     graph = [website, author, page]
     if slug in ('index', 'about'):
         page['mainEntity'] = {'@id': PERSON}
-    if slug in STUDIES or slug in NOTES or slug in ('telemetry', 'playground', 'film'):
-        section = 'Projects' if slug in STUDIES else 'Notes' if slug in NOTES else 'Labs'
+    if slug != 'index':
+        trail = [('Home', SITE)]
+        if slug in STUDIES:
+            trail.append(('Projects', address('projects')))
+        elif slug in NOTES:
+            trail.append(('Engineering notes', address('notes')))
+        elif slug in LAB_PAGES:
+            trail.append(('Labs', address('labs')))
+        trail.append((heading, url))
         page['breadcrumb'] = {
             '@type': 'BreadcrumbList',
             'itemListElement': [
-                {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE},
-                {'@type': 'ListItem', 'position': 2, 'name': section, 'item': address(section.lower())},
-                {'@type': 'ListItem', 'position': 3, 'name': heading, 'item': url}
+                {'@type': 'ListItem', 'position': n, 'name': name, 'item': href}
+                for n, (name, href) in enumerate(trail, start=1)
             ]
         }
     if slug in STUDIES or slug in NOTES:
@@ -165,9 +173,18 @@ def structured(slug, title, description, heading, image):
             '@type': 'VideoObject', '@id': url + '#film', 'name': heading,
             'author': {'@id': PERSON}, 'description': description, 'inLanguage': 'en-US',
             'thumbnailUrl': SITE + 'img/web/second-look.webp', 'duration': 'PT1M',
-            'contentUrl': SITE + 'videos/second-look.mp4', 'uploadDate': '2026-12-29',
-            'caption': SITE + 'videos/second-look.vtt', 'isAccessibleForFree': True,
+            'contentUrl': SITE + 'videos/second-look.mp4', 'dateCreated': '2026-12-29',
+            'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/second-look.vtt',
+                        'encodingFormat': 'text/vtt', 'inLanguage': 'en-US'},
+            'isAccessibleForFree': True,
             'encodingFormat': 'video/mp4', 'width': 1920, 'height': 1080
+        }
+    if slug == 'portfolio':
+        page['mainEntity'] = {
+            '@type': 'DigitalDocument', 'name': 'Engineering portfolio', 'inLanguage': 'en-US',
+            'author': {'@id': PERSON}, 'dateCreated': '2026-12-29', 'isAccessibleForFree': True,
+            'encoding': {'@type': 'MediaObject', 'encodingFormat': 'application/pdf',
+                         'contentUrl': SITE + 'downloads/Roman-Di-Domizio-Portfolio.pdf'},
         }
     if slug == 'labs':
         entries = json.loads((ROOT / 'data/labs.json').read_text())['labs']

@@ -118,9 +118,10 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/studies.css?v=6fbe5e1b138e">
+    <script type="module" src="/js/page-share.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -185,10 +186,11 @@ try {
                 <p class="hm-eyebrow"><a href="/projects.html#sugar">Projects</a> / Case study</p>
                 <h1 id="study-title">Sugar, a neighborhood food marketplace</h1>
                 <p class="hm-page-sub">I co-founded Sugar to help neighbors sell or give away surplus food. As technical lead, I took a six-person team from a Figma prototype to a working mobile app we tested with users.</p>
-                <p class="hm-entry-meta"><span>By Roman Di Domizio</span> <span>CU Boulder capstone</span> <span>September 2024 to May 2025</span></p>
+                <p class="hm-entry-meta"><span>By <a href="/about.html" rel="author">Roman Di Domizio</a></span> <span>CU Boulder capstone</span> <span>September 2024 to May 2025</span></p>
                 <div class="study-actions">
                     <a class="hm-btn hm-btn-primary" href="https://github.com/romandidomizio/Sugar">View Sugar on GitHub <span aria-hidden="true">→</span></a>
                     <a class="hm-arrow" href="#listing">Trace a listing <span aria-hidden="true">↓</span></a>
+                    <button type="button" class="copy-page" hidden>Copy link</button>
                 </div>
             </header>
             <div class="study-columns">
@@ -221,6 +223,7 @@ try {
         </article>
         <nav class="study-next" aria-label="More projects">
             <a href="/projects.html">All projects</a>
+            <a href="/portfolio.html#sheet-sugar">Printable case study</a>
             <a class="hm-arrow" href="/curiosity.html">Curiosity rover telemetry <span aria-hidden="true">→</span></a>
         </nav>
     </main>

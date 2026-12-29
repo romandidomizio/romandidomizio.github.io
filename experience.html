@@ -63,6 +63,23 @@
         "url": "https://romandidomizio.com/img/share/experience.jpg",
         "width": 1200,
         "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Work experience",
+            "item": "https://romandidomizio.com/experience.html"
+          }
+        ]
       }
     }
   ]
@@ -75,8 +92,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
+    <script type="module" src="/js/page-share.js"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -231,6 +249,10 @@ try {
                         </details>
                     </div>
                 </div>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-assurance">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="assurance" hidden>Copy role link<span class="hm-sr-only"> for security reviews</span></button>
+                </div>
             </article>
 
             <article id="internship" class="hm-entry">
@@ -246,6 +268,9 @@ try {
                 <p>I led a three-person team that built an AI prototype for STIG reviews in <strong>three weeks</strong>. I presented it to a director, and we placed in the <strong>top 10 out of 50+ intern projects</strong>.</p>
                 <p>I was <strong>one of four selected from 500+ interns</strong> to present on the engineering and technology internship program.</p>
                 <p><a href="#assurance">See my current verification work</a> or <a href="/verification.html?evidence=missing">try a missing record</a> in an independent example I built for this site.</p>
+                <div class="role-resources">
+                    <button type="button" class="copy-page" data-copy-section="internship" hidden>Copy role link<span class="hm-sr-only"> for internship</span></button>
+                </div>
             </article>
 
             <article id="weownnet" class="hm-entry">
@@ -267,6 +292,10 @@ try {
                     <p><dfn>Inference</dfn> runs a trained model on an input. Sending more passages can improve context and also make a request slower or more expensive.</p>
                 </details>
                 <p><a href="/inference.html">Try an outage in my inference simulator</a> using a separate fictional workload and prices. <a href="/memory.html?example=ranking">Compare two retrieval methods</a> on a short archive brief.</p>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-platform">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="weownnet" hidden>Copy role link<span class="hm-sr-only"> for WeOwnNet</span></button>
+                </div>
             </article>
 
             <article id="walkxr" class="hm-entry">
@@ -283,6 +312,10 @@ try {
                 <p>I built the first retrieval pipeline with LlamaIndex, ChromaDB, and Ollama. I also designed a multi-agent system in LangGraph and planned how agents would share context and hand off tasks.</p>
                 <p><a href="/memory.html">Trace an update across four roles</a> in my independent memory demo. <a href="/simulation.html">Test a branching story</a> to see how a fix can break another route.</p>
                 <p>See The Verse’s public work on <a href="https://www.versebuilding.com/games/walkxr">WalkXR</a> and <a href="https://www.versebuilding.com/games/smallmomentwalk">Small Moments Walk</a>. My contribution above covers the 2025 team and design handoff.</p>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-walkxr">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="walkxr" hidden>Copy role link<span class="hm-sr-only"> for The Verse</span></button>
+                </div>
             </article>
 
             <article id="hackcu" class="hm-entry">
@@ -296,6 +329,10 @@ try {
                 </div>
                 <p>I led a three-person Scrum team that took the <a href="https://www.hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
                 <p>I coordinated releases with marketing, finance and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-hackcu">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="hackcu" hidden>Copy role link<span class="hm-sr-only"> for HackCU</span></button>
+                </div>
             </article>
         </div>
 

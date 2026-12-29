@@ -1095,3 +1095,32 @@ details.term-help[open] summary { margin-bottom: 0.2rem; }
 details.term-help[open] { margin-bottom: 1rem; }
 details.term-help p { font-size: 1rem; line-height: 1.6; }
 details.term-help dfn { color: var(--hm-text); font-style: normal; font-weight: 650; }
+
+/* Copy controls stay hidden until the local fallback has been installed. */
+.role-resources { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.25rem; margin-top: 1rem; }
+.role-resources:has(> :only-child[hidden]) { display: none; }
+.role-resources a { padding-block: 0.6rem; }
+.copy-page {
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    font: 600 1rem/1.4 var(--hm-font-body);
+    background: transparent;
+    color: var(--hm-accent);
+    border: 1px solid var(--hm-control-border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.copy-page:hover { text-decoration: underline; }
+.copy-page + .lab-copy-status { min-width: 0; color: var(--hm-muted); }
+.copy-page + .lab-copy-status:empty { display: none; }
+.copy-page + .lab-copy-status input {
+    width: min(23rem, 100%);
+    font: inherit;
+    padding: 0.4rem;
+    border: 1px solid var(--hm-control-border);
+    border-radius: 6px;
+    background: var(--hm-bg-1);
+    color: var(--hm-text);
+}
+.copy-page + .lab-copy-status input:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: 2px; }
+@media print { .lab-copy-status { display: none; } }

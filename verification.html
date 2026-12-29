@@ -63,6 +63,29 @@
         "url": "https://romandidomizio.com/img/share/verification.jpg",
         "width": 1200,
         "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Security verification",
+            "item": "https://romandidomizio.com/verification.html"
+          }
+        ]
       }
     }
   ]
@@ -75,7 +98,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/assurance.css?v=ec0266074b49">

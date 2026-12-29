@@ -110,7 +110,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/telemetry.css?v=65fc796c5375">
@@ -205,8 +205,8 @@ try {
                         </div>
                         <figure class="signal-figure">
                             <svg id="signal-chart" role="img" aria-labelledby="signal-description"></svg>
-                            <figcaption id="signal-description" class="hm-sr-only"></figcaption>
                             <p class="signal-caption lab-muted" id="signal-caption">Five-sample means · Shaded 50-sample window · Normalized values, scale adjusts.</p>
+                            <figcaption id="signal-description" class="hm-sr-only"></figcaption>
                         </figure>
                     </div>
                     <div class="lab-decision">

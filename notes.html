@@ -64,6 +64,29 @@
         "width": 1200,
         "height": 630
       },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Engineering notes",
+            "item": "https://romandidomizio.com/notes.html"
+          }
+        ]
+      },
       "mainEntity": {
         "@type": "ItemList",
         "name": "Engineering notes",
@@ -91,9 +114,9 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/notes.css?v=d5703ad348e8">
+    <link rel="stylesheet" href="/css/notes.css?v=17c2f15a5d7e">
     <script type="module" src="/js/page-share.js"></script>
 </head>
 <body>

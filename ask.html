@@ -63,6 +63,23 @@
         "url": "https://romandidomizio.com/img/share/ask.jpg",
         "width": 1200,
         "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Ask about Roman",
+            "item": "https://romandidomizio.com/ask.html"
+          }
+        ]
       }
     }
   ]
@@ -75,7 +92,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=e237480c81a7">
+    <link rel="stylesheet" href="/css/site.css?v=7405dc984987">
     <script defer src="/js/navigation.js"></script>
     <link rel="stylesheet" href="/css/labs.css?v=538bea74eb87">
     <link rel="stylesheet" href="/css/ask.css?v=4c9fd746ab82">
@@ -185,7 +202,7 @@ try {
             </div>
             <section id="answer" tabindex="-1" aria-labelledby="answer-title" hidden>
                 <p class="hm-eyebrow" id="answer-source"></p>
-                <h2 id="answer-title"></h2>
+                <h2 id="answer-title">Answer</h2>
                 <div id="answer-body"></div>
                 <div class="lab-actions">
                     <button id="again" type="button">Ask another</button>

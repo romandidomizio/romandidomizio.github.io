@@ -88,6 +88,8 @@ Edit the title and meta description in the relevant HTML file. After editing sty
 
 The 1200 × 630 previews live in `img/share/`. Update their headlines and visuals in `_tools/render_share.py` and the layout in `_tools/share.html`. Run `python3 _tools/render_share.py` with Python Playwright and Chromium to render the cards. These tools are for editing only. Production serves the resulting files directly.
 
+The film uses its creation date and downloadable WebVTT captions. Add an ISO 8601 `uploadDate` with a timezone to the VideoObject only once the first public release timestamp is known. Keep previews and search metadata tied to the public document. Query links identify specific examples, and the browser marks them `noindex` when it opens them. A response header is needed to cover clients that skip scripts.
+
 ## Reproduce the telemetry demo
 
 Open [the Curiosity alert lab](https://romandidomizio.com/telemetry.html) to compare a single detector with a reviewer workflow. Two software roles use trained classifiers and explicit coordination rules. Model inference runs locally when the lab or its Operations Center mission needs it. The site keeps review decisions on the device. Run `node --test _tools/telemetry.test.mjs` with Node 24 to exercise all 200 cutoff choices, including false alerts, disagreements and human overrides.
