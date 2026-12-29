@@ -80,4 +80,4 @@ Photos of Roman Di Domizio and browser captures from Roman’s portfolio. The Ha
 
 Curiosity data from NASA/JPL’s Mars Science Laboratory, P-10, as released by Hundman and colleagues in 2018. See https://arxiv.org/abs/1802.04431 and https://romandidomizio.com/curiosity.html.
 
-The film uses Orbitron, Space Grotesk and Roboto Mono. It has no audio track.
+I made this film with code, AI assistance and captures of this site. The film uses Orbitron, Space Grotesk and Roboto Mono. It has no audio track.
