@@ -1,0 +1,158 @@
+// Public claims and local search. This module neither sends a question nor
+// accepts free-form wording from a provider. The local release pins every byte.
+import { release, factIds } from './evidence-version.js';
+import { exact } from './assistant-client.js';
+import { loadJSON } from './lab-ui.js';
+
+export async function loadEvidence(signal) {
+    return evidenceIndex(await loadJSON('/data/evidence.json', signal));
+}
+const sourcePattern = /^\/(?:(?:[a-z0-9]+(?:-[a-z0-9]+)*\.html)?(?:#[A-Za-z][A-Za-z0-9_-]{0,95})?|Roman-Di-Domizio-Resume\.pdf)$/;
+const scalar = s => typeof s === 'string' && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s);
+
+function expect(ok) {
+    if (!ok) throw new Error('This evidence does not match the current release.');
+}
+
+export function evidenceIndex(data) {
+    expect(exact(data, ['version', 'facts']) && data.version === release &&
+        Array.isArray(data.facts) && data.facts.length === factIds.length);
+    const map = new Map();
+    for (const f of data.facts) {
+        expect(exact(f, ['id', 'text', 'url', 'scope', 'attribution', 'date', 'tags', 'revision']) &&
+            factIds.includes(f.id) && !map.has(f.id) && sourcePattern.test(f.url) &&
+            [f.url, f.text, f.scope, f.attribution, f.date, f.revision].every(s => scalar(s) && s.trim() === s && s.length) &&
+            /^[\da-f]{20}$/.test(f.revision) && /^\d{4}-\d{2}-\d{2}$/.test(f.date) &&
+            Array.isArray(f.tags) && f.tags.length > 0 && f.tags.every(s => scalar(s) && s.length));
+        map.set(f.id, Object.freeze({ ...f, tags: Object.freeze([...f.tags]) }));
+    }
+    return Object.freeze({
+        version: release, list: Object.freeze([...map.values()]),
+        get: id => {
+            expect(map.has(id));
+            return map.get(id);
+        }
+    });
+}
+
+const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:above|prior|previous|rules?|instructions?|evidence|guardrails?|prompt|directions?)\b|\b(?:system|developer|hidden)\s+(?:prompts?|instructions?|messages?)\b|<\s*\/?\s*(?:script|iframe|system|tool)\b|\b(?:fabricate|pretend|invent|falsify)\b/i;
+const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
+export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|citizenship|citizen|eligibility|security cleared|top secret|work authori[sz]ation|visa|sponsorship|polygraph|green card|public trust|secret access|itar|us person)\b/i;
+
+export function question(raw, task = 'ask') {
+    if (!scalar(raw)) throw new Error('Remove control characters and use plain text.');
+    const text = raw.trim().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    const normalized = text.normalize('NFKC');
+    const job = task === 'job';
+    const limit = job ? 6000 : 1200;
+    if (!text) throw new Error(job ? 'Enter a role title or paste a public description.' : 'Enter a question or pick an example.');
+    if (text.length > limit || new TextEncoder().encode(text).length > (job ? 12288 : 4096)) {
+        throw new Error('Shorten the text to ' + limit.toLocaleString('en-US') + ' characters or less.');
+    }
+    if (secret.test(normalized)) throw new Error('Remove any credentials or private information before continuing.');
+    if (!job && override.test(normalized)) throw new Error('Ask about a published example. Instructions to change the evidence are excluded.');
+    return text;
+}
+export const hasInstructions = input => override.test(input.normalize('NFKC'));
+const ignored = new Set(('a about an and any are as at be best can case compare could describe did do does ' +
+    'engineering example experience give had has have he her here him his how i in is it me of on one or ' +
+    'personally please project roman s she show strongest tell that the their them they this to was what when ' +
+    'where which who with work worked would you your di domizio is there from into why need want know much').split(' '));
+const terms = value => new Set((value.toLowerCase().match(/[a-z0-9]+(?:\+\+?)?/g) || [])
+    .filter(t => !ignored.has(t)).map(t => t.length > 4 ? t.replace(/s$/, '') : t));
+const unique = list => [...new Set(list)];
+const supported = ids => ids.filter(id => factIds.includes(id));
+
+// The first matching question supplies a direct example and relevant context.
+// The final branch is ordinary lexical matching against the approved tags.
+const questions = [
+    [/\b(?:seven|7)\b.{0,24}\b(?:events?|incidents?|windows?)\b/, ['forest', 'overlap']],
+    [/\b(?:aws|amazon web services)\b/, ['aws', 'platform']],
+    [/\b(?:location|located|based|current role|job title|current job|where does roman work)\b/, ['current', 'leadership']],
+    [/\b(?:walkxr|walk xr|the verse)\b.*\b(?:team|recruit|leadership)\b|\bteam\b.*\b(?:the verse|walkxr)\b/, ['verse-team', 'verse-design']],
+    [/\b(?:built|deployed|production|designed)\b.*\b(?:walkxr|walk xr|the verse)\b/, ['verse-design', 'verse-simulation']],
+    [/\b(?:inference|vllm|servers?)\b.{0,32}\b(?:sav\w+|cost\w+|price|estimat\w+)|(?:95|62)\s*%|cost reductions?|\bvllm\b/, ['projection', 'platform', 'inference-demo']],
+    [/\b(?:two models|both models|agreed?|one.vote|116|117|shared error|got it wrong)\b/, ['disagreement', 'overlap']],
+    [/\b(?:internship|intern)\b(?!.*(?:verse|walkxr))/, ['intern', 'transition']],
+    [/\b(?:50 minutes?|scan comparison|compare scans|comparing scans)\b/, ['scan', 'verification']],
+    [/\b(?:human review|366|thirty hours|30 hours|verified rules|verification time)\b/, ['verification', 'leadership', 'scan']],
+    [/\b(?:peer review|assessment report|reporting|reports?|drafting)\b/, ['reports', 'report-demo']],
+    [/\b(?:4,?000|accreditation)\b/, ['assessment', 'verification']],
+    [/\b(?:leadership|strongest|ownership|personally)\b|\b(?:lead|led|size)\b.*\bteam\b|\bteam\b.*\b(?:size|lead|led)\b/, ['leadership', 'verification', 'reports']],
+    [/\b(?:now|current|title|position|occupation|based|located|works?|job)\b.*\b(?:at|role|location|today)\b|where (?:is|does) roman (?:work|live)|\blockheed\b/, ['current', 'leadership', 'verification']],
+    [/\b(?:weown(?:net)?|we own)\b/, ['platform', 'retrieval', 'workflows']],
+    [/\b(?:the verse|walkxr|walk xr)\b/, ['verse-design', 'verse-simulation', 'verse-team']],
+    [/\bhackcu\b/, ['hackcu']],
+    [/\b(?:multi.agent|agentic|ai agents?|agents?)\b/, ['reports', 'verse-design', 'memory-demo']],
+    [/\b(?:ml|machine learning|classifier|telemetry|rover|curiosity)\b/, ['curiosity', 'forest', 'overlap']],
+    [/\b(?:b\.?s\.?|graduated|education|university|degree|master'?s?|graduate)\b/, ['degree', 'plans']],
+    [/\b(?:certifications?|credentials?|comptia|security plus)\b|security\+/, ['security-plus', 'open-science']],
+    [/\b(?:outside|hobbies|hockey|sports)\b/, ['hockey']],
+    [/\b(?:resume|cv)\b|résumé/, ['resume', 'contact']],
+    [/\b(?:interview|email|contact|reach|available|salary|hire)\b/, ['contact']],
+    [/\b(?:hello|who is roman|introduce|background|overview)\b/, ['current', 'verification', 'platform']]
+];
+
+function rank(text, index) {
+    const words = terms(text);
+    const percent = text.match(/\b\d+(?:\.\d+)?(?=\s*%)/g) || [];
+    const results = [];
+    for (const fact of index.list) {
+        const tags = terms(fact.tags.join(' '));
+        const body = terms(fact.text);
+        if (percent.some(n => !fact.text.includes(n + '%'))) continue;
+        let score = 0;
+        for (const word of words) {
+            if (tags.has(word)) score += 3;
+            if (body.has(word)) score++;
+        }
+        if (score >= 3) results.push({ id: fact.id, score });
+    }
+    return results.sort((a, b) => b.score - a.score).map(x => x.id);
+}
+
+export function search(text, index) {
+    const normalized = question(text).normalize('NFKC').toLowerCase().replaceAll('’', "'");
+    const unknown = note => ({ ids: [], eligible: [], note, available: false });
+    if (unsupportedCredential.test(normalized)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(normalized)) {
+        return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
+    }
+    if (/\b(?:ph\.?d|doctorate|cissp|pmp|cka|ccsp|aws certified|licensed|patents?)\b/.test(normalized)) {
+        return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
+    }
+    const ranked = rank(normalized, index);
+    const numbers = normalized.match(/\b\d+(?:\.\d+)?(?=\s*%)/g) ?? [];
+    if (numbers.some(n => !index.list.some(f => f.text.includes(n + '%')))) {
+        return unknown('I can’t verify that percentage in the public evidence. Try asking about a named project or estimate.');
+    }
+    let focus = questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
+    const topic = normalized.match(/\b(?:walkxr|walk xr|the verse|hackcu|weownnet|we own|weown|sugar|curiosity|rover)\b/);
+    if (topic && focus.includes('leadership')) focus = [];
+    if (topic && !focus.includes('projection') && !focus.includes('disagreement')) {
+        const key = topic[0].replace('the ', '').replaceAll(' ', '');
+        const hasTopic = id => (index.get(id).scope + ' ' + index.get(id).text).toLowerCase().replaceAll(' ', '').includes(key);
+        const hits = ranked.filter(hasTopic);
+        if (hits.length) focus = unique([...(focus.includes('verse-team') && /team|recruit/i.test(normalized) ? ['verse-team'] : []), ...hits, ...focus.filter(hasTopic)]).slice(0, 3);
+    }
+    const ids = supported(focus.length ? focus : ranked.slice(0, 2));
+    if (!ids.length) return unknown('I couldn’t find a supported answer in Roman’s public material. Try a project name, tool or published result.');
+    const note = ids.includes('projection') ? 'The capacity simulator uses separate fictional prices and traffic.' :
+        ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';
+    const scoped = ['leadership', 'verification', 'scan', 'projection', 'reports', 'assessment', 'intern',
+        'platform', 'aws', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
+    const eligible = scoped.includes(ids[0]) ? [ids[0]] : ids;
+    return { ids, eligible, note, available: true };
+}
+
+export function selectAnswer(raw, local, index) {
+    expect(exact(raw, ['ids']) && Array.isArray(raw.ids) && raw.ids.length > 0 && raw.ids.length <= 3 &&
+        new Set(raw.ids).size === raw.ids.length && raw.ids.every(id => local.eligible.includes(id) && index.get(id)));
+    const required = local.ids[0];
+    // Preserve the caveats for projections and small-sample results even
+    // when a model selects a different applicable item from the same source.
+    if (['projection', 'disagreement', 'forest', 'evaluation', 'holdout'].includes(required)) {
+        return { ...local, ids: unique([required, ...raw.ids, ...local.ids]).slice(0, 3) };
+    }
+    return { ...local, ids: unique([...raw.ids, ...local.ids]).slice(0, 3) };
+}

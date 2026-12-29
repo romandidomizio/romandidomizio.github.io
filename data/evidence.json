@@ -1,0 +1,1146 @@
+{
+  "version": "public-b713ed2651189fb58fb6eeb9",
+  "facts": [
+    {
+      "id": "current",
+      "text": "Roman is a Cyber Systems Security Engineering Associate at Lockheed Martin Space in Boulder, Colorado. He reviews satellite ground software for national security space systems.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "e8381003a7ecaad5d80f",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "current",
+        "title",
+        "work",
+        "lockheed",
+        "space",
+        "aerospace",
+        "satellite",
+        "defense",
+        "cybersecurity",
+        "software reviews",
+        "boulder",
+        "colorado"
+      ]
+    },
+    {
+      "id": "leadership",
+      "text": "On one of his three projects at Lockheed Martin Space, Roman formed and leads a six-person team building a Python app for Red Hat Enterprise Linux 8 STIG reviews.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "00b971b636848fe7eca3",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "ownership",
+        "lead",
+        "leadership",
+        "team",
+        "led",
+        "personally",
+        "software security",
+        "python",
+        "rhel",
+        "lockheed",
+        "management"
+      ]
+    },
+    {
+      "id": "verification",
+      "text": "The team’s Python app cut the time to verify 366 STIG rules from about 30 hours to 3 hours, including human review. Roman leads the team that built it.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "68ee6375e5ba8120b892",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "366",
+        "verification",
+        "rules",
+        "human review",
+        "time",
+        "team",
+        "ownership",
+        "impact",
+        "accomplishment",
+        "measured",
+        "results",
+        "hours",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "scan",
+      "text": "Roman cut the time to compare two scans from about 50 minutes to 3 minutes by gathering evidence up front and running independent checks in parallel. This was a separate timing from the 366-rule review.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "61b0a6837ddda443f927",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "scan comparison",
+        "parallel",
+        "50",
+        "minutes",
+        "checks",
+        "performance",
+        "automation",
+        "measured",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "assessment",
+      "text": "Roman delivered accreditation packages covering 4,000+ security checks and static analysis findings combined. The 366-rule timing covers a separate benchmark.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "0727d18240632da47d01",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "accreditation",
+        "findings",
+        "sast",
+        "checks",
+        "stig",
+        "static analysis",
+        "security",
+        "4000",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "prototypes",
+      "text": "Roman designed three AI tools to automate software reviews at Lockheed Martin Space. Two received prototype funding. He tests and maintains both and reviews AI-generated code.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "86eac4d7b9e0c93cdcd4",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "tools",
+        "funded",
+        "funding",
+        "prototypes",
+        "design",
+        "ai tools",
+        "code review",
+        "lockheed",
+        "testing"
+      ]
+    },
+    {
+      "id": "reports",
+      "text": "Roman built a Python pipeline where AI agents draft, verify and revise report sections against source records. Generating a full assessment report takes about two hours before peer review.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "dfa6b2d45a4fdc01f36c",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "agents",
+        "multi-agent",
+        "automation",
+        "reports",
+        "python",
+        "peer review",
+        "draft",
+        "hours",
+        "reporting",
+        "verification",
+        "ai",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "feedback",
+      "text": "Roman has given at least five demos to engineers and program leaders. He uses feedback from three or more teams to prioritize features.",
+      "url": "/experience.html#assurance",
+      "scope": "Lockheed Martin Space · Since August 2026",
+      "date": "2026-12-29",
+      "revision": "88f404d378920892ab09",
+      "attribution": "Roman’s account of his engineering role",
+      "tags": [
+        "demos",
+        "feedback",
+        "adoption",
+        "requirements",
+        "product",
+        "stakeholders",
+        "prioritize"
+      ]
+    },
+    {
+      "id": "intern",
+      "text": "As a Cyber Security Engineer Intern, Roman led a three-person team that built an AI prototype for STIG reviews in three weeks. It ranked in the top 10 of 50+ intern projects at Lockheed Martin Space.",
+      "url": "/experience.html#internship",
+      "scope": "Lockheed Martin Space · May to August 2026",
+      "date": "2026-12-29",
+      "revision": "f2adabb8597653a50b95",
+      "attribution": "Roman’s account of his internship",
+      "tags": [
+        "internship",
+        "intern",
+        "weeks",
+        "three-person",
+        "prototype",
+        "team size",
+        "ranking",
+        "top 10",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "transition",
+      "text": "Roman documented gaps in automated checks for Red Hat Enterprise Linux 8 and Windows 11. He continued all three internship projects when he joined Lockheed Martin Space full time.",
+      "url": "/experience.html#internship",
+      "scope": "Lockheed Martin Space · May to August 2026",
+      "date": "2026-12-29",
+      "revision": "f508a22302fad0052a24",
+      "attribution": "Roman’s account of his internship",
+      "tags": [
+        "internship",
+        "transition",
+        "linux",
+        "windows",
+        "rhel",
+        "full time",
+        "checks",
+        "lockheed"
+      ]
+    },
+    {
+      "id": "platform",
+      "text": "As an AI Platform Engineer at WeOwnNet, Roman helped deploy and operate a production AI platform on DigitalOcean Kubernetes with Docker and Helm.",
+      "url": "/experience.html#weownnet",
+      "scope": "WeOwnNet · July 2025 to June 2026",
+      "date": "2026-12-29",
+      "revision": "0725e6953da2a2a7eb81",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "tags": [
+        "weownnet",
+        "weown",
+        "operate",
+        "deploy",
+        "production",
+        "digitalocean",
+        "kubernetes",
+        "k8s",
+        "containers",
+        "docker",
+        "helm",
+        "platform",
+        "cloud",
+        "infrastructure"
+      ]
+    },
+    {
+      "id": "tools",
+      "text": "Roman integrated model APIs through OpenRouter at WeOwnNet and connected models to external tools through Model Context Protocol (MCP) servers.",
+      "url": "/experience.html#weownnet",
+      "scope": "WeOwnNet · July 2025 to June 2026",
+      "date": "2026-12-29",
+      "revision": "acddd371bf9d6cebede5",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "tags": [
+        "weownnet",
+        "weown",
+        "openrouter",
+        "api",
+        "apis",
+        "mcp",
+        "model context protocol",
+        "integration",
+        "tools",
+        "llm"
+      ]
+    },
+    {
+      "id": "retrieval",
+      "text": "At WeOwnNet, Roman moved retrieval-augmented generation storage to PostgreSQL with pgvector and monitored models with Braintrust.",
+      "url": "/experience.html#weownnet",
+      "scope": "WeOwnNet · July 2025 to June 2026",
+      "date": "2026-12-29",
+      "revision": "84fbfc62127d1d4c0340",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "tags": [
+        "weownnet",
+        "weown",
+        "postgresql",
+        "postgres",
+        "pgvector",
+        "retrieval",
+        "rag",
+        "sql",
+        "braintrust",
+        "monitoring",
+        "storage",
+        "database"
+      ]
+    },
+    {
+      "id": "workflows",
+      "text": "Roman automated database and API credential rotation with Infisical at WeOwnNet. He built n8n workflows and used GitHub Actions for branch checks, security scans and alerts about exposed tokens.",
+      "url": "/experience.html#weownnet",
+      "scope": "WeOwnNet · July 2025 to June 2026",
+      "date": "2026-12-29",
+      "revision": "e64f73a1389ef2f414d0",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "tags": [
+        "weownnet",
+        "weown",
+        "infisical",
+        "credential rotation",
+        "n8n",
+        "github actions",
+        "devsecops",
+        "ci cd",
+        "security scans",
+        "automation"
+      ]
+    },
+    {
+      "id": "projection",
+      "text": "Roman proposed a move to vLLM at WeOwnNet and estimated potential server cost reductions of 62% in the short term and 95% over the longer term. Both figures are projections. He did not report realized savings from this proposal.",
+      "url": "/experience.html#weownnet",
+      "scope": "WeOwnNet · July 2025 to June 2026",
+      "date": "2026-12-29",
+      "revision": "1a1e58976e724be414e3",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "tags": [
+        "weownnet",
+        "weown",
+        "95",
+        "62",
+        "projection",
+        "proposed",
+        "saving",
+        "cost",
+        "reduce",
+        "measured",
+        "inference",
+        "vllm",
+        "estimate"
+      ]
+    },
+    {
+      "id": "verse-simulation",
+      "text": "At The Verse, Roman built a simulator that automated storyboard tests and logged results in a spreadsheet. It cut testing time by about 90% on that work.",
+      "url": "/experience.html#walkxr",
+      "scope": "The Verse · March to July 2025",
+      "date": "2026-12-29",
+      "revision": "ebfebbe3558076d3a3ba",
+      "attribution": "Roman’s contribution as AI Project Management Intern",
+      "tags": [
+        "the verse",
+        "walkxr",
+        "storyboard",
+        "simulator",
+        "simulation",
+        "automation",
+        "90",
+        "testing",
+        "quality",
+        "time"
+      ]
+    },
+    {
+      "id": "verse-design",
+      "text": "Roman built WalkXR’s first retrieval pipeline at The Verse with LlamaIndex, ChromaDB and Ollama. He designed a multi-agent system in LangGraph and planned how to share context and hand off tasks. The agent design was a 2025 handoff.",
+      "url": "/experience.html#walkxr",
+      "scope": "The Verse · March to July 2025",
+      "date": "2026-12-29",
+      "revision": "e8849a2921064f0357e5",
+      "attribution": "Roman’s contribution as AI Project Management Intern",
+      "tags": [
+        "the verse",
+        "walkxr",
+        "retrieval",
+        "multi-agent",
+        "agents",
+        "rag",
+        "llamaindex",
+        "chromadb",
+        "ollama",
+        "langgraph",
+        "handoff",
+        "memory",
+        "design"
+      ]
+    },
+    {
+      "id": "verse-team",
+      "text": "As WalkXR’s first AI team member, Roman helped recruit and onboard six to seven software engineering interns at The Verse. He led weekly sprints and organized the product roadmap into epics.",
+      "url": "/experience.html#walkxr",
+      "scope": "The Verse · March to July 2025",
+      "date": "2026-12-29",
+      "revision": "c1b86ea48a5859e6198f",
+      "attribution": "Roman’s contribution as AI Project Management Intern",
+      "tags": [
+        "the verse",
+        "walkxr",
+        "recruiting",
+        "onboarding",
+        "roadmap",
+        "sprints",
+        "product management",
+        "project management",
+        "agile",
+        "leadership"
+      ]
+    },
+    {
+      "id": "hackcu",
+      "text": "Roman led a three-person Scrum team from Figma to a React and Tailwind CSS launch in five months at HackCU. He coordinated releases with marketing, finance and logistics. Attendance rose 58% that cycle. The figure describes the event, and the redesign’s effect was not isolated.",
+      "url": "/experience.html#hackcu",
+      "scope": "HackCU · August 2024 to March 2025",
+      "date": "2026-12-29",
+      "revision": "d33c9c2a2582defc9d3d",
+      "attribution": "Volunteer Tech Director and team",
+      "tags": [
+        "hackcu",
+        "react",
+        "tailwind",
+        "css",
+        "figma",
+        "scrum",
+        "agile",
+        "frontend",
+        "web",
+        "58",
+        "attendance",
+        "team",
+        "leadership",
+        "releases",
+        "volunteer"
+      ]
+    },
+    {
+      "id": "valet",
+      "text": "Roman managed guest arrivals and returns and organized the lot for his team as a valet in Dallas.",
+      "url": "/experience.html#valet",
+      "scope": "Lone Star Valet · July 2021 to July 2022",
+      "date": "2026-12-29",
+      "revision": "492fcfdca23113face8a",
+      "attribution": "Roman’s earlier work",
+      "tags": [
+        "valet",
+        "lone star",
+        "dallas",
+        "customer service"
+      ]
+    },
+    {
+      "id": "detailing",
+      "text": "Roman detailed high-end vehicles and worked with individual customers’ priorities at Carmel Car Wash in Frisco.",
+      "url": "/experience.html#detailing",
+      "scope": "Carmel Car Wash · August 2018 to July 2021",
+      "date": "2026-12-29",
+      "revision": "e6e45d2a74a113ea8ecf",
+      "attribution": "Roman’s earlier work",
+      "tags": [
+        "car wash",
+        "detail specialist",
+        "frisco",
+        "customer service"
+      ]
+    },
+    {
+      "id": "curiosity",
+      "text": "Roman used Python, NumPy, pandas and SciPy to turn 6,100 Curiosity P-10 readings into 23 features per window. He compared four classifiers in scikit-learn and a stratified random baseline. The labeled data covers one event.",
+      "url": "/curiosity.html",
+      "scope": "Curiosity · 2025 coursework",
+      "date": "2026-12-29",
+      "revision": "8aae5b7bb05d80366dc2",
+      "attribution": "Roman’s analysis of published NASA/JPL data",
+      "tags": [
+        "curiosity",
+        "machine learning",
+        "classification",
+        "scikit-learn",
+        "python",
+        "pandas",
+        "numpy",
+        "scipy",
+        "space",
+        "nasa",
+        "rover telemetry",
+        "data science",
+        "ml",
+        "aegisnav"
+      ]
+    },
+    {
+      "id": "overlap",
+      "text": "All 5,425 distinct test readings also appear in training windows. Every test window shares at least 35 of 50 readings with one training window. The original study cannot show how the model handles a new incident.",
+      "url": "/curiosity.html",
+      "scope": "Curiosity · 2025 coursework",
+      "date": "2026-12-29",
+      "revision": "2104521d0618c0e0a9de",
+      "attribution": "Roman’s analysis of published NASA/JPL data",
+      "tags": [
+        "curiosity",
+        "leakage",
+        "train",
+        "test",
+        "overlap",
+        "one event",
+        "generalization",
+        "limitations"
+      ]
+    },
+    {
+      "id": "forest",
+      "text": "At 31 votes out of 200, the random forest flagged all seven test windows overlapping one event and raised one false alert. Precision at that cutoff was 87.5%. Average precision of 1.0 measures ranking across cutoffs. All seven windows share readings with training.",
+      "url": "/curiosity.html#result-title",
+      "scope": "Original P-10 test split · 243 windows",
+      "date": "2026-12-29",
+      "revision": "e24fa10fb05ac1912797",
+      "attribution": "Roman’s coursework",
+      "tags": [
+        "precision",
+        "recall",
+        "forest",
+        "cutoff",
+        "validation",
+        "243",
+        "31",
+        "accuracy",
+        "average precision",
+        "curiosity",
+        "one event"
+      ]
+    },
+    {
+      "id": "disagreement",
+      "text": "At sample 4,635, the forest had 116 votes. At a cutoff of 116 it disagreed with the logistic model and triggered a review. At 117 both models cleared the window and missed the recorded label. This portfolio example uses public data from one event.",
+      "url": "/operations.html#walkthrough",
+      "scope": "P-10 · Interactive portfolio extension",
+      "date": "2026-12-29",
+      "revision": "0f87ba699fec552487fb",
+      "attribution": "Roman’s independent review workflow",
+      "tags": [
+        "vote",
+        "one vote",
+        "agreed",
+        "wrong",
+        "miss",
+        "two models",
+        "disagreement",
+        "false negative",
+        "116",
+        "117",
+        "review",
+        "curiosity",
+        "error"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "text": "Using the published training streams as references, Roman’s workflow detected 28 of 36 annotated intervals across 27 MSL channels, with 406 unmatched alert episodes over 72,406 eligible endpoints. Multiple intervals may share an incident.",
+      "url": "/curiosity.html#extended",
+      "scope": "Extended evaluation · December 2026",
+      "date": "2026-12-29",
+      "revision": "3ce3dc610f9651559299",
+      "attribution": "Roman’s portfolio research on public data",
+      "tags": [
+        "msl",
+        "curiosity",
+        "research",
+        "generalization",
+        "extended",
+        "27",
+        "36",
+        "evaluation",
+        "detected",
+        "anomaly"
+      ]
+    },
+    {
+      "id": "holdout",
+      "text": "On six held-out channels, both Roman’s workflow and a seeded random baseline detected all nine intervals. There were 689 unmatched episodes versus 2,411 for the baseline. The workflow referred 14,594 of 22,612 endpoints to a person. The release uses test data in normalization.",
+      "url": "/curiosity.html#extended",
+      "scope": "Extended evaluation · December 2026",
+      "date": "2026-12-29",
+      "revision": "119375d33ef2e399fe25",
+      "attribution": "Roman’s portfolio research on public data",
+      "tags": [
+        "held out",
+        "baseline",
+        "transfer",
+        "unseen",
+        "validation",
+        "generalization",
+        "research",
+        "channels",
+        "dummy",
+        "limitations"
+      ]
+    },
+    {
+      "id": "sugar",
+      "text": "Roman co-founded Sugar and led a six-person capstone team from Figma to a React Native app tested with users. He designed the architecture and used live demos to prioritize features. The team built its API with Node.js, Express and MongoDB.",
+      "url": "/sugar.html",
+      "scope": "Sugar · CU Boulder capstone, 2024 to 2025",
+      "date": "2026-12-29",
+      "revision": "a6cc5bc0a6bfb40921fc",
+      "attribution": "Roman’s contribution and team outcome",
+      "tags": [
+        "sugar",
+        "react native",
+        "mobile",
+        "mongodb",
+        "node.js",
+        "express",
+        "api",
+        "user testing",
+        "co-founder",
+        "architecture",
+        "capstone",
+        "product",
+        "entrepreneurship",
+        "full stack"
+      ]
+    },
+    {
+      "id": "price",
+      "text": "For a free listing in Sugar, the form and database both had to accept a price of zero. The team’s mobile app displayed “Free” so a neighbor could give away extra food.",
+      "url": "/sugar.html",
+      "scope": "Sugar · CU Boulder capstone, 2024 to 2025",
+      "date": "2026-12-29",
+      "revision": "f691696e365e2ac85623",
+      "attribution": "Roman’s contribution and team outcome",
+      "tags": [
+        "sugar",
+        "free",
+        "price",
+        "listing",
+        "zero",
+        "cart",
+        "database"
+      ]
+    },
+    {
+      "id": "local-ai",
+      "text": "Roman is comparing high-memory NVIDIA GPUs, a Mac Studio with unified memory and a private cluster for open-weight models. He is designing an orchestrator and shared memory for agents. The hardware and system are still in the design stage.",
+      "url": "/projects.html#local-ai",
+      "scope": "Personal project · Research and design",
+      "date": "2026-12-29",
+      "revision": "d18986e1f66b2a14f91a",
+      "attribution": "Roman’s design goals",
+      "tags": [
+        "local ai",
+        "vram",
+        "nvidia",
+        "mac studio",
+        "gpu",
+        "hardware",
+        "memory",
+        "llm",
+        "cluster",
+        "open weight",
+        "orchestration"
+      ]
+    },
+    {
+      "id": "rangebook",
+      "text": "Rangebook is a private project in progress. Roman is developing a real estate tool for comparing properties side by side.",
+      "url": "/projects.html#rangebook",
+      "scope": "Private work · In progress",
+      "date": "2026-12-29",
+      "revision": "93b637ff5f67937d4b70",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "rangebook",
+        "real estate",
+        "private"
+      ]
+    },
+    {
+      "id": "research",
+      "text": "Roman is designing a private AI-assisted security research workspace. He selects the questions and checks the results himself.",
+      "url": "/projects.html#research",
+      "scope": "Private work · In progress",
+      "date": "2026-12-29",
+      "revision": "ecc77eaedc06f040c1b8",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "security research",
+        "workspace",
+        "private"
+      ]
+    },
+    {
+      "id": "tracker",
+      "text": "Roman is building an application tracker that connects listings with résumés, questions and follow-up notes. It is a private project in progress.",
+      "url": "/projects.html#tracker",
+      "scope": "Private work · In progress",
+      "date": "2026-12-29",
+      "revision": "07f74dfb206cee93b2cd",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "tracker",
+        "applications",
+        "follow-up",
+        "private"
+      ]
+    },
+    {
+      "id": "mancala",
+      "text": "Roman built two Python agents that search five moves ahead in Mancala. Alpha-beta pruning lets one skip branches. The win counts alone cannot measure how many positions that saves.",
+      "url": "/projects.html#mancala",
+      "scope": "Earlier projects · Mancala",
+      "date": "2026-12-29",
+      "revision": "8d97e11f74cd0767c857",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "mancala",
+        "search",
+        "alpha beta",
+        "pruning",
+        "agents",
+        "algorithm"
+      ]
+    },
+    {
+      "id": "property",
+      "text": "Roman trained Python regression models with pandas and scikit-learn. He held back 20% of property sales for validation and also checked the models with five-fold cross-validation.",
+      "url": "/projects.html#property",
+      "scope": "Earlier projects · Property Predictor",
+      "date": "2026-12-29",
+      "revision": "d012a106d2b58c6286c9",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "property",
+        "prediction",
+        "regression",
+        "pandas",
+        "scikit-learn",
+        "data science",
+        "validation"
+      ]
+    },
+    {
+      "id": "hike",
+      "text": "Roman and a teammate used Jackson to load JSON trail data and Java classes to suggest gear by difficulty for a course project.",
+      "url": "/projects.html#hike",
+      "scope": "Earlier projects · Trail recommendations",
+      "date": "2026-12-29",
+      "revision": "beefa4df6a1b53996cad",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "hike",
+        "java",
+        "json",
+        "jackson",
+        "trails"
+      ]
+    },
+    {
+      "id": "love-letter",
+      "text": "Roman and his classmates built a course project with Python, Flask, PostgreSQL and JavaScript. The demo shows a player opening a room and a second joining from another browser.",
+      "url": "/projects.html#love-letter",
+      "scope": "Earlier projects · A Love Letter to Love Letter",
+      "date": "2026-12-29",
+      "revision": "3cb78cd259974a21e201",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "love letter",
+        "flask",
+        "javascript",
+        "postgresql",
+        "browser",
+        "course"
+      ]
+    },
+    {
+      "id": "ufo",
+      "text": "Roman built a 3D scene in C with OpenGL and GLUT. He used the craft’s heading to keep the camera behind it through turns.",
+      "url": "/projects.html#ufo",
+      "scope": "Earlier projects · 3D UFO Adventure",
+      "date": "2026-12-29",
+      "revision": "afae8d66f1752c0db3cd",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "ufo",
+        "opengl",
+        "c",
+        "graphics",
+        "glut",
+        "camera"
+      ]
+    },
+    {
+      "id": "dungeon",
+      "text": "Roman used GDB to trace changes in the party’s state in his C++ dungeon game.",
+      "url": "/projects.html#dungeon",
+      "scope": "Earlier projects · Dungeon Escape",
+      "date": "2026-12-29",
+      "revision": "a8703f11e71c8762c820",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "dungeon",
+        "c++",
+        "debug",
+        "gdb"
+      ]
+    },
+    {
+      "id": "website",
+      "text": "Roman uses Python to keep navigation, structured data and social previews in sync across static HTML pages. The phone menu works while scripts load.",
+      "url": "/projects.html#website",
+      "scope": "Earlier projects · Personal site",
+      "date": "2026-12-29",
+      "revision": "298535eafbaf13b927d2",
+      "attribution": "Roman’s project description",
+      "tags": [
+        "html",
+        "website",
+        "accessibility",
+        "mobile",
+        "portfolio",
+        "seo"
+      ]
+    },
+    {
+      "id": "assistants",
+      "text": "Roman designs the architecture and AI features of four personal projects. He uses AI coding assistants to prototype and refine the software, then reviews the changes himself.",
+      "url": "/projects.html#in-progress",
+      "scope": "Private work · In progress",
+      "date": "2026-12-29",
+      "revision": "e83a422d2d616baddcc6",
+      "attribution": "Roman’s prototyping process",
+      "tags": [
+        "assistants",
+        "ai coding",
+        "coding assistants",
+        "private",
+        "side projects",
+        "products",
+        "prototype"
+      ]
+    },
+    {
+      "id": "degree",
+      "text": "Roman earned a B.S. in Computer Science from the University of Colorado Boulder in May 2025. His undergraduate GPA was 3.36.",
+      "url": "/education.html",
+      "scope": "University of Colorado Boulder · May 2025",
+      "date": "2026-12-29",
+      "revision": "498e2a95da907bf8672b",
+      "attribution": "Roman’s education",
+      "tags": [
+        "degree",
+        "bachelor",
+        "bachelors",
+        "computer science",
+        "education",
+        "gpa",
+        "university",
+        "cu boulder",
+        "graduation"
+      ]
+    },
+    {
+      "id": "plans",
+      "text": "Roman is applying to master’s programs in aerospace engineering and space systems engineering. His completed degree is a B.S. in Computer Science.",
+      "url": "/education.html#plans",
+      "scope": "Graduate plans",
+      "date": "2026-12-29",
+      "revision": "a3f237e84cc0bb24f0d9",
+      "attribution": "Roman’s stated plans",
+      "tags": [
+        "masters",
+        "ms",
+        "graduate school",
+        "aerospace engineering",
+        "space systems engineering",
+        "plans"
+      ]
+    },
+    {
+      "id": "security-plus",
+      "text": "Roman holds CompTIA Security+, issued in July 2026 and valid through July 2029.",
+      "url": "/certifications.html#security-plus",
+      "scope": "CompTIA · Certification",
+      "date": "2026-12-29",
+      "revision": "4413381cefbf3ae5da5a",
+      "attribution": "Roman’s credential",
+      "tags": [
+        "security+",
+        "security plus",
+        "comptia",
+        "certification",
+        "credential"
+      ]
+    },
+    {
+      "id": "open-science",
+      "text": "Roman completed NASA Open Science 101 training in May 2026. It covered documenting and sharing data, code and research methods for reproducibility.",
+      "url": "/certifications.html#open-science",
+      "scope": "NASA Office of STEM Engagement · Training",
+      "date": "2026-12-29",
+      "revision": "c7d8937a74a70ee2b871",
+      "attribution": "Roman’s completed training",
+      "tags": [
+        "training",
+        "nasa",
+        "open science",
+        "reproducibility"
+      ]
+    },
+    {
+      "id": "hockey",
+      "text": "Roman played ACHA Division I hockey for CU Boulder for three seasons. In Colorado he also likes snowboarding, hiking and biking.",
+      "url": "/about.html#boulder",
+      "scope": "Life in Boulder",
+      "date": "2026-12-29",
+      "revision": "ea1753846ca0eebdd465",
+      "attribution": "Roman’s personal account",
+      "tags": [
+        "hockey",
+        "colorado",
+        "cu boulder",
+        "sports",
+        "interests",
+        "mountains",
+        "life",
+        "outdoors",
+        "snowboarding"
+      ]
+    },
+    {
+      "id": "interests",
+      "text": "Roman is interested in developer tools, AI research, autonomous systems, defense, aerospace and human spaceflight. He wants to study what evidence helps a person decide how to respond to an alert.",
+      "url": "/about.html#interests",
+      "scope": "Career interests",
+      "date": "2026-12-29",
+      "revision": "626bdc29c462ec1efcfd",
+      "attribution": "Roman’s stated interests",
+      "tags": [
+        "interests",
+        "future",
+        "goals",
+        "human spaceflight",
+        "ai lab",
+        "research",
+        "big tech",
+        "career",
+        "defense",
+        "aerospace",
+        "mission software"
+      ]
+    },
+    {
+      "id": "startups",
+      "text": "Roman’s work on Sugar and the HackCU launch drew him to entrepreneurship. He likes building an early version and learning from the people using it.",
+      "url": "/about.html#products",
+      "scope": "Product interests",
+      "date": "2026-12-29",
+      "revision": "b4134504acb6ec89cfb1",
+      "attribution": "Roman’s personal account",
+      "tags": [
+        "startup",
+        "entrepreneurship",
+        "founder",
+        "products"
+      ]
+    },
+    {
+      "id": "languages",
+      "text": "Python is the language Roman uses most, including for security reviews and assessment reports. He uses SQL with databases and Bash for Linux workflows. His C and C++ projects include 3D graphics and a terminal game.",
+      "url": "/#skills",
+      "scope": "Skills · Programming and cloud",
+      "date": "2026-12-29",
+      "revision": "20b8aa0df7389fc59717",
+      "attribution": "Roman’s skills summary",
+      "tags": [
+        "languages",
+        "python",
+        "programming",
+        "sql",
+        "bash",
+        "linux",
+        "c++",
+        "c"
+      ]
+    },
+    {
+      "id": "aws",
+      "text": "Roman is studying AWS infrastructure design. His production platform experience was on DigitalOcean Kubernetes at WeOwnNet.",
+      "url": "/#skills",
+      "scope": "Skills · Programming and cloud",
+      "date": "2026-12-29",
+      "revision": "7dbcfa6583b6a69eccc3",
+      "attribution": "Roman’s skills summary",
+      "tags": [
+        "aws",
+        "amazon web services",
+        "study",
+        "cloud",
+        "platform"
+      ]
+    },
+    {
+      "id": "process",
+      "text": "Roman lists Jira, Agile, Scrum, sprint planning, requirements analysis and acceptance criteria among his project management skills.",
+      "url": "/Roman-Di-Domizio-Resume.pdf",
+      "scope": "Engineering résumé · Skills",
+      "date": "2026-12-29",
+      "revision": "a6a418e5da1d3c43827a",
+      "attribution": "Roman’s public résumé",
+      "tags": [
+        "jira",
+        "acceptance criteria",
+        "requirements analysis",
+        "scrum",
+        "agile",
+        "planning",
+        "management",
+        "resume"
+      ]
+    },
+    {
+      "id": "verification-demo",
+      "text": "Roman’s verification lab lets visitors remove a fictional record, inspect unresolved findings and compare sequential and parallel checks. It is an independent exercise using invented records and supplied scan outputs.",
+      "url": "/verification.html#case",
+      "scope": "Independent portfolio lab · Fictional observatory",
+      "date": "2026-12-29",
+      "revision": "f4c1370eb1d910a0e393",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "verification lab",
+        "demo",
+        "observatory",
+        "parallel checks",
+        "test",
+        "evidence review"
+      ]
+    },
+    {
+      "id": "report-demo",
+      "text": "The reporting lab links statements to fictional source records. Changing one record reopens the affected claim and approval while preserving the unrelated finding. The example and its handoff were designed for this site.",
+      "url": "/report.html#case",
+      "scope": "Independent portfolio lab · Fictional observatory",
+      "date": "2026-12-29",
+      "revision": "bf7a8e4923e8ff90cbdf",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "report demo",
+        "signoff",
+        "reopen",
+        "missing record",
+        "fictional report",
+        "claim",
+        "citation"
+      ]
+    },
+    {
+      "id": "inference-demo",
+      "text": "Visitors can simulate a worker outage and compare hosted, self-hosted and hybrid inference on identical arrivals. The workload and prices are illustrative and separate from Roman’s WeOwnNet estimates.",
+      "url": "/inference.html#case",
+      "scope": "Independent portfolio lab · Simulated traffic",
+      "date": "2026-12-29",
+      "revision": "328f8f698777a81d6f31",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "inference simulator",
+        "queue",
+        "cost",
+        "latency",
+        "capacity",
+        "outage",
+        "hybrid",
+        "worker",
+        "simulator"
+      ]
+    },
+    {
+      "id": "memory-demo",
+      "text": "Roman’s memory lab compares four deterministic roles. The browser ranks fictional notes by word overlap or stored embeddings. It checks whether the coordinator has current evidence before approving a plan.",
+      "url": "/memory.html#case",
+      "scope": "Independent portfolio lab · Fictional archive",
+      "date": "2026-12-29",
+      "revision": "bc874f9774d642ce0499",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "embedding",
+        "memory lab",
+        "handoff",
+        "rag",
+        "retrieval",
+        "context",
+        "vector",
+        "multi-agent",
+        "agents"
+      ]
+    },
+    {
+      "id": "story-demo",
+      "text": "Roman’s story lab tests whether a repair prevents an inventory error while preserving good endings. A second story shows why a valid handoff can still require a person to clarify the intended recipient.",
+      "url": "/simulation.html#case",
+      "scope": "Independent portfolio lab · Fictional stories",
+      "date": "2026-12-29",
+      "revision": "64dd4bea2a74122b198d",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "story lab",
+        "regression",
+        "storyboard",
+        "simulation",
+        "testing",
+        "ambiguity",
+        "inventory"
+      ]
+    },
+    {
+      "id": "missions",
+      "text": "The Operations Center connects an assessment to a report, a rover decision to an incident summary, or a retrieved worker limit to a queue simulation. These are independent portfolio workflows.",
+      "url": "/operations.html#walkthrough",
+      "scope": "Operations Center · Independent portfolio workflows",
+      "date": "2026-12-29",
+      "revision": "0994eadad0b5705a9821",
+      "attribution": "Roman’s public demonstration",
+      "tags": [
+        "operations",
+        "mission",
+        "scenario",
+        "workflows",
+        "labs",
+        "demo",
+        "run"
+      ]
+    },
+    {
+      "id": "contact",
+      "text": "Roman lists didomizio214@gmail.com for recruiting inquiries. Only Roman can confirm availability or make commitments.",
+      "url": "/#contact",
+      "scope": "Direct contact",
+      "date": "2026-12-29",
+      "revision": "5983dcfa8d0f27db75f0",
+      "attribution": "Roman’s public recruiting address",
+      "tags": [
+        "recruiting",
+        "email",
+        "contact",
+        "connect",
+        "reach"
+      ]
+    },
+    {
+      "id": "resume",
+      "text": "Roman’s engineering résumé covers his work leading a software security team, operating AI infrastructure, and building products with small teams.",
+      "url": "/Roman-Di-Domizio-Resume.pdf",
+      "scope": "Public engineering résumé",
+      "date": "2026-12-29",
+      "revision": "0b81f19a4a5661c8f8cd",
+      "attribution": "Roman’s one-page overview",
+      "tags": [
+        "resume",
+        "cv",
+        "résumé",
+        "download"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+import { exact } from './assistant-client.js';
+import { hasInstructions, question } from './evidence.js';
+import { requirements } from './requirements.js';
+
+const modes = {
+    required: /\b(?:must(?:[- ]haves?)?|require(?:d|s|ments?)?|essential|mandatory|minimum|needed|necessary|basic qualifications?)\b/i,
+    preferred: /\b(?:prefer(?:red|ences?)?|bonus|ideal|nice[- ]to[- ]haves?|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
+    excluded: /\b(?:without|no(?:t)?(?:\s+longer)? (?:need|require|necessary)|no (?:prior )?.{0,42}?(?:needed|required|necessary)|not (?:a |an )?(?:required|necessary|requirement)|do(?:es)?n['’]t require)\b/i
+};
+export const priority = { required: 'Required', preferred: 'Preferred', stated: 'Listed', excluded: 'Excluded', clarify: 'Clarify' };
+const order = ['required', 'clarify', 'stated', 'preferred', 'excluded'];
+const unique = values => [...new Set(values)];
+const evidenceRank = ['leadership','reports','platform','assessment','verification','retrieval','verse-design','verse-simulation','curiosity','sugar','hackcu'];
+
+function group(text, previous) {
+    if (modes.excluded.test(text)) return 'excluded';
+    if (modes.preferred.test(text)) return 'preferred';
+    if (modes.required.test(text)) return 'required';
+    return previous;
+}
+
+function parts(text) {
+    // A heading applies to subsequent lines. Prefixes and suffixes inside a
+    // line only qualify that clause. Keep every excerpt available for review.
+    let section = 'stated';
+    const rows = [];
+    const input = text.normalize('NFKC').replace(/[ \t]+/g, ' ');
+    const lines = input.split(/\n+|[•●▪]|[;]+|\.\s+(?=[A-Z])/u);
+    for (const line of lines) {
+        const clean = line.trim().replace(/^(?:[-*–]|\d+\.)\s+/, '');
+        if (!clean) continue;
+        const heading = clean.match(/^(?:our |your )?(?:(?:the |other |technical )?(?:(?:required|preferred|minimum|basic|additional|essential|desired)(?: qualifications?| experience| skills?| requirements?)?|requirements?|must[- ]haves?|nice[- ]to[- ]haves?|optional|bonus|responsibilities|about (?:us|the role)|job description))\s*(?::\s*|$)/i);
+        if (heading) section = group(heading[0], 'stated');
+        const rest = clean.slice(heading?.[0].length ?? 0);
+        if (!rest) continue;
+        const shared = /^(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(rest) ? group(rest, section) : section;
+        const split = rest.split(/\s*,\s*|\s+(?:and|but)\s+(?=(?:must|prefer|optional|not |no |nice|bonus|require))/i);
+        const multiple = split.length > 1 && split.filter(x => group(x, '')).length > 1;
+        let prefix = multiple ? section : shared;
+        for (let text of split) {
+            text = text.trim().replace(/^and\s+/i, '');
+            if (!text) continue;
+            if (/^(?:must|prefer(?:red)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) prefix = group(text, prefix);
+            rows.push({ text, group: group(text, prefix) });
+        }
+    }
+    return rows;
+}
+
+function resolvePriority(groups) {
+    if (groups.includes('excluded') && groups.some(v => v !== 'excluded')) return 'clarify';
+    if (groups.includes('required') && groups.includes('preferred')) return 'clarify';
+    return order.find(x => groups.includes(x)) ?? 'stated';
+}
+function fields(rule, text) {
+    let { id, title, direct, adjacent, boundary } = rule;
+    if (/\b(?:production|deployed|commercial|professional)\b/i.test(text) &&
+        ['langgraph','retrieval-tools','node','flask','ml','evaluation','java','react-native','graphics','cpp','c','mongodb','javascript'].includes(id)) {
+        adjacent = [...direct, ...adjacent];
+        direct = [];
+        boundary = 'The cited example demonstrates a relevant project or design. Production use of this skill is unconfirmed.';
+    }
+    if (id === 'degree' && /\b(?:electrical|mechanical|aerospace|physics|mathematics|math|civil)\b/i.test(text) &&
+        !/\b(?:computer science|cs|equivalent|related field)\b/i.test(text)) {
+        direct = [];
+        adjacent = ['degree'];
+        boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
+    }
+    return { id, title, direct, adjacent, boundary };
+}
+
+function best(rows) {
+    const candidates = rows.filter(r => !['clarify','excluded'].includes(r.group) && r.fact);
+    const sort = r => order.indexOf(r.group) * 10 + (r.kind === 'direct' ? 0 : 100) +
+        (evidenceRank.includes(r.fact) ? evidenceRank.indexOf(r.fact) / 20 : 1);
+    return [...candidates].sort((a, b) => sort(a) - sort(b))[0] ?? null;
+}
+function finish(data, rows) {
+    const strongest = best(rows);
+    return { ...data, rows, strongest, ramp: rows.filter(r => r.group !== 'excluded' &&
+        (r.kind !== 'direct' || r.group === 'clarify')) };
+}
+
+export function compareJob(raw, index) {
+    const text = question(raw, 'job');
+    const map = new Map();
+    let hidden = 0, unmatched = 0;
+    for (const clause of parts(text)) {
+        if (hasInstructions(clause.text)) {
+            hidden++;
+            continue;
+        }
+        const matches = requirements.filter(rule => {
+            if (rule.id === 'cloud' && /\b(?:google cloud|aws|azure|infrastructure as code|cloudformation|cloud security)\b/i.test(clause.text)) return false;
+            return rule.test.test(clause.text);
+        });
+        if (!matches.length) {
+            matches.push({ id: 'other-' + ++unmatched, title: 'Review this wording', direct: [], adjacent: [],
+                boundary: 'No reliable match for this wording. Check the original requirement directly.' });
+        }
+        for (const rule of matches) {
+            const v = fields(rule, clause.text);
+            if (!map.has(rule.id)) map.set(rule.id, { ...v, parts: [] });
+            const old = map.get(rule.id);
+            // If the same skill appears with a stronger constraint, preserve
+            // that limitation instead of upgrading the claim on repetition.
+            if (v.direct.length < old.direct.length) Object.assign(old, v);
+            old.parts.push(clause);
+        }
+    }
+    const rows = [...map.values()].map(row => {
+        const group = resolvePriority(row.parts.map(p => p.group));
+        const direct = row.direct, adjacent = row.adjacent;
+        for (const id of [...direct, ...adjacent]) index.get(id);
+        const fact = ['clarify','excluded'].includes(group) ? null : direct[0] ?? adjacent[0] ?? null;
+        return { ...row, group, fact, kind: fact == null ? 'gap' : direct.includes(fact) ? 'direct' : 'adjacent' };
+    }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+    if (!rows.length) throw new Error('Enter a public role title or requirements. Directions to change the evidence are ignored.');
+    return finish({ hidden, localOnly: hasInstructions(text), text }, rows);
+}
+
+// Enforce the same counts and ID boundaries as the service. Local analysis
+// covers every extracted item even when the provider limit would be exceeded.
+export function jobInput(local) {
+    if (local.localOnly || local.rows.length > 12) return null;
+    const seen = new Set();
+    const values = local.rows.map(r => {
+        const eligible = Boolean(r.fact);
+        const direct = eligible ? r.direct.slice(0, 1) : [];
+        const adjacent = eligible ? r.adjacent.slice(0, 1) : [];
+        [...direct, ...adjacent].forEach(id => seen.add(id));
+        return { id: r.id, label: r.title, direct, adjacent };
+    });
+    for (let i = 0; i < values.length; i++) {
+        const current = values[i];
+        if (!local.rows[i].fact) continue;
+        for (const key of ['direct','adjacent']) {
+            for (const fact of local.rows[i][key].slice(1, 4)) {
+                if (seen.size < 16 || seen.has(fact)) {
+                    current[key].push(fact);
+                    seen.add(fact);
+                }
+            }
+        }
+    }
+    if (seen.size > 16) return null;
+    return { text: local.text, requirements: values };
+}
+export function applyJob(raw, local) {
+    const request = jobInput(local);
+    const invalid = () => { throw new Error('No verified mapping received.'); };
+    if (!request || !exact(raw, ['matches']) || !Array.isArray(raw.matches) || raw.matches.length !== local.rows.length) invalid();
+    const matches = new Map();
+    for (const m of raw.matches) {
+        if (!exact(m, ['id','fact']) || matches.has(m.id)) invalid();
+        const entry = request.requirements.find(r => r.id === m.id);
+        if (!entry || !(m.fact === null || entry.direct.includes(m.fact) || entry.adjacent.includes(m.fact))) invalid();
+        matches.set(m.id, m.fact);
+    }
+    return finish(local, local.rows.map(row => {
+        const fact = matches.get(row.id);
+        return { ...row, fact, kind: fact === null ? 'gap' : row.direct.includes(fact) ? 'direct' : 'adjacent' };
+    }));
+}
+
+const questions = {
+    leadership: 'How did you divide work on the verification app and decide which findings still needed a person?',
+    reports: 'How would you detect an unsupported statement after its source changes?',
+    platform: 'What did you own in day-to-day platform operations, and what would you check first during an outage?',
+    assessment: 'How did you distinguish a missing record from a failed check?',
+    verification: 'What did the 366-rule timing include, and where could the comparison be misleading?',
+    retrieval: 'What prompted the move to pgvector, and how would you test retrieval quality after a migration?',
+    'verse-design': 'What information did you plan to pass between agents, and what would you keep private?',
+    'verse-simulation': 'How did you check that automating a storyboard preserved the decisions a reader would make?',
+    curiosity: 'How did overlapping windows change your interpretation of the original score?',
+    sugar: 'How did you test the zero-dollar price across the mobile form, API and cart?',
+    hackcu: 'How did the team coordinate the React launch, and which outcomes could you attribute to the redesign?'
+};
+export function interview(result) {
+    const first = result.strongest;
+    const evidence = unique([first?.fact, ...result.rows.filter(r => r.kind === 'direct').map(r => r.fact)])
+        .filter(Boolean);
+    const prompts = evidence.filter(id => questions[id]).slice(0, 2).map(id => ({ id, title: questions[id] }));
+    if (!prompts.length && first) prompts.push({ id: first.fact, title: 'Which part did you personally deliver, and how could someone reproduce the result?' });
+    const gap = result.ramp.find(r => !['eligibility','years','seniority','graduate','other-cert'].includes(r.id) && r.group !== 'clarify');
+    if (gap) prompts.push({ id: gap.fact, title: 'Which parts of your past work would help you get started here, and what would you need to learn first?' });
+    if (!prompts.length) prompts.push({ id: null, title: 'Which of these role requirements can you confirm from experience, and which would require training?' });
+    return prompts;
+}
