@@ -1,0 +1,47 @@
+.proof-open {
+    padding: clamp(1rem, 4vw, 1.65rem);
+    border-radius: var(--hm-radius);
+    border: 1px solid var(--hm-border);
+    background: var(--hm-panel);
+}
+.proof-section { margin-top: 2.6rem; }
+.proof-open h2 { margin-top: 0.6rem; }
+.proof-open p:not(.hm-eyebrow), .proof-section p { margin-top: 0.9rem; max-width: 68ch; }
+.proof-section h3 { font-size: 1.15rem; margin-top: 1.45rem; }
+.proof-section .example-command {
+    color: var(--hm-accent);
+    border-inline-start: 2px solid currentColor;
+    background: var(--hm-panel);
+    padding: 1rem;
+}
+.example-command code { font: 500 0.95rem/1.6 var(--hm-font-accent); overflow-wrap: anywhere; }
+.proof-counts { margin: 1.2rem 0 0.55rem; }
+.proof-counts > div {
+    display: grid;
+    grid-template-columns: minmax(9rem,1fr) 2fr;
+    gap: 0.4rem 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--hm-border);
+    line-height: 1.52;
+}
+.proof-counts dt { font-weight: 620; }
+.proof-counts dd { margin: 0; color: var(--hm-muted); }
+.proof-section details { border-top: 1px solid var(--hm-border); }
+.proof-section summary { padding: 0.8rem 0; min-height: 44px; line-height: 1.4; }
+.proof-section details[open] { padding-bottom: 1.3rem; }
+.proof-section details[open] summary { margin-bottom: 0; }
+.proof-section details[open] summary + p { margin-top: 0; }
+#batches { width: 100%; border-collapse: collapse; margin-block: 1.7rem 1rem; text-align: left; font-size: 1rem; line-height: 1.42; }
+#batches caption { text-align: left; color: var(--hm-muted); margin-bottom: 0.55rem; }
+#batches tr { border-block: 1px solid var(--hm-border); }
+#batches :where(td, th) { text-align: left; padding: 0.9rem 0.3rem; overflow-wrap: anywhere; }
+#batches td { font-family: var(--hm-font-accent); }
+#batches td span { display: block; color: var(--hm-muted); font-size: 0.9em; }
+#timing > p + details, .code-source { margin-top: 1.2rem; }
+.code-source { border-top: 1px solid var(--hm-border); }
+.code-source p.lab-muted { font: 500 0.91rem/1.45 var(--hm-font-accent); color: var(--hm-muted); margin-top: 0.35rem; }
+@media (max-width: 36em) {
+    .proof-counts > div { grid-template-columns: 1fr; }
+    #batches { font-size: 0.93rem; }
+    #batches :where(td, th) { padding-inline: 0.1rem; }
+}

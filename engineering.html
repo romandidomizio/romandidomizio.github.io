@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Engineering tests, browser benchmarks and public code | Roman Di Domizio</title>
+    <meta name="description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/engineering.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Engineering tests, browser benchmarks and public code | Roman Di Domizio">
+    <meta property="og:description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta property="og:url" content="https://romandidomizio.com/engineering.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/engineering.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering tests, browser benchmarks and public code | Roman Di Domizio">
+    <meta name="twitter:description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/engineering.jpg">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/engineering.html#page",
+      "url": "https://romandidomizio.com/engineering.html",
+      "name": "Engineering tests, browser benchmarks and public code | Roman Di Domizio",
+      "description": "Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/engineering.jpg",
+        "width": 1200,
+        "height": 630
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=10dac3043a34">
+    <script defer src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/notes.css?v=d5703ad348e8">
+    <link rel="stylesheet" href="/css/engineering.css?v=e3bbfa2e6c12">
+    <script type="module" src="/js/page-share.js"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main note-page" tabindex="-1">
+        <header class="hm-page-header">
+            <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Engineering</p>
+            <h1>Code and test results</h1>
+            <p class="hm-page-sub">I test what happens when a model makes a mistake. Follow one alert or run the same checks yourself.</p>
+            <div class="note-links">
+                <a href="#evaluation">Reproduce the tests</a>
+                <a href="#timing">Browser timings</a>
+                <a href="#code">Public code</a>
+                <button type="button" class="copy-page" hidden>Copy link</button>
+            </div>
+        </header>
+        <section class="proof-open" aria-labelledby="miss">
+            <p class="hm-eyebrow">Recorded NASA telemetry · Browser inference</p>
+            <h2 id="miss">The test that expects a miss</h2>
+            <p>At sample 4,635 the forest casts 116 votes to flag the window. A second model would clear it. With a cutoff of 116, the disagreement goes to a person. At 117, both models clear it. The window overlaps the only labeled event on this channel.</p>
+            <p>My test checks that the count of windows awaiting review falls from five to four, and that the system records one miss. The test passes when both counts change.</p>
+            <div class="note-links">
+                <a class="hm-btn hm-btn-primary" href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes <span aria-hidden="true">→</span></a>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/rover.test.mjs#L32-L57">Read the test</a>
+            </div>
+        </section>
+        <section id="evaluation" class="proof-section">
+            <h2>Reproduce the tests</h2>
+            <p>In the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/be125d12539dbd371fcfbef08d5fd6bd659fb82d/README.md#check-the-experiments">portfolio repository</a>, start with Python 3.12 and Node 24. The short check runs offline with the standard libraries.</p>
+            <p class="example-command"><code>python3 _tools/evaluate.py</code></p>
+            <h3>Evaluation on December 29, 2026</h3>
+            <p>I tested a clean copy of <a href="https://github.com/romandidomizio/romandidomizio.github.io/tree/df32ca5a4ae717060a7bf568b41560cd41a5fb27">revision df32ca5</a>. The command above wraps those checks for current versions. The counts below describe that snapshot.</p>
+            <dl class="proof-counts">
+                <div><dt>Local tests</dt><dd>136 passed, 0 failed, 2 skipped in Node. Six Python tests independently recounted the recorded results.</dd></div>
+                <div><dt>With original data</dt><dd>139 passed, 0 failed, 0 skipped in Node. The two skipped checks ran, plus the comparison against Python for all 243 windows.</dd></div>
+                <div><dt>Extended study</dt><dd>27 Python tests passed, including the six recounts. Rebuilding the study reproduced 57 recorded cases over two experiments.</dd></div>
+                <div><dt>Live services</dt><dd>Outside this run. No hosted or local language model contributed to a score.</dd></div>
+            </dl>
+            <details>
+                <summary>Inputs, versions and tolerances</summary>
+                <p>I used Node 24.22.3, Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. The split seed was 42. Votes and labels had to match exactly. The logistic score had to agree within an absolute difference below 0.00000001.</p>
+                <p>The <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/signal.test.mjs">signal tests</a> check 48,600 tree votes, 5,589 feature substitutions and 32 simulated edits. The optional <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/be125d12539dbd371fcfbef08d5fd6bd659fb82d/README.md#rebuild-from-source-data">source inputs</a> are separate downloads from their publishers.</p>
+                <p>For the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/_tools/research/PROTOCOL.md">extended evaluation</a> I compare the stored calibration and all channel files against a fresh run. The source data uses test extrema in scaling. Holding out channels still doesn’t establish performance on independent incidents.</p>
+            </details>
+            <details>
+                <summary>Why I also count review requests</summary>
+                <p>On the published streams the workflow detected 28 of 36 labeled intervals and queued 9,072 of 72,406 eligible samples. On six held-out channels it detected all nine intervals and queued 14,594 of 22,612 samples. A seeded random baseline also found all nine.</p>
+                <p>Those are different tests with different populations. I compare models within each test. See the <a href="/rover-windows.html">overlap and workload example</a> or inspect the <a href="/telemetry.html?mode=extended">full results</a>.</p>
+            </details>
+        </section>
+        <section id="timing" class="proof-section">
+            <p class="hm-eyebrow">Independent demo · Fictional records</p>
+            <h2>Did two workers save time?</h2>
+            <p>I ran five observatory checks on one browser thread, then split the same checks between two workers. All outputs matched. On this small workload, the two-worker median was higher in both browsers.</p>
+            <table id="batches">
+                <caption>Milliseconds per batch · median and observed range</caption>
+                <thead><tr><th scope="col">Browser</th><th scope="col">One thread</th><th scope="col">Two workers</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Chromium</th><td>1.7 <span>0.5–7</span></td><td>2.3 <span>1.1–8.6</span></td></tr>
+                    <tr><th scope="row">WebKit</th><td>3 <span>1–22</span></td><td>4 <span>2–36</span></td></tr>
+                </tbody>
+            </table>
+            <p>Each cell covers 27 measured batches. The ranges overlap. For this page, I keep the default checks on one thread. I’d repeat the comparison with larger workloads before changing that choice.</p>
+            <details>
+                <summary>How I timed the checks</summary>
+                <p>On December 29, 2026, I launched each headless browser three times on shared Linux x86-64 hardware. I used Chromium 156.0.8078.79 and WebKit 26.5 on revision df32ca5. I kept the original five fictional checks and repeated each 32 times per batch.</p>
+                <p>Per launch I warmed up both methods twice and measured nine batches each, alternating order. Message transfer and reassembly count. I timed worker setup separately. The timer resolution and other activity on the machine can affect short measurements.</p>
+                <p>Check the <a href="/data/benchmarks.json">raw timings and setup times (JSON)</a> against the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/js/verification-benchmark.js">timing code</a>. These observations describe the independent browser demo. My <a href="/experience.html#assurance">professional results</a> use different inputs and units.</p>
+            </details>
+            <p>With JavaScript enabled, visit <a href="/verification.html#measurements">the verification lab</a>, open “Measure sequential and parallel checks” and run the comparison on your device.</p>
+        </section>
+        <section id="code" class="proof-section">
+            <h2>Public code</h2>
+            <p>I checked these GitHub snapshots on December 29, 2026. Each example also has a local explanation or exercise if GitHub is unavailable.</p>
+            <div class="code-source">
+                <h3>Curiosity coursework</h3>
+                <p class="lab-muted">Snapshot · December 10, 2025</p>
+                <p>I <a href="https://github.com/romandidomizio/space-autonomy/blob/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection/anomaly_detection_final.ipynb">split overlapping windows</a> from one channel. The seven correctly flagged test windows all touched one event. <a href="/curiosity.html">Read the study</a>.</p>
+            </div>
+            <div class="code-source">
+                <h3>Portfolio alert lab</h3>
+                <p class="lab-muted">Snapshot · December 24, 2026</p>
+                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/c9833fc2e3312f0237d1bf40a3e5a3ec1acd641e/js/telemetry-engine.js#L65-L73">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/c9833fc2e3312f0237d1bf40a3e5a3ec1acd641e/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
+            </div>
+            <div class="code-source">
+                <h3>Sugar</h3>
+                <p class="lab-muted">Snapshot · June 2, 2025</p>
+                <p>Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/screens/PostScreen.tsx#L43-L54">form accepts zero and rejects a blank</a>. Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/contexts/CartContext.tsx#L41-L54">cart counts bags by listing ID</a>. <a href="/playground.html">Try two free listings</a>.</p>
+            </div>
+            <div class="code-source">
+                <h3>Mancala</h3>
+                <p class="lab-muted">Snapshot · December 12, 2024</p>
+                <p>The <a href="https://github.com/lugo7099/Mancala/blob/10b6a7e13296dbd3cc4fd5733b8e38c8457b397a/NewMancala5.ipynb">two 100-game runs</a> recorded wins against a random opponent. To measure the work saved by pruning, I’d count positions searched from identical boards. <a href="/projects.html#mancala">See the recorded results</a>.</p>
+            </div>
+        </section>
+        <nav class="note-more note-links" aria-label="Next steps">
+            <a href="/notes.html#decisions">Design decisions</a>
+            <a href="/operations.html">Connect the labs</a>
+            <a href="/#contact">Contact me</a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

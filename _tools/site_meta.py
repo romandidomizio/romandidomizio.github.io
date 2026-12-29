@@ -15,6 +15,7 @@ WEBSITE = SITE + '#website'
 THEME = (ROOT / '_tools/theme.js').read_text().strip()
 THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
+    "engineering": "Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.",
     "capacity": "Estimate the memory a local AI model needs. Compare a full cache with a shorter conversation.",
     "notes": "Roman Di Domizio’s engineering notes on telemetry, evidence and testing.",
     "evidence-change": "One record goes missing in a fictional report. Two paths show what needs review and what stays approved.",

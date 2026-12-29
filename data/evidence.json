@@ -1,5 +1,5 @@
 {
-  "version": "public-9b5df3501d5df6f1910652d4",
+  "version": "public-2193cc7e6fc6f933a408a342",
   "facts": [
     {
       "id": "current",
@@ -452,7 +452,7 @@
       "url": "/curiosity.html",
       "scope": "Curiosity · 2025 coursework",
       "date": "2026-12-29",
-      "revision": "bb2c74001e3d426c137d",
+      "revision": "d540f6cc33fa3821914b",
       "attribution": "Roman’s analysis of published NASA/JPL data",
       "tags": [
         "curiosity",
@@ -477,7 +477,7 @@
       "url": "/curiosity.html",
       "scope": "Curiosity · 2025 coursework",
       "date": "2026-12-29",
-      "revision": "fca354f50f8f471ac401",
+      "revision": "96b297c60a4121a1b254",
       "attribution": "Roman’s analysis of published NASA/JPL data",
       "tags": [
         "curiosity",
@@ -496,7 +496,7 @@
       "url": "/curiosity.html#result-title",
       "scope": "Original P-10 test split · 243 windows",
       "date": "2026-12-29",
-      "revision": "605abcbf2d1cfcfce569",
+      "revision": "71f0a2b8e5bb41e57e29",
       "attribution": "Roman’s coursework",
       "tags": [
         "precision",
@@ -542,7 +542,7 @@
       "url": "/curiosity.html#extended",
       "scope": "Extended evaluation · December 2026",
       "date": "2026-12-29",
-      "revision": "87d72a18f9bd3c343629",
+      "revision": "31d0726f6c595d244551",
       "attribution": "Roman’s portfolio research on public data",
       "tags": [
         "msl",
@@ -563,7 +563,7 @@
       "url": "/curiosity.html#extended",
       "scope": "Extended evaluation · December 2026",
       "date": "2026-12-29",
-      "revision": "47dfebb003f05022edfe",
+      "revision": "d95529bc6a60dd9f21ce",
       "attribution": "Roman’s portfolio research on public data",
       "tags": [
         "held out",
@@ -627,7 +627,7 @@
       "url": "/projects.html#local-ai",
       "scope": "Personal project · Research and design",
       "date": "2026-12-29",
-      "revision": "914c027fb4eb7bd99ba1",
+      "revision": "ac5f0d31f065482ccf7b",
       "attribution": "Roman’s design goals",
       "tags": [
         "local ai",
@@ -649,7 +649,7 @@
       "url": "/projects.html#rangebook",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "31902a81da4c9bd41649",
+      "revision": "9787a50543365e7d6250",
       "attribution": "Roman’s project description",
       "tags": [
         "rangebook",
@@ -663,7 +663,7 @@
       "url": "/projects.html#research",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "3637efbb14c45bb45a1c",
+      "revision": "d1032896844c66f94ee0",
       "attribution": "Roman’s project description",
       "tags": [
         "security research",
@@ -677,7 +677,7 @@
       "url": "/projects.html#tracker",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "54d8389b44339ad2f830",
+      "revision": "b28ee68acf568dc2918f",
       "attribution": "Roman’s project description",
       "tags": [
         "tracker",
@@ -692,7 +692,7 @@
       "url": "/projects.html#mancala",
       "scope": "Earlier projects · Mancala",
       "date": "2026-12-29",
-      "revision": "5371d968d9ed2ad4b1c1",
+      "revision": "26c50b2548facd705db1",
       "attribution": "Roman’s project description",
       "tags": [
         "mancala",
@@ -709,7 +709,7 @@
       "url": "/projects.html#property",
       "scope": "Earlier projects · Property Predictor",
       "date": "2026-12-29",
-      "revision": "f4bf44195d10dbc3c5db",
+      "revision": "4b8c4cbca42c8dbb4dc5",
       "attribution": "Roman’s project description",
       "tags": [
         "property",
@@ -727,7 +727,7 @@
       "url": "/projects.html#hike",
       "scope": "Earlier projects · Trail recommendations",
       "date": "2026-12-29",
-      "revision": "0df7d6a1bd2a5a1f33b8",
+      "revision": "06e49feb78b81b702c37",
       "attribution": "Roman’s project description",
       "tags": [
         "hike",
@@ -743,7 +743,7 @@
       "url": "/projects.html#love-letter",
       "scope": "Earlier projects · A Love Letter to Love Letter",
       "date": "2026-12-29",
-      "revision": "7b0d4874f3a0789cb085",
+      "revision": "106d2193a304940f086d",
       "attribution": "Roman’s project description",
       "tags": [
         "love letter",
@@ -760,7 +760,7 @@
       "url": "/projects.html#ufo",
       "scope": "Earlier projects · 3D UFO Adventure",
       "date": "2026-12-29",
-      "revision": "7bf20418f1ac706e959c",
+      "revision": "6cb7debe32566cc46cae",
       "attribution": "Roman’s project description",
       "tags": [
         "ufo",
@@ -777,7 +777,7 @@
       "url": "/projects.html#dungeon",
       "scope": "Earlier projects · Dungeon Escape",
       "date": "2026-12-29",
-      "revision": "e15e635c46bba428115a",
+      "revision": "0aedce11216a80819230",
       "attribution": "Roman’s project description",
       "tags": [
         "dungeon",
@@ -792,7 +792,7 @@
       "url": "/projects.html#website",
       "scope": "Earlier projects · Personal site",
       "date": "2026-12-29",
-      "revision": "bd5ee3f2c652ea7a113d",
+      "revision": "5207f561548c9cb65303",
       "attribution": "Roman’s project description",
       "tags": [
         "html",
@@ -809,7 +809,7 @@
       "url": "/projects.html#in-progress",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "35433e29f8e38f7759a6",
+      "revision": "595a06a7b66c24f12062",
       "attribution": "Roman’s prototyping process",
       "tags": [
         "assistants",
@@ -1006,7 +1006,7 @@
       "url": "/verification.html#case",
       "scope": "Independent portfolio lab · Fictional observatory",
       "date": "2026-12-29",
-      "revision": "f4c1370eb1d910a0e393",
+      "revision": "1513e1c79dafbb8229fc",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "verification lab",
