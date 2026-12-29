@@ -262,3 +262,50 @@ test('sample jobs distinguish verified work, transferable experience and open re
     await expect(row('Clearance or work eligibility')).toContainText('Required · Evidence gap');
     await expect(row('Graduate degree')).toContainText('Preferred · Evidence gap');
 });
+
+test('source requests stay local, preserve the right history label and lead to working instructions', async ({ page }) => {
+    const { readFileSync } = require('node:fs');
+    const source = file => readFileSync(require('node:path').join(process.env.SITE_ROOT, file), 'utf8');
+    const headers = { 'X-Portfolio-Fixture': '1' };
+    const answers = [];
+    // Synthetic discovery is available. The browser must not submit text to
+    // it to resolve a link, even when the visitor uses the provider button.
+    await page.route('/js/assistant-client.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: source('js/assistant-client.js').replace('const enabled = false;', 'const enabled = location.hostname === "127.0.0.1";')
+    }));
+    await page.route('/api/health', route => route.fulfill({ headers, json: { ready: true, v: 1,
+        provider: 'ollama', model: 'local-fixture', corpus: JSON.parse(source('data/evidence.json')).version } }));
+    await page.route('/api/assist', route => {
+        answers.push(route.request().method());
+        return route.fulfill({ headers, json: {} });
+    });
+    await page.setViewportSize({ width: 320, height: 660 });
+    await page.goto('/ask.html');
+    const body = page.locator('#answer-body');
+    await page.locator('#message').fill('Where can I find your GitHub?');
+    await page.locator('#live').click();
+    await expect(page.locator('#answer-source')).toContainText('Nothing sent');
+    await expect(page.locator('#notice')).toContainText('available locally');
+    await expect(body.getByRole('link', { name: 'Roman’s GitHub profile' })).toHaveAttribute('href', 'https://github.com/romandidomizio');
+    await page.locator('#again').click();
+    await submit(page, 'Can I see your P-10 notebook?');
+    await expect(body.locator('a[href="/engineering.html#code"]')).toBeVisible();
+    await expect(body.locator('a.citation')).toHaveAttribute('href', '/curiosity.html');
+    await page.locator('#again').click();
+    await submit(page, 'Is A Love Letter to Love Letter on GitHub?');
+    await expect(body.locator('a')).toHaveCount(1);
+    await expect(body.locator('a')).toHaveAttribute('href', '/projects.html#love-letter');
+    await expect(body).toContainText('can’t verify a public repository');
+    await page.locator('#recent summary').click();
+    await page.locator('#recent-list button').filter({ hasText: 'Roman on GitHub' }).click();
+    await expect(page.locator('#answer-title')).toHaveText('Roman on GitHub');
+    await page.locator('#again').click();
+    await submit(page, 'How do I run the public test suite?');
+    await expect(body).toContainText('python3 _tools/evaluate.py');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await body.getByRole('link', { name: 'Read the test instructions' }).click();
+    await expect(page.locator('#evaluation')).toContainText('python3 _tools/evaluate.py');
+    await expect(page.locator('#code')).toContainText('Curiosity coursework');
+    expect(answers).toEqual([]);
+});

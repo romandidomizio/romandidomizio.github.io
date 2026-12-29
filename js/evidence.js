@@ -201,6 +201,33 @@ function rank(text, index) {
     return results.sort((a, b) => b.score - a.score).map(x => x.id);
 }
 
+// Navigation is resolved here even when a provider is enabled. A response
+// may only contain known fact IDs. It cannot choose a link or a URL.
+function sourceRequest(text) {
+    const github = /\bgithub\b(?! actions?\b)/.test(text);
+    const tests = /\b(?:test suite|_tools\/evaluate\.py|(?:portfolio|site|local|public) tests?)\b/.test(text) ||
+        /\b(?:command|reproduce|run|repeat)\b.{0,40}\b(?:the |your |these )?tests\b/.test(text);
+    const projectSource = /\b(?:p10|curiosity|rover|sugar|mancala|portfolio|website|private|source files?)\b/.test(text);
+    const code = /\b(?:repos?|repositor(?:y|ies)|notebooks?|source code|public code|private code|open[- ]source)\b/.test(text) ||
+        /\b(?:find|show|see|browse|view|read|share|send|link|where|download|access)\b.{0,60}\bcode\b/.test(text) ||
+        /\b(?:p10|curiosity|rover|sugar|mancala|portfolio) code\b/.test(text) ||
+        (projectSource && /\bsource\b/.test(text));
+    if (!github && !code && !tests) return null;
+    const local = (navigation, ids = []) => ({ navigation, ids, eligible: [], available: false });
+    if (/\b(?:employers?|workplace|private|internal|proprietary|weown(?:net)?|we own|the verse|walk ?xr|lockheed|rangebook|tracker|local ai|security research)\b/.test(text)) {
+        return { ids: [], eligible: [], available: false,
+            note: 'I can link only to reviewed public examples. Contact Roman about what he can share for this work.' };
+    }
+    if (tests) return local('tests');
+    if (/\b(?:p10|curiosity|rover|telemetry|aegisnav)\b/.test(text)) return local('notebook', ['curiosity']);
+    if (/\blove letter\b/.test(text)) return local('demo', ['love-letter']);
+    if (/\bhackcu\b/.test(text)) return local('project', ['hackcu']);
+    const project = text.match(/\b(sugar|mancala)\b/);
+    if (project) return local('code', [project[1]]);
+    if (/\b(?:website|portfolio|this site)\b/.test(text)) return local('site', ['website']);
+    return local(github && !code && !/\bcode\b/.test(text) ? 'profile' : 'code');
+}
+
 // A channel ID is one term. Splitting P-10 would match a “top 10” tag
 // on an unrelated role. A named metric takes precedence over the overview.
 function p10Answer(text) {
@@ -248,12 +275,20 @@ export function search(text, index) {
     }
     const timing = channel ? null : timingScope(normalized);
     if (timing?.note) return unknown(timing.note);
-    const ranked = rank(normalized, index);
     const numbers = percentValues(normalized);
     const percentId = numbers.length ? percentageSource(normalized, numbers, index) : null;
     if (numbers.length && !percentId) {
         return unknown('I can’t verify that percentage in the public evidence. Try asking about a named project or estimate.');
     }
+    const link = sourceRequest(normalized);
+    if (link) return percentId ? unknown('Ask about the figure and the public code separately so I can check each source.') : link;
+    if (/\bgithub actions?\b/.test(normalized)) {
+        if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(normalized)) {
+            return unknown('The public example of GitHub Actions is at WeOwnNet. Check other results separately.');
+        }
+        return { ids: ['workflows'], eligible: ['workflows'], note: '', available: true };
+    }
+    const ranked = rank(normalized, index);
     let focus = timing?.ids ?? questions.find(([pattern]) => pattern.test(normalized))?.[1] ?? [];
     if (percentId) focus = [percentId, ...(percentId === 'projection' ? ['platform', 'inference-demo'] : [])];
     if (channel && !percentId) focus = p10Answer(normalized);

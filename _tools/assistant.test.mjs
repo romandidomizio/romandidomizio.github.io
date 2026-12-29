@@ -713,3 +713,47 @@ test('A P-10 question stays with the rover even when a number also matches a wor
     assert.equal(ask('Did P-10 use the 27 channels?').ids[0], 'evaluation');
     assert.equal(ask('How does the P-10 result compare with the held-out channels?').ids[0], 'holdout');
 });
+
+test('Source and test requests are local navigation, never a provider-selected URL', () => {
+    for (const [text, route, id] of [
+        ['GitHub', 'profile'], ['Where can I find your GitHub?', 'profile'],
+        ['Show me the public source code', 'code'], ['Can I browse the public repositories?', 'code'],
+        ['Where is your code on GitHub?', 'code'], ['What does python3 _tools/evaluate.py do?', 'tests'],
+        ['How can I run the public test suite?', 'tests'], ['How do I run the local portfolio tests?', 'tests'],
+        ['Where is the command to reproduce the tests?', 'tests'],
+        ['Can I see your P-10 code?', 'notebook', 'curiosity'],
+        ['Where is the Curiosity code on GitHub?', 'notebook', 'curiosity'],
+        ['Show me the p10 notebook.', 'notebook', 'curiosity'],
+        ['Code on GitHub for Sugar?', 'code', 'sugar'], ['Where is the Mancala source?', 'code', 'mancala'],
+        ['Is A Love Letter to Love Letter on GitHub?', 'demo', 'love-letter'],
+        ['Where is the source for this website?', 'site', 'website']
+    ]) {
+        const answer = ask(text);
+        assert.equal(answer.navigation, route, text);
+        assert.equal(answer.ids[0], id, text);
+        assert.deepEqual(answer.eligible, []);
+        assert.equal(answer.available, false);
+        assert.throws(() => selectAnswer({ ids: [id ?? 'workflows'] }, answer, index));
+        assert.throws(() => selectAnswer({ ids: [], navigation: 'profile' }, answer, index));
+    }
+    for (const text of ['Show me the private WeOwnNet source', 'Send me your employer’s repositories',
+        'Do you have public code for Lockheed?', 'Can I see private source code?', 'Did NASA use your P-10 code?',
+        'Does Roman have security clearance to see the code?', 'What is the GitHub link to the tracker?']) {
+        const result = ask(text);
+        assert.equal(result.navigation, undefined, text);
+        assert.deepEqual(result.ids, [], text);
+        assert.equal(result.available, false, text);
+    }
+    for (const text of ['What did he use GitHub Actions for?', 'How did Roman use GitHub Actions at WeOwnNet?']) {
+        const result = ask(text);
+        assert.deepEqual(result.ids, ['workflows'], text);
+        assert.equal(result.available, true);
+    }
+    assert.equal(ask('Where is the source for the 95% projection?').ids[0], 'projection');
+    assert.equal(ask('Where can I find the source for the 30 hours?').ids[0], 'verification');
+    for (const text of ['Can I see the HackCU site?', 'What did Roman test at The Verse?',
+        'What language did he use to code Mancala?', 'How does the rover review work?']) {
+        assert.equal(ask(text).navigation, undefined, text);
+        assert.equal(ask(text).available, true, text);
+    }
+});

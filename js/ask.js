@@ -2,7 +2,7 @@ import { byId as get, el, fmt, startTask, dataUnavailable } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
-import { present } from './ask-view.js';
+import { present, referenceTitle } from './ask-view.js';
 
 const client = liveClient();
 const discovery = liveClient();
@@ -173,7 +173,8 @@ async function run(remote) {
     let mode = localLabel[task];
     if (remote) {
         if (!input) {
-            notify('No request sent. The evidence or description is outside the provider limits. Showing a local result.', true);
+            if (result.navigation) notify('These links are available locally. No request was sent.');
+            else notify('No request sent. The evidence or description is outside the provider limits. Showing a local result.', true);
             mode += ' · Nothing sent';
         } else {
             active(true);
@@ -196,7 +197,8 @@ async function run(remote) {
         }
     }
     if (request !== token) return;
-    const caption = task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : tasks[task].caption;
+    const caption = referenceTitle(result.navigation) ??
+        (task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : tasks[task].caption);
     archive({ task, mode, caption, result, view: 'all' });
 }
 
