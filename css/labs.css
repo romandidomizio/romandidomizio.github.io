@@ -188,3 +188,28 @@
     .lab-page .lab-heading .hm-eyebrow { font-size: 0.76rem; letter-spacing: 0.06em; }
     .lab-page .lab-heading .lab-link { font-size: 0.9rem; }
 }
+
+/* Native selects can have very long option labels at large text sizes. */
+.lab-page select {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* At high magnification WebKit can paint a native menu outside its box. */
+@container page (width < 40rem) {
+    .lab-page select {
+        appearance: none;
+        padding-right: 2.1rem;
+        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                          linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-size: 0.35rem 0.35rem;
+        background-position: right 1.05rem center, right 0.7rem center;
+        background-repeat: no-repeat;
+    }
+}
+@media (forced-colors: active) {
+    .lab-page select { appearance: auto; background-image: none; }
+}

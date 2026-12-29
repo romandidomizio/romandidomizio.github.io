@@ -42,6 +42,12 @@ new ResizeObserver(([entry]) => {
 }).observe(menu);
 window.addEventListener('pagehide', closeMenu);
 
+// Keep stored theme choices, computed lab results and their controls aligned
+// on Back and Forward. A page restored intact can retain its entire run.
+for (const control of document.querySelectorAll('input, select, textarea')) {
+    if (!control.hasAttribute('autocomplete')) control.setAttribute('autocomplete', 'off');
+}
+
 // Palette and appearance are optional enhancements to the normal links.
 const theme = document.getElementById('theme-select');
 const palette = document.getElementById('open-palette');

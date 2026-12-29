@@ -17,6 +17,9 @@ export const dollars = value => value.toFixed(8).replace(/(\.\d{2}\d*?)0+$/, '$1
 
 export function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
+    // A fresh run owns its controls. Browser history can otherwise restore a
+    // prior tab's form values after a new computation has already rendered.
+    if (['input', 'select', 'textarea'].includes(tag)) node.setAttribute('autocomplete', 'off');
     for (const [key, value] of Object.entries(attrs)) {
         if (value !== null && value !== undefined && value !== false) node.setAttribute(key, value === true ? '' : value);
     }

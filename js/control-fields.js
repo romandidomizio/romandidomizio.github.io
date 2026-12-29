@@ -67,7 +67,18 @@ export function showInputError(error) {
 
 export function seekResult(node) {
     const box = node.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (box.top >= 0 && box.bottom <= innerHeight) return;
+    const focused = document.activeElement;
+    const keyboard = focused?.matches(':focus-visible') && !node.contains(focused);
+    node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (keyboard) {
+        const position = focused.getBoundingClientRect();
+        if (position.top < 0 || position.bottom > innerHeight) {
+            if (!node.hasAttribute('tabindex')) node.tabIndex = -1;
+            node.focus({ preventScroll: true });
+            node.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+    }
 }
 
 export function resetDetails() {
