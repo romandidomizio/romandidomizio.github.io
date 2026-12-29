@@ -8,3 +8,13 @@ if (canonical) {
         button.hidden = false;
     }
 }
+
+// Native summaries remain available when this enhancement is absent.
+function revealDecision() {
+    const item = document.getElementById(location.hash.slice(1));
+    if (item?.matches('.note-decisions details')) item.open = true;
+}
+if (document.querySelector('.note-decisions')) {
+    revealDecision();
+    addEventListener('hashchange', revealDecision);
+}

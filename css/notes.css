@@ -82,3 +82,12 @@
     .note-more { display: none; }
     .note-body figure { break-inside: avoid; }
 }
+
+.note-decisions { padding-block: 1.7rem 0.6rem; border-top: 1px solid var(--hm-border); }
+.note-decisions > p { margin: 0.6rem 0 1.45rem; }
+.note-decisions details { padding-block: 0.35rem; }
+.note-decisions details + details { border-top: 1px solid var(--hm-border); }
+.note-decisions summary { padding-block: 0.75rem; line-height: 1.4; min-height: 44px; }
+.note-decisions details:target summary { color: var(--hm-accent); }
+.note-decisions details[open] summary { margin-bottom: 0; }
+.note-decisions details p { max-width: 68ch; margin-bottom: 1rem; }
