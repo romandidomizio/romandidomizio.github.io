@@ -35,7 +35,7 @@
 #batches caption { text-align: left; color: var(--hm-muted); margin-bottom: 0.55rem; }
 #batches tr { border-block: 1px solid var(--hm-border); }
 #batches :where(td, th) { text-align: left; padding: 0.9rem 0.3rem; overflow-wrap: anywhere; }
-#batches td { font-family: var(--hm-font-accent); }
+#batches td { font-family: var(--hm-font-accent); font-weight: 500; }
 #batches td span { display: block; color: var(--hm-muted); font-size: 0.9em; }
 #timing > p + details, .code-source { margin-top: 1.2rem; }
 .code-source { border-top: 1px solid var(--hm-border); }

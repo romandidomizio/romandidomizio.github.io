@@ -17,7 +17,7 @@
 #festival #reset { margin-left: auto; }
 .story-path, .walk-steps { padding-left: 1.6rem; }
 .story-path li { padding: 0.2rem 0 0.2rem 0.25rem; }
-:is(.story-path,.walk-steps) li::marker { color: var(--hm-accent-2); font-family: var(--hm-font-accent); }
+:is(.story-path,.walk-steps) li::marker { color: var(--hm-accent-2); font-family: var(--hm-font-accent); font-weight: 500; }
 .walk-steps li { border-bottom: 1px solid var(--hm-border); padding: 1rem 0; }
 .walk-steps dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; margin: 0.5rem 0 0; }
 .walk-steps dd { color: var(--hm-text); margin: 0; }

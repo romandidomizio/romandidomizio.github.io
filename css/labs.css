@@ -157,7 +157,7 @@
 }
 .lab-feature figure { margin: 0; color: var(--hm-accent-2); }
 .lab-feature .signal-band { fill: var(--lab-stripe); }
-.lab-feature figcaption { color: var(--hm-muted); font: 400 0.85rem/1.5 var(--hm-font-accent); }
+.lab-feature figcaption { color: var(--hm-muted); font: 500 0.85rem/1.5 var(--hm-font-accent); }
 .lab-index { margin-top: 1rem; border-top: 1px solid var(--hm-border); }
 .lab-index article { padding: 1.5rem 0; border-bottom: 1px solid var(--hm-border); grid-template-columns: minmax(0, 1fr); }
 .lab-index article:has(img) { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); }

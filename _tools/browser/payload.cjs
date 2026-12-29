@@ -63,6 +63,8 @@ function measure(page, route) {
         };
         writeFileSync(test.info().outputPath('payload.json'), JSON.stringify({ ...measured, files }, null, 2));
         expect(files.some(r => r.path === route && r.bytes > 0), 'Missing document size').toBe(true);
+        const accents = files.filter(r => r.path.startsWith('/fonts/roboto-mono-'));
+        expect(accents.length, route + ' Roboto Mono requests').toBeLessThanOrEqual(1);
         const cap = (measured.width === 1440 && desktop[route]) || limits[route];
         expect(cap, 'Measure ' + route + ' before setting its budget').toBeDefined();
         const [requests, bodyKiB, scriptKiB] = cap;

@@ -33,7 +33,7 @@
 .lab-decision { grid-area: decision; border-left: 1px solid var(--hm-border); }
 .lab-console h2, .lab-guide h2 { font-size: clamp(1.17rem, 1rem + 0.5vw, 1.35rem); }
 .lab-console label { font-weight: 650; }
-#lab-window { font: 0.88rem var(--hm-font-accent); padding-inline-start: 0.7rem; }
+#lab-window { font: 500 0.88rem var(--hm-font-accent); padding-inline-start: 0.7rem; }
 .signal-figure { margin: 0.55rem 0 0; }
 .rover .signal-caption { font-size: 0.85rem; line-height: 1.4; }
 .rover svg:is(#signal-chart, #vote-timeline, .signal-chart) {
@@ -44,7 +44,7 @@
     margin: 0.25rem 0 0.65rem;
 }
 .rover svg#vote-timeline { height: 8rem; margin-top: 1.25rem; }
-.rover svg text { fill: var(--hm-muted); font: 12px var(--hm-font-accent); }
+.rover svg text { fill: var(--hm-muted); font: 500 12px var(--hm-font-accent); }
 .signal-grid { stroke: var(--hm-control-border); stroke-dasharray: 2 4; }
 .signal-range { fill: var(--lab-stripe); }
 .signal-boundary { stroke: var(--hm-accent); stroke-dasharray: 4 4; }

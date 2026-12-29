@@ -47,7 +47,7 @@
 .listing-flow { margin: 1.35rem 0 0; padding-left: 1.5rem; }
 .listing-flow li { padding-left: 0.35rem; }
 .listing-flow li + li { margin-top: 1.15rem; }
-.listing-flow li::marker { color: var(--hm-accent); font-family: var(--hm-font-accent); }
+.listing-flow li::marker { color: var(--hm-accent); font-family: var(--hm-font-accent); font-weight: 500; }
 .listing-flow h3 { font-size: 1.08rem; margin-bottom: 0.25rem; }
 .study-close { margin-top: var(--hm-section-gap); max-width: var(--hm-reading-width); }
 .study-source { font-size: 0.95rem; margin-top: 1.3rem; }

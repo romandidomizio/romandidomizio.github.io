@@ -33,7 +33,7 @@
 #handoff h3 { margin-block: 1rem 0.5rem; }
 #handoff pre {
     padding: 1rem; background: var(--lab-panel); border: 1px solid var(--hm-border); max-height: 22rem;
-    font: 400 0.9rem/1.6 var(--hm-font-accent); white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere;
+    font: 500 0.9rem/1.6 var(--hm-font-accent); white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere;
 }
 #builder-tools details + details { margin-top: 0.7rem; }
 #builder-tools summary { font-size: 1.12rem; font-weight: 600; }
