@@ -1,4 +1,5 @@
-import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable, withDeadline } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 import { followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';

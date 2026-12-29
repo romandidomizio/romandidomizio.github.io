@@ -1,4 +1,5 @@
-import { el, fmt, table, loadJSON, withDeadline, copyLink, download, keepInView, labStep } from './lab-ui.js';
+import { el, fmt, table, loadJSON, copyLink, download, keepInView, labStep } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { checkEnabled, checkResearch, coordinate } from './rover-protocol.js';

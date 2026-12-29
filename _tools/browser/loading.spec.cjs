@@ -51,3 +51,12 @@ test('late evidence cannot activate a provider after the local draft is edited',
     await page.locator('#restore').press('Enter');
     await expect(page.locator('#draft-tools')).toBeHidden();
 });
+
+test('the privacy notice needs no lab data, lab controls or provider request', async ({ page }) => {
+    const paths = [];
+    page.on('request', request => paths.push(new URL(request.url()).pathname));
+    await page.goto('/privacy.html');
+    await expect(page.locator('#provider-state')).toContainText('No live AI service');
+    expect(paths).toContain('/js/privacy.js');
+    expect(paths.filter(path => /^\/(?:api\/|data\/|js\/(?:lab-ui|data-integrity)\.js$)/.test(path))).toEqual([]);
+});

@@ -1,4 +1,5 @@
-import { byId, el, keepInView, loadJSON, labStep, startTask, withDeadline, dataUnavailable } from './lab-ui.js';
+import { byId, el, keepInView, loadJSON, labStep, startTask, dataUnavailable } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 import { inspector } from './run-inspector.js';
 import { updateEvidence, importAssessment, reviewFinding } from './verification-engine.js';
 import { createReport, importReport, exportReport, reviseReport, signReport,

@@ -1,5 +1,5 @@
 const enabled = false;
-import { withDeadline } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 // A separately configured service is optional. There is no service discovery,
 // inference, fallback to a second provider or billable retry in the static build.
 let session;

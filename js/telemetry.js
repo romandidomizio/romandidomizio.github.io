@@ -2,7 +2,8 @@ import { incident, summarize } from './rover-packet.js';
 import { overlap } from './telemetry-evaluation.js';
 import { drawSignal, drawTimeline } from './telemetry-chart.js?v=f7e5fc344aa0';
 import { reviewSession, compareVote, initial, parseReview, reviewURL } from './rover-review.js';
-import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable, withDeadline } from './lab-ui.js';
+import { byId as get, copyLink, download, el, enablePresentation, fmt, keepInView, loadJSON, rate, tableRow, table, labStep, dataUnavailable } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 import { originalTrace } from './rover-trace.js';
 import { inspector } from './run-inspector.js';
 

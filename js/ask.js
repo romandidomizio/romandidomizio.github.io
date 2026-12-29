@@ -1,4 +1,5 @@
-import { byId as get, el, startTask, withDeadline, dataUnavailable } from './lab-ui.js';
+import { byId as get, el, startTask, dataUnavailable } from './lab-ui.js';
+import { withDeadline } from './deadline.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
 import { loadEvidence, question, search, selectAnswer } from './evidence.js';
 import { present } from './ask-view.js';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withDeadline } from '../js/lab-ui.js';
+import { withDeadline } from '../js/deadline.js';
 
 test('canceling work stops siblings and discards a late response even if a loader ignores the signal', async () => {
     const already = AbortSignal.abort();
