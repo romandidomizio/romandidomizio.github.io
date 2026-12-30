@@ -1,6 +1,8 @@
 import { addItem, itemLimit, priceCheck } from './price.js';
 import { byId as get, download, el, table, labStep } from './lab-ui.js';
+import { enableLabHeader } from './history.js';
 
+enableLabHeader();
 const input = get('price');
 const prices = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const money = cents => cents === 0 ? 'Free' : prices.format(cents / 100);

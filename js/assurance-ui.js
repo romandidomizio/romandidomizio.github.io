@@ -1,4 +1,6 @@
-import { byId, copyLink, download, el, enablePresentation, keepInView, table } from './lab-ui.js';
+import { byId, download, el, keepInView, table } from './lab-ui.js';
+import { enableLabHeader } from './history.js';
+import { copyLink } from './copy.js';
 import { artifactLimit, reviewFinding, updateEvidence } from './verification-engine.js';
 
 const words = {
@@ -10,7 +12,7 @@ export const verdict = f => el('strong', { class: f.status === 'pass' ? 'lab-ok'
     f.unresolved || f.status === 'fail' ? 'lab-warn' : '' }, findingLabel(f.status));
 
 export function prepare(exampleURL = () => new URL(location.pathname, location.origin).href) {
-    enablePresentation();
+    enableLabHeader();
     const share = byId('share-example');
     share.hidden = false;
     copyLink(share, exampleURL);

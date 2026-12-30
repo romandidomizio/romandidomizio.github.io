@@ -1,5 +1,6 @@
-import { byId as get, copyLink, download, el, enablePresentation, table, labStep } from './lab-ui.js';
-import { followSections, presetHistory } from './history.js';
+import { byId as get, download, el, table, labStep } from './lab-ui.js';
+import { copyLink } from './copy.js';
+import { enableLabHeader, followSections, presetHistory } from './history.js';
 import { resetDetails, seekResult } from './control-fields.js';
 import { inspector } from './run-inspector.js';
 import { runSimulation, simulationTrace, walkSeed, exportSimulation, importSimulation, artifactLimit } from './simulation-engine.js';
@@ -253,6 +254,6 @@ get('read-file').addEventListener('change', async e => {
 window.addEventListener('pagehide', () => ticket++);
 fromURL();
 followSections('transfer');
-enablePresentation();
+enableLabHeader();
 get('share-example').hidden = false;
 copyLink(get('share-example'), () => link(current.story.id).href);

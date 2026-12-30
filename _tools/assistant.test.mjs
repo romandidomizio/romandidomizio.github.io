@@ -988,3 +988,19 @@ test('Recruiter questions distinguish professional work, credentials, side proje
         assert.equal(ask(text).available, false, text);
     }
 });
+
+test('The WalkXR roadmap supports user stories and criteria without assigning a tool or another employer', () => {
+    for (const subject of ['user stories', 'user story', 'user-stories', 'acceptance criteria', 'acceptance criterion']) {
+        const answer = ask('Where did he write the ' + subject + '?');
+        assert.deepEqual(answer.eligible, ['verse-team'], subject);
+        const match = find(analyze('Professional experience writing ' + subject), 'agile');
+        assert.equal(match.kind, 'direct', subject);
+        assert.equal(match.fact, 'verse-team');
+        assert.equal(index.get(match.fact).url, '/experience.html#walkxr');
+    }
+    for (const text of ['User stories at Sugar', 'Did he use Jira for user stories at WalkXR?',
+        'User stories at Lockheed', 'Did acceptance criteria reduce test time by 90%?']) {
+        assert.equal(ask(text).available, false, text);
+    }
+    assert.equal(find(analyze('Write user stories in Jira'), 'agile').kind, 'adjacent');
+});

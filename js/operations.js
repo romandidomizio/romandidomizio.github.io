@@ -1,5 +1,6 @@
-import { byId as get, copyLink, download, el, enablePresentation, startTask, dataUnavailable } from './lab-ui.js';
-import { followSections, presetHistory } from './history.js';
+import { byId as get, download, el, startTask, dataUnavailable } from './lab-ui.js';
+import { copyLink } from './copy.js';
+import { enableLabHeader, followSections, presetHistory } from './history.js';
 import { readTransfer } from './tab-transfer.js';
 import { inspector } from './run-inspector.js';
 import { missions } from './lab-catalog.js';
@@ -243,7 +244,7 @@ window.addEventListener('pagehide', () => {
 document.addEventListener('click', e => {
     if (e.target.closest('a[href="#save"]')) get('save').open = true;
 });
-enablePresentation();
+enableLabHeader();
 get('console').hidden = get('builder-tools').hidden = get('build-own').hidden = false;
 fromURL();
 get('fallback').hidden = true;

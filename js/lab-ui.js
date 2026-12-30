@@ -94,33 +94,6 @@ export function verifiedLoader(pins) {
 
 export const loadJSON = verifiedLoader(inputs);
 
-// Presentation stays in the page so controls, context and keyboard behavior survive.
-export function enablePresentation(root = byId('main'), button = byId('present')) {
-    if (!button) return;
-    let from;
-    function toggle(active) {
-        if (active) from = { left: scrollX, top: scrollY, behavior: 'instant' };
-        document.body.classList.toggle('presenting', active);
-        root.classList.toggle('is-presenting', active);
-        button.textContent = active ? 'Exit focus view' : 'Focus view';
-        button.setAttribute('aria-pressed', String(active));
-        button.focus({ preventScroll: true });
-        if (active) root.scrollIntoView({ block: 'start', behavior: 'instant' });
-        else if (from) window.scrollTo(from);
-    }
-    button.hidden = false;
-    button.addEventListener('click', () => toggle(!root.classList.contains('is-presenting')));
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && root.classList.contains('is-presenting') && !document.querySelector('dialog[open]')) {
-            e.preventDefault();
-            toggle(false);
-        }
-    });
-    window.addEventListener('pagehide', () => {
-        if (root.classList.contains('is-presenting')) toggle(false);
-    });
-}
-
 export function seedGenerator(value) {
     if (!Number.isSafeInteger(value) || value < 0 || value > 999999) throw new RangeError('Seed must be 0 to 999999.');
     let seed = value;
@@ -129,5 +102,3 @@ export function seedGenerator(value) {
         return seed / 4294967296;
     };
 }
-
-export { copyLink } from './copy.js';

@@ -1,6 +1,7 @@
-import { byId as get, copyLink, download, el, enablePresentation, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
+import { byId as get, download, el, loadJSON, rate, table, labStep, dataUnavailable } from './lab-ui.js';
+import { copyLink } from './copy.js';
 import { withDeadline } from './deadline.js';
-import { followSections, presetHistory } from './history.js';
+import { enableLabHeader, followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';
 import { memoryDefaults, memoryFields, compareMemory, memoryTrace } from './memory-engine.js';
@@ -265,7 +266,7 @@ async function load() {
     }
 }
 get('retry').addEventListener('click', load);
-enablePresentation();
+enableLabHeader();
 get('share-example').hidden = false;
 copyLink(get('share-example'), () => {
     const url = new URL(location.pathname, location.origin);

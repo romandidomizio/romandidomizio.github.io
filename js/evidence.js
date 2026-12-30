@@ -304,6 +304,12 @@ export function search(raw, index) {
     }
     const link = sourceRequest(text);
     if (link) return percentId ? unknown('Ask about the figure and the public code separately so I can check each source.') : link;
+    if (/\b(?:user[ -]stor(?:y|ies)|acceptance criteri(?:on|a))\b/.test(text)) {
+        if (percentId || channel || /\b(?:jira|lockheed|weown(?:net)?|we own|sugar|hackcu|mancala|rover|curiosity|github)\b/.test(text)) {
+            return unknown('I can verify the WalkXR roadmap at The Verse. That combination is unconfirmed.');
+        }
+        return { ids: ['verse-team'], eligible: ['verse-team'], note: '', available: true };
+    }
     if (/\bgithub actions?\b/.test(text)) {
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {
             return unknown('The public example of GitHub Actions is at WeOwnNet. Check other results separately.');

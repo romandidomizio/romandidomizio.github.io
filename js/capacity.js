@@ -1,4 +1,6 @@
-import { byId, el, fmt, copyLink, download, enablePresentation, labStep } from './lab-ui.js';
+import { byId, el, fmt, download, labStep } from './lab-ui.js';
+import { enableLabHeader } from './history.js';
+import { copyLink } from './copy.js';
 import { controls, seekResult } from './control-fields.js';
 import { hardwareDefaults, hardwareFields, estimateHardware } from './hardware-engine.js';
 
@@ -169,6 +171,6 @@ byId('save').onclick = () => {
 apply(hardwareDefaults);
 byId('default-budget').hidden = true;
 byId('quick').hidden = byId('inputs').hidden = false;
-enablePresentation();
+enableLabHeader();
 copyLink(byId('share-example'), () => 'https://romandidomizio.com/capacity.html');
 byId('share-example').hidden = false;

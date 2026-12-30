@@ -1,4 +1,5 @@
-import { el, fmt, table, copyLink, download, keepInView, labStep } from './lab-ui.js';
+import { el, fmt, table, download, keepInView, labStep } from './lab-ui.js';
+import { copyLink } from './copy.js';
 import { withDeadline } from './deadline.js';
 import { inspector } from './run-inspector.js';
 import { plot } from './telemetry-chart.js?v=f7e5fc344aa0';

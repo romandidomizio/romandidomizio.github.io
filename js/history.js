@@ -38,3 +38,47 @@ export function followSections(...ids) {
     if (document.readyState === 'complete') reveal();
     else window.addEventListener('pageshow', () => reveal(), { once: true });
 }
+
+// Back can restore the viewport while leaving keyboard focus in the article.
+function restoreContextLink(root) {
+    const link = root.querySelector('.hm-page-header .hm-eyebrow a[href^="#"]');
+    if (!link) return;
+    const article = document.getElementById(link.hash.slice(1));
+    let fromHeader = false;
+    link.addEventListener('click', () => { fromHeader = true; });
+    window.addEventListener('hashchange', event => {
+        if (!fromHeader || new URL(event.oldURL).hash !== link.hash) return;
+        fromHeader = false;
+        if (!location.hash && document.activeElement === article) link.focus({ preventScroll: true });
+    });
+}
+
+// Presentation stays in the page so controls, context and keyboard behavior survive.
+export function enableLabHeader() {
+    const root = document.getElementById('main');
+    restoreContextLink(root);
+    const button = document.getElementById('present');
+    if (!button) return;
+    let from;
+    function toggle(active) {
+        if (active) from = { left: scrollX, top: scrollY, behavior: 'instant' };
+        document.body.classList.toggle('presenting', active);
+        root.classList.toggle('is-presenting', active);
+        button.textContent = active ? 'Exit focus view' : 'Focus view';
+        button.setAttribute('aria-pressed', String(active));
+        button.focus({ preventScroll: true });
+        if (active) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+        else if (from) window.scrollTo(from);
+    }
+    button.hidden = false;
+    button.addEventListener('click', () => toggle(!root.classList.contains('is-presenting')));
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && root.classList.contains('is-presenting') && !document.querySelector('dialog[open]')) {
+            e.preventDefault();
+            toggle(false);
+        }
+    });
+    window.addEventListener('pagehide', () => {
+        if (root.classList.contains('is-presenting')) toggle(false);
+    });
+}

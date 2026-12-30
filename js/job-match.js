@@ -151,11 +151,12 @@ const names = {
     llm: /\bopenrouter\b/gi,
     database: /\b(?:postgres(?:ql)?|sql)\b/gi,
     ml: /\b(?:pandas|numpy|scipy|scikit[ -]?learn|regression|classification)\b/gi,
-    agile: /\b(?:jira|scrum|agile|acceptance criteria|sprint|roadmap)\b/gi,
+    agile: /\b(?:jira|scrum|agile|acceptance criteri(?:on|a)|sprints?|roadmap|user[ -]stor(?:y|ies))\b/gi,
     rag: /\b(?:retrieval|embedding)\w*/gi
 };
 function named(text) {
-    return text.toLowerCase().replaceAll('red hat enterprise linux', 'rhel linux')
+    return text.toLowerCase().replace(/user[ -]stor(?:y|ies)/g, 'user stories')
+        .replaceAll('acceptance criterion', 'acceptance criteria').replaceAll('red hat enterprise linux', 'rhel linux')
         .replaceAll('static application security testing', 'static analysis')
         .replaceAll('classification', 'classifier').replaceAll('postgresql','postgres sql')
         .replaceAll('scikit-learn', 'scikitlearn').replaceAll('scikit learn', 'scikitlearn');

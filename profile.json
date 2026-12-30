@@ -16,7 +16,7 @@
     "name": "Roman Di Domizio’s public portfolio",
     "url": "https://romandidomizio.com/",
     "evidenceUrl": "https://romandidomizio.com/data/evidence.json",
-    "version": "public-262c00f08a3bfa551ee10564",
+    "version": "public-cc012a919395e47f76d5c6f1",
     "latestEvidenceDate": "2026-12-30"
   },
   "experience": [
@@ -91,7 +91,7 @@
       "highlights": {
         "verse-simulation": "At The Verse, Roman built a simulator that automated storyboard tests and logged results in a spreadsheet. It cut testing time by about 90% on that work.",
         "verse-design": "With help from an AI engineering intern, Roman built WalkXR’s first retrieval pipeline at The Verse with LlamaIndex, ChromaDB and Ollama. In 2025, he designed a multi-agent system in LangGraph and handed off a plan for sharing context and coordinating tasks.",
-        "verse-team": "As WalkXR’s first AI team member, Roman helped recruit and onboard six to seven software engineering interns at The Verse. He led weekly sprints and organized the product roadmap into epics."
+        "verse-team": "As WalkXR’s first AI team member, Roman helped recruit and onboard six to seven software engineering interns at The Verse. He led weekly sprints and wrote epics, user stories and acceptance criteria for the product roadmap."
       }
     },
     {
@@ -858,20 +858,24 @@
     {
       "name": "User stories",
       "category": "Project Management",
-      "scope": "Listed skill",
-      "evidenceIds": [],
+      "scope": "WalkXR roadmap",
+      "evidenceIds": [
+        "verse-team"
+      ],
       "evidenceUrls": [
-        "https://romandidomizio.com/#skills"
+        "https://romandidomizio.com/experience.html#walkxr"
       ]
     },
     {
       "name": "Acceptance criteria",
       "category": "Project Management",
-      "scope": "Listed skill",
+      "scope": "WalkXR roadmap and skills summary",
       "evidenceIds": [
+        "verse-team",
         "process"
       ],
       "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr",
         "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf"
       ]
     },

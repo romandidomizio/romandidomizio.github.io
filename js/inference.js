@@ -1,5 +1,6 @@
-import { byId as get, copyLink, download, el, enablePresentation, fmt, rate, table, dollars, labStep } from './lab-ui.js';
-import { followSections, presetHistory } from './history.js';
+import { byId as get, download, el, fmt, rate, table, dollars, labStep } from './lab-ui.js';
+import { copyLink } from './copy.js';
+import { enableLabHeader, followSections, presetHistory } from './history.js';
 import { inspector } from './run-inspector.js';
 import { controls, resetDetails, seekResult, showInputError, readResult } from './control-fields.js';
 import { inferenceDefaults, inferenceFields, compareInference, inferenceTrace, memoryAmount } from './inference-engine.js';
@@ -247,7 +248,7 @@ get('reset').addEventListener('click', () => {
     fromURL();
     seekResult(total);
 });
-enablePresentation();
+enableLabHeader();
 copyLink(get('share-example'), () => new URL(location.pathname, location.origin).href);
 fromURL();
 for (const id of ['routes', 'decisions', 'workbench', 'share-example']) get(id).hidden = false;

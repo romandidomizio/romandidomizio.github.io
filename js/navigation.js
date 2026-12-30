@@ -8,20 +8,6 @@ markTransientView();
 window.addEventListener('popstate', markTransientView);
 window.navigation?.addEventListener('currententrychange', markTransientView);
 
-// Returning from a lab's background section can restore the viewport but
-// leave keyboard focus on the article below it. Follow the same link back.
-const contextLink = document.querySelector('.lab-page .hm-page-header .hm-eyebrow a[href^="#"]');
-if (contextLink) {
-    const article = document.getElementById(contextLink.hash.slice(1));
-    let fromHeader = false;
-    contextLink.addEventListener('click', () => { fromHeader = true; });
-    window.addEventListener('hashchange', event => {
-        if (!fromHeader || new URL(event.oldURL).hash !== contextLink.hash) return;
-        fromHeader = false;
-        if (!location.hash && document.activeElement === article) contextLink.focus({ preventScroll: true });
-    });
-}
-
 // Native disclosure controls the adjacent link list even if this script is slow or unavailable.
 const menu = document.querySelector('.site-menu');
 const toggle = menu.querySelector('summary');

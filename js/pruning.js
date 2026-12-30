@@ -1,4 +1,5 @@
-import { byId as get, el, fmt, table, download, enablePresentation, keepInView, labStep } from './lab-ui.js';
+import { byId as get, el, fmt, table, download, keepInView, labStep } from './lab-ui.js';
+import { enableLabHeader } from './history.js';
 import { compare, sow } from './pruning-engine.js';
 
 const player = side => side ? 'North' : 'South';
@@ -122,4 +123,4 @@ get('reset').addEventListener('click', () => {
     keepInView(get('reset'));
 });
 get('save').addEventListener('click', () => download('mancala-comparison.json', run));
-enablePresentation();
+enableLabHeader();

@@ -54,10 +54,11 @@ EXAMPLES = {
     'Helm': 'platform', 'Linux': 'leadership transition', 'DigitalOcean': 'platform',
     'PostgreSQL': 'retrieval love-letter', 'pgvector': 'retrieval', 'GitHub Actions': 'workflows',
     'Infisical': 'workflows', 'STIGs': 'assessment intern', 'Agile': 'sugar coursework',
-    'Scrum': 'hackcu', 'Sprint planning': 'process verse-team', 'scikit-learn': 'property curiosity',
+    'Scrum': 'hackcu', 'Sprint planning': 'process verse-team',
+    'User stories': 'verse-team', 'Acceptance criteria': 'verse-team process', 'scikit-learn': 'property curiosity',
 }
-LISTED = {'MySQL', 'Git', 'GitLab SAST', 'CI/CD', 'OpenSCAP', 'SRGs', 'CIS Benchmarks', 'User stories'}
-RESUME_LIST = {'Jira', 'Requirements analysis', 'Acceptance criteria'}
+LISTED = {'MySQL', 'Git', 'GitLab SAST', 'CI/CD', 'OpenSCAP', 'SRGs', 'CIS Benchmarks'}
+RESUME_LIST = {'Jira', 'Requirements analysis'}
 
 
 # Curated capabilities from the public evidence, separate from résumé keywords.
@@ -117,6 +118,7 @@ EVIDENCE_USE = {
     'GitHub Actions': 'Workflow automation', 'Infisical': 'Workflow automation',
     'STIGs': 'Professional assessments', 'Agile': 'Capstone and coursework',
     'Scrum': 'Volunteer team leadership', 'Sprint planning': 'Team leadership',
+    'User stories': 'WalkXR roadmap', 'Acceptance criteria': 'WalkXR roadmap and skills summary',
     'scikit-learn': 'Coursework',
 }
 
@@ -274,7 +276,10 @@ def skill_index(pages, resume, facts):
                 source = page.text('main' if key == 'coursework' else anchor or 'main')
             term = {'Multi-agent workflows': 'agents', 'STIGs': 'STIGs?'}.get(name, re.escape(name))
             if key == 'verse-team':
-                term = 'sprints'
+                if name == 'Sprint planning':
+                    term = 'sprints'
+                require(re.search(r'(?<![\w+])' + term + r'(?![\w+])', facts[key]['text'], re.I),
+                        f'Review evidence for {name} in {key}')
             require(re.search(r'(?<![\w+])' + term + r'(?![\w+])', source, re.I),
                     f'Review evidence for {name} in {key}')
             urls.append(ORIGIN + links[key])

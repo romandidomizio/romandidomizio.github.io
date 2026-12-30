@@ -98,7 +98,7 @@ export const requirements = [
     requirement('testing', 'Testing and simulation', /\b(?:testing|quality assurance|simulation|tests?|regression testing|test automation)\b/i, ['verse-simulation', 'story-demo']),
     requirement('team', 'Small-team leadership', /\b(?:lead(?:ership|ing)?|mentor(?:ing|ship)?|(?:people|staff|team|engineering) manage(?:ment|r)|manag(?:e|ing) (?:a |an |the )?(?:small )?(?:engineering )?(?:teams?|engineers?|staff)|team lead|coaching)\b/i, ['leadership', 'verse-team', 'hackcu'], [],
         'These examples establish project leadership and onboarding. Direct reports or formal performance management are unverified.'),
-    requirement('agile', 'Project delivery', /\b(?:jira|agile|sprints?|scrum|roadmap|requirements analysis|acceptance criteria|product management|project management)\b/i, ['process', 'verse-team', 'hackcu']),
+    requirement('agile', 'Project delivery', /\b(?:jira|agile|sprints?|scrum|roadmap|user[ -]stor(?:y|ies)|requirements analysis|acceptance criteri(?:on|a)|product management|project management)\b/i, ['process', 'verse-team', 'hackcu']),
     requirement('space', 'Space systems and defense', /\b(?:space systems?|satellites?|ground software|national security|defen[cs]e|aerospace|space)\b/i,
         ['current', 'assessment'], [], 'The work covers satellite ground software reviews. It does not establish flight experience.'),
     requirement('flight', 'Flight and embedded systems', /\b(?:flight|spacecraft|embedded|firmware|microcontrollers?|avionics|gnc|guidance|(?:free)?rtos|autonomy|human spaceflight|real[ -]?time)\b/i, [], ['current', 'curiosity'],
