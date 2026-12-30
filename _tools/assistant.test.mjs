@@ -1111,7 +1111,8 @@ test('Specific tools retain independent priorities, source limits and stable ali
         }
     }
     for (const [a, b] of [['GCP', 'Google Cloud'], ['Azure', 'AKS'], ['SQL Server', 'MSSQL'],
-        ['STIGs', 'STIG'], ['DO-178C', 'DO 178C'], ['Bash', 'Bash']]) {
+        ['STIGs', 'STIG'], ['DO-178C', 'DO 178C'], ['Bash shell', 'Bash'],
+        ['GitHub Actions for CI/CD', 'GitHub Actions'], ['Bash', 'Bash']]) {
         const job = analyze('Required: ' + a + '\nPreferred: ' + b);
         assert.deepEqual(job.rows.map(r => r.group), ['clarify'], a);
     }
@@ -1125,6 +1126,10 @@ test('Specific tools retain independent priorities, source limits and stable ali
     const split = analyze('Required: classification and NumPy\nPreferred: regression and anomaly detection');
     assert.deepEqual(split.rows.map(r => r.fact), ['curiosity', 'curiosity', 'property', 'curiosity']);
     assert.ok(!find(split, 'ml.anomaly-detection').direct.includes('property'));
+    for (const word of ['classification', 'classifiers', 'classifier']) {
+        const task = analyze('Required: ' + word + '\nPreferred: regression');
+        assert.deepEqual(find(task, 'ml.classification').direct, ['curiosity']);
+    }
     assert.deepEqual(find(analyze('Shell scripting'), 'unix').direct, ['languages']);
     assert.equal(find(analyze('Unix'), 'unix').kind, 'adjacent');
 });
@@ -1134,7 +1139,7 @@ test('Only a matching degree or named CS alternative can claim the B.S. directly
         'Bachelor’s degree in electrical engineering or a related field', 'B.Sc. in astronomy',
         'Bachelor’s degree in biology or related field', 'Bachelor’s degree in business or equivalent work experience',
         'Bachelor’s degree in a related field', 'B.S. in engineering or equivalent',
-        'B.S. in CS with a 3.9 GPA']) {
+        'B.S. in CS with a 3.9 GPA', 'B.S. in Computer Science or Mathematics with a minimum GPA of 3.9']) {
         const job = analyze('Required: ' + text);
         assert.equal(job.rows.length, 1, text);
         assert.deepEqual(jobInput(job).requirements[0].direct, [], text);
@@ -1142,19 +1147,21 @@ test('Only a matching degree or named CS alternative can claim the B.S. directly
         if (find(job, 'degree')) {
             assert.equal(job.strongest.kind, 'adjacent', text);
             assert.equal(job.strongest.fact, 'degree', text);
-            assert.match(job.strongest.boundary, /Confirm whether this field is accepted/);
+            assert.match(job.strongest.boundary, /requested field and any additional conditions/);
         }
     }
     for (const text of ['Bachelor of Science in Computer Science', 'B.S. in CS or equivalent',
         'Bachelor’s degree in CS or a related field', 'BS in mathematics or computer science',
         'Bachelor’s degree or equivalent experience', 'BS in computer science or engineering',
-        'Must have a bachelor’s degree', 'a CS degree']) {
+        'Must have a bachelor’s degree', 'a CS degree', 'Bachelor’s degree or higher', 'B.S. Computer Science',
+        'BS in physics or BS in computer science', 'BA/BS in computer science or equivalent experience']) {
         assert.deepEqual(find(analyze(text), 'degree').direct, ['degree'], text);
     }
 });
 
 test('GitHub Actions cannot verify another CI system or an unrelated provider', () => {
-    for (const product of ['GitLab CI/CD pipeline development', 'GitLab Runner CI/CD',
+    for (const product of ['GitLab CI/CD pipeline development', 'GitLab Runner CI/CD', 'GitLab CICD',
+        'GitLab CI/CD platform', 'Jenkins CI/CD platform',
         'CI/CD using GitLab', 'Jenkins', 'CircleCI', 'Travis CI', 'Bitbucket Pipelines',
         'Azure DevOps', 'AWS CodePipeline']) {
         const job = analyze('Required: ' + product);
@@ -1163,6 +1170,8 @@ test('GitHub Actions cannot verify another CI system or an unrelated provider', 
         assert.ok(!find(job, 'ci'));
         assert.deepEqual(ask('Did Roman use ' + product + ' at WeOwnNet?').ids, [], product);
     }
+    const vendor = analyze('Required: AWS CodePipeline\nPreferred: AWS');
+    assert.deepEqual(vendor.rows.map(r => [r.title, r.group]), [['AWS CodePipeline', 'required'], ['AWS', 'preferred']]);
     const mixed = analyze('Required: GitLab CI/CD\nPreferred: GitHub Actions');
     assert.deepEqual(mixed.rows.map(r => [r.group, r.kind]), [['required', 'adjacent'], ['preferred', 'direct']]);
     assert.deepEqual(find(analyze('GitHub Actions'), 'ci').direct, ['workflows']);

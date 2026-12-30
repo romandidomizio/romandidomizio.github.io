@@ -320,11 +320,13 @@ const subjects = {
     ]
 };
 
+// A product can include the category in its name or description.
+// “AWS Lambda” means Lambda and “Bash shell” means Bash. Two named
+// alternatives in one clause, such as “EC2 or Lambda”, stay one choice.
+const broadTerms = { aws: 'aws', 'infrastructure-code': 'infrastructure-as-code', unix: 'shell', ci: 'ci-cd' };
 function subject(id, text) {
-    const found = subjects[id]?.filter(item => item.pattern.test(text)) ?? [];
-    // “AWS Lambda” is about Lambda. “EC2 or Lambda” stays one choice.
-    if (found.length > 1 && ['aws', 'infrastructure-code'].includes(id) &&
-        found[0] === subjects[id][0]) found.shift();
+    let found = subjects[id]?.filter(item => item.pattern.test(text)) ?? [];
+    if (found.length > 1) found = found.filter(item => item.id !== broadTerms[id]);
     return found.length === 1 ? found[0] : { id: 'general', label: '' };
 }
 
@@ -361,14 +363,19 @@ function combine(entries, rows) {
 // Accept an unrestricted B.S. or an explicit CS option. A different field
 // followed by "or equivalent" cannot borrow the CS qualification.
 function supportsDegree(text) {
+    // GPA and additional conditions can apply to every option in a list.
+    if (/\b(?:gpa|grade point|with|plus|accredited|honou?rs?)\b|\d/i.test(text)) return false;
     if (degreeChoice(text) === 'bachelor') return true;
     const name = text.toLowerCase()
         .replace(/^(?:(?:we )?(?:requires?|prefer)|(?:you |candidates? )?must (?:have|hold)) /, '')
         .replace(/^(?:an? |at least a |minimum of a )/, '')
         .replace(/(?: (?:is |are )?(?:required|preferred|mandatory|optional|needed))?\.?$/, '')
+        .replace(/ (?:or (?:higher|above|better)|minimum)$/, '')
+        .replace(/\bb\.?a\.?\s*\/\s*b\.?s\.?|\bb\.?s\.?\s*\/\s*b\.?a\.?/g, 'bs')
+        .replace(/\bb\.?s\.?c? (?=computer science\b|cs\b)/g, 'bs in ')
         .replace(/ or (?:an? )?equivalent(?: (?:work |professional |practical )?experience)?$/, '')
         .replace(/( (?:cs|computer science)) or (?:a )?related field$/, '$1');
-    const field = /^(?:computer science|cs)$/;
+    const field = /^(?:(?:an? )?(?:bachelor(?:['’]?s)?(?: of science)?|bs|b\.s\.?|bsc)(?: degree)? in )?(?:computer science|cs)$/;
     const accepted = fields => fields.split(' or ').some(option => field.test(option));
     const degree = /^(?:(?:bachelor(?:['’]?s)?(?: of science)?|bs|b\.s\.?|bsc)(?: degree)?|undergraduate degree)(?: in (.+))?$/.exec(name);
     if (degree) return !degree[1] || accepted(degree[1]);
@@ -384,13 +391,13 @@ const names = {
     unix: /\b(?:bash|linux|rhel)\b/gi,
     llm: /\bopenrouter\b/gi,
     database: /\b(?:postgres(?:ql)?|sql)\b/gi,
-    ml: /\b(?:pandas|numpy|scipy|scikit[ -]?learn|regression|classification)\b/gi,
+    ml: /\b(?:pandas|numpy|scipy|scikit[ -]?learn|regression|classification|classifiers?)\b/gi,
     rag: /\b(?:retrieval|embedding)\w*/gi
 };
 function named(text) {
     return text.toLowerCase().replaceAll('red hat enterprise linux', 'rhel linux')
         .replaceAll('static application security testing', 'static analysis')
-        .replaceAll('classification', 'classifier').replaceAll('postgresql','postgres sql')
+        .replace(/classification|classifiers/g, 'classifier').replaceAll('postgresql','postgres sql')
         .replaceAll('scikit-learn', 'scikitlearn').replaceAll('scikit learn', 'scikitlearn');
 }
 // Limit the *entire* candidate list. A later model may choose any listed
@@ -506,7 +513,7 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
     if (id === 'degree' && !supportsDegree(text)) {
         direct = [];
         adjacent = ['degree'];
-        boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
+        boundary = 'His completed degree is in computer science. Check the requested field and any additional conditions.';
     }
     if (id === 'scrum' && /\bscrum[ -]?master\b/i.test(text)) {
         title = 'Scrum Master';
@@ -589,6 +596,7 @@ export function compareJob(raw, index) {
             // requirement. Other clauses still get their own evidence.
             if (rule.id === 'other-cert') return credential;
             if (rule.id === 'ci' && recognized.some(r => r.id === 'ci-platform')) return false;
+            if (rule.id === 'aws' && !rule.test.test(clause.text.replace(/\b(?:aws|amazon web services) codepipeline\b/gi, ''))) return false;
             if (rule.id === 'other-cloud' && /\bazure (?:devops|pipelines?)\b/i.test(clause.text) &&
                 !/\bazure\b(?! (?:devops|pipelines?)\b)|\b(?:aks|gcp|gke|google cloud)\b/i.test(clause.text)) return false;
             if (['software', 'team'].includes(rule.id) && recognized.some(r => r.id === 'people')) return false;
@@ -602,7 +610,7 @@ export function compareJob(raw, index) {
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
             if (rule.id === 'cloud' && (/\bcloud security\b/i.test(clause.text) || assessmentWork.test(clause.text) ||
-                recognized.some(r => ['aws','other-cloud','infrastructure-code'].includes(r.id)))) return false;
+                recognized.some(r => ['aws','other-cloud','infrastructure-code','ci-platform'].includes(r.id)))) return false;
             return true;
         });
         if (!matches.length) {
