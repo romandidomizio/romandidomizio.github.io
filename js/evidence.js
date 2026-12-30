@@ -331,9 +331,12 @@ export function search(raw, index) {
         const note = /\broadmaps?\b/.test(text) ? 'Roman wrote items for the roadmap. Ownership of the full roadmap is unconfirmed.' : '';
         return answer(collaborator ? 'verse-design' : 'verse-team', note);
     }
-    if (/\bgithub actions?\b/.test(text)) {
+    if (/\b(?:github actions?|actions runners?)\b/.test(text)) {
+        if (/\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|actions? (?:(?:\(?ci(?:[/ -]?cd)?\)?|build) )?(?:platforms?|infrastructure)|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/.test(text)) {
+            return unknown('GitHub Actions administration is unconfirmed.');
+        }
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {
-            return unknown('The GitHub Actions example is at WeOwnNet. Ask about other results separately.');
+            return unknown('The GitHub Actions evidence covers WeOwnNet only.');
         }
         return answer('workflows');
     }
@@ -373,10 +376,8 @@ export function search(raw, index) {
 export function selectAnswer(raw, local, index) {
     expect(exact(raw, ['ids']) && Array.isArray(raw.ids) && raw.ids.length > 0 && raw.ids.length <= 3 &&
         new Set(raw.ids).size === raw.ids.length && raw.ids.every(id => local.eligible.includes(id) && index.get(id)));
-    const required = local.ids[0];
     // Keep the quantitative caveat first.
-    if (['projection', 'disagreement', 'forest', 'evaluation', 'holdout'].includes(required)) {
-        return { ...local, ids: unique([required, ...raw.ids, ...local.ids]).slice(0, 3) };
-    }
-    return { ...local, ids: unique([...raw.ids, ...local.ids]).slice(0, 3) };
+    const [first] = local.ids;
+    const pinned = ['projection', 'disagreement', 'forest', 'evaluation', 'holdout'].includes(first) ? [first] : [];
+    return { ...local, ids: unique([...pinned, ...raw.ids, ...local.ids]).slice(0, 3) };
 }

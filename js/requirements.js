@@ -7,6 +7,9 @@ const requirement = (id, title, test, direct = [], adjacent = [], boundary = '')
 const gap = (id, title, test, reason) => requirement(id, title, test, [], [], reason);
 export const assessmentWork = /\b(?:software[ -]assurance|(?:cyber[ -]?)?security[ -]assessments?)\b/i;
 export const assessmentCredential = new RegExp(assessmentWork.source + ' (?:credentials?|certificates?|certifications?)\\b', 'i');
+// Keep these limits in sync with Ask. Both paths must accept plain workflows.
+const actionsAdministration = /^(?=.*\b(?:github actions?|actions runners?)\b).*\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|actions? (?:(?:\(?ci(?:[/ -]?cd)?\)?|build) )?(?:platforms?|infrastructure)|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/i;
+const repositoryHost = /^(?=.*\b(?:gitlab|bitbucket|github(?! actions?\b))\b).*\b(?:platforms?|dev(?:sec)?ops|enterprise|admin\w*|infrastructure|cloud|site reliability|sre|self[ -]host\w*|servers?|runners?)\b/i;
 const securityWork = /\b(?:cyber\s*security|(?:software|systems?|cloud|application|product) security|security engineer(?:ing)?|sast|static analysis|appsec|accreditation|stigs?|security reviews?)\b/i;
 
 // Keep different priorities independent, for example required stories and optional Jira.
@@ -63,9 +66,9 @@ export const requirements = [
         'Helm-based deployments transfer to configuration management. Direct use of the requested tool is unverified.'),
     requirement('unix', 'Linux and shell workflows', /\b(?:linux|bash|shell|unix|rhel)\b/i, ['languages', 'leadership']),
     requirement('ci', 'CI/CD and workflow automation', /\b(?:ci\s*[/ -]?\s*cd|github actions|continuous integration|workflows?|devsecops|automate|automation|n8n)\b/i, ['workflows', 'reports']),
-    requirement('code-host', 'Repository hosting', /^(?=.*\b(?:gitlab|bitbucket|github(?! actions?\b))\b).*\b(?:platforms?|dev(?:sec)?ops|enterprise|admin\w*|infrastructure|cloud|site reliability|sre|self[ -]host\w*|servers?|runners?)\b/i, [], ['workflows'],
-        'Roman built GitHub Actions workflows. Administration of the named platform needs separate confirmation.'),
-    requirement('ci-platform', 'CI platform', /\b(?:gitlab(?=.{0,72}\b(?:ci(?:cd)?\b|continuous integration|pipelines?|workflows?|automation))|jenkins|circleci|travis ci|bitbucket pipelines?|azure (?:pipelines?|devops)|codepipeline)\b|\b(?:ci\s*[/ -]?\s*cd|continuous integration|pipelines?|workflows?|automation)\b.{0,72}\bgitlab\b/i, [], ['workflows'],
+    requirement('code-host', 'Repository hosting', new RegExp(repositoryHost.source + '|' + actionsAdministration.source, 'i'), [], ['workflows'],
+        'Roman used GitHub Actions for branch checks and security scans. Administration of the named platform needs separate confirmation.'),
+    requirement('ci-platform', 'CI platform', /\b(?:(?:gitlab|bitbucket)(?=.{0,72}\b(?:ci(?:cd)?|continuous integration|pipelines?|workflows?|automate|automation)\b)|jenkins|circleci|travis ci|azure (?:pipelines?|devops)|codepipeline)\b|\b(?:ci(?:\s*[/ -]?\s*cd)?|continuous integration|pipelines?|workflows?|automate|automation)\b.{0,72}\b(?:gitlab|bitbucket)\b/i, [], ['workflows'],
         'Roman used GitHub Actions for branch checks and security scans. Confirm experience building pipelines on this platform.'),
     requirement('observability', 'Model monitoring', /\b(?:braintrust|model monitoring|model observability)\b/i, ['retrieval']),
     requirement('monitoring', 'Service observability', /\b(?:slo|sli|prometheus|grafana|opentelemetry|datadog)\b/i, [], ['retrieval'],

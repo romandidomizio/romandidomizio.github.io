@@ -459,3 +459,28 @@ test('role comparison keeps product priorities and limits an equivalent degree t
     await expect(rows).toContainText('Administration of the named platform needs separate confirmation.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('workflow experience stays separate from runner administration and Bitbucket CI', async ({ page }) => {
+    await page.setViewportSize({ width: 350, height: 780 });
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    for (const [requirement, title] of [
+        ['GitHub Actions runner administration', 'GitHub Actions administration'],
+        ['Bitbucket CI/CD', 'Bitbucket Pipelines'],
+        ['GitHub Actions, including self-hosted runners', 'GitHub Actions administration'],
+        ['Continuous integration and delivery with Bitbucket', 'Bitbucket Pipelines']
+    ]) {
+        await submit(page, 'Required: ' + requirement + '\nPreferred: GitHub Actions workflows');
+        await expect(rows).toHaveCount(2);
+        await expect(rows.filter({ hasText: title })).toContainText('Required · Adjacent experience');
+        await page.locator('[data-view="ramp"]').click();
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText(title);
+        await expect(rows.locator('a').first()).toHaveAttribute('href', '/experience.html#weownnet');
+        await page.locator('[data-view="strong"]').click();
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText('Preferred · Direct evidence');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
+        await page.locator('#again').click();
+    }
+});

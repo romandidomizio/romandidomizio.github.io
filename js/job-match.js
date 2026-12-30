@@ -100,6 +100,25 @@ function targets(parts, mixedProviders) {
     return result;
 }
 
+// Preserve the original excerpt when a CI requirement contains a list separator.
+const ciPhrase = /\b(?:ci (?:and|&) cd|continuous integration (?:and|&) (?:continuous )?(?:delivery|deployment))\b/;
+const runnerClause = /\bgithub actions?\s*,\s*including (?:(?:managing|maintaining|configuring|provisioning|administering) )?(?:self[ -]hosted )?runners?\b/;
+const listPattern = separator => new RegExp(ciPhrase.source + '|' + runnerClause.source + '|(' + separator.source + ')', 'gi');
+const listBreaks = listPattern(/,| and /);
+const providerBreaks = listPattern(/,| (?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /);
+
+function listItems(text, mixedProviders) {
+    const items = [];
+    let start = 0;
+    for (const match of text.matchAll(mixedProviders ? providerBreaks : listBreaks)) {
+        if (!match[1]) continue;
+        items.push(text.slice(start, match.index));
+        start = match.index + match[0].length;
+    }
+    items.push(text.slice(start));
+    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+}
+
 function parts(text) {
     // A heading applies to subsequent lines. Prefixes and suffixes inside a
     // line only qualify that clause. Keep every excerpt available for review.
@@ -136,10 +155,7 @@ function parts(text) {
             // “Kubernetes and Helm on AWS”. A separate AWS preference does
             // not constrain otherwise unqualified container experience.
             const mixedProviders = digitalOcean.test(groupText) && provider.test(groupText);
-            const separator = mixedProviders ?
-                /\s*,\s*|\s+(?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while)\s+/i : /\s*,\s*|\s+and\s+/i;
-            const split = groupText.split(separator)
-                .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+            const split = listItems(groupText, mixedProviders);
             const scopes = targets(split, mixedProviders);
             const jiraWork = jiraTasks(split);
             // A trailing qualifier on a bare pair ("X and Y preferred")
@@ -222,13 +238,18 @@ const subjects = {
         topic('SLO'),
         topic('SLI')
     ],
-    'code-host': [topic('GitLab'), topic('Bitbucket'), topic('GitHub')],
+    'code-host': [
+        topic('GitLab'),
+        topic('Bitbucket'),
+        topic('GitHub', /\bgithub\b(?! actions?\b)/i),
+        topic('GitHub Actions administration', /\b(?:github actions?|actions runners?)\b/i)
+    ],
     'ci-platform': [
         topic('GitLab CI', /\b(?:gitlab)\b/i),
         topic('Jenkins'),
         topic('CircleCI'),
         topic('Travis CI'),
-        topic('Bitbucket Pipelines', /\b(?:bitbucket pipelines?)\b/i),
+        topic('Bitbucket Pipelines', /\bbitbucket\b/i),
         topic('Azure Pipelines or DevOps', /\b(?:azure (?:pipelines?|devops))\b/i),
         topic('AWS CodePipeline', /\b(?:codepipeline)\b/i)
     ],
@@ -479,6 +500,9 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
         direct = /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
         if (!direct.length) adjacent = ['workflows'];
         boundary = 'The evidence covers automated GitHub Actions checks and security scans. Continuous delivery or a dedicated DevSecOps role needs confirmation.';
+    }
+    if (id === 'code-host' && /\brunners?\b/i.test(text)) {
+        boundary = 'Roman used GitHub Actions for branch checks and security scans. Runner administration is unconfirmed.';
     }
     if (id === 'cloud' && /\b(?:sre|site reliability)\b/i.test(text)) {
         direct = [];

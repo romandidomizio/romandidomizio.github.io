@@ -1193,3 +1193,63 @@ test('GitHub Actions cannot verify another CI system or an unrelated provider', 
     for (const text of ['Has he used Terraform in production?', 'What did he deploy on Azure?',
         'Where did he use SQL Server at WeOwnNet?']) assert.deepEqual(ask(text).ids, []);
 });
+
+test('Workflow use stays separate from Bitbucket CI and GitHub Actions administration', () => {
+    for (const [title, product, key] of [
+        ['Bitbucket Pipelines', 'Bitbucket CI/CD', 'ci-platform'],
+        ['Bitbucket Pipelines', 'CI/CD on Bitbucket', 'ci-platform'],
+        ['Bitbucket Pipelines', 'CI on Bitbucket', 'ci-platform'],
+        ['GitHub Actions administration', 'GitHub Actions runner administration', 'code-host'],
+        ['GitHub Actions administration', 'Administer self-hosted GitHub Actions runners', 'code-host'],
+        ['GitHub Actions administration', 'GitHub Actions platform administration', 'code-host'],
+        ['GitHub Actions administration', 'Manage GitHub Actions infrastructure', 'code-host'],
+        ['Bitbucket Pipelines', 'Continuous integration and continuous delivery on Bitbucket', 'ci-platform'],
+        ['Bitbucket Pipelines', 'Continuous integration and deployment with Bitbucket', 'ci-platform'],
+        ['Bitbucket Pipelines', 'CI and CD on Bitbucket', 'ci-platform'],
+        ['GitHub Actions administration', 'Manage GitHub Actions CI/CD infrastructure', 'code-host'],
+        ['GitHub Actions administration', 'Maintain build infrastructure for GitHub Actions', 'code-host'],
+        ['GitHub Actions administration', 'Manage organization-wide GitHub Actions policies', 'code-host'],
+        ['GitHub Actions administration', 'Manage GitHub Actions permissions', 'code-host'],
+        ['GitHub Actions administration', 'GitHub Actions, including runner administration', 'code-host'],
+        ['GitHub Actions administration', 'GitHub Actions, including self-hosted runners', 'code-host'],
+        ['GitHub Actions administration', 'Administer self-hosted Actions runners', 'code-host'],
+        ['GitHub Actions administration', 'Actions Runner Controller', 'code-host'],
+        ['GitHub Actions administration', 'GitHub Actions, including managing self-hosted runners', 'code-host'],
+        ['GitHub Actions administration', 'GitHub Actions (CI/CD) platform operations', 'code-host']
+    ]) {
+        assert.deepEqual(ask('Did Roman use ' + product + '?').eligible, [], product);
+        const solo = analyze('Required: ' + product);
+        assert.deepEqual(solo.rows.map(r => [r.id, r.title, r.kind]), [[key, title, 'adjacent']], product);
+        assert.deepEqual(solo.ramp, solo.rows);
+        for (const [scope, use] of [['required', 'preferred'], ['preferred', 'required']]) {
+            const text = scope + ': ' + product + '\n' + use + ': GitHub Actions workflows';
+            const job = analyze(text);
+            assert.equal(job.rows.length, 2, text);
+            assert.deepEqual(job.ramp.map(r => [r.title, r.group]), [[title, scope]], text);
+            assert.equal(job.strongest.group, use, text);
+            assert.equal(job.strongest.kind, 'direct');
+            const rows = jobInput(job).requirements;
+            assert.deepEqual(rows.find(r => r.id === key), { id: key, label: title, direct: [], adjacent: ['workflows'] });
+            assert.deepEqual(rows.find(r => r.id === 'ci').direct, ['workflows']);
+            const matches = rows.map(r => ({ id: r.id, fact: 'workflows' }));
+            assert.deepEqual(applyJob({ matches }, job).ramp, job.ramp);
+        }
+    }
+    const products = analyze('Required: GitHub Actions runner administration, Bitbucket CI/CD\nPreferred: GitHub Enterprise administration, GitLab CI');
+    assert.deepEqual(products.rows.map(r => [r.id, r.group]), [
+        ['code-host.github-actions-administration', 'required'], ['ci-platform.bitbucket-pipelines', 'required'],
+        ['code-host.github', 'preferred'], ['ci-platform.gitlab-ci', 'preferred']
+    ]);
+    assert.equal(products.ramp.length, 4);
+    const alias = analyze('Required: Bitbucket Pipelines\nPreferred: Bitbucket CI/CD');
+    assert.deepEqual(alias.rows.map(r => r.group), ['clarify']);
+    for (const text of ['Did Roman administer GitHub Actions runners?', 'Has he used Bitbucket CI/CD?',
+        'Did he manage GitHub Actions infrastructure?', 'Did he administer the GitHub Actions platform?']) {
+        assert.deepEqual(ask(text).eligible, [], text);
+    }
+    assert.deepEqual(ask('How did Roman use GitHub Actions workflows?').eligible, ['workflows']);
+    const checks = 'Run security scans with GitHub Actions workflows';
+    assert.equal(find(analyze(checks), 'ci').kind, 'direct');
+    assert.deepEqual(ask('Did he ' + checks + '?').eligible, ['workflows']);
+    assert.equal(find(analyze('Deploy infrastructure with GitHub Actions workflows'), 'code-host'), undefined);
+});
