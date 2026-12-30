@@ -248,7 +248,9 @@ test('project cards match the published order and open the right experiments', a
     await page.locator('#sugar a[href="/playground.html"]').click();
     await expect(page.locator('#price')).toHaveValue('0.00');
     await page.goBack();
-    await page.locator('#curiosity a[href="/telemetry.html?start=3550"]').click();
+    // Link to the canonical lab from the directory of projects. Bookmarks
+    // from Labs can still request this exact sample explicitly.
+    await page.locator('#curiosity a[href="/telemetry.html"]').click();
     await expect(page.locator('#lab-window')).toHaveValue('3550');
 });
 
