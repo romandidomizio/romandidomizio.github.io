@@ -2,7 +2,7 @@ import { el, download } from './lab-ui.js';
 import { action, link, p } from './ask-view.js';
 import { missions } from './lab-catalog.js';
 import { changes, exportPlan, plan, variant } from './scenarios.js';
-import { propose, acceptProposal, transfer } from './plan-request.js?v=e79b0237dca0';
+import { propose, acceptProposal, transfer } from './plan-request.js?v=309eb6219881';
 
 export const form = {
     heading: 'Describe one decision', label: 'Your scenario request', action: 'Preview locally',

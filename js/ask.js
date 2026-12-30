@@ -1,7 +1,7 @@
 import { byId as get, el, fmt, startTask, dataUnavailable } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
-import { loadEvidence, question, search, selectAnswer } from './evidence.js?v=a1fde8f4aef1';
+import { loadEvidence, question, search, selectAnswer } from './evidence.js?v=89825502628e';
 import { present, referenceTitle } from './ask-view.js';
 
 const client = liveClient();
@@ -235,8 +235,8 @@ function bind() {
 }
 
 async function loadMode() {
-    if (task === 'job') return import('./ask-job.js?v=0e9219a322cd');
-    if (task === 'scenario') return import('./ask-scenario.js?v=66ce7c7935e9');
+    if (task === 'job') return import('./ask-job.js?v=b97c560a036d');
+    if (task === 'scenario') return import('./ask-scenario.js?v=69eafb624d99');
     return null;
 }
 

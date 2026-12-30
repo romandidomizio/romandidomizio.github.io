@@ -327,7 +327,7 @@ export function search(raw, index) {
         return answer(collaborator ? 'verse-design' : 'verse-team', note);
     }
     if (/\b(?:github actions?|actions runners?)\b/.test(text)) {
-        if (/\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|settings|governance|allow[ -]?lists?|access controls?|actions? (?:(?:\(?ci(?:\s*(?:[/&+-]|and)?\s*cd)?\)?|build) )?(?:platforms?|infrastructure)|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/.test(text)) {
+        if (/\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|settings|governance|allow[ -]?lists?|access controls?|(?:actions? |(?:including|such as) (?:(?:\w+ing|maintenance|management|setup|installation) (?:(?:[\w-]+|[&+]) ){0,4})?(?:(?:the|its) )?)(?:(?:\(?ci(?:\s*(?:[/&+-]|and)?\s*cd)?\)?|build) )?(?:platforms?|infrastructure(?![ -]as[ -]code))|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/.test(text)) {
             return unknown('GitHub Actions administration is unconfirmed.');
         }
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {

@@ -1311,3 +1311,47 @@ test('CI shorthand keeps independent skills, runner duties and delivery limits',
         assert.deepEqual(ask('Did Roman use GitHub Actions for ' + task + '?').eligible, []);
     }
 });
+
+test('CI caveats survive reordered terms and attached platform duties retain their scope', () => {
+    for (const join of [' + ', ' & ', ' and ', ', ', '\n']) {
+        for (const phrase of ['CI/CD', 'CI and CD', 'continuous integration and deployment']) {
+            for (const pair of [['GitHub Actions', phrase], [phrase, 'GitHub Actions']]) {
+                const text = 'Required: ' + pair.join(join);
+                const job = analyze(text);
+                assert.equal(job.rows.length, 1, text);
+                assert.deepEqual(job.strongest.direct, ['workflows'], text);
+                assert.match(job.strongest.boundary, /Continuous delivery/, text);
+                assert.deepEqual(job.rows[0].parts.map(r => r.text), pair, text);
+            }
+        }
+    }
+    for (const duty of ['platform administration', 'administering the platform', 'organization-wide settings',
+        'its policies and permissions', 'self-hosted runners', 'runner access controls',
+        'platform operations', 'the CI infrastructure', 'maintenance of the platform',
+        'installing and maintaining runners', 'setting up and managing self-hosted runners', 'installing and maintaining the platform',
+        'CI/CD infrastructure', 'CI & CD platform operations', 'CI and CD platform', 'CI+CD platform',
+        'GitHub-hosted and self-hosted runners', 'self-hosted & GitHub-hosted runners', 'cloud and self-hosted runners',
+        'hosted + managed runners', 'installing & maintaining the platform', 'installing + managing the CI/CD platform']) {
+        const text = 'GitHub Actions workflows, including ' + duty;
+        const job = analyze('Required: ' + text + ' and Python');
+        assert.deepEqual(job.rows.map(row => [row.id, row.kind]), [['code-host', 'adjacent'], ['python', 'direct']], text);
+        assert.equal(job.ramp[0].parts[0].text, text);
+        assert.equal(job.ramp[0].title, 'GitHub Actions administration');
+        assert.deepEqual(ask('Has Roman used ' + text + '?').eligible, []);
+    }
+    const iac = 'GitHub Actions workflows, including branch checks for infrastructure as code';
+    assert.deepEqual(ask('Did he use ' + iac + '?').eligible, ['workflows']);
+    assert.deepEqual(analyze(iac).rows.map(row => [row.id, row.kind]),
+        [['infrastructure-code', 'adjacent'], ['ci', 'direct']]);
+    const checks = analyze('GitHub Actions, including branch checks and security scans');
+    assert.deepEqual(checks.rows.map(row => row.kind), ['direct']);
+    const separate = analyze('Required: GitHub Actions and platform administration is optional');
+    assert.deepEqual(separate.rows.map(row => [row.group, row.kind]),
+        [['required', 'direct'], ['preferred', 'adjacent']]);
+    assert.equal(separate.ramp[0].parts[0].text, 'platform administration is optional');
+    for (const name of ['AWS', 'DigitalOcean', 'GitLab']) {
+        const job = analyze('Required: GitHub Actions and ' + name + ' platform administration');
+        assert.equal(find(job, 'ci').kind, 'direct', name);
+        assert.equal(job.rows.some(r => r.title === 'GitHub Actions administration'), false, name);
+    }
+});

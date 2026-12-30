@@ -487,6 +487,7 @@ test('workflow experience stays separate from runner administration and Bitbucke
         ['Manage organization-wide GitHub Actions settings', 'GitHub Actions administration'],
         ['Bitbucket CI/CD', 'Bitbucket Pipelines'],
         ['GitHub Actions, including self-hosted runners', 'GitHub Actions administration'],
+        ['GitHub Actions, including platform administration', 'GitHub Actions administration'],
         ['Continuous integration and delivery with Bitbucket', 'Bitbucket Pipelines']
     ]) {
         await submit(page, 'Required: ' + requirement + '\nPreferred: GitHub Actions workflows');
@@ -520,8 +521,11 @@ test('a CI list keeps all three skills and distinguishes integration from delive
     await expect(rows.nth(0)).toContainText('GitHub Actions administration');
     await expect(rows.nth(1)).toContainText('Bitbucket Pipelines');
     await page.locator('#again').click();
-    await submit(page, 'Required: GitHub Actions for CI and CD');
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toContainText('Continuous delivery');
+    for (const phrase of ['GitHub Actions for CI and CD', 'GitHub Actions + CI/CD', 'CI/CD & GitHub Actions']) {
+        await submit(page, 'Required: ' + phrase);
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText('Continuous delivery');
+        await page.locator('#again').click();
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

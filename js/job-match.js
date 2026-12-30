@@ -1,6 +1,6 @@
 import { exact } from './assistant-client.js';
-import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js?v=a1fde8f4aef1';
-import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=4c0fcbce76f5';
+import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js?v=89825502628e';
+import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=aedc839f9945';
 
 const deliveryIds = new Set(deliverySkills.map(r => r.id));
 const jira = deliverySkills.find(r => r.id === 'jira');
@@ -100,39 +100,53 @@ function targets(parts, mixedProviders) {
     return result;
 }
 
-// Compound CI names and runner responsibilities must survive list splitting.
+// Keep compound CI names intact before splitting a list.
 const ciPhrase = /\b(?:ci (?:and|[&+]) cd|continuous integration (?:and|[&+]) (?:continuous )?(?:delivery|deployment)|branch checks? (?:and|[&+]) security scans?)\b/;
-const runnerClause = /\bgithub actions?(?: workflows?)?\s*,\s*including (?:[\w-]+ ){0,6}runners?\b/;
-const listPattern = separator => new RegExp(ciPhrase.source + '|' + runnerClause.source + '|(' + separator.source + ')', 'gi');
+const pairedDuty = /\b(?:(?:including|such as) (?:(?!(?:gitlab|bitbucket)\b)(?:[\w-]+|[&+]) ){0,6}?runners?|policies (?:and|[&+]) permissions|(?:including|such as) (?:\w+ing(?: up)?|setup|installation|install|set up) (?:and|[&+]) (?:\w+ing|management|maintenance|maintain|manage|configure|operate))\b/;
+const listPattern = (separator, paired = false) =>
+    new RegExp(ciPhrase.source + (paired ? '|' + pairedDuty.source : '') + '|(' + separator.source + ')', 'gi');
 const listBreaks = listPattern(/,| and /);
-const ciBreaks = listPattern(/,| (?:and|[&+]) /);
-const providerBreaks = listPattern(/,| (?:and|[&+]|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /);
+const ciBreaks = listPattern(/,| (?:and|[&+]) /, true);
+const providerSeparator = /,| (?:and|[&+]|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /;
+const providerBreaks = listPattern(providerSeparator);
+const combinedBreaks = listPattern(providerSeparator, true);
 
 const actions = /\b(?:github actions?|actions runners?)\b/i;
 const pipelines = requirements.find(rule => rule.id === 'ci-platform').test;
 
-const duty = /\b(?:runners?|settings|permissions?|polic(?:y|ies)|access controls?)\b/i;
+const duty = /\b(?:runners?|settings|permissions?|polic(?:y|ies)|access controls?|governance|allow[ -]?lists?|(?:platform|infrastructure) admin\w*)\b|^admin\w*(?: (?:the |its )?(?:platform|infrastructure)\b|\.?$)/i;
 const dutyQualifier = /\b(?:required|requires?|optional|preferred|mandatory|needed|necessary|helpful|bonus|desired|a plus|nice[ -]to[ -]have)\b/i;
 
-// Keep unqualified runner duties with the named platform. A new priority
-// starts a separate requirement and never changes the preceding workflow.
-function sharedDuty(previous, next, hasPriority) {
-    const bareProduct = !hasPriority && /^github actions?$/i.test(previous.trim());
-    return actions.test(previous) && duty.test(next) && (bareProduct || !dutyQualifier.test(next)) &&
-        !actions.test(next) && !pipelines.test(next) && !/\b(?:github|gitlab|bitbucket)\b/i.test(next);
+// A qualified duty can keep the previous product without changing the excerpt.
+const linked = /^(?:including|such as) /i;
+const hostDuty = requirements.find(rule => rule.id === 'code-host').test;
+function actionDuty(previous, next) {
+    if (!actions.test(previous) || pipelines.test(next) || /\b(?:github(?![ -]hosted\b)|actions?|gitlab|bitbucket)\b/i.test(next)) return false;
+    if (linked.test(next) && /\brunners?\b/i.test(next)) return true;
+    if (provider.test(next) || digitalOcean.test(next) || /\bcloud\b/i.test(next)) return false;
+    return linked.test(next) ? hostDuty.test('GitHub Actions ' + next) : duty.test(next);
+}
+
+function sharedDuty(previous, next, separator, hasPriority) {
+    if (actions.test(previous) && /^(?:including|such as) (?:branch checks?|security scans?)\b/i.test(next)) return true;
+    if (!actionDuty(previous, next)) return false;
+    const example = linked.test(next);
+    const trailing = !hasPriority && !dutyQualifier.test(previous) &&
+        (example || /^github actions?$/i.test(previous.trim()));
+    return (example || separator !== ',') && (trailing || !dutyQualifier.test(next));
 }
 
 function listItems(text, mixedProviders, hasPriority) {
     const ci = actions.test(text) || pipelines.test(text);
-    const breaks = mixedProviders ? providerBreaks : ci ? ciBreaks : listBreaks;
+    const breaks = mixedProviders ? (ci ? combinedBreaks : providerBreaks) : ci ? ciBreaks : listBreaks;
     const items = [];
     let start = 0;
-    for (const match of text.matchAll(breaks)) {
-        if (!match[1]) continue;
+    const splits = [...text.matchAll(breaks)].filter(match => match[1]);
+    for (const [i, match] of splits.entries()) {
         const term = text.slice(start, match.index);
-        if (ci && match[1] !== ',') {
-            const [next] = text.slice(match.index + match[0].length).split(/,| (?:and|[&+]) /i, 1);
-            if (sharedDuty(term, next, hasPriority)) continue;
+        if (ci) {
+            const next = text.slice(match.index + match[0].length, splits[i + 1]?.index).trim();
+            if (sharedDuty(term, next, match[1], hasPriority)) continue;
         }
         items.push(term);
         start = match.index + match[0].length;
@@ -190,7 +204,9 @@ function parts(text) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional, jiraWork: jiraWork.has(i), ...scopes[i] });
+                // A qualified duty can have its own priority. Preserve the verbatim excerpt.
+                const inherited = i > 0 && actionDuty(split[i - 1], text);
+                rows.push({ text, inherited, group: group(text, prefix), production, professional, jiraWork: jiraWork.has(i), ...scopes[i] });
             }
         }
     }
@@ -263,7 +279,7 @@ const subjects = {
     'code-host': [
         topic('GitLab'),
         topic('Bitbucket'),
-        topic('GitHub', /\bgithub\b(?! actions?\b)/i),
+        topic('GitHub', /\bgithub\b(?! actions?\b|[ -]hosted\b)/i),
         topic('GitHub Actions administration', actions)
     ],
     'ci-platform': [
@@ -398,8 +414,10 @@ function combine(entries, rows) {
         // Repetition cannot turn a stronger constraint into a direct match.
         if (old.direct.length) {
             const direct = old.direct.filter(key => value.direct.includes(key));
-            if (direct.length) old.direct = direct;
-            else if (!value.direct.length) Object.assign(old, value, { id, title });
+            if (direct.length) {
+                old.direct = direct;
+                old.boundary ||= value.boundary;
+            } else if (!value.direct.length) Object.assign(old, value, { id, title });
             else {
                 old.adjacent = unique([...old.direct, ...value.direct, ...old.adjacent]);
                 old.direct = [];
@@ -643,7 +661,8 @@ export function compareJob(raw, index) {
             continue;
         }
         const choice = degreeChoice(clause.text);
-        const recognized = requirements.filter(r => r.test.test(clause.text) && !(choice === 'bachelor' && r.id === 'graduate'));
+        const scoped = clause.inherited ? 'GitHub Actions ' + clause.text : clause.text;
+        const recognized = requirements.filter(r => r.test.test(scoped) && !(choice === 'bachelor' && r.id === 'graduate'));
         const credential = recognized.some(r => r.id === 'other-cert') &&
             (namedCredential.test(clause.text) || assessmentCredential.test(clause.text) || !securityPlus.test(clause.text));
         const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
@@ -690,7 +709,7 @@ export function compareJob(raw, index) {
             }
             const key = rowId(rule, clause.text);
             if (!groups.has(key)) groups.set(key, []);
-            groups.get(key).push({ key, value: v, topic: subject(key, clause.text), clause });
+            groups.get(key).push({ key, value: v, topic: subject(key, scoped), clause });
         }
     }
     const map = new Map();
