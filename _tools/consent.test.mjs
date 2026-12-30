@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { createConsent } from '../js/consent.js';
+import { labStep } from '../js/lab-ui.js';
+import { observe } from '../js/observations.js';
 
 // No server or credentials. The test tab's fetch function only records calls.
 const origin = 'http://127.0.0.1:8765';
@@ -156,7 +159,7 @@ test('Only known actions, current registered routes, and bounded integers pass',
     ]) assert.equal(await client.submit(bad), false);
     assert.equal(seen, false);
     assert.equal(calls.length, before);
-    for (const path of ['/404.html', '/training.html', '/missing/index.html']) {
+    for (const path of ['/404.html', '/training.html', '/missing/index.html', '/missing/pruning.html', '/pruning']) {
         win.location.pathname = path;
         assert.equal(await client.submit({ ...view, page: path }), false);
     }
@@ -164,6 +167,42 @@ test('Only known actions, current registered routes, and bounded integers pass',
     assert.equal(await client.submit({ ...view, page: '/' }), true);
     assert.equal(await client.submit({ ...view, page: '/index.html' }), true);
     assert.equal(calls.at(-1).data.page, '/');
+});
+
+test('Visible visits and first lab results reach the consented transport on each eligible route', async t => {
+    const labs = new Set(['telemetry', 'operations', 'verification', 'report', 'inference',
+        'memory', 'simulation', 'playground', 'capacity', 'pruning']);
+    const files = readdirSync(new URL('../', import.meta.url))
+        .filter(name => name.endsWith('.html') && !['404.html', 'training.html'].includes(name));
+    for (const slug of labs) assert.ok(files.includes(slug + '.html'), slug);
+    t.after(() => {
+        for (const key of ['window', 'document', 'location', 'innerWidth']) delete globalThis[key];
+    });
+    for (const path of ['/', ...files.map(file => '/' + file)]) {
+        const { win, client, calls } = tab();
+        win.location.pathname = path;
+        Object.assign(win.document, { visibilityState: 'visible', dispatchEvent: e => win.dispatchEvent(e) });
+        Object.assign(globalThis, { window: win, document: win.document, location: win.location, innerWidth: 390 });
+        client.grant();
+        const pending = [];
+        const stop = observe({ getState: client.getState, submit(input) { pending.push(client.submit(input)); } });
+        labStep();
+        labStep();
+        stop();
+        const route = path === '/index.html' ? '/' : path;
+        const slug = route === '/' ? 'index' : route.slice(1, -5);
+        const expected = [['page_view', 'none'], ['landing', 'none']];
+        if (labs.has(slug)) expected.push(['lab_open', slug], ['lab_action', slug], ['lab_complete', slug]);
+        if (['curiosity', 'sugar'].includes(slug)) expected.push(['case_view', slug]);
+        assert.deepEqual(calls.map(({ data }) => [data.event, data.target]), expected, path);
+        assert.ok((await Promise.all(pending)).every(Boolean), path);
+        for (const call of calls) {
+            transport(call);
+            assert.equal(call.data.page, route);
+            assert.equal(call.data.device, 'small');
+        }
+        client.shutdown();
+    }
 });
 
 test('Missing capabilities, unavailable storage and invalid random IDs fail closed', async () => {

@@ -9,7 +9,7 @@ const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0
 const receipt = id => typeof id === 'string' && id.length === 36 && idPattern.test(id);
 const slugs = new Set(`index experience projects curiosity telemetry sugar education certifications about labs
     operations verification report inference memory simulation capacity ask portfolio privacy
-    notes rover-windows evidence-change engineering playground film`.split(/\s+/));
+    notes rover-windows evidence-change engineering playground pruning film`.split(/\s+/));
 const pages = new Set(['/', ...Array.from(slugs, slug => '/' + slug + '.html')]);
 const events = new Set(`page_view landing lab_open lab_action lab_complete case_view source_click video_play
     video_complete resume_click portfolio_export contact_click assistant_start client_error
