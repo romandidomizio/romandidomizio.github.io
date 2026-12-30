@@ -240,13 +240,16 @@ PAGE_RULES = {
     'curiosity': (*WINDOWS, '131 of 6,100', '23 features', '1,211', '726', '242', '31 votes',
                   r'precision at 31 votes 87\.5%', r'average precision 1\.0\b', '5,425', '35 readings',
                   r'235 [·/] 0', 'full series', *EXTENDED),
-    'portfolio#sheet-assurance': (TITLE, EMPLOYER, SIX, 'three projects', *VERIFY, *SCAN, *REPORT,
-                                  'separate test', 'independent demo', 'fictional'),
+    'portfolio#sheet-assurance': ('software assurance', 'I review satellite ground software', 'cybersecurity',
+                                  'Python and AI tools', 'automate', *COUNTS, 'combined', SIX, 'our app',
+                                  'one of my three projects', *VERIFY, *SCAN, *REPORT, 'separate test',
+                                  'separate pipeline', 'AI agents', 'independent demo', 'fictional'),
     'portfolio#sheet-rover': (*WINDOWS, '31 of 200 votes', 'at least 35', '4,635', '116 of 200', '117',
                               'recorded data', 'test extremes'),
-    'portfolio#sheet-platform': ('helped', 'DigitalOcean Kubernetes', *ESTIMATE, 'projections',
+    'portfolio#sheet-platform': ('helped', 'DigitalOcean Kubernetes', *ESTIMATE, 'projections', 'independent demo',
                                  'fictional traffic', r'26 go to the hosted service', r'200 finish for about \$0\.13'),
-    'portfolio#sheet-walkxr': (*WALK, 'retrieval', 'designed', 'LangGraph', 'fictional'),
+    'portfolio#sheet-walkxr': (*WALK, 'retrieval', 'designed', 'LangGraph', '2025 handoff', 'independent demo',
+                               'fictional', 'six to seven', 'weekly sprints'),
     'portfolio#sheet-sugar': (SUGAR_TEAM, 'React Native', 'tested with users', 'fictional listings'),
     'portfolio#sheet-hackcu': (THREE, 'five months', *ATTENDANCE, 'React', 'event-wide outcome'),
     'telemetry': ('portfolio', EVENT, '4,590', '4,720', '5,425', '35 of 50', '31 votes'),
@@ -369,16 +372,21 @@ class Audit:
         for source, patterns in PAGE_RULES.items():
             slug, _, anchor = source.partition('#')
             self.check(source, pages[slug].text(anchor), *patterns)
+        for key, title, company, start, end, _ in ROLES:
+            anchor = 'sheet-' + ('platform' if key == 'weownnet' else key)
+            if 'portfolio#' + anchor in PAGE_RULES:
+                self.check('portfolio#' + anchor, pages['portfolio'].text(anchor),
+                           title, company, period(start, end))
 
     def portfolio(self, page, rendered):
         # Poppler's layout mode may interleave the three columns. Compare
         # every extracted token per sheet, including counts and currencies.
         def words(value):
-            return Counter(re.findall(r'[$]?\d[\d,.]*\d%?|\w+%?', clean(value)))
+            return Counter(re.findall(r'[$]?\d[\d,.]*\d[%+]?|\w+%?', clean(value)))
 
         sheets = [text for text in rendered.split('\f') if text.strip()]
         self.expect('portfolio PDF', len(sheets) == 3, 'Expected three printed cases')
-        for key, sheet in zip(('assurance', 'rover', 'platform'), sheets):
+        for key, sheet in zip(('assurance', 'platform', 'walkxr'), sheets):
             self.expect('portfolio PDF/' + key, words(sheet) == words(page.text('sheet-' + key)),
                         'PDF text differs from public HTML')
             self.check('portfolio PDF/' + key, sheet, NAME, re.escape(EMAIL), 'Dec 2026')

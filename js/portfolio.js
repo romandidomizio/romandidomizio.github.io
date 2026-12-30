@@ -1,6 +1,6 @@
 // Only the public articles in the generated library can enter a save.
 // In particular, don't serialize the browser's DOM, URL or session storage.
-import { intro, pages, end } from './portfolio-library.js';
+import { intro, pages, end } from './portfolio-library.js?v=beb3ab36c2a4';
 
 const controls = document.querySelector('#selection');
 const boxes = [...controls.querySelectorAll('input[type=checkbox]')];
@@ -20,6 +20,16 @@ function preview() {
     document.querySelector('#case-count').textContent = count
         ? `${count} ${count === 1 ? 'case' : 'cases'} selected`
         : 'Choose at least one case to preview or save.';
+}
+
+function changeSelection() {
+    preview();
+    // Resetting a set or deselecting its bookmarked case must also retire
+    // the fragment, or reloading the page silently adds that case again.
+    if (!articles.some(article => article.hidden && '#' + article.id === location.hash)) return;
+    try {
+        history.replaceState(history.state, '', location.pathname + location.search);
+    } catch { /* Local file viewers can restrict history changes. */ }
 }
 
 function revealLink() {
@@ -51,14 +61,14 @@ function offerFile() {
 
 function enableSelection() {
     if (articles.some(page => !page) || boxes.some(box => !Object.hasOwn(pages, box.value))) return;
-    controls.addEventListener('change', preview);
+    controls.addEventListener('change', changeSelection);
     document.querySelector('#all-cases').addEventListener('click', () => {
         for (const box of boxes) box.checked = true;
         preview();
     });
     document.querySelector('#reset-cases').addEventListener('click', () => {
         for (const box of boxes) box.checked = box.defaultChecked;
-        preview();
+        changeSelection();
     });
     save.addEventListener('click', offerFile);
     print.addEventListener('click', () => {

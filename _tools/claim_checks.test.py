@@ -43,24 +43,44 @@ class Claims(unittest.TestCase):
             self.assertTrue(any('annotation destinations' in error for error in result.errors))
 
     def test_printed_cases_track_public_copy(self):
-        rendered = pdf_text(ROOT / 'downloads/Roman-Di-Domizio-Portfolio.pdf')
+        from portfolio import FEATURED, read_sheets
+
+        packet = ROOT / 'downloads/Roman-Di-Domizio-Portfolio.pdf'
+        rendered = pdf_text(packet)
+        sheets = read_sheets()
+        expected = [url for key in FEATURED for url in Page(sheets[key]).links]
+        self.assertCountEqual(pdf_links(packet), expected)
         source = self.pages['portfolio']
         result = Audit()
         result.portfolio(source, rendered)
         self.assertEqual([], result.errors)
         for value in [rendered.replace('62%', '66%'), rendered.replace('366', '365'),
+                      rendered.replace('4,000+', '4,000'),
                       rendered.replace('human review', 'automatic review'),
-                      rendered.replace('votes', 'counts'), rendered.split('\f', 1)[1],
+                      rendered.replace('LangGraph', 'LangChain'), rendered.split('\f', 1)[1],
                       rendered + rendered]:
             self.assertNotEqual(value, rendered)
             result = Audit()
             result.portfolio(source, value)
             self.assertTrue(result.errors)
 
-    def test_optional_cases_keep_scope(self):
+    def test_cases_keep_scope(self):
         source = (ROOT / 'portfolio.html').read_text()
-        for case, old, new in [('walkxr', 'about 90%', '90%'), ('sugar', 'tested with users', 'launched'),
-                               ('hackcu', '58% that cycle', '58% because of my design')]:
+        for case, old, new in [
+            ('assurance', 'I review satellite ground software', 'I use software'),
+            ('assurance', '4,000+', '400+'),
+            ('assurance', 'Aug 2026 to present', 'Mar 2026 to present'),
+            ('platform', 'AI Platform Engineer', 'AI Platform Lead'),
+            ('platform', 'Jul 2025 to Jun 2026', 'Jul 2025 to present'),
+            ('walkxr', 'AI Project Management Intern', 'AI Project Manager'),
+            ('walkxr', 'Mar to Jul 2025', 'Mar to Jul 2026'),
+            ('walkxr', 'about 90%', '90%'),
+            ('sugar', 'tested with users', 'launched'),
+            ('hackcu', '58% that cycle', '58% because of my design'),
+            ('rover', 'seven labeled windows from one event', 'seven independent events'),
+            ('rover', 'at least 35', 'at most 35')
+        ]:
+            self.assertIn(old, source)
             pages = {**self.pages, 'portfolio': Page(source.replace(old, new))}
             result = Audit()
             result.pages(pages)

@@ -12,13 +12,14 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://romandidomizio.com'
 LIBRARY = ROOT / 'js/portfolio-library.js'
+SELECTOR = ROOT / 'js/portfolio.js'
 FONT = ROOT / 'fonts/space-grotesk-latin-wght-normal.woff2'
 PDF = ROOT / 'downloads/Roman-Di-Domizio-Portfolio.pdf'
 STAMP = ROOT / '_tools/portfolio.sha256'
 TAGS = {'article', 'div', 'header', 'strong', 'span', 'h2', 'h3', 'p', 'figure',
         'figcaption', 'dl', 'dt', 'dd', 'footer', 'a'}
 ATTRIBUTES = {'class', 'id', 'aria-labelledby'}
-APPROVED = ('assurance', 'rover', 'platform', 'walkxr', 'sugar', 'hackcu')
+APPROVED = ('assurance', 'platform', 'walkxr', 'sugar', 'hackcu', 'rover')
 FEATURED = APPROVED[:3]
 CSS = '''
 :root {
@@ -64,7 +65,8 @@ def read_sheets():
                     tag.set('href', SITE + link)
         result[key] = ElementTree.tostring(tree, encoding='unicode') + '\n'
     choices = re.findall(r'<input type="checkbox" value="([a-z]+)"( checked)?>', page)
-    if (tuple(result) != APPROVED or tuple(k for k, _ in choices) != APPROVED or
+    index = re.findall(r'<a href="#sheet-([a-z]+)">', page)
+    if (tuple(result) != APPROVED or tuple(index) != APPROVED or tuple(k for k, _ in choices) != APPROVED or
             tuple(k for k, default in choices if default) != FEATURED):
         raise ValueError('Check the six case names, order and curated selection')
     return result
@@ -145,13 +147,24 @@ def main():
     args = parser.parse_args()
     sheets = read_sheets()
     snapshot = library(sheets)
+    # The entry script has a versioned URL, but a browser can still reuse
+    # a cached library and export different text from the live preview.
+    selector = SELECTOR.read_text()
+    digest = sha256(snapshot.encode()).hexdigest()[:12]
+    updated, count = re.subn(r"from '\./portfolio-library\.js(?:\?v=[a-f0-9]+)?'",
+                             f"from './portfolio-library.js?v={digest}'", selector)
+    if count != 1:
+        raise SystemExit('Expected one offline library import in js/portfolio.js')
     source = header(True) + ''.join(sheets[key] for key in FEATURED) + END
     source = source.replace('<strong>Roman Di Domizio</strong>', '<h1><strong>Roman Di Domizio</strong></h1>', 1)
     if args.check:
-        if LIBRARY.read_text() != snapshot:
+        if LIBRARY.read_text() != snapshot or selector != updated:
             raise SystemExit('Regenerate offline case sheets after reviewing portfolio.html')
     else:
         LIBRARY.write_text(snapshot)
+        if selector != updated:
+            SELECTOR.write_text(updated)
+            print('Updated js/portfolio.js. Run python3 _tools/site_meta.py to refresh its URL.')
     if args.pdf:
         data = render(source)
         PDF.parent.mkdir(exist_ok=True)
