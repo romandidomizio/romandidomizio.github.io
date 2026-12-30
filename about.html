@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/about.html">
+    <link rel="alternate" type="application/json" title="Engineering profile" href="https://romandidomizio.com/profile.json">
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
@@ -57,12 +58,31 @@
         "https://github.com/romandidomizio",
         "https://www.linkedin.com/in/roman-di-domizio"
       ],
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": "Cyber Systems Security Engineering Associate",
+        "skills": [
+          "Software security assessments",
+          "Python",
+          "AI-assisted report verification"
+        ]
+      },
       "knowsAbout": [
         "Software engineering",
+        "Software assurance",
         "Cybersecurity",
         "Applied AI",
-        "Cloud infrastructure"
-      ]
+        "Multi-agent systems",
+        "Python",
+        "Cloud infrastructure",
+        "Kubernetes"
+      ],
+      "subjectOf": {
+        "@type": "DigitalDocument",
+        "name": "Engineering profile",
+        "url": "https://romandidomizio.com/profile.json",
+        "encodingFormat": "application/json"
+      }
     },
     {
       "@type": "ProfilePage",
@@ -220,6 +240,11 @@ try {
             <p>In national defense and aerospace, I want to bring that same focus on evidence to autonomous systems and mission software. My <a href="/curiosity.html">analysis of Curiosity’s power readings</a> raised a question I’d like to explore in human spaceflight. When a spacecraft flags an unusual reading, what information would help the crew and flight controllers decide what to do next?</p>
             <p>I’m <a href="/education.html#plans">applying to master’s programs in aerospace engineering and space systems engineering</a> to better understand the hardware and mission operations behind those decisions.</p>
         </section>
+        <nav class="hm-explore-actions" aria-label="Profile formats">
+            <a href="/Roman-Di-Domizio-Resume.pdf">Résumé (PDF)</a>
+            <a href="/profile.json">Profile (JSON)</a>
+            <a href="/llms.txt">Portfolio guide (text)</a>
+        </nav>
     </main>
 
     <footer class="site-footer">

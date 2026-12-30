@@ -55,7 +55,15 @@ The cases above use site-authored test inputs or derived results. See [data cred
 - `css/site.css` defines the palette, typography, layout, focus styles and breakpoints. Reserve Orbitron for the site name and each page’s `h1`. Space Grotesk is the default for section headings, card titles, body text, navigation and actions. Use Roboto Mono for category labels, locations, dates, skill tags and standalone benchmark values. Keep numbers within sentences in the surrounding font. All three fonts and their licenses are in `fonts/`. The two Roboto Mono files use the Fontsource 5.3.1 Latin subset. U+00A0 uses a simple empty glyph with the original advance width to avoid an empty composite warning in Firefox.
 - Add a featured project as an article in `projects.html`. For earlier work, use a native `details` entry with a short result in its summary. Keep the ID on the outer element so `js/projects.js` can open old bookmarks. Give each media file its intrinsic size, alt text or a visible description. Include a WebVTT track for a narrated video. Link to the article with `/projects.html#your-id`.
 - The static build has no active visitor tracking or live model requests. Keep executable dependencies local and check network activity on every route. Do not put credentials, provider configuration or visitor submissions in this tree.
-- Review the individual entries in `data/evidence.json` when a source changes. A refreshed digest alone cannot confirm a claim. After editing the sources, regenerate the navigation and metadata, then run `python3 _tools/evidence.py` and `python3 _tools/data_integrity.py` in that order. Check all five generators with `--check`. Rebuild the relevant social cards separately.
+- Review the individual entries in `data/evidence.json` when a source changes. A refreshed digest alone cannot confirm a claim. After editing the sources, regenerate the navigation and metadata, then run `python3 _tools/evidence.py`, `python3 _tools/data_integrity.py` and `python3 -B _tools/public_profile.py` in that order. Check each generator with `--check`. Rebuild the relevant social cards separately.
+
+## Update the recruiting profile
+
+[Profile JSON](profile.json) and the [plain-text reading guide](llms.txt) are linked on Home, About and Ask. They work without JavaScript or a model. The guide offers a short list of sources. Support for this text file varies across services.
+
+- In the JSON, follow a skill’s `evidenceUrls` to read its context. Resolve `evidenceIds` against [public facts](data/evidence.json) by `id`. The profile and the facts must have matching source versions. Listed skills may have a page link alone.
+- Keep employment, teamwork, courses, training, design work and study distinct. Independent examples reference the role or project that motivated them. Their results belong to the examples.
+- Check the skill mappings, dates and source attribution in [the generator](_tools/public_profile.py) when the public material changes. Verify both exports after regenerating. The profile checks require Python 3.12 and Poppler’s `pdftotext`.
 
 ## Security and hosting
 
@@ -124,6 +132,8 @@ Use Python 3.12, Node 24 with npm, Poppler's `pdftotext`, Java 17 or newer and t
 git diff --check origin/main...HEAD
 python3 _tools/check_site.py
 python3 _tools/evidence.py --check
+python3 -B _tools/public_profile.py --check
+python3 -B _tools/public_profile.test.py
 python3 _tools/data_integrity.py --check
 python3 _tools/portfolio.py --check
 python3 _tools/claim_checks.py

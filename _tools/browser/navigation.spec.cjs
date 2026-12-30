@@ -44,6 +44,40 @@ test.describe('without JavaScript', () => {
         }
     });
 
+    test('profile links work without scripts and keep independent demos separate from role evidence', async ({ page }) => {
+        const loaded = [];
+        page.on('request', req => loaded.push(new URL(req.url()).pathname));
+        const paths = ['/profile.json', '/llms.txt'];
+        for (const route of ['/', '/about.html', '/ask.html']) {
+            await page.goto(route);
+            for (const path of paths) {
+                const link = page.locator('main a[href="' + path + '"]');
+                await expect(link).toBeVisible();
+                await expect(link).toHaveText(path.endsWith('json') ? 'Profile (JSON)' : 'Portfolio guide (text)');
+            }
+            if (route === '/ask.html') continue;
+            const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+            const person = schema['@graph'].find(item => item['@type'] === 'Person');
+            expect(person.hasOccupation.name).toBe(person.jobTitle);
+            expect(person.knowsAbout).toContain('Software assurance');
+            await expect(page.locator('link[rel="alternate"][type="application/json"]'))
+                .toHaveAttribute('href', person.subjectOf.url);
+        }
+        expect(loaded.filter(path => paths.includes(path))).toEqual([]);
+        const [data, guide] = await Promise.all(paths.map(path => page.request.get(new URL(path, page.url()).href)));
+        expect(data.headers()['content-type']).toMatch(/^application\/json/);
+        expect(guide.headers()['content-type']).toMatch(/^text\/plain/);
+        const profile = await data.json();
+        expect(await guide.text()).toContain(profile.summary);
+        const current = profile.experience.find(role => role.current);
+        expect(current.highlights.current).toBe(profile.summary);
+        expect(current.highlights.reports).toContain('before peer review');
+        expect(profile.independentDemos.examples[0].relatedWork.url).toBe(current.url);
+        const source = new URL(current.url);
+        await page.goto(source.pathname + source.hash);
+        await expect(page.locator(source.hash + ' h2')).toHaveText(current.title);
+    });
+
     test('lab fallbacks explain the decision', async ({ page }) => {
         for (const [lab, selector, clue] of [
             ['telemetry', '#lab-fallback', '117'], ['verification', '#fallback', 'unresolved'],

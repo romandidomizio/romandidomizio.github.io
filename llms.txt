@@ -1,0 +1,42 @@
+# Roman Di Domizio
+
+> At Lockheed Martin Space, Roman assesses the security of satellite ground software for national security space systems. He builds Python and AI tools to automate parts of those same assessments. He is a Cyber Systems Security Engineering Associate in Boulder, Colorado.
+
+## Profile and contact
+
+- [Engineering profile (JSON)](https://romandidomizio.com/profile.json) Roles, dates, skills, projects and sources.
+- [Skills](https://romandidomizio.com/#skills) Software assurance, AI automation and cloud infrastructure.
+- [Résumé (PDF)](https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf)
+- [Contact](https://romandidomizio.com/#contact) didomizio214@gmail.com · Boulder, Colorado
+- [GitHub](https://github.com/romandidomizio)
+- [LinkedIn](https://www.linkedin.com/in/roman-di-domizio)
+
+## Experience
+
+- [Lockheed Martin Space · Cyber Systems Security Engineering Associate](https://romandidomizio.com/experience.html#assurance) August 2026 to present. Roman delivered accreditation packages covering 4,000+ STIG checks and static application security testing (SAST) findings combined. The 366-rule timing covers a separate benchmark. Roman built a Python pipeline where AI agents draft, verify and revise report sections against source records. Generating a full assessment report takes about two hours before peer review. The team’s Python app cut the time to verify 366 STIG rules from about 30 hours to 3 hours, including human review. Roman leads the team that built it.
+- [Lockheed Martin Space · Cyber Security Engineer Intern](https://romandidomizio.com/experience.html#internship) May 2026 to August 2026. As a Cyber Security Engineer Intern, Roman led a three-person team that built an AI prototype for STIG reviews in three weeks. It ranked in the top 10 of 50+ intern projects at Lockheed Martin Space.
+- [WeOwnNet · AI Platform Engineer](https://romandidomizio.com/experience.html#weownnet) July 2025 to June 2026. As an AI Platform Engineer at WeOwnNet, Roman helped deploy and operate a production AI platform on DigitalOcean Kubernetes with Docker and Helm. At WeOwnNet, Roman moved retrieval-augmented generation storage to PostgreSQL with pgvector and monitored models with Braintrust.
+- [The Verse · AI Project Management Intern](https://romandidomizio.com/experience.html#walkxr) March 2025 to July 2025. At The Verse, Roman built a simulator that automated storyboard tests and logged results in a spreadsheet. It cut testing time by about 90% on that work. Roman built WalkXR’s first retrieval pipeline at The Verse with LlamaIndex, ChromaDB and Ollama. He designed a multi-agent system in LangGraph and planned how to share context and hand off tasks. The agent design was a 2025 handoff.
+- [HackCU · Tech Director](https://romandidomizio.com/experience.html#hackcu) August 2024 to March 2025. Roman led a three-person Scrum team from Figma to a React and Tailwind CSS launch in five months at HackCU. He coordinated releases with marketing, finance and logistics. Attendance rose 58% that cycle. The figure describes the event, and the redesign’s effect was not isolated.
+- [Lone Star Valet · Valet](https://romandidomizio.com/experience.html#valet) July 2021 to July 2022.
+- [Carmel Car Wash · Detail Specialist](https://romandidomizio.com/experience.html#detailing) August 2018 to July 2021.
+
+## Education and credentials
+
+- [B.S. in Computer Science](https://romandidomizio.com/education.html) Roman earned a B.S. in Computer Science from the University of Colorado Boulder in May 2025. His undergraduate GPA was 3.36.
+- [CompTIA Security+](https://romandidomizio.com/certifications.html#security-plus) Roman holds CompTIA Security+, issued in July 2026 and valid through July 2029.
+- [NASA Open Science 101](https://romandidomizio.com/certifications.html#open-science) Roman completed NASA Open Science 101 training in May 2026. It covered documenting and sharing data, code and research methods for reproducibility.
+
+## Projects and interests
+
+- [Project index](https://romandidomizio.com/projects.html) Current designs, a capstone and earlier coursework.
+- [Sugar](https://romandidomizio.com/sugar.html) Roman co-founded Sugar and led a six-person capstone team from Figma to a React Native app tested with users. He designed the architecture and used live demos to prioritize features. The team built its API with Node.js, Express and MongoDB.
+- [Career interests](https://romandidomizio.com/about.html#interests) Roman is interested in developer tools, AI research, autonomous systems, defense, aerospace and human spaceflight. He wants to study what evidence helps a person decide how to respond to an alert.
+
+## Further reading
+
+- [Narrated overview and transcript](https://romandidomizio.com/film.html#transcript)
+- [Printable case studies](https://romandidomizio.com/portfolio.html)
+- [Labs by role and project](https://romandidomizio.com/labs.html) Independent examples use fictional records or public data. Their results apply to each demo.
+- [Code and tests](https://romandidomizio.com/engineering.html)
+- [Public evidence index (JSON)](https://romandidomizio.com/data/evidence.json) Latest evidence date 2026-12-30.

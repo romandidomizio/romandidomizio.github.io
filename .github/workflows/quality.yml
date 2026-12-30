@@ -41,6 +41,8 @@ jobs:
           git diff --check HEAD^ HEAD
           python3 _tools/check_site.py
           python3 _tools/evidence.py --check
+          python3 -B _tools/public_profile.py --check
+          python3 -B _tools/public_profile.test.py
           python3 _tools/data_integrity.py --check
           python3 _tools/portfolio.py --check
       - name: Verify claims, exports, PDF text and regression fixtures

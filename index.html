@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/">
+    <link rel="alternate" type="application/json" title="Engineering profile" href="https://romandidomizio.com/profile.json">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
@@ -57,12 +58,31 @@
         "https://github.com/romandidomizio",
         "https://www.linkedin.com/in/roman-di-domizio"
       ],
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": "Cyber Systems Security Engineering Associate",
+        "skills": [
+          "Software security assessments",
+          "Python",
+          "AI-assisted report verification"
+        ]
+      },
       "knowsAbout": [
         "Software engineering",
+        "Software assurance",
         "Cybersecurity",
         "Applied AI",
-        "Cloud infrastructure"
-      ]
+        "Multi-agent systems",
+        "Python",
+        "Cloud infrastructure",
+        "Kubernetes"
+      ],
+      "subjectOf": {
+        "@type": "DigitalDocument",
+        "name": "Engineering profile",
+        "url": "https://romandidomizio.com/profile.json",
+        "encodingFormat": "application/json"
+      }
     },
     {
       "@type": "WebPage",
@@ -378,6 +398,8 @@ try {
                 <a href="/certifications.html">Certifications</a>
                 <a href="/education.html">Education</a>
                 <a href="/about.html">About</a>
+                <a href="/profile.json">Profile (JSON)</a>
+                <a href="/llms.txt">Portfolio guide (text)</a>
                 <a href="/privacy.html">Privacy</a>
             </nav>
         </section>

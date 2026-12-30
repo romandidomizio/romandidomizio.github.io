@@ -1,0 +1,1330 @@
+{
+  "schemaVersion": "1.0",
+  "url": "https://romandidomizio.com/profile.json",
+  "name": "Roman Di Domizio",
+  "location": "Boulder, Colorado",
+  "summary": "At Lockheed Martin Space, Roman assesses the security of satellite ground software for national security space systems. He builds Python and AI tools to automate parts of those same assessments. He is a Cyber Systems Security Engineering Associate in Boulder, Colorado.",
+  "summaryEvidenceId": "current",
+  "contact": {
+    "email": "didomizio214@gmail.com",
+    "url": "https://romandidomizio.com/#contact",
+    "github": "https://github.com/romandidomizio",
+    "linkedin": "https://www.linkedin.com/in/roman-di-domizio"
+  },
+  "resumeUrl": "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf",
+  "source": {
+    "name": "Roman Di Domizio’s public portfolio",
+    "url": "https://romandidomizio.com/",
+    "evidenceUrl": "https://romandidomizio.com/data/evidence.json",
+    "version": "public-3a766d238b5450a7897c968d",
+    "latestEvidenceDate": "2026-12-30"
+  },
+  "experience": [
+    {
+      "id": "assurance",
+      "title": "Cyber Systems Security Engineering Associate",
+      "organization": "Lockheed Martin Space",
+      "location": "Boulder, CO",
+      "startDate": "2026-08",
+      "endDate": null,
+      "current": true,
+      "url": "https://romandidomizio.com/experience.html#assurance",
+      "attribution": "Roman’s account of his engineering role",
+      "highlights": {
+        "current": "At Lockheed Martin Space, Roman assesses the security of satellite ground software for national security space systems. He builds Python and AI tools to automate parts of those same assessments. He is a Cyber Systems Security Engineering Associate in Boulder, Colorado.",
+        "assessment": "Roman delivered accreditation packages covering 4,000+ STIG checks and static application security testing (SAST) findings combined. The 366-rule timing covers a separate benchmark.",
+        "reports": "Roman built a Python pipeline where AI agents draft, verify and revise report sections against source records. Generating a full assessment report takes about two hours before peer review.",
+        "prototypes": "Roman designed three AI tools to automate software reviews at Lockheed Martin Space. Two received prototype funding. He tests and maintains both and reviews AI-generated code.",
+        "verification": "The team’s Python app cut the time to verify 366 STIG rules from about 30 hours to 3 hours, including human review. Roman leads the team that built it.",
+        "scan": "Roman cut the time to compare two scans from about 50 minutes to 3 minutes by gathering evidence up front and running independent checks in parallel. This was a separate timing from the 366-rule review.",
+        "feedback": "Roman has given at least five demos to engineers and program leaders. He uses feedback from three or more teams to prioritize features.",
+        "leadership": "On one of his three projects at Lockheed Martin Space, Roman formed and leads a six-person team building a Python app for Red Hat Enterprise Linux 8 STIG reviews."
+      }
+    },
+    {
+      "id": "internship",
+      "title": "Cyber Security Engineer Intern",
+      "organization": "Lockheed Martin Space",
+      "location": "Boulder, CO",
+      "startDate": "2026-05",
+      "endDate": "2026-08",
+      "current": false,
+      "roleType": "Internship",
+      "url": "https://romandidomizio.com/experience.html#internship",
+      "attribution": "Roman’s account of his internship",
+      "highlights": {
+        "intern": "As a Cyber Security Engineer Intern, Roman led a three-person team that built an AI prototype for STIG reviews in three weeks. It ranked in the top 10 of 50+ intern projects at Lockheed Martin Space.",
+        "transition": "Roman documented gaps in automated checks for Red Hat Enterprise Linux 8 and Windows 11. He continued all three internship projects when he joined Lockheed Martin Space full time."
+      }
+    },
+    {
+      "id": "weownnet",
+      "title": "AI Platform Engineer",
+      "organization": "WeOwnNet",
+      "location": "Denver, CO",
+      "startDate": "2025-07",
+      "endDate": "2026-06",
+      "current": false,
+      "workMode": "Hybrid",
+      "url": "https://romandidomizio.com/experience.html#weownnet",
+      "attribution": "Roman’s contribution as AI Platform Engineer",
+      "highlights": {
+        "platform": "As an AI Platform Engineer at WeOwnNet, Roman helped deploy and operate a production AI platform on DigitalOcean Kubernetes with Docker and Helm.",
+        "tools": "Roman integrated model APIs through OpenRouter at WeOwnNet and connected models to external tools through Model Context Protocol (MCP) servers.",
+        "retrieval": "At WeOwnNet, Roman moved retrieval-augmented generation storage to PostgreSQL with pgvector and monitored models with Braintrust.",
+        "workflows": "Roman automated database and API credential rotation with Infisical at WeOwnNet. He built n8n workflows and used GitHub Actions for branch checks, security scans and alerts about exposed tokens.",
+        "projection": "Roman proposed a move to vLLM at WeOwnNet and estimated potential server cost reductions of 62% in the short term and 95% over the longer term. Both figures are projections. He did not report realized savings from this proposal."
+      }
+    },
+    {
+      "id": "walkxr",
+      "title": "AI Project Management Intern",
+      "organization": "The Verse",
+      "location": "Berkeley, CA",
+      "startDate": "2025-03",
+      "endDate": "2025-07",
+      "current": false,
+      "workMode": "Remote",
+      "roleType": "Internship",
+      "url": "https://romandidomizio.com/experience.html#walkxr",
+      "attribution": "Roman’s contribution as AI Project Management Intern",
+      "highlights": {
+        "verse-simulation": "At The Verse, Roman built a simulator that automated storyboard tests and logged results in a spreadsheet. It cut testing time by about 90% on that work.",
+        "verse-design": "Roman built WalkXR’s first retrieval pipeline at The Verse with LlamaIndex, ChromaDB and Ollama. He designed a multi-agent system in LangGraph and planned how to share context and hand off tasks. The agent design was a 2025 handoff.",
+        "verse-team": "As WalkXR’s first AI team member, Roman helped recruit and onboard six to seven software engineering interns at The Verse. He led weekly sprints and organized the product roadmap into epics."
+      }
+    },
+    {
+      "id": "hackcu",
+      "title": "Tech Director",
+      "organization": "HackCU",
+      "location": "Boulder, CO",
+      "startDate": "2024-08",
+      "endDate": "2025-03",
+      "current": false,
+      "roleType": "Volunteer",
+      "url": "https://romandidomizio.com/experience.html#hackcu",
+      "attribution": "Volunteer Tech Director and team",
+      "highlights": {
+        "hackcu": "Roman led a three-person Scrum team from Figma to a React and Tailwind CSS launch in five months at HackCU. He coordinated releases with marketing, finance and logistics. Attendance rose 58% that cycle. The figure describes the event, and the redesign’s effect was not isolated."
+      }
+    },
+    {
+      "id": "valet",
+      "title": "Valet",
+      "organization": "Lone Star Valet",
+      "location": "Dallas, TX",
+      "startDate": "2021-07",
+      "endDate": "2022-07",
+      "current": false,
+      "url": "https://romandidomizio.com/experience.html#valet",
+      "attribution": "Roman’s earlier work",
+      "highlights": {
+        "valet": "Roman managed guest arrivals and returns and organized the lot for his team as a valet in Dallas."
+      }
+    },
+    {
+      "id": "detailing",
+      "title": "Detail Specialist",
+      "organization": "Carmel Car Wash",
+      "location": "Frisco, TX",
+      "startDate": "2018-08",
+      "endDate": "2021-07",
+      "current": false,
+      "url": "https://romandidomizio.com/experience.html#detailing",
+      "attribution": "Roman’s earlier work",
+      "highlights": {
+        "detailing": "Roman detailed high-end vehicles and worked with individual customers’ priorities at Carmel Car Wash in Frisco."
+      }
+    }
+  ],
+  "skillsUrl": "https://romandidomizio.com/#skills",
+  "skills": [
+    {
+      "name": "Software assurance",
+      "category": "Cybersecurity",
+      "scope": "Professional assessments",
+      "evidenceIds": [
+        "current",
+        "assessment"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Cybersecurity assessments",
+      "category": "Cybersecurity",
+      "scope": "Professional assessments",
+      "evidenceIds": [
+        "assessment",
+        "current"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Static application security testing (SAST)",
+      "category": "Cybersecurity",
+      "scope": "Review of findings",
+      "evidenceIds": [
+        "assessment"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Security review automation",
+      "category": "Cybersecurity",
+      "scope": "Individual and team results",
+      "evidenceIds": [
+        "current",
+        "verification",
+        "scan"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Scan comparison",
+      "category": "Cybersecurity",
+      "scope": "Professional work",
+      "evidenceIds": [
+        "scan"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Assessment report automation",
+      "category": "AI Automation",
+      "scope": "Professional work before peer review",
+      "evidenceIds": [
+        "reports"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Multi-agent system design",
+      "category": "AI Automation",
+      "scope": "Design handoff and report pipeline",
+      "evidenceIds": [
+        "verse-design",
+        "reports"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr",
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "LangGraph",
+      "category": "AI Automation",
+      "scope": "Design handoff",
+      "evidenceIds": [
+        "verse-design"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "Automated testing",
+      "category": "AI Automation",
+      "scope": "Storyboard simulation",
+      "evidenceIds": [
+        "verse-simulation"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "Braintrust",
+      "category": "Infrastructure",
+      "scope": "Platform monitoring",
+      "evidenceIds": [
+        "retrieval"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "API integration",
+      "category": "Infrastructure",
+      "scope": "Platform engineering",
+      "evidenceIds": [
+        "tools"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "vLLM",
+      "category": "Infrastructure",
+      "scope": "Proposed migration and estimates",
+      "evidenceIds": [
+        "projection"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "React",
+      "category": "Web development",
+      "scope": "Volunteer team launch",
+      "evidenceIds": [
+        "hackcu"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#hackcu"
+      ]
+    },
+    {
+      "name": "Tailwind CSS",
+      "category": "Web development",
+      "scope": "Volunteer team launch",
+      "evidenceIds": [
+        "hackcu"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#hackcu"
+      ]
+    },
+    {
+      "name": "React Native",
+      "category": "App development",
+      "scope": "Capstone team technical lead",
+      "evidenceIds": [
+        "sugar"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/sugar.html"
+      ]
+    },
+    {
+      "name": "Figma",
+      "category": "Product design",
+      "scope": "Team projects",
+      "evidenceIds": [
+        "sugar",
+        "hackcu"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/sugar.html",
+        "https://romandidomizio.com/experience.html#hackcu"
+      ]
+    },
+    {
+      "name": "Flask",
+      "category": "Web development",
+      "scope": "Shared coursework",
+      "evidenceIds": [
+        "love-letter"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#love-letter"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "category": "Programming",
+      "scope": "Shared coursework",
+      "evidenceIds": [
+        "love-letter"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#love-letter"
+      ]
+    },
+    {
+      "name": "Java",
+      "category": "Programming",
+      "scope": "Shared coursework",
+      "evidenceIds": [
+        "hike"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#hike"
+      ]
+    },
+    {
+      "name": "OpenGL",
+      "category": "Programming",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "ufo"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#ufo"
+      ]
+    },
+    {
+      "name": "GDB",
+      "category": "Programming",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "dungeon"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#dungeon"
+      ]
+    },
+    {
+      "name": "pandas",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "property",
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#property",
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    },
+    {
+      "name": "NumPy",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    },
+    {
+      "name": "SciPy",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    },
+    {
+      "name": "Regression modeling",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "property"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#property"
+      ]
+    },
+    {
+      "name": "Classification",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    },
+    {
+      "name": "Team leadership",
+      "category": "Project Management",
+      "scope": "Professional and project teams",
+      "evidenceIds": [
+        "leadership",
+        "intern",
+        "hackcu",
+        "sugar"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance",
+        "https://romandidomizio.com/experience.html#internship",
+        "https://romandidomizio.com/experience.html#hackcu",
+        "https://romandidomizio.com/sugar.html"
+      ]
+    },
+    {
+      "name": "Product planning",
+      "category": "Project Management",
+      "scope": "Professional work",
+      "evidenceIds": [
+        "feedback",
+        "verse-team"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance",
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "Python",
+      "category": "Programming",
+      "scope": "Professional work and projects",
+      "evidenceIds": [
+        "reports",
+        "website",
+        "mancala",
+        "property",
+        "love-letter",
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance",
+        "https://romandidomizio.com/projects.html#website",
+        "https://romandidomizio.com/projects.html#mancala",
+        "https://romandidomizio.com/projects.html#property",
+        "https://romandidomizio.com/projects.html#love-letter",
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    },
+    {
+      "name": "C++",
+      "category": "Programming",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "dungeon"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#dungeon"
+      ]
+    },
+    {
+      "name": "C",
+      "category": "Programming",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "ufo"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#ufo"
+      ]
+    },
+    {
+      "name": "SQL",
+      "category": "Programming",
+      "scope": "Skills summary and coursework",
+      "evidenceIds": [
+        "languages"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills",
+        "https://romandidomizio.com/education.html#course-heading"
+      ]
+    },
+    {
+      "name": "Bash",
+      "category": "Programming",
+      "scope": "Skills summary",
+      "evidenceIds": [
+        "languages"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "Multi-agent workflows",
+      "category": "AI Automation",
+      "scope": "Professional work",
+      "evidenceIds": [
+        "reports"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance"
+      ]
+    },
+    {
+      "name": "Shared memory",
+      "category": "AI Automation",
+      "scope": "Design",
+      "evidenceIds": [
+        "local-ai"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#local-ai"
+      ]
+    },
+    {
+      "name": "RAG",
+      "category": "AI Automation",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "retrieval"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "MCP",
+      "category": "AI Automation",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "tools"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "LlamaIndex",
+      "category": "AI Automation",
+      "scope": "Retrieval pipeline",
+      "evidenceIds": [
+        "verse-design"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "ChromaDB",
+      "category": "AI Automation",
+      "scope": "Retrieval pipeline",
+      "evidenceIds": [
+        "verse-design"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "Ollama",
+      "category": "AI Automation",
+      "scope": "Retrieval pipeline",
+      "evidenceIds": [
+        "verse-design"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "OpenRouter",
+      "category": "AI Automation",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "tools"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "n8n",
+      "category": "AI Automation",
+      "scope": "Workflow automation",
+      "evidenceIds": [
+        "workflows"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "Docker",
+      "category": "Infrastructure",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "platform"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "Kubernetes",
+      "category": "Infrastructure",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "platform"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "Helm",
+      "category": "Infrastructure",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "platform"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "Linux",
+      "category": "Infrastructure",
+      "scope": "Security reviews",
+      "evidenceIds": [
+        "leadership",
+        "transition"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance",
+        "https://romandidomizio.com/experience.html#internship"
+      ]
+    },
+    {
+      "name": "DigitalOcean",
+      "category": "Infrastructure",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "platform"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Infrastructure",
+      "scope": "Production platform and coursework",
+      "evidenceIds": [
+        "retrieval",
+        "love-letter"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet",
+        "https://romandidomizio.com/projects.html#love-letter"
+      ]
+    },
+    {
+      "name": "MySQL",
+      "category": "Infrastructure",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "pgvector",
+      "category": "Infrastructure",
+      "scope": "Production platform",
+      "evidenceIds": [
+        "retrieval"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "Git",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "GitHub Actions",
+      "category": "DevSecOps",
+      "scope": "Workflow automation",
+      "evidenceIds": [
+        "workflows"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "GitLab SAST",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "CI/CD",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "Infisical",
+      "category": "DevSecOps",
+      "scope": "Workflow automation",
+      "evidenceIds": [
+        "workflows"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#weownnet"
+      ]
+    },
+    {
+      "name": "OpenSCAP",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "STIGs",
+      "category": "DevSecOps",
+      "scope": "Professional assessments",
+      "evidenceIds": [
+        "assessment",
+        "intern"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#assurance",
+        "https://romandidomizio.com/experience.html#internship"
+      ]
+    },
+    {
+      "name": "SRGs",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "CIS Benchmarks",
+      "category": "DevSecOps",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "Jira",
+      "category": "Project Management",
+      "scope": "Listed skill",
+      "evidenceIds": [
+        "process"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf"
+      ]
+    },
+    {
+      "name": "Agile",
+      "category": "Project Management",
+      "scope": "Capstone and coursework",
+      "evidenceIds": [
+        "sugar"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/sugar.html",
+        "https://romandidomizio.com/education.html#course-heading"
+      ]
+    },
+    {
+      "name": "Scrum",
+      "category": "Project Management",
+      "scope": "Volunteer team leadership",
+      "evidenceIds": [
+        "hackcu"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/experience.html#hackcu"
+      ]
+    },
+    {
+      "name": "Requirements analysis",
+      "category": "Project Management",
+      "scope": "Listed skill",
+      "evidenceIds": [
+        "process"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf"
+      ]
+    },
+    {
+      "name": "User stories",
+      "category": "Project Management",
+      "scope": "Listed skill",
+      "evidenceIds": [],
+      "evidenceUrls": [
+        "https://romandidomizio.com/#skills"
+      ]
+    },
+    {
+      "name": "Acceptance criteria",
+      "category": "Project Management",
+      "scope": "Listed skill",
+      "evidenceIds": [
+        "process"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf"
+      ]
+    },
+    {
+      "name": "Sprint planning",
+      "category": "Project Management",
+      "scope": "Team leadership",
+      "evidenceIds": [
+        "process",
+        "verse-team"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/Roman-Di-Domizio-Resume.pdf",
+        "https://romandidomizio.com/experience.html#walkxr"
+      ]
+    },
+    {
+      "name": "scikit-learn",
+      "category": "Machine learning",
+      "scope": "Coursework",
+      "evidenceIds": [
+        "property",
+        "curiosity"
+      ],
+      "evidenceUrls": [
+        "https://romandidomizio.com/projects.html#property",
+        "https://romandidomizio.com/curiosity.html"
+      ]
+    }
+  ],
+  "studying": [
+    {
+      "name": "AWS infrastructure design",
+      "url": "https://romandidomizio.com/#skills",
+      "attribution": "Roman’s skills summary",
+      "highlights": {
+        "aws": "Roman is studying AWS infrastructure design. His production platform experience was on DigitalOcean Kubernetes at WeOwnNet."
+      }
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.S. in Computer Science",
+      "institution": "University of Colorado Boulder",
+      "graduated": "2025-05",
+      "gpa": 3.36,
+      "courseExample": {
+        "url": "https://romandidomizio.com/education.html#course-heading",
+        "attribution": "Roman’s undergraduate studies",
+        "highlights": {
+          "ai-course": "At CU Boulder, Roman studied search algorithms, machine learning and neural networks in Introduction to Artificial Intelligence. A separate undergraduate course explored how large language models change software development. The evidence here covers coursework only."
+        }
+      },
+      "coursework": [
+        "Startup Essentials: Entrepreneurial Projects",
+        "Operating Systems",
+        "Future of Programming: LLMs?",
+        "Professional Development in Computer Science",
+        "Introduction to Artificial Intelligence",
+        "Computer Graphics",
+        "Object-Oriented Analysis and Design",
+        "Introduction to Data Science with Probability and Statistics",
+        "Universal Design for Digital Media",
+        "Cognitive Science",
+        "Database Systems",
+        "Principles of Programming Languages",
+        "Software Development Methods and Tools",
+        "Algorithms",
+        "Computer Systems",
+        "Data Structures",
+        "Starting Computing"
+      ],
+      "url": "https://romandidomizio.com/education.html",
+      "attribution": "Roman’s education",
+      "highlights": {
+        "degree": "Roman earned a B.S. in Computer Science from the University of Colorado Boulder in May 2025. His undergraduate GPA was 3.36."
+      }
+    }
+  ],
+  "certifications": [
+    {
+      "name": "CompTIA Security+",
+      "issuer": "CompTIA",
+      "issued": "2026-07",
+      "expires": "2029-07",
+      "url": "https://romandidomizio.com/certifications.html#security-plus",
+      "attribution": "Roman’s credential",
+      "highlights": {
+        "security-plus": "Roman holds CompTIA Security+, issued in July 2026 and valid through July 2029."
+      }
+    }
+  ],
+  "training": [
+    {
+      "name": "NASA Open Science 101",
+      "provider": "NASA Office of STEM Engagement",
+      "completed": "2026-05",
+      "url": "https://romandidomizio.com/certifications.html#open-science",
+      "attribution": "Roman’s completed training",
+      "highlights": {
+        "open-science": "Roman completed NASA Open Science 101 training in May 2026. It covered documenting and sharing data, code and research methods for reproducibility."
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "sugar",
+      "name": "Sugar",
+      "stage": "CU Boulder capstone tested with users",
+      "startDate": "2024-09",
+      "endDate": "2025-05",
+      "teamApiTechnologies": [
+        "Node.js",
+        "Express",
+        "MongoDB"
+      ],
+      "url": "https://romandidomizio.com/sugar.html",
+      "attribution": "Roman’s contribution and team outcome",
+      "highlights": {
+        "sugar": "Roman co-founded Sugar and led a six-person capstone team from Figma to a React Native app tested with users. He designed the architecture and used live demos to prioritize features. The team built its API with Node.js, Express and MongoDB.",
+        "price": "For a free listing in Sugar, the form and database both had to accept a price of zero. The team’s mobile app displayed “Free” so a neighbor could give away extra food."
+      }
+    },
+    {
+      "id": "website",
+      "name": "Personal website",
+      "stage": "Portfolio",
+      "url": "https://romandidomizio.com/projects.html#website",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "website": "Roman uses Python to keep navigation, structured data and social previews in sync across static HTML pages. The phone menu works while scripts load."
+      }
+    },
+    {
+      "id": "local-ai",
+      "name": "Local AI system",
+      "stage": "Private · Research and design",
+      "url": "https://romandidomizio.com/projects.html#local-ai",
+      "attribution": "Roman’s design goals",
+      "highlights": {
+        "local-ai": "Roman is comparing high-memory NVIDIA GPUs, a Mac Studio with unified memory and a private cluster for open-weight models. He is designing an orchestrator and shared memory for agents. The hardware and system are still in the design stage."
+      }
+    },
+    {
+      "id": "rangebook",
+      "name": "Rangebook",
+      "stage": "Private · In progress",
+      "url": "https://romandidomizio.com/projects.html#rangebook",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "rangebook": "Rangebook is a private project in progress. Roman is developing a real estate tool for comparing properties side by side."
+      }
+    },
+    {
+      "id": "research",
+      "name": "Security research",
+      "stage": "Private · In progress",
+      "url": "https://romandidomizio.com/projects.html#research",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "research": "Roman is designing a private AI-assisted security research workspace. He selects the questions and checks the results himself."
+      }
+    },
+    {
+      "id": "tracker",
+      "name": "Application tracker",
+      "stage": "Private · In progress",
+      "url": "https://romandidomizio.com/projects.html#tracker",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "tracker": "Roman is building an application tracker that connects listings with résumés, questions and follow-up notes. It is a private project in progress."
+      }
+    },
+    {
+      "id": "mancala",
+      "name": "Mancala agents",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#mancala",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "mancala": "Roman built two Python agents that search five moves ahead in Mancala. The win counts alone cannot show how much work alpha-beta pruning saves. In a separate browser experiment, he counts the positions visited from identical boards."
+      }
+    },
+    {
+      "id": "property",
+      "name": "Property Predictor",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#property",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "property": "Roman trained Python regression models with pandas and scikit-learn. He held back 20% of property sales for validation and also checked the models with five-fold cross-validation."
+      }
+    },
+    {
+      "id": "hike",
+      "name": "Mountain Hike Planner",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#hike",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "hike": "Roman and a teammate used Jackson to load JSON trail data and Java classes to suggest gear by difficulty for a course project."
+      }
+    },
+    {
+      "id": "love-letter",
+      "name": "A Love Letter to Love Letter",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#love-letter",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "love-letter": "Roman and his classmates built a course project with Python, Flask, PostgreSQL and JavaScript. The demo shows a player opening a room and a second joining from another browser."
+      }
+    },
+    {
+      "id": "ufo",
+      "name": "3D UFO Adventure",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#ufo",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "ufo": "Roman built a 3D scene in C with OpenGL and GLUT. He used the craft’s heading to keep the camera behind it through turns."
+      }
+    },
+    {
+      "id": "dungeon",
+      "name": "Dungeon Escape",
+      "stage": "Coursework",
+      "url": "https://romandidomizio.com/projects.html#dungeon",
+      "attribution": "Roman’s project description",
+      "highlights": {
+        "dungeon": "Roman used GDB to trace changes in the party’s state in his C++ dungeon game."
+      }
+    },
+    {
+      "id": "curiosity",
+      "name": "Curiosity rover telemetry",
+      "stage": "2025 course project on public data",
+      "startDate": "2025-11",
+      "endDate": "2025-12",
+      "url": "https://romandidomizio.com/curiosity.html",
+      "attribution": "Roman’s analysis of published NASA/JPL data",
+      "highlights": {
+        "curiosity": "P-10 is a power channel in the published Curiosity rover telemetry. Roman used Python, NumPy, pandas and SciPy to extract 23 features per window from 6,100 readings. He compared four classifiers in scikit-learn with a stratified random baseline. The labeled data covers one event.",
+        "overlap": "All 5,425 distinct test readings also appear in training windows. Every test window shares at least 35 of 50 readings with one training window. The original study cannot show how the model handles a new incident."
+      }
+    }
+  ],
+  "projectWorkflow": {
+    "url": "https://romandidomizio.com/projects.html#in-progress",
+    "attribution": "Roman’s prototyping process",
+    "highlights": {
+      "assistants": "Roman designs the architecture and AI features of four personal projects. He uses AI coding assistants to prototype and refine the software, then reviews the changes himself."
+    }
+  },
+  "interests": [
+    {
+      "url": "https://romandidomizio.com/about.html#interests",
+      "attribution": "Roman’s stated interests",
+      "highlights": {
+        "interests": "Roman is interested in developer tools, AI research, autonomous systems, defense, aerospace and human spaceflight. He wants to study what evidence helps a person decide how to respond to an alert."
+      }
+    },
+    {
+      "url": "https://romandidomizio.com/about.html#products",
+      "attribution": "Roman’s personal account",
+      "highlights": {
+        "startups": "Roman’s work on Sugar and the HackCU launch drew him to entrepreneurship. He likes building an early version and learning from the people using it."
+      }
+    }
+  ],
+  "graduatePlans": {
+    "url": "https://romandidomizio.com/education.html#plans",
+    "attribution": "Roman’s stated plans",
+    "highlights": {
+      "plans": "Roman is applying to master’s programs in aerospace engineering and space systems engineering. His completed degree is a B.S. in Computer Science."
+    }
+  },
+  "independentDemos": {
+    "scope": "Independent portfolio demonstrations. Each example uses its own data and results.",
+    "url": "https://romandidomizio.com/labs.html",
+    "examples": [
+      {
+        "name": "Does a pass survive a missing record?",
+        "url": "https://romandidomizio.com/verification.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#verification",
+        "dataOrigin": "Fictional observatory",
+        "relatedWork": {
+          "name": "Lockheed Martin Space",
+          "roleOrProject": "Cyber Systems Security Engineering Associate",
+          "url": "https://romandidomizio.com/experience.html#assurance",
+          "skills": [
+            "Python",
+            "STIG reviews",
+            "SAST"
+          ],
+          "evidenceIds": [
+            "current",
+            "assessment",
+            "verification"
+          ]
+        }
+      },
+      {
+        "name": "Which parts of a report need a second review?",
+        "url": "https://romandidomizio.com/report.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#report",
+        "dataOrigin": "Fictional observatory",
+        "relatedWork": {
+          "name": "Lockheed Martin Space",
+          "roleOrProject": "Cyber Systems Security Engineering Associate",
+          "url": "https://romandidomizio.com/experience.html#assurance",
+          "skills": [
+            "Multi-agent systems",
+            "Evidence verification"
+          ],
+          "evidenceIds": [
+            "reports"
+          ]
+        }
+      },
+      {
+        "name": "Can a queue survive a worker outage?",
+        "url": "https://romandidomizio.com/inference.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#inference",
+        "dataOrigin": "Fictional workload",
+        "relatedWork": {
+          "name": "WeOwnNet",
+          "roleOrProject": "AI Platform Engineer",
+          "url": "https://romandidomizio.com/experience.html#weownnet",
+          "skills": [
+            "Kubernetes",
+            "Docker",
+            "Helm"
+          ],
+          "evidenceIds": [
+            "platform",
+            "projection"
+          ]
+        }
+      },
+      {
+        "name": "What does the next agent actually know?",
+        "url": "https://romandidomizio.com/memory.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#memory",
+        "dataOrigin": "Fictional notes",
+        "relatedWork": {
+          "name": "The Verse",
+          "roleOrProject": "AI Project Management Intern · WalkXR",
+          "url": "https://romandidomizio.com/experience.html#walkxr",
+          "skills": [
+            "LlamaIndex",
+            "ChromaDB",
+            "LangGraph"
+          ],
+          "evidenceIds": [
+            "verse-design"
+          ]
+        }
+      },
+      {
+        "name": "Can a fix erase a good ending?",
+        "url": "https://romandidomizio.com/simulation.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#simulation",
+        "dataOrigin": "Fictional stories",
+        "relatedWork": {
+          "name": "The Verse",
+          "roleOrProject": "AI Project Management Intern · WalkXR",
+          "url": "https://romandidomizio.com/experience.html#walkxr",
+          "skills": [
+            "Simulation",
+            "Automated testing"
+          ],
+          "evidenceIds": [
+            "verse-simulation"
+          ]
+        }
+      },
+      {
+        "name": "Can a neighbor list food for free?",
+        "url": "https://romandidomizio.com/playground.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#sugar",
+        "dataOrigin": "Fictional listings",
+        "relatedWork": {
+          "name": "Sugar",
+          "roleOrProject": "Food marketplace · Capstone",
+          "url": "https://romandidomizio.com/projects.html#sugar",
+          "skills": [
+            "React Native",
+            "Input validation"
+          ],
+          "evidenceIds": [
+            "sugar",
+            "price"
+          ]
+        }
+      },
+      {
+        "name": "Will four conversations fit on one GPU?",
+        "url": "https://romandidomizio.com/capacity.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#hardware",
+        "dataOrigin": "Hypothetical hardware",
+        "relatedWork": {
+          "name": "Local AI system",
+          "roleOrProject": "Hardware research and design",
+          "url": "https://romandidomizio.com/projects.html#local-ai",
+          "skills": [
+            "Memory sizing",
+            "Model inference"
+          ],
+          "evidenceIds": [
+            "local-ai"
+          ]
+        }
+      },
+      {
+        "name": "How much can a search skip?",
+        "url": "https://romandidomizio.com/pruning.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#pruning",
+        "dataOrigin": "Constructed positions",
+        "relatedWork": {
+          "name": "Mancala agents",
+          "roleOrProject": "Game AI · Search algorithms",
+          "url": "https://romandidomizio.com/projects.html#mancala",
+          "skills": [
+            "Python",
+            "Minimax",
+            "Alpha-beta pruning"
+          ],
+          "evidenceIds": [
+            "mancala"
+          ]
+        }
+      },
+      {
+        "name": "When should two models ask for help?",
+        "url": "https://romandidomizio.com/telemetry.html",
+        "contextUrl": "https://romandidomizio.com/labs.html#curiosity",
+        "dataOrigin": "Recorded NASA data",
+        "relatedWork": {
+          "name": "Curiosity telemetry",
+          "roleOrProject": "Machine learning · Coursework",
+          "url": "https://romandidomizio.com/projects.html#curiosity",
+          "skills": [
+            "Python",
+            "Feature engineering",
+            "Random forests"
+          ],
+          "evidenceIds": [
+            "curiosity",
+            "overlap"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -129,7 +129,16 @@ def structured(slug, title, description, heading, image):
             'worksFor': {'@type': 'Organization', 'name': 'Lockheed Martin Space'},
             'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Colorado Boulder'},
             'sameAs': ['https://github.com/romandidomizio', 'https://www.linkedin.com/in/roman-di-domizio'],
-            'knowsAbout': ['Software engineering', 'Cybersecurity', 'Applied AI', 'Cloud infrastructure'],
+            'hasOccupation': {
+                '@type': 'Occupation', 'name': 'Cyber Systems Security Engineering Associate',
+                'skills': ['Software security assessments', 'Python', 'AI-assisted report verification']
+            },
+            'knowsAbout': ['Software engineering', 'Software assurance', 'Cybersecurity', 'Applied AI',
+                           'Multi-agent systems', 'Python', 'Cloud infrastructure', 'Kubernetes'],
+            'subjectOf': {
+                '@type': 'DigitalDocument', 'name': 'Engineering profile',
+                'url': SITE + 'profile.json', 'encodingFormat': 'application/json'
+            },
         })
     page = {
         '@type': {'about': 'ProfilePage', 'projects': 'CollectionPage', 'labs': 'CollectionPage'}.get(slug, 'WebPage'),
@@ -239,6 +248,8 @@ def metadata(slug, body):
     kind = 'article' if slug in STUDIES or slug in NOTES else 'profile' if slug == 'about' else 'website'
     lines = [ICONS, '    <meta name="robots" content="max-image-preview:large">',
              f'    <link rel="canonical" href="{url}">']
+    if slug in ('index', 'about'):
+        lines.append(f'    <link rel="alternate" type="application/json" title="Engineering profile" href="{SITE}profile.json">')
     entries = {
         'og:type': kind, 'og:site_name': NAME, 'og:locale': 'en_US', 'og:title': title,
         'og:description': description, 'og:url': url, 'og:image': image, 'og:image:type': 'image/jpeg',
