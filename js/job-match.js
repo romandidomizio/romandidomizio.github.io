@@ -120,12 +120,21 @@ const dutyQualifier = /\b(?:required|requires?|optional|preferred|mandatory|need
 // A qualified duty can keep the previous product without changing the excerpt.
 const linked = /^(?:including|such as) /i;
 const hostDuty = requirements.find(rule => rule.id === 'code-host').test;
+// Reuse named tool rules. “Jira permissions” is separate, while “team
+// permissions” can still describe the preceding Actions platform.
+const dutyTools = requirements.filter(rule => [
+    'jira', 'monitoring', 'aws', 'other-cloud', 'digitalocean', 'infrastructure-code', 'kubernetes',
+    'helm', 'docker', 'unix', 'database', 'database-vendor', 'mongodb', 'node', 'python', 'java',
+    'javascript', 'flask', 'react', 'react-native', 'langgraph', 'retrieval-tools', 'pgvector'
+].includes(rule.id));
+const accessModifier = /\b(?:teams?|staff|engineers?|developers?|agents?|apis?|tests?)[ -](?=(?:access(?: controls?)?|permissions?|polic(?:y|ies)|settings|governance|allow[ -]?lists?)\b)/gi;
+
 function actionDuty(previous, next) {
     if (!actions.test(previous) || pipelines.test(next) || /\b(?:github(?![ -]hosted\b)|actions?|gitlab|bitbucket)\b/i.test(next)) return false;
     // A runner stays with its CI product, even when described as hosted in a cloud.
     if (/\brunners?\b/i.test(next)) return true;
-    if (provider.test(next) || digitalOcean.test(next) || /\bcloud\b/i.test(next)) return false;
-    return linked.test(next) ? hostDuty.test('GitHub Actions ' + next) : duty.test(next);
+    const attached = linked.test(next) ? hostDuty.test('GitHub Actions ' + next) : duty.test(next);
+    return attached && !/\b(?:cloud|n8n)\b/i.test(next) && !dutyTools.some(rule => rule.test.test(next));
 }
 
 function sharedDuty(previous, next, separator, hasPriority) {
@@ -662,7 +671,9 @@ export function compareJob(raw, index) {
             continue;
         }
         const choice = degreeChoice(clause.text);
-        const scoped = clause.inherited ? 'GitHub Actions ' + clause.text : clause.text;
+        const source = clause.inherited ? 'GitHub Actions ' + clause.text : clause.text;
+        // Keep the original quotation. Managing team permissions is not leading a team.
+        const scoped = hostDuty.test(source) ? source.replace(accessModifier, '') : source;
         const recognized = requirements.filter(r => r.test.test(scoped) && !(choice === 'bachelor' && r.id === 'graduate'));
         const credential = recognized.some(r => r.id === 'other-cert') &&
             (namedCredential.test(clause.text) || assessmentCredential.test(clause.text) || !securityPlus.test(clause.text));

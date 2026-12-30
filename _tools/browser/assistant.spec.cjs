@@ -523,6 +523,11 @@ test('a CI list keeps all three skills and distinguishes integration from delive
     await expect(rows.nth(0)).toContainText('GitHub Actions administration');
     await expect(rows.nth(1)).toContainText('Bitbucket Pipelines');
     await page.locator('#again').click();
+    await submit(page, 'Required: GitHub Actions workflows, Jira permissions preferred');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'GitHub Actions workflows' })).toContainText('Required · Direct evidence');
+    await expect(rows.filter({ hasText: 'Jira permissions' })).toContainText('Preferred · Adjacent experience');
+    await page.locator('#again').click();
     for (const phrase of ['GitHub Actions for CI and CD', 'GitHub Actions + CI/CD', 'CI/CD & GitHub Actions']) {
         await submit(page, 'Required: ' + phrase);
         await expect(rows).toHaveCount(1);

@@ -235,7 +235,7 @@ function bind() {
 }
 
 async function loadMode() {
-    if (task === 'job') return import('./ask-job.js?v=1a8bab0f0781');
+    if (task === 'job') return import('./ask-job.js?v=bd92f95eed97');
     if (task === 'scenario') return import('./ask-scenario.js?v=69eafb624d99');
     return null;
 }

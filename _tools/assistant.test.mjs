@@ -1378,3 +1378,36 @@ test('CI caveats survive reordered terms and attached platform duties retain the
         assert.equal(job.rows.some(r => r.title === 'GitHub Actions administration'), false, name);
     }
 });
+
+test('permissions and policies for another tool stay separate from GitHub Actions', () => {
+    const workflow = 'GitHub Actions workflows';
+    for (const [duty, key] of [['Jira permissions', 'jira'], ['Grafana settings', 'monitoring'],
+        ['Kubernetes policies', 'kubernetes'], ['Linux access controls', 'unix']]) {
+        const own = find(analyze(duty), key);
+        for (const join of [' and ', ', ', ' & ', ' + ']) {
+            for (const pair of [[workflow, duty], [duty, workflow]]) {
+                const text = 'Required: ' + pair.join(join);
+                const job = analyze(text);
+                assert.equal(job.rows.length, 2, text);
+                assert.equal(find(job, 'ci')?.kind, 'direct', text);
+                assert.equal(find(job, 'ci').parts[0].text, workflow);
+                assert.deepEqual(find(job, key).direct, own.direct, text);
+                assert.deepEqual(find(job, key).adjacent, own.adjacent, text);
+            }
+            const split = analyze('Required: ' + workflow + join + duty + ' preferred');
+            assert.deepEqual(split.rows.map(r => [r.id, r.group]), [['ci', 'required'], [key, 'preferred']]);
+        }
+    }
+    const both = analyze('Required: GitHub Actions workflows and Jira permissions');
+    assert.deepEqual(both.ramp.map(r => [r.id, r.adjacent]), [['jira', ['process']]]);
+    assert.deepEqual(jobInput(both).requirements.map(r => r.id), ['ci', 'jira']);
+    assert.deepEqual(analyze('GitHub Actions and its access controls').rows.map(r => r.id), ['code-host']);
+    for (const duty of ['managing team permissions', 'API access controls', 'setting developer permissions']) {
+        const text = workflow + ', including ' + duty;
+        const job = analyze('Required: ' + text);
+        assert.deepEqual(job.rows.map(r => r.id), ['code-host'], text);
+        assert.equal(job.ramp[0].parts[0].text, text);
+    }
+    const separate = analyze('Required: GitHub Actions settings and API integration and team leadership');
+    assert.deepEqual(separate.rows.map(r => r.id), ['code-host', 'api', 'team']);
+});
