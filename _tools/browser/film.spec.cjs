@@ -167,6 +167,34 @@ test('the player starts with sound and keeps keyboard playback, captions and vol
     await play.press('Enter');
     await expect(play).toHaveText('Pause');
     await expect.poll(() => movie.evaluate(v => v.currentTime)).toBeLessThan(5);
+    // A late end event used to pause WebKit at zero after the label changed.
+    await expect.poll(() => movie.evaluate(v => !v.paused && v.currentTime > 0.1 && v.currentTime < 5)).toBe(true);
+    await play.press('Enter');
+});
+
+test('desktop End holds the final frame and leaves the keyboard free to seek back or replay', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/film.html');
+    const group = page.locator('.film-player');
+    await group.getByRole('link', { name: /Play/ }).press('Enter');
+    const video = group.locator('video');
+    const play = group.locator('[data-film-play]');
+    const seek = group.getByRole('slider', { name: 'Position in the film' });
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0.1);
+    await seek.press('End');
+    await expect(play).toHaveText('Replay');
+    await expect.poll(() => video.evaluate(v => v.paused && !v.seeking &&
+        v.currentTime >= 59.96 && v.currentTime < v.duration)).toBe(true);
+    await expect(seek).toHaveAttribute('aria-valuetext', '60 seconds of 60');
+    await expect(group.locator('[data-film-clock]')).toHaveText('1:00 / 1:00');
+    await seek.press('ArrowLeft');
+    await expect(seek).toHaveValue('59');
+    await expect(play).toHaveText('Play');
+    await play.press('Enter');
+    await expect.poll(() => video.evaluate(v => v.ended)).toBe(true);
+    await expect(play).toHaveText('Replay');
+    await play.press('Enter');
+    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime > 0.1 && v.currentTime < 5)).toBe(true);
     await play.press('Enter');
 });
 

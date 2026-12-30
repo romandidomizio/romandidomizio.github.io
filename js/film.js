@@ -1,4 +1,3 @@
-// The poster stays a native MP4 link until the first activation.
 (() => {
     const player = document.querySelector('.film-player');
     if (!player) return;
@@ -35,8 +34,7 @@
     }
 
     function setupSound() {
-        // Some phones expose a read-only volume. Detect that while paused,
-        // keep the mute control and leave levels to the device buttons.
+        // Keep mute available on phones with read-only volume.
         const prior = movie.volume;
         try {
             movie.volume = prior > 0.5 ? 0.25 : 0.75;
@@ -62,8 +60,10 @@
         });
     }
 
+    let resumeFrom = 0;
     function updatePosition() {
-        const time = Math.min(60, Math.floor(movie.currentTime));
+        if (movie.currentTime > resumeFrom) resumeFrom = 0;
+        const time = atEnd() ? 60 : Math.floor(movie.currentTime);
         clock.textContent = (time < 60 ? '0:' + String(time).padStart(2, '0') : '1:00') + ' / 1:00';
         seek.value = time;
         seek.setAttribute('aria-valuetext', `${time} seconds of 60`);
@@ -74,7 +74,7 @@
     }
 
     function atEnd() {
-        return movie.ended || movie.currentTime >= 60;
+        return movie.ended || (movie.paused && movie.currentTime >= 59.96);
     }
 
     function updateAction() {
@@ -88,6 +88,7 @@
             movie.load();
         }
         else if (atEnd()) movie.currentTime = 0;
+        resumeFrom = movie.currentTime;
         try {
             await movie.play();
         } catch (error) {
@@ -99,8 +100,7 @@
     let slow, recovery, lastRecovery = -2;
     function resumeBuffered() {
         const time = movie.currentTime;
-        // Some decoders can remain waiting even after the whole file arrives.
-        // Flush at the same playhead once. Never seek past a frame or resume a pause.
+        // Unstick a fully buffered decoder once, without skipping frames.
         if (movie.paused || movie.ended || movie.error || movie.seeking || document.hidden ||
             !message.dataset.waiting || movie.readyState >= 3 || Math.abs(time - lastRecovery) < 1 ||
             movie.buffered.length !== 1 || movie.buffered.start(0) > 0.04 ||
@@ -153,17 +153,16 @@
         movie.preload = 'auto';
         track.src = '/videos/engineering-overview.vtt';
         movie.append(track);
-        // Put English captions in their own band so they never hide the data.
         track.track.mode = 'hidden';
         seek.disabled = true;
         start();
     }
 
-    // Chapters ask for playback explicitly. Browsers can discard a seek issued
-    // before metadata, so hold the most recent choice until the player is ready.
+    // Defer the latest chapter until seeks can survive a metadata load.
     let chapter;
     function seekChapter() {
         if (chapter === undefined || !movie.readyState) return;
+        resumeFrom = 0;
         movie.currentTime = chapter;
         chapter = undefined;
         updatePosition();
@@ -215,6 +214,11 @@
     }
     movie.addEventListener('timeupdate', updatePosition);
     movie.addEventListener('seeked', () => {
+        // Correct one WebKit rewind after resuming near the end.
+        if (resumeFrom >= 1 && !movie.paused && movie.currentTime < 0.1) {
+            movie.currentTime = resumeFrom;
+            resumeFrom = 0;
+        }
         updateAction();
         updateCaptions();
     });
@@ -226,7 +230,11 @@
     });
     seek.addEventListener('input', () => {
         lastRecovery = -2;
-        movie.currentTime = Number(seek.value);
+        resumeFrom = 0;
+        const position = Number(seek.value);
+        // Seek to the last frame to avoid WebKit firing 'ended' after Replay.
+        if (position === 60) movie.pause();
+        movie.currentTime = position === 60 ? 59.967 : position;
         updatePosition();
         updateAction();
     });
