@@ -170,6 +170,7 @@ for (const [params, needed, unrelated] of [
         await expect(page.locator('#message')).toBeVisible();
         expect(scripts.has('/js/' + needed + '.js')).toBe(true);
         expect(scripts.has('/js/research-integrity.js')).toBe(false);
+        expect(scripts.has('/js/assistant-http.js')).toBe(false);
         for (const name of unrelated) expect(scripts.has('/js/' + name + '.js')).toBe(false);
     });
 }

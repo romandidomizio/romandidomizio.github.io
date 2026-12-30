@@ -58,7 +58,7 @@ test('the privacy notice needs no lab data, lab controls or provider request', a
     await page.goto('/privacy.html');
     await expect(page.locator('#provider-state')).toContainText('No live AI service');
     expect(paths).toContain('/js/privacy.js');
-    expect(paths.filter(path => /^\/(?:api\/|data\/|js\/(?:lab-ui|data-integrity)\.js$)/.test(path))).toEqual([]);
+    expect(paths.filter(path => /^\/(?:api\/|data\/|js\/(?:lab-ui|data-integrity|assistant-http)\.js$)/.test(path))).toEqual([]);
 });
 
 test('an interrupted research manifest offers a full reload before replay', async ({ page, disconnect }) => {
@@ -70,4 +70,24 @@ test('an interrupted research manifest offers a full reload before replay', asyn
     await expect(study.getByLabel('Recorded example · End sample')).toHaveValue('published-p-10-4684');
     await expect(study).toContainText('Route · Issue an alert');
     await expect(study.getByRole('alert')).toHaveCount(0);
+});
+
+test('an unavailable optional service module leaves the local answer and sources usable', async ({ page, disconnect }) => {
+    const client = readFileSync(join(process.env.SITE_ROOT, 'js/assistant-client.js'), 'utf8');
+    await page.route('/js/assistant-client.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: client.replace('const enabled = false;', 'const enabled = location.hostname === "127.0.0.1";')
+    }));
+    const external = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname.startsWith('/api/')) external.push(request.method());
+    });
+    disconnect.add('/js/assistant-http.js');
+    await page.goto('/ask.html');
+    await page.locator('#message').fill('What does Roman do?');
+    await page.locator('#submit').click();
+    await expect(page.locator('#answer-body')).toContainText('satellite ground software');
+    await expect(page.locator('#answer-body a.citation').first()).toHaveAttribute('href', '/experience.html#assurance');
+    await expect(page.locator('#service')).toBeHidden();
+    expect(external).toEqual([]);
 });
