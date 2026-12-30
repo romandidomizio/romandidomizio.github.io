@@ -1,4 +1,4 @@
-const { test, expect, download, missing } = require('./site.cjs');
+const { test, expect, download, missing, expectTextReady } = require('./site.cjs');
 
 test('phone menu remains usable while navigation.js is delayed', async ({ page, delays }) => {
     const gate = Promise.withResolvers();
@@ -51,13 +51,16 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('.hm-hero .hm-resume')).toBeInViewport({ ratio: 0.99 });
         await expect(page.locator('#contact-email')).toHaveAttribute('href', /^mailto:/);
         await page.locator('.menu-toggle').tap();
+        await expectTextReady(page);
         await page.locator('#site-navigation a[href="/projects.html"]').tap();
         const featured = page.locator('.study-cards article');
         await expect(featured.first()).toHaveAttribute('id', 'sugar');
         await expect(featured.first().locator('.hm-btn-primary')).toHaveAttribute('href', '/sugar.html');
         for (const project of ['sugar', 'curiosity']) {
+            await expectTextReady(page);
             await page.locator('#' + project + ' a[href="/' + project + '.html"]').tap();
             await expect(page.locator('h1')).toContainText(new RegExp(project, 'i'));
+            await expectTextReady(page);
             await page.locator('main a[href="/projects.html#' + project + '"]').tap();
             await expect(page.locator('#' + project)).toBeInViewport();
         }
@@ -74,6 +77,7 @@ test.describe('without JavaScript', () => {
                 await expect(link).toBeVisible();
                 await expect(link).toHaveText(path.endsWith('json') ? 'Profile (JSON)' : 'Portfolio guide (text)');
             }
+            await expectTextReady(page);
             if (route === '/ask.html') continue;
             const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
             const person = schema['@graph'].find(item => item['@type'] === 'Person');
@@ -117,6 +121,7 @@ test.describe('without JavaScript', () => {
             const work = page.locator(section);
             await expect(work).toBeInViewport();
             await expect(work).toContainText(evidence);
+            await expectTextReady(page);
         }
     });
 
@@ -130,6 +135,7 @@ test.describe('without JavaScript', () => {
             await page.goto('/' + lab + '.html');
             await expect(page.locator(selector)).toBeVisible();
             await expect(page.locator(selector)).toContainText(clue, { useInnerText: true });
+            await expectTextReady(page);
         }
     });
 
@@ -138,6 +144,7 @@ test.describe('without JavaScript', () => {
         await page.goto('/experience.html');
         const active = page.locator('.role-context:visible');
         await expect(active).toHaveCount(0);
+        await expectTextReady(page);
         for (const id of ['assurance', 'internship', 'weownnet', 'walkxr', 'hackcu', 'valet', 'detailing']) {
             await page.goto('/experience.html#' + id);
             await expect(active).toHaveCount(1);
@@ -148,12 +155,16 @@ test.describe('without JavaScript', () => {
             await expect(links.nth(1)).toHaveAttribute('download', '');
             await expect(links.nth(1)).toHaveAttribute('href', '/Roman-Di-Domizio-Resume.pdf');
         }
+        await expectTextReady(page);
         await active.getByText('Contact').tap();
         await expect(page.locator('#contact-email')).toBeInViewport();
+        await expectTextReady(page);
         await page.goBack();
         await expect(page.locator('#detailing .role-context')).toBeInViewport();
+        await expectTextReady(page);
         await active.getByText('Roman Di Domizio').tap();
         await expect(page).toHaveURL('/about.html');
+        await expectTextReady(page);
     });
 
     test('the role timeline reaches readable comparisons with proportionate bars', async ({ page }) => {
@@ -287,13 +298,17 @@ test('project cards match the published order and open the right experiments', a
     const projects = published['@graph'].find(item => item['@type'] === 'CollectionPage').mainEntity.itemListElement;
     const names = await page.locator('.study-cards h2').allTextContents();
     expect(projects.map(item => item.name)).toEqual(names);
+    await expectTextReady(page);
     await page.locator('#sugar a[href="/playground.html"]').click();
     await expect(page.locator('#price')).toHaveValue('0.00');
+    await expectTextReady(page);
     await page.goBack();
+    await expectTextReady(page);
     // Link to the canonical lab from the directory of projects. Bookmarks
     // from Labs can still request this exact sample explicitly.
     await page.locator('#curiosity a[href="/telemetry.html"]').click();
     await expect(page.locator('#lab-window')).toHaveValue('3550');
+    await expectTextReady(page);
 });
 
 test.describe('phone search', () => {

@@ -126,6 +126,16 @@ const test = base.extend({
     }
 });
 
+async function expectTextReady(page) {
+    // A fast second navigation can cancel the preceding document’s font
+    // request in Firefox. Check the actual text layout before leaving it.
+    // With scripting disabled, Firefox cannot resolve a page-side promise.
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+    const failed = await page.evaluate(() =>
+        [...document.fonts].filter(face => face.status === 'error').map(face => face.family));
+    expect(failed).toEqual([]);
+}
+
 async function download(control) {
     const [file] = await Promise.all([control.page().waitForEvent('download'), control.click()]);
     expect(await file.failure()).toBeNull();
@@ -136,4 +146,4 @@ async function upload(field, buffer) {
     await field.setInputFiles({ name: 'review.json', mimeType: 'application/json', buffer: Buffer.from(buffer) });
 }
 
-module.exports = { test, expect, missing, pages, download, upload };
+module.exports = { test, expect, missing, pages, download, upload, expectTextReady };

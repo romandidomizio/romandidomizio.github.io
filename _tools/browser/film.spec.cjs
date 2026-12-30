@@ -1,18 +1,8 @@
-const { test, expect, download } = require('./site.cjs');
+const { test, expect, download, expectTextReady } = require('./site.cjs');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const movie = '/videos/engineering-overview.mp4';
-
-async function expectTextReady(page) {
-    // A fast second navigation can cancel the preceding document’s font
-    // request in Firefox. Check the actual text layout before leaving it.
-    // With scripting disabled, Firefox cannot resolve a page-side promise.
-    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
-    const failed = await page.evaluate(() =>
-        [...document.fonts].filter(face => face.status === 'error').map(face => face.family));
-    expect(failed).toEqual([]);
-}
 
 async function expectPoster(page) {
     const group = page.getByRole('group', { name: /Engineering overview.*narrated/i });
