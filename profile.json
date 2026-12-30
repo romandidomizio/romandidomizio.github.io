@@ -1158,6 +1158,7 @@
         "url": "https://romandidomizio.com/verification.html",
         "contextUrl": "https://romandidomizio.com/labs.html#verification",
         "dataOrigin": "Fictional observatory",
+        "execution": "Local checks",
         "relatedWork": {
           "name": "Lockheed Martin Space",
           "roleOrProject": "Cyber Systems Security Engineering Associate",
@@ -1179,6 +1180,7 @@
         "url": "https://romandidomizio.com/report.html",
         "contextUrl": "https://romandidomizio.com/labs.html#report",
         "dataOrigin": "Fictional observatory",
+        "execution": "Local drafting",
         "relatedWork": {
           "name": "Lockheed Martin Space",
           "roleOrProject": "Cyber Systems Security Engineering Associate",
@@ -1197,6 +1199,7 @@
         "url": "https://romandidomizio.com/inference.html",
         "contextUrl": "https://romandidomizio.com/labs.html#inference",
         "dataOrigin": "Fictional workload",
+        "execution": "Seeded simulation",
         "relatedWork": {
           "name": "WeOwnNet",
           "roleOrProject": "AI Platform Engineer",
@@ -1217,6 +1220,7 @@
         "url": "https://romandidomizio.com/memory.html",
         "contextUrl": "https://romandidomizio.com/labs.html#memory",
         "dataOrigin": "Fictional notes",
+        "execution": "Local vector or lexical search",
         "relatedWork": {
           "name": "The Verse",
           "roleOrProject": "AI Project Management Intern · WalkXR",
@@ -1236,6 +1240,7 @@
         "url": "https://romandidomizio.com/simulation.html",
         "contextUrl": "https://romandidomizio.com/labs.html#simulation",
         "dataOrigin": "Fictional stories",
+        "execution": "Seeded simulation",
         "relatedWork": {
           "name": "The Verse",
           "roleOrProject": "AI Project Management Intern · WalkXR",
@@ -1254,6 +1259,7 @@
         "url": "https://romandidomizio.com/playground.html",
         "contextUrl": "https://romandidomizio.com/labs.html#sugar",
         "dataOrigin": "Fictional listings",
+        "execution": "Local simulation",
         "relatedWork": {
           "name": "Sugar",
           "roleOrProject": "Food marketplace · Capstone",
@@ -1273,6 +1279,7 @@
         "url": "https://romandidomizio.com/capacity.html",
         "contextUrl": "https://romandidomizio.com/labs.html#hardware",
         "dataOrigin": "Hypothetical hardware",
+        "execution": "Local calculation",
         "relatedWork": {
           "name": "Local AI system",
           "roleOrProject": "Hardware research and design",
@@ -1291,6 +1298,7 @@
         "url": "https://romandidomizio.com/pruning.html",
         "contextUrl": "https://romandidomizio.com/labs.html#pruning",
         "dataOrigin": "Constructed positions",
+        "execution": "Local search",
         "relatedWork": {
           "name": "Mancala agents",
           "roleOrProject": "Game AI · Search algorithms",
@@ -1310,6 +1318,7 @@
         "url": "https://romandidomizio.com/telemetry.html",
         "contextUrl": "https://romandidomizio.com/labs.html#curiosity",
         "dataOrigin": "Recorded NASA data",
+        "execution": "Browser inference",
         "relatedWork": {
           "name": "Curiosity telemetry",
           "roleOrProject": "Machine learning · Coursework",

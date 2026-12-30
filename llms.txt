@@ -31,6 +31,7 @@
 
 - [Project index](https://romandidomizio.com/projects.html) Current designs, a capstone and earlier coursework.
 - [Sugar](https://romandidomizio.com/sugar.html) Roman co-founded Sugar and led a six-person capstone team from Figma to a React Native app tested with users. He designed the architecture and used live demos to prioritize features. The team built its API with Node.js, Express and MongoDB.
+- [Property Predictor](https://romandidomizio.com/projects.html#property) Roman trained Python regression models with pandas and scikit-learn. He held back 20% of property sales for validation and also checked the models with five-fold cross-validation.
 - [Career interests](https://romandidomizio.com/about.html#interests) Roman is interested in developer tools, AI research, autonomous systems, defense, aerospace and human spaceflight. He wants to study what evidence helps a person decide how to respond to an alert.
 
 ## Further reading

@@ -208,6 +208,35 @@ def check_links(profile, index, pages):
         require(not anchor or page.ids[anchor] == 1, f'Missing or duplicate anchor {url}')
 
 
+# For concepts, match the specific activity in each cited section. Other names
+# (tools and languages) must occur literally in each source and its fact.
+ACTIVITIES = {
+    'Software assurance': ('satellite ground software', 'accreditation packages'),
+    'Cybersecurity assessments': ('accreditation packages', 'satellite ground software'),
+    'Security review automation': ('automate', '366', 'parallel'),
+    'Scan comparison': ('scans?',),
+    'Assessment report automation': (r'agents draft, verify',),
+    'Multi-agent system design': ('multi-agent system', 'agents'),
+    'Automated testing': ('automated storyboard',),
+    'API integration': ('integrated model APIs',),
+    'Regression modeling': ('regression models',),
+    'Classification': (r'(?:logistic regression|classifiers)',),
+    'Team leadership': (r'leads?', 'led', 'led', 'led'),
+    'Product planning': ('prioritize', 'roadmap'),
+}
+
+
+def check_capability(name, keys, pages, facts):
+    terms = ACTIVITIES.get(name, (re.escape(name),) * len(keys))
+    for key, term in zip(keys, terms, strict=True):
+        claim = facts[key]
+        path, _, anchor = claim['url'][1:].partition('#')
+        page = pages[path.removesuffix('.html') or 'index']
+        pattern = re.compile(r'(?<![\w+])' + term + r'(?![\w+])', re.I)
+        require(pattern.search(claim['text']) and pattern.search(page.text(anchor or 'main')),
+                f'Review {name} in {key} and its source')
+
+
 def skill_index(pages, resume, facts):
     tags = [*pages['index'].skills, ('Machine learning', 'scikit-learn')]  # Listed in the PDF.
     expected = EXAMPLES.keys() | LISTED | RESUME_LIST | {'AWS'}
@@ -227,6 +256,7 @@ def skill_index(pages, resume, facts):
     for name, (category, sources, scope, term) in CONTEXT.items():
         keys = sources.split()
         require(re.search(term, facts[keys[0]]['text'], re.I), f'Review evidence for {name}')
+        check_capability(name, keys, pages, facts)
         urls = list(dict.fromkeys(ORIGIN + links[key] for key in keys))
         skills.append({'name': name, 'category': category, 'scope': scope,
                        'evidenceIds': keys, 'evidenceUrls': urls})
@@ -276,7 +306,7 @@ def independent_examples(pages, facts):
         page = pages['labs']
         label = page.text(lab['id'])
         require(lab['route'] in page.main_links and group['url'] in page.main_links and all(
-            clean(part) in label for part in [group['name'], group['subtitle'], lab['origin'],
+            clean(part) in label for part in [group['name'], group['subtitle'], lab['origin'], lab['execution'],
                                              lab['title'], entry['work'], *entry['skills']]),
             f"Review demonstration {lab['id']}")
         keys = context[lab['id']]
@@ -284,7 +314,8 @@ def independent_examples(pages, facts):
         require(all(facts[key]['url'] == source for key in keys), f"Review source for {lab['id']}")
         examples.append({
             'name': lab['title'], 'url': ORIGIN + lab['route'].partition('?')[0],
-            'contextUrl': ORIGIN + '/labs.html#' + lab['id'], 'dataOrigin': lab['origin'],
+            'contextUrl': ORIGIN + '/labs.html#' + lab['id'],
+            'dataOrigin': lab['origin'], 'execution': lab['execution'],
             'relatedWork': {'name': group['name'], 'roleOrProject': group['subtitle'],
                             'url': ORIGIN + group['url'], 'skills': entry['skills'],
                             'evidenceIds': keys},
@@ -366,6 +397,7 @@ def build(data, pages, resume):
             stack = ['Node.js', 'Express', 'MongoDB']
             require('The team built its API with Node.js, Express and MongoDB' in evidence['highlights']['sugar'],
                     'Review Sugar team stack')
+            require(all(name in pages['sugar'].text('main') for name in stack), 'Review Sugar API sources')
             project['teamApiTechnologies'] = stack
         projects.append({**project, **evidence})
 
@@ -434,6 +466,7 @@ def text_index(profile):
     credential = profile['certifications'][0]
     training = profile['training'][0]
     sugar = next(pr for pr in profile['projects'] if pr['id'] == 'sugar')
+    regression = next(pr for pr in profile['projects'] if pr['id'] == 'property')
     interests = profile['interests'][0]
     lines.extend(['', '## Education and credentials', '',
                   item(degree['degree'], degree['url'], degree['highlights']['degree']),
@@ -442,6 +475,7 @@ def text_index(profile):
                   '', '## Projects and interests', '',
                   item('Project index', ORIGIN + '/projects.html', 'Current designs, a capstone and earlier coursework.'),
                   item('Sugar', sugar['url'], sugar['highlights']['sugar']),
+                  item(regression['name'], regression['url'], regression['highlights']['property']),
                   item('Career interests', interests['url'], interests['highlights']['interests']),
                   '', '## Further reading', '',
                   item('Narrated overview and transcript', ORIGIN + '/film.html#transcript'),

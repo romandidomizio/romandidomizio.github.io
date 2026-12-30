@@ -97,9 +97,25 @@ class PublicProfile(unittest.TestCase):
             self.assertTrue(any(set(keys) <= entry['highlights'].keys()
                                 for group in ('experience', 'projects') for entry in self.profile[group]))
             self.assertTrue(example['dataOrigin'])
+            self.assertTrue(example['execution'])
         self.assertEqual(section['examples'][0]['dataOrigin'], 'Fictional observatory')
         self.assertEqual(section['examples'][0]['relatedWork']['url'], self.profile['experience'][0]['url'])
         self.assertEqual(section['examples'][-1]['dataOrigin'], 'Recorded NASA data')
+        self.assertEqual(section['examples'][-1]['execution'], 'Browser inference')
+        self.assertEqual(section['examples'][1]['execution'], 'Local drafting')
+        self.assertIn('/projects.html#property', self.index)
+        self.assertIn('five-fold cross-validation', self.index)
+
+    def test_removed_tools_and_execution_labels_in_linked_sections_fail(self):
+        for slug, item in [('experience', 'Braintrust'), ('experience', 'Tailwind CSS'),
+                           ('experience', 'Figma'), ('curiosity', 'NumPy'),
+                           ('projects', 'GDB'), ('sugar', 'Express'), ('labs', 'Browser inference')]:
+            with self.subTest(slug=slug, item=item):
+                html = (ROOT / (slug + '.html')).read_text()
+                changed = Source(html.replace(item, 'a different tool'))
+                self.assertIn(item, self.pages[slug].text('main'))
+                with self.assertRaisesRegex(ValueError, 'Review '):
+                    render(self.data, {**self.pages, slug: changed}, self.resume)
 
     def test_text_guide_uses_current_claims_when_attribution_changes(self):
         data = deepcopy(self.data)
