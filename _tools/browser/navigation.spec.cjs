@@ -197,7 +197,9 @@ test.describe('without JavaScript', () => {
         const roles = page.getByRole('navigation', { name: /My roles/ });
         await roles.locator('a[href="#weownnet"]').press('Enter');
         await expect(page.locator('#weownnet')).toBeInViewport();
-        await roles.locator('a[href="#assurance"]').press('Enter');
+        const current = roles.locator('a[href="#assurance"]');
+        await expect(current).toHaveAccessibleName(/Lockheed Martin Space · Cyber\s+&\s+AI$/);
+        await current.press('Enter');
         await expect(page.locator('#assurance')).toBeInViewport();
         for (const [id, caption, before, unit] of [
             ['verification-time', /366.*including human review/, 30, 'hours'],
