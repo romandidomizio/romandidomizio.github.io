@@ -350,7 +350,7 @@
       ],
       "directory": {
         "group": "walkxr",
-        "work": "I built WalkXR’s first retrieval pipeline and designed how agents would share context between tasks.",
+        "work": "I built WalkXR’s first retrieval pipeline with help from an AI engineering intern. I designed how agents would share context between tasks.",
         "skills": [
           "LlamaIndex",
           "ChromaDB",
