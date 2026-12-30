@@ -43,5 +43,30 @@
 .review-text > div:first-child p { color: var(--hm-muted); }
 #suggested p + p { margin-top: 0.5rem; }
 #open-notice:not(:empty) { margin: 1rem 0; color: var(--lab-warn); }
-#headline .lab-label { color: var(--hm-accent-2); }
+#headline .lab-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    max-width: 27rem;
+    color: var(--hm-accent-2);
+}
+#report-demo .lab-actions:has(#check-all:not([hidden])), #report-demo .lab-actions:has(#pending) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7.3rem, 100%), 1fr));
+    align-items: stretch;
+    max-width: 24rem;
+}
+@container page (width >= 20rem) {
+    #report-demo .lab-actions:has(#pending) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+#report-demo :is(#check-all, #sign, #pending, #restore) {
+    width: 100%;
+    padding: 0.5rem 0.32rem;
+    font-weight: 600;
+    border-width: 1px;
+}
+#report-demo :is(#check-all, #sign, #pending, #restore).hm-btn-primary { border: 1px solid transparent; }
+@container page (width < 22.75rem) {
+    #headline .lab-label { flex-direction: column; }
+}
 #records, #changes, #draft { scroll-margin-top: 1rem; }

@@ -85,6 +85,57 @@ for (const [width, colorScheme] of [[390, 'dark'], [1440, 'light']]) {
     });
 }
 
+test('confirming keeps both findings visible and the original signoff tap signs the draft', async ({ page }) => {
+    await page.goto('/report.html');
+    const confirm = page.locator('#check-all');
+    const sign = page.locator('#sign');
+    const findings = page.locator('#suggested p');
+    await expect(confirm).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 375, 390, 430, 768, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await sign.scrollIntoViewIfNeeded();
+        const box = await sign.boundingBox();
+        const evidence = await findings.allTextContents();
+        expect(evidence).toHaveLength(2);
+        await confirm.click();
+        await expect(sign).toBeEnabled();
+        await expect(findings).toHaveText(evidence);
+        expect(await sign.boundingBox(), width + 'px').toEqual(box);
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(page.locator('#headline')).toContainText('Signed');
+        await expect(findings).toHaveText(evidence);
+        await page.locator('#reset').press('Enter');
+    }
+});
+
+test('the trace keeps readable evidence and status when resizing and filtering', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
+    await page.goto('/report.html');
+    const trace = page.locator('#inspector');
+    await trace.locator('summary').click();
+    const list = trace.getByRole('list');
+    const table = trace.getByRole('table');
+    await expect(list.getByRole('listitem')).toHaveCount(5);
+    await expect(list).toContainText('Evidence selection · complete');
+    await expect(table).toHaveCount(0);
+    await trace.getByLabel('Filter events').selectOption('open');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(list).toContainText('Signoff · review');
+    await page.locator('#pending').click();
+    await expect(list).toContainText('Signoff · blocked');
+    await layout(page);
+    await audit(page);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(list).toHaveCount(0);
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await expect(table).toContainText('blocked');
+    await trace.getByLabel('Filter events').selectOption('timed');
+    await expect(trace).toContainText('No steps match this filter.');
+    await expect(table).toHaveCount(0);
+});
+
 // Check what a visitor can see and hit, independent of font rasterization.
 // Small text differences should not mask a real overlap or a lost action.
 test('portrait, heading, introduction and primary actions do not collide on resize', async ({ page }) => {

@@ -46,7 +46,7 @@ export function inspector(host = byId('inspector')) {
     const disclosure = el('details', { class: 'lab-inspector' },
         el('summary', {}, 'Inspect the decision path'),
         help, diagram, detail, el('div', { class: 'lab-actions' }, view, save, cancel), events,
-        el('p', { class: 'lab-note' }, 'A dash means no separate measurement. The export includes reference IDs and recorded decisions. It omits raw records and imported files.'));
+        el('p', { class: 'lab-note' }, 'Only individually timed steps have a duration. The export includes reference IDs and recorded decisions. It omits raw records and imported files.'));
     disclosure.hidden = true;
     host.replaceChildren(disclosure);
     let packet, components, selected, onCancel;
@@ -65,11 +65,20 @@ export function inspector(host = byId('inspector')) {
     function renderEvents() {
         const filtered = packet.events.filter(e => view.value === 'all' ||
             (view.value === 'timed' ? e.durationMs != null : ['review', 'blocked', 'failed'].includes(e.status)));
-        events.replaceChildren(filtered.length ?
-            table('Execution log · ' + packet.runId, ['Step', 'Input → output', 'Reason', 'Status', 'ms'],
-                filtered.map(e => [e.component, e.inputRef + ' → ' + e.outputRef,
-                    e.reasonCode.replaceAll('-', ' '), e.status, e.durationMs == null ? '–' : e.durationMs.toFixed(2)])) :
-            el('p', {}, 'No steps match this filter.'));
+        if (!filtered.length) {
+            events.replaceChildren(el('p', {}, 'No steps match this filter.'));
+            return;
+        }
+        const caption = 'Execution log · ' + packet.runId;
+        const rows = filtered.map(e => [e.component, e.inputRef + ' → ' + e.outputRef,
+            e.reasonCode.replaceAll('-', ' '), e.status, e.durationMs == null ? '–' : e.durationMs.toFixed(2)]);
+        // A phone-sized log needs the reason and outcome together on screen.
+        const compact = el('div', { class: 'trace-compact' }, el('p', {}, 'Execution log'), el('code', {}, packet.runId),
+            el('ol', {}, rows.map(([step, transfer, reason, status, duration]) =>
+                el('li', {}, el('strong', {}, step), el('span', { class: status === 'complete' ? 'lab-ok' : 'lab-warn' }, ' · ' + status),
+                    el('p', {}, transfer), el('p', { class: 'lab-muted' }, 'Reason · ' + reason),
+                    duration === '–' ? null : el('p', { class: 'lab-muted' }, duration + ' ms')))));
+        events.replaceChildren(table(caption, ['Step', 'Input → output', 'Reason', 'Status', 'ms'], rows), compact);
     }
     view.addEventListener('change', renderEvents);
     save.addEventListener('click', () => download(packet.lab + '-trace.json', packet));

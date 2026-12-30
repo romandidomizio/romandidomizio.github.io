@@ -12,6 +12,7 @@ import { liveClient, hasService, disclosure } from './assistant-client.js';
 const trace = inspector();
 const client = liveClient();
 const discovery = liveClient();
+const twoCheckTask = byId('task').textContent;
 let report, provider, pending, generation = 0;
 const notice = byId('open-notice');
 
@@ -110,27 +111,29 @@ function render(r) {
         blocked ? 'Resolve the open evidence before signing this report.' :
         r.canSign ? 'All findings are confirmed. Review the totals, then sign.' :
         'Check each sentence against its record before confirming.';
+    const incomplete = a.findings.filter(f => f.action !== 'confirm');
     byId('origin').textContent = 'Nightfall · ' + (small ? 'Two checks' : 'Five checks');
     byId('task').textContent = !small ? 'This draft uses your verification results. Inspect open findings and reconcile the scan before signing.' :
         blocked ? 'This draft needs more evidence. Inspect the open findings and correct the record before signing.' :
-        signed ? 'Your signoff covers this version. See what happens if a record changes.' :
-        r.canSign ? 'Compare the summary with the two findings before you sign.' :
-        'Confirm the findings and sign. Then make one record provisional.';
+        incomplete.length === 1 ? 'Confirm the finding for ' + incomplete[0].title.toLowerCase() + ' and check the totals before signing.' : twoCheckTask;
     const quick = small && !blocked && !r.canSign && !signed;
-    byId('headline').replaceChildren(el('p', { class: 'lab-label' }, status + ' · Revision ' + r.revision),
-        el('p', {}, r.summary.claim.text), ...(quick && !changed ? [] : [el('p', { class: 'lab-muted' }, note)]));
+    byId('headline').replaceChildren(el('p', { class: 'lab-label' },
+        el('span', {}, status), ' ', el('span', {}, 'Revision ' + r.revision)),
+        el('p', {}, r.summary.claim.text), ...(small && !blocked ? [] : [el('p', { class: 'lab-muted' }, note)]));
     // Announce one decision even when several paragraphs change together.
     byId('report-update').textContent = `${status}. Revision ${r.revision}. ${c.unresolved} of ${c.total} unresolved. ${note}`;
-    const incomplete = a.findings.filter(f => f.action !== 'confirm');
-    byId('check-all').textContent = !incomplete.length ? 'Findings confirmed' :
-        incomplete.length === 1 ? 'Confirm ' + incomplete[0].title.toLowerCase() : 'Confirm both';
+    byId('check-all').textContent = !incomplete.length ? 'Confirmed' :
+        incomplete.length === 1 ? 'Confirm one' : 'Confirm both';
+    if (incomplete.length === 1) byId('check-all').setAttribute('aria-label', 'Confirm one finding, ' + incomplete[0].title);
+    else byId('check-all').removeAttribute('aria-label');
     byId('check-all').hidden = !small;
     byId('review-go').hidden = small || r.canSign || signed;
-    byId('suggested').replaceChildren(...(quick ? r.sections.filter(s => !s.approved).map(s => {
+    // Keep both checks and the next tap target in place through signoff.
+    byId('suggested').replaceChildren(...(small ? a.findings.map(s => {
         const rule = a.rules.find(x => x.id === s.id);
-        const record = a.records.find(x => x.id === s.claim.refs[0]);
+        const record = a.records.find(x => x.id === s.refs[0]);
         return el('p', { class: 'lab-muted' }, el('strong', {}, s.title + ' · '), verdict(s),
-            el('br'), rule.requirement.split('. ').at(-1), ' Observed ', record.normalized, '.');
+            el('br'), s.unresolved ? s.reason : rule.requirement.split('. ').at(-1) + ' Observed ' + record.normalized + '.');
     }) : []));
     setButton('check-all', quick, quick);
     setButton('sign', r.canSign, r.canSign);
