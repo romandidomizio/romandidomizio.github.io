@@ -272,6 +272,7 @@ FACT_RULES = {
     'verse-design': ('retrieval', 'designed', 'LangGraph'),
     'hackcu': (THREE, 'five months', *ATTENDANCE),
     'degree': (*DEGREE, r'3\.36\b'),
+    'ai-course': ('CU Boulder', 'neural networks', 'undergraduate course', 'coursework only'),
     'plans': ('applying', r'B\.S\.'),
     'aws': (r'stud\w+.{0,65}AWS', 'DigitalOcean'),
     'security-plus': (r'CompTIA Security\+', 'July 2026', 'July 2029'),

@@ -1,5 +1,5 @@
 {
-  "version": "public-4c43cf8313adf553c89192cf",
+  "version": "public-80ea3c2a3e1acf9ad59a9073",
   "facts": [
     {
       "id": "current",
@@ -843,6 +843,24 @@
         "university",
         "cu boulder",
         "graduation"
+      ]
+    },
+    {
+      "id": "ai-course",
+      "text": "At CU Boulder, Roman studied search algorithms, machine learning and neural networks in Introduction to Artificial Intelligence. A separate undergraduate course explored how large language models change software development. The evidence here covers coursework only.",
+      "url": "/education.html#course-heading",
+      "scope": "CU Boulder · Undergraduate AI coursework",
+      "date": "2026-12-30",
+      "revision": "191a5f33a37366597300",
+      "attribution": "Roman’s undergraduate studies",
+      "tags": [
+        "introduction to artificial intelligence",
+        "neural networks",
+        "deep learning",
+        "AI courses",
+        "search algorithms",
+        "large language models",
+        "future of programming"
       ]
     },
     {

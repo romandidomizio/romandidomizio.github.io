@@ -938,3 +938,53 @@ test('Job ties favor assessment work and the Python pipeline while preserving ex
         assert.equal(analyze(text).strongest.fact, 'leadership', text);
     }
 });
+
+test('Recruiter questions distinguish professional work, credentials, side projects and undergraduate study', () => {
+    for (const [text, id] of [
+        ["What’s his most recent role?","current"],
+        ["What is Roman’s latest job?","current"],
+        ["Give a quick introduction to Roman.","current"],
+        ["What is his professional summary?","current"],
+        ["How can I get in touch?","contact"],
+        ["Tell me about his skill set","languages"],
+        ["What's his tech stack?","languages"],
+        ["What technologies has he used?","languages"],
+        ["What is his background in AI?","reports"],
+        ["Where has he used AI?","reports"],
+        ["What is his most impressive AI project?","reports"],
+        ["What roles is he interested in?","interests"],
+        ["Which personal projects involve AI?","assistants"],
+        ["What has he built in side projects?","assistants"],
+        ["What certifications does Roman have in cybersecurity?","security-plus"],
+        ["Which cybersecurity credentials does he hold?","security-plus"],
+        ["Can he train models?","property"],
+        ["Which models has he trained?","property"],
+        ["Does he have deep learning experience?","ai-course"],
+        ["What did he study in AI courses?","ai-course"],
+        ["What does he know about neural networks?","ai-course"]
+    ]) {
+        const result = ask(text);
+        assert.equal(result.ids[0], id, text);
+        assert.deepEqual(result.eligible, [id], text);
+        assert.throws(() => selectAnswer({ ids: ['leadership'] }, result, index));
+    }
+    assert.deepEqual(ask('Where has he used AI?').ids, ['reports', 'verse-design', 'platform']);
+    assert.deepEqual(ask('Can he train models?').ids, ['property', 'curiosity']);
+    assert.equal(index.get('ai-course').url, '/education.html#course-heading');
+    assert.match(index.get('ai-course').text, /neural networks.*coursework only/);
+    for (const text of [
+        "Does he hold a software assurance certification?",
+        "Has he earned a CISSP in cybersecurity?",
+        "Is Roman a certified cybersecurity engineer?",
+        "Which Kubernetes certifications does Roman have in cybersecurity?",
+        "Has he trained large language models?",
+        "Did he pretrain a vision model?",
+        "Can he fine-tune LLMs?",
+        "Did he train models at Lockheed?",
+        "Does he use deep learning at WeOwnNet?",
+        "Has he trained models in production?"
+    ]) {
+        assert.deepEqual(ask(text).ids, [], text);
+        assert.equal(ask(text).available, false, text);
+    }
+});

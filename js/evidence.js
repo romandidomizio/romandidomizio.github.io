@@ -154,19 +154,25 @@ const questions = [
     [/\bhackcu\b/, ['hackcu']],
     [/\b(?:kubernetes|digitalocean|k8s|helm|docker)\b/, ['platform', 'tools', 'retrieval']],
     [/\b(?:leadership|ownership|leads?|led|team size|lockheed team|team at lockheed)\b|\b(?:personally|size|how (?:many|big|large))\b.*\bteam\b|\bteam\b.*\b(?:personally|deliver|build|built)\b/, ['leadership', 'verification', 'reports']],
+    [/\b(?:deep learning|neural networks?|(?:ai|artificial intelligence) (?:courses?|coursework|classes)|stud(?:y|ied) (?:ai|artificial intelligence))\b/, ['ai-course']],
+    [/\b(?:train(?:s|ing|ed)? (?:\w+ ){0,2}models?|model training|models? (?:has (?:he|roman) )?trained)\b/, ['property', 'curiosity']],
     [/\b(?:ml|machine learning|classifier|telemetry|rover|curiosity)\b/, ['curiosity', 'forest', 'overlap']],
     [/\b(?:personally (?:build|built|develop\w*)|python pipeline)\b/, ['reports', 'prototypes']],
     [/\b(?:ai tools?|assessment tools?|prototypes?|funding)\b|\btools?\b.*\bdesign\w*\b/, ['prototypes', 'reports']],
-    [/\b(?:lockheed|current (?:job|role|position)|responsibilities|assessments?)\b|\b(?:what does (?:roman|he) (?:do|assess|review)|strongest (?:example|evidence))\b[?.!]?$/, ['current', 'assessment', 'reports']],
+    [/\b(?:lockheed|(?:current|latest|most recent) (?:job|role|position)|responsibilities|assessments?)\b|\b(?:what does (?:roman|he) (?:do|assess|review)|strongest (?:example|evidence))\b[?.!]?$/, ['current', 'assessment', 'reports']],
     [assurance, ['current', 'assessment', 'reports']],
     [/\b(?:multi.agent|agentic|ai agents?|agents?)\b/, ['reports', 'verse-design', 'memory-demo']],
     [/\bpython\b/, ['reports', 'languages']],
     [/\b(?:b\.?s\.?|graduated|education|university|degree|master'?s?|graduate)\b/, ['degree', 'plans']],
     [/\b(?:certifications?|credentials?|comptia|security plus)\b|security\+/, ['security-plus', 'open-science']],
+    [/\b(?:(?:personal|side) (?:ai )?projects?|projects? (?:outside|after) work)\b/, ['assistants', 'local-ai', 'rangebook']],
+    [/\b(?:career interests?|(?:jobs?|roles?|fields?|industries) (?:is (?:he|roman) )?interested in|interested in (?:working|pursuing))\b/, ['interests']],
+    [/\b(?:(?:applied )?(?:ai|artificial intelligence) (?:experience|background|skills?|projects?)|(?:uses?|used|(?:experience|background|work|done) (?:in|with)) (?:applied )?(?:ai|artificial intelligence))\b/, ['reports', 'verse-design', 'platform']],
+    [/\b(?:skills?(?:[ -]?set)?|tech(?:nical)? stack|technologies|programming languages?)\b/, ['languages', 'reports', 'platform']],
     [/\b(?:outside|hobby|hobbies|hockey|sports|for fun|free time|spare time)\b/, ['hockey']],
     [/\b(?:resume|cv)\b|résumé/, ['resume', 'contact']],
-    [/\b(?:interview|email|contact|reach|available|salary|hire)\b/, ['contact']],
-    [/\b(?:hello|who is roman|introduce|background|overview)\b/, ['current', 'reports', 'platform']]
+    [/\b(?:interview|email|contact|reach|in touch|available|salary|hire)\b/, ['contact']],
+    [/\b(?:tell me about (?:him|roman(?: di domizio)?))[?.!]*$|\b(?:hello|who is roman|introduc(?:e|tion)|summary|profile|background|overview)\b/, ['current', 'reports', 'platform']]
 ];
 
 const percentValues = text => [...text.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:%|percent\b)/g)].map(m => m[1]);
@@ -271,8 +277,18 @@ export function search(raw, index) {
     if (namedCredential.test(text) || specificCredential || /\b(?:ph\.?d|doctorate|doctoral|patents?)\b/.test(text)) {
         return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
     }
+    if (/\bcyber[ -]?security\b/.test(text) && /\b(?:certificat\w*|credentials?|certs?)\b/.test(text) &&
+        /^(?:(?:what|which|list|show|does|has|he|his|roman(?: di domizio)?(?:'s)?|have|hold|earned|any|in|for|cyber[ -]?security|certificat(?:es?|ions?)|credentials?|certs?)\b ?){2,12}[?.!]*$/.test(text)) {
+        return { ids: ['security-plus'], eligible: ['security-plus'], note: '', available: true };
+    }
     if (assurance.test(text) && /\b(?:certificat\w*|certified|credentials?|aws|amazon web services|kubernetes|k8s|azure|cloud|nist|rmf|iso|do-178c|physical)\b/.test(text)) {
         return unknown('The assessment work doesn’t establish that qualification or setting.');
+    }
+    if (/\b(?:pre[- ]?train\w*|fine[- ]?tun\w*|train\w*\b.{0,35}\b(?:llms?|foundation|large language|deep learning|neural)|(?:llms?|foundation|large language|neural)\b.{0,30}\btrain\w*)\b/.test(text)) {
+        return unknown('The public examples cover coursework, regression and classification. They do not establish training or fine-tuning large language models or neural networks.');
+    }
+    if (/\b(?:lockheed|weown(?:net)?|we own|the verse|walk ?xr|hackcu|at work|professionally|production)\b/.test(text) && /\b(?:train(?:s|ed|ing)? (?:\w+ ){0,2}models?|model training|trained|deep learning|neural networks?)\b/.test(text)) {
+        return unknown('The public coursework examples do not establish model training in that role or setting.');
     }
     const channel = /\bp10\b/.test(text);
     if (/\bp(?:[ ‐‑–−-]\d+|10\d+)\b/.test(text) ||
@@ -322,7 +338,8 @@ export function search(raw, index) {
     const scoped = ['current', 'prototypes', 'resume', 'verse-team', 'verse-simulation', 'verification-demo',
         'leadership', 'verification', 'scan', 'projection', 'reports', 'report-demo', 'assessment', 'intern',
         'platform', 'aws', 'verse-design', 'forest', 'disagreement', 'hackcu', 'degree', 'security-plus', 'contact'];
-    const eligible = channel || (scoped.includes(ids[0]) && !ids.includes('languages')) ? [ids[0]] : ids;
+    const eligible = channel || ['ai-course', 'assistants', 'property', 'interests', 'languages'].includes(ids[0]) ||
+        (scoped.includes(ids[0]) && !ids.includes('languages')) ? [ids[0]] : ids;
     return { ids, eligible, note, available: true };
 }
 
