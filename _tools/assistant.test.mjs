@@ -747,7 +747,17 @@ test('A named cloud provider takes precedence over generic infrastructure eviden
         const shared = analyze(`Cloud infrastructure, Docker and Helm on ${name}`);
         assert.ok(shared.rows.every(row => row.kind === 'adjacent'), name);
         assert.ok(jobInput(shared).requirements.every(row => !row.direct.length), name);
+        for (const prefix of ['Deploy to ' + name + ' with Kubernetes and Helm',
+            'Deploying applications on ' + name + ' using Docker, Helm and Kubernetes']) {
+            const list = analyze('Required: ' + prefix);
+            assert.ok(list.rows.length >= 3 && list.rows.every(row => row.kind === 'adjacent'), prefix);
+            assert.ok(jobInput(list).requirements.every(row => !row.direct.length), prefix);
+        }
     }
+    const split = analyze('Deploy to AWS with Kubernetes and Helm, then run Docker on DigitalOcean');
+    assert.equal(find(split, 'helm').kind, 'adjacent');
+    assert.equal(find(split, 'docker').kind, 'direct');
+    assert.equal(find(analyze('Deploy to AWS with Helm, Kubernetes preferred'), 'kubernetes').kind, 'direct');
     assert.equal(find(analyze('Kubernetes on AWS, Docker preferred'), 'docker').kind, 'direct');
     assert.equal(find(analyze('Docker and Helm on Amazon EC2'), 'docker').kind, 'adjacent');
     assert.equal(find(analyze('Docker required, Helm on GCP preferred'), 'docker').kind, 'direct');
@@ -930,6 +940,23 @@ test('Job ties favor assessment work and the Python pipeline while preserving ex
     assert.equal(find(role, 'audits').kind, 'adjacent');
     assert.equal(find(role, 'other-cert').kind, 'gap');
     assert.equal(find(role, 'team').fact, 'leadership');
+    for (const text of ['Formal engineering manager experience', 'Software engineering manager',
+        'People management', 'Direct reports', 'Line manager', 'Conduct performance reviews']) {
+        const job = analyze('Required: ' + text);
+        assert.equal(job.rows.length, 1, text);
+        assert.equal(job.strongest.kind, 'adjacent', text);
+        assert.equal(job.strongest.fact, 'leadership');
+        assert.match(job.strongest.boundary, /unverified/);
+    }
+    const mixed = analyze('Required: team lead. Preferred: people management.');
+    assert.equal(find(mixed, 'team').kind, 'direct');
+    assert.equal(find(mixed, 'people').kind, 'adjacent');
+    assert.equal(find(mixed, 'people').group, 'preferred');
+    for (const text of ['How many direct reports did Roman have at Lockheed?', 'Who reported to him?',
+        'Did Roman conduct performance reviews?', 'Was he an engineering manager?']) {
+        assert.equal(ask(text).available, false, text);
+        assert.match(ask(text).note, /direct reports/);
+    }
     for (const text of ['Software Engineer', 'Software development', 'Professional software developer',
         'Required: leadership and Python', 'Team lead and software engineering']) {
         assert.equal(analyze(text).strongest.fact, 'reports', text);

@@ -53,11 +53,21 @@ test('ask about three different timings, follow their evidence and recover from 
         await page.locator('#again').click();
         await expect(page.locator('#message')).toBeFocused();
     }
+    await submit(page, 'How many direct reports did Roman have at Lockheed?');
+    await expect(page.locator('#answer-title')).toHaveText('An open question');
+    await expect(page.locator('#answer-body')).toContainText('formal people management');
+    await expect(first).toHaveCount(0);
+    await page.locator('#again').click();
     await submit(page, 'Did NASA use his rover model?');
     await expect(page.locator('#answer-title')).toHaveText('An open question');
     await expect(first).toHaveCount(0);
     await page.locator('#recent summary').click();
-    await page.locator('#recent-list button').first().click();
+    const previous = page.locator('#recent-list');
+    await expect(previous.getByRole('button')).toHaveText([
+        '1 · Open question', '2 · Report generation', '3 · Verifying 366 rules', '4 · Scan comparison'
+    ]);
+    await previous.getByRole('button', { name: /Report generation/ }).click();
+    await expect(first).toContainText('before peer review');
     await first.locator('a.citation').click();
     await expect(page.locator('#assurance')).toContainText('366');
     // Let the destination finish using its local fonts before leaving it.
@@ -203,6 +213,13 @@ test('a separate AWS requirement does not erase the DigitalOcean platform work',
     }
     await submit(page, 'Required: operate Kubernetes on DigitalOcean and AWS');
     await expect(row('Kubernetes')).toContainText('Required · Adjacent experience');
+    await page.locator('#again').click();
+    await submit(page, 'Required: deploy on Azure using Docker and Kubernetes. Preferred: formal engineering manager experience.');
+    await expect(rows).toHaveCount(4);
+    await expect(rows.filter({ hasText: 'Direct evidence' })).toHaveCount(0);
+    await expect(row('Kubernetes')).toContainText('Required · Adjacent experience');
+    await expect(row('Formal people management')).toContainText('Preferred · Adjacent experience');
+    await expect(row('Formal people management')).toContainText('Direct reports');
 });
 
 test('software assurance roles lead with assessments and separate credentials', async ({ page }) => {

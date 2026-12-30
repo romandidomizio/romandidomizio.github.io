@@ -1,4 +1,4 @@
-import { unsupportedCredential, classifiedWork, publication, namedCredential, credentialWord, securityPlus } from './evidence.js';
+import { unsupportedCredential, classifiedWork, peopleManagement, publication, namedCredential, credentialWord, securityPlus } from './evidence.js';
 
 // Public, conservative equivalences for the local job comparison. Each match
 // points to an exact claim. The vocabulary is intentionally finite.
@@ -113,6 +113,8 @@ export const requirements = [
     requirement('software', 'Software engineering', /\b(?:software engineer(?:ing)?|software development|developer)\b/i,
         ['reports', 'leadership', 'sugar']),
     requirement('testing', 'Testing and simulation', /\b(?:testing|quality assurance|simulation|tests?|regression testing|test automation)\b/i, ['verse-simulation', 'story-demo']),
+    requirement('people', 'Formal people management', peopleManagement, [], ['leadership', 'verse-team', 'hackcu'],
+        'This example shows project leadership. Direct reports and employee performance reviews are unverified.'),
     requirement('team', 'Small-team leadership', /\b(?:lead(?:ership|ing)?|mentor(?:ing|ship)?|(?:people|staff|team|engineering) manage(?:ment|r)|manag(?:e|ing) (?:a |an |the )?(?:small )?(?:engineering )?(?:teams?|engineers?|staff)|team lead|coaching)\b/i, ['leadership', 'verse-team', 'hackcu'], [],
         'These examples establish project leadership and onboarding. Direct reports or formal performance management are unverified.'),
     ...deliverySkills,

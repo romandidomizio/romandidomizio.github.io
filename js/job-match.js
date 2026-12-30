@@ -35,6 +35,8 @@ const oceanTarget = new RegExp('(?:' + deploymentPrefix + '|\\()' + digitalOcean
     '[ -](?:hosted|managed|kubernetes|k8s|docker|helm|cloud|infrastructure)\\b', 'i');
 const anotherProvider = new RegExp('^(?:also )?(?:' + deployment.source + '|' + providerName +
     '(?:\\.?$|[ /](?:' + provider.source + '|clusters?|deployments?|environments?|(?:is |are )?(?:required|mandatory|needed))\\b))', 'i');
+// In “to Azure with Docker and Kubernetes”, the provider opens the list.
+const containerTool = /\b(?:docker|kubernetes|k8s|helm)\b/i;
 const hosted = new RegExp('(?:' + provider.source + ')[ -]hosted\\b', 'i');
 const kernelTarget = /\b(?:for|on|in|within|targeting) (?:the )?(?:linux )?kernel\b/i;
 const qualifier = /\b(?:required|mandatory|preferred|optional|needed|helpful|a plus)\.?$/i;
@@ -73,6 +75,7 @@ function targets(parts, mixedProviders) {
     const result = [];
     const ocean = part => mixedProviders && oceanTarget.test(part);
     const suffix = part => targetHardware.test(part) || deployment.test(part) || ocean(part) || kernelTarget.test(part);
+    let providerList = false;
     for (let first = 0, last = 0; last < parts.length; last++) {
         const text = parts[last], next = parts[last + 1];
         if (next && !suffix(text) && !qualifier.test(text) &&
@@ -84,7 +87,15 @@ function targets(parts, mixedProviders) {
         // “and AWS” extends the same deployment to a second provider.
         const otherCloud = ocean(text) ? provider.test(text) || anotherProvider.test(next ?? '') :
             deployment.test(text) || hosted.test(head);
-        for (; first <= last; first++) result.push({ flight, kernel, otherCloud });
+        for (; first <= last; first++) {
+            const part = parts[first];
+            const named = provider.exec(part);
+            if (named) providerList = containerTool.test(part.slice(named.index + named[0].length));
+            else if (!containerTool.test(part) || digitalOcean.test(part) || priorityStart.test(part) ||
+                /\b(?:preferred|optional|helpful|a plus)\.?$/i.test(part)) providerList = false;
+            result.push({ flight, kernel, otherCloud: otherCloud || providerList });
+            if (qualifier.test(part)) providerList = false;
+        }
     }
     return result;
 }
@@ -373,6 +384,7 @@ export function compareJob(raw, index) {
             // A subject inside a qualification is not a separate skill
             // requirement. Other clauses still get their own evidence.
             if (rule.id === 'other-cert') return credential;
+            if (['software', 'team'].includes(rule.id) && recognized.some(r => r.id === 'people')) return false;
             if (rule.id === 'jira' && recognized.some(r => r !== jira && deliveryIds.has(r.id))) return false;
             if ((distinction || education) && (rule.direct.length || rule.adjacent.length)) {
                 return rule.id === 'security-plus' || (rule.id === 'degree' && !distinction);

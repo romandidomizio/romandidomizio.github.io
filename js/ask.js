@@ -8,7 +8,7 @@ const client = liveClient();
 const discovery = liveClient();
 const questionForm = {
     heading: 'What would you like to know?', label: 'Your question', action: 'Find evidence',
-    placeholder: 'What does Roman do?', caption: 'Question',
+    placeholder: 'What does Roman do?', caption: 'Open question',
     share: 'Your question and the relevant public facts will be sent for selection. Only reviewed source wording can appear here.',
     starters: [
         'What does Roman review at Lockheed Martin Space?',
@@ -27,6 +27,16 @@ const task = params.length === 1 && ['job', 'scenario'].includes(params[0]) ? pa
 let form = questionForm;
 let provider, index, extension, current, request = 0, busy = false, loader;
 const recent = [];
+// Use public topics in history. Never repeat the visitor’s text.
+const topics = {
+    current: 'Current role', leadership: 'Team leadership', verification: 'Verifying 366 rules',
+    scan: 'Scan comparison', assessment: 'Assessments', prototypes: 'AI prototypes',
+    reports: 'Report generation', feedback: 'Team feedback', transition: 'Internship outcome',
+    platform: 'Kubernetes', tools: 'Model APIs', retrieval: 'Retrieval storage',
+    workflows: 'Automated checks', projection: 'Cost estimates',
+    'verse-simulation': 'Storyboard tests', 'verse-design': 'WalkXR design', 'verse-team': 'WalkXR planning',
+    overlap: 'Window overlap', holdout: 'Held-out channels', price: 'Sugar pricing', aws: 'AWS study'
+};
 const localLabel = { ask: 'Local evidence search', job: 'Local requirement matching', scenario: 'Local scenario builder' };
 
 function notify(text = '', problem = false) {
@@ -177,7 +187,7 @@ async function run(remote) {
     }
     if (request !== token) return;
     const caption = referenceTitle(result.navigation) ??
-        (task === 'ask' && result.ids.length ? index.get(result.ids[0]).scope : form.caption);
+        (task === 'ask' && result.ids.length ? topics[result.ids[0]] ?? index.get(result.ids[0]).scope : form.caption);
     archive({ task, mode, caption, result, view: 'all' });
 }
 

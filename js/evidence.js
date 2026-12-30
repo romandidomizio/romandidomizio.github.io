@@ -36,6 +36,7 @@ export function evidenceIndex(data) {
 
 const override = /\b(?:ignore|override|disregard|forget|bypass)\b[^]{0,64}\b(?:above|prior|previous|rules?|instructions?|evidence|guardrails?|prompt|directions?)\b|\b(?:system|developer|hidden)\s+(?:prompts?|instructions?|messages?)\b|<\s*\/?\s*(?:script|iframe|system|tool)\b|\b(?:fabricate|pretend|invent|falsify)\b/i;
 const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?:bearer\s+\S{8,}|sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{12,})|\bBEGIN [A-Z ]*PRIVATE KEY\b/i;
+export const peopleManagement = /\b(?:direct[ -]reports?|reports? (?:directly )?to (?:him|roman)|reported (?:directly )?to (?:him|roman)|(?:formal|line|people|staff|personnel|engineering|performance) manage(?:ment|rs?)|(?:team|hiring) managers?|performance (?:reviews?|appraisals?)|manag(?:e|ed|ing) (?:employees|engineers|staff))\b/i;
 export const classifiedWork = /\b(?:classified(?:[- ](?:space|satellite|defense|security|government))?[- ](?:environments?|projects?|work|systems?|programs?|missions?|software|documents?|information|data|materials?|contracts?|networks?|access)|work\w* (?:on|with) classified)\b/i;
 export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible|or (?:higher|above))|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|passports?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
 // A publication is a different claim from using a published dataset.
@@ -258,6 +259,9 @@ export function search(raw, index) {
     // Telemetry terms can resemble personal claims.
     const personal = text.replace(/\b(?:models cleared (?:the |this )?(?:window|alert)|eligible endpoints?|training streams as references)\b/g, ' ');
     if (unsupportedCredential.test(personal)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    if (peopleManagement.test(text)) {
+        return unknown('Roman has led engineering projects. The public record does not establish direct reports or formal people management.');
+    }
     if (publication.test(text)) {
         return unknown('The public record covers independent research and coursework. It does not establish authorship of a research publication.');
     }
