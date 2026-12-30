@@ -205,6 +205,8 @@ def structured(slug, title, description, heading, image):
             'thumbnailUrl': [SITE + 'img/web/engineering-overview-960.webp', SITE + 'img/web/engineering-overview.webp'],
             'duration': 'PT1M', 'transcript': speech, 'about': {'@id': PERSON},
             'contentUrl': SITE + 'videos/engineering-overview.mp4', 'dateCreated': '2026-12-30',
+            # First public release on romandidomizio.com, Pages run 52690293363.
+            'uploadDate': '2026-12-30T05:55:07Z',
             'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/engineering-overview.vtt',
                         'encodingFormat': 'text/vtt', 'inLanguage': 'en-US'},
             'isAccessibleForFree': True,

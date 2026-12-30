@@ -162,6 +162,21 @@ class Claims(unittest.TestCase):
         for message in ['VideoObject', 'film transcript', 'film narration']:
             self.assertTrue(any(message in line for line in result.errors), result.errors)
 
+    def test_film_publication_is_independent_of_latest_site_build(self):
+        film = deepcopy(self.pages['film'])
+        node = next(node['mainEntity'] for doc in film.structured for node in doc['@graph']
+                    if node.get('mainEntity', {}).get('@type') == 'VideoObject')
+        self.assertEqual(node['uploadDate'], '2026-12-30T05:55:07Z')
+        for changed in [None, '2026-12-30', '2026-12-31T05:55:07Z']:
+            with self.subTest(changed=changed):
+                if changed is None:
+                    node.pop('uploadDate')
+                else:
+                    node['uploadDate'] = changed
+                result = Audit()
+                result.pages({**self.pages, 'film': film})
+                self.assertTrue(any('film publication time' in err for err in result.errors), result.errors)
+
     def test_period_matches_role_and_resume(self):
         page = deepcopy(self.pages['experience'])
         page.parts['weownnet'] = [re.sub('2026', '2027', page.text('weownnet'))]

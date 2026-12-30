@@ -96,7 +96,7 @@ Edit the title and meta description in the relevant HTML file. After editing pag
 
 The 1200 × 630 previews live in `img/share/`. Update their headlines and visuals in `_tools/render_share.py` and the layout in `_tools/share.html`. Run `python3 _tools/render_share.py` with Python Playwright and Chromium to render the cards. These tools are for editing only. Production serves the resulting files directly.
 
-The film uses its creation date and downloadable WebVTT captions. Add an ISO 8601 `uploadDate` with a timezone to the VideoObject only once the first public release timestamp is known. Keep previews and search metadata tied to the public document. Query links identify specific examples, and the browser marks them `noindex` when it opens them. A response header is needed to cover clients that skip scripts.
+The film includes its creation date and downloadable WebVTT captions. Its `uploadDate` records the [first completed Pages deployment of this overview](https://github.com/romandidomizio/romandidomizio.github.io/actions/runs/52690293363) at 2026-12-30T05:55:07Z. Preserve it on later site builds. If a new video replaces this one, verify its first publication time before updating the metadata and tests. Keep previews and search metadata tied to the public document. Query links identify specific examples, and the browser marks them `noindex` when it opens them. A response header is needed to cover clients that skip scripts.
 
 ## Reproduce the telemetry demo
 

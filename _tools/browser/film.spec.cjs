@@ -18,6 +18,7 @@ async function expectPoster(page) {
         await expect(embedded).toHaveAttribute('poster', '/img/web/engineering-overview-960.webp');
         const video = await page.locator('script[type="application/ld+json"]').evaluate(node =>
             JSON.parse(node.textContent)['@graph'].find(entry => entry.mainEntity?.['@type'] === 'VideoObject').mainEntity);
+        expect(video.uploadDate).toBe('2026-12-30T05:55:07Z');
         expect(video.caption.contentUrl).toBe('https://romandidomizio.com/videos/engineering-overview.vtt');
         expect(video.transcript).toBe((await page.locator('.film-speech').allTextContents()).join(' '));
         expect(video.thumbnailUrl[0]).toBe('https://romandidomizio.com' + await embedded.getAttribute('poster'));
