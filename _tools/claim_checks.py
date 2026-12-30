@@ -155,9 +155,13 @@ DELIVERY = r'\b(?:deployed|delivered|launched|shipped|in production|to productio
 PLANNED = r'\b(?:LangGraph|vLLM|Rangebook|local AI system|application tracker|security research workspace)\b'
 
 
-FILM = (SIX, *VERIFY, 'fictional', 'Kubernetes', 'WalkXR', '4,635',
-        r'\b116\b.{0,230}\bdisagree', r'\b117\b.{0,160}\b(?:miss|clear)', EVENT,
-        'five months', 'three seasons')
+NARRATION = ('Lockheed Martin Space', 'satellite ground software', 'Python tools', 'checks he performs himself',
+             '366 rules', 'about 30 hours to three, including human review', 'AI agents', 'source records',
+             'helped run', 'WeOwnNet', 'Kubernetes', 'The Verse', *WALK, 'HackCU', 'surplus food',
+             'rover data', 'CU Boulder', r'CompTIA Security\+', 'Open Science training')
+FILM = (*NARRATION, TITLE, *COUNTS, *DESIGNS, 'three projects', SIX, *VERIFY, *SCAN, *REPORT, 'WalkXR',
+        'five months', *ATTENDANCE, 'fictional', 'Sugar', '6,100 NASA readings', EVENT, 'three seasons',
+        *DEGREE, 'July 2029', 'May 2026', 'synthetic narrator')
 
 
 def risks(value):
@@ -345,12 +349,13 @@ class Audit:
                 videos = [node.get('mainEntity', {}) for doc in page.structured for node in doc.get('@graph', [])
                           if node.get('mainEntity', {}).get('@type') == 'VideoObject']
                 video = videos[0] if len(videos) == 1 else {}
+                self.check('film narration', video.get('transcript', ''), *NARRATION)
                 self.expect(name, video.get('duration') in {'PT1M', 'PT60S'} and
                             video.get('author', {}).get('@id') == 'https://romandidomizio.com/#roman' and
-                            video.get('caption', {}).get('contentUrl', '').endswith('/videos/second-look.vtt') and
+                            video.get('caption', {}).get('contentUrl', '').endswith('/videos/engineering-overview.vtt') and
                             video.get('caption', {}).get('encodingFormat') == 'text/vtt' and
                             video.get('caption', {}).get('@type') == 'MediaObject' and
-                            video.get('contentUrl', '').endswith('/videos/second-look.mp4'), 'Check VideoObject JSON-LD')
+                            video.get('contentUrl', '').endswith('/videos/engineering-overview.mp4'), 'Check VideoObject JSON-LD')
             author = [node for doc in page.structured for node in doc.get('@graph', [])
                       if node.get('@id') == 'https://romandidomizio.com/#roman']
             if author or name in ('index', 'about'):
@@ -454,16 +459,20 @@ class Audit:
     def media(self):
         for path in sorted((ROOT / 'videos').glob('*.vtt')):
             self.check(path.name, path.read_text())
-        for rel in ['film.html', 'videos/second-look.mp4', 'videos/second-look-mobile.webm',
-                    'videos/second-look.vtt', 'downloads/second-look.txt']:
+        for rel in ['film.html', 'videos/engineering-overview.mp4', 'videos/engineering-overview-mobile.webm',
+                    'videos/engineering-overview.vtt', 'downloads/engineering-overview.txt']:
             path = ROOT / rel
             self.expect(rel, path.is_file(), 'Missing film or accessible equivalent')
             if path.is_file() and path.suffix in ('.vtt', '.txt'):
                 copy = path.read_text()
                 if rel.endswith('.vtt'):
-                    self.expect(rel, '00:01:00.000' in copy, 'Check one-minute caption coverage')
-                    copy = re.sub(r'(?m)^.*-->.*$', '', copy)
-                self.check(rel, copy, *FILM)
+                    cues = copy.strip().split('\n\n')
+                    self.expect(rel, cues[0] == 'WEBVTT' and len(cues) == 19 and
+                                '00:00:58.645' in cues[-1], 'Check final narration cue and coverage')
+                    spoken = ' '.join(' '.join(cue.splitlines()[1:]) for cue in cues[1:])
+                    self.check(rel, spoken, *NARRATION)
+                else:
+                    self.check(rel, copy, *FILM)
 
     def research(self, results):
         """Check the quantities attributed to each recorded protocol, including the baseline."""

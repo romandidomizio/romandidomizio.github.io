@@ -100,8 +100,8 @@ try {
     <link rel="stylesheet" href="/css/site.css?v=13a374598427">
     <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
     <script defer src="/js/contact.js?v=4ce3e9407f05"></script>
-    <link rel="stylesheet" href="/css/film.css?v=f6506b8a2d83">
-    <script defer src="/js/film.js?v=cc6fd54a1285"></script>
+    <link rel="stylesheet" href="/css/film.css?v=a9efc65e7b40">
+    <script defer src="/js/film.js?v=3caa4bb4482b"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -225,25 +225,33 @@ try {
 
         <section class="hm-section film-home" id="film" aria-labelledby="film-heading">
             <div>
-                <p class="hm-eyebrow">One-minute film · Silent</p>
-                <h2 class="hm-h2" id="film-heading">A second look</h2>
-                <p class="hm-section-sub">From security reviews to a missed rover alert, here’s where I’d want a person to step in.</p>
+                <p class="hm-eyebrow">One minute · Narrated</p>
+                <h2 class="hm-h2" id="film-heading">Engineering overview</h2>
+                <p class="hm-section-sub">I build tools for the security checks I perform. See how that work connects to my background in AI, cloud infrastructure and software development.</p>
                 <a class="hm-arrow" href="/film.html#transcript">Read the transcript <span aria-hidden="true">→</span></a>
             </div>
             <!-- player -->
-            <div class="film-player" role="group" aria-label="A second look, silent one-minute film">
-                <a class="film-poster" href="/videos/second-look.mp4" aria-label="Play · 1:00 · A second look, silent">
-                    <img src="/img/web/second-look-640.webp" width="640" height="360" loading="lazy" alt="When should software ask a person to take a second look?">
+            <div class="film-player" role="group" aria-label="Engineering overview, narrated one-minute film">
+                <a class="film-poster" href="/videos/engineering-overview.mp4" aria-label="Play · 1:00 · Engineering overview, narrated">
+                    <img src="/img/web/engineering-overview-640.webp" width="640" height="360" loading="lazy" alt="Engineering overview by Roman Di Domizio">
                     <span><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path fill="currentColor" d="M1 0 15 8 1 16Z"/></svg> Play · 1:00</span>
                 </a>
+                <p class="film-captions" hidden></p>
                 <div class="film-controls" hidden>
                     <button type="button" data-film-play>Play</button>
-                    <span data-film-clock aria-hidden="true">0:00 / 1:00</span>
                     <label class="film-seek"><span class="hm-sr-only">Position in the film</span><input type="range" min="0" max="60" step="1" value="0" aria-valuetext="0 seconds of 60"></label>
-                    <button type="button" data-film-cc aria-pressed="true">Captions</button>
-                    <button type="button" data-film-full hidden>Full screen</button>
+                    <span data-film-clock aria-hidden="true">0:00 / 1:00</span>
+                    <button type="button" data-film-mute>Mute</button>
+                    <label class="film-volume"><span>Volume</span><input data-film-volume type="range" min="0" max="100" value="100"></label>
+                    <button type="button" data-film-cc aria-pressed="true" title="Captions">
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="M10 9H6v6h4m8-6h-4v6h4"/></svg>
+                        <span>Captions</span>
+                    </button>
+                    <button type="button" data-film-full title="Full screen" hidden>
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+                        <span>Full screen</span>
+                    </button>
                 </div>
-                <p class="film-captions" hidden></p>
                 <p class="film-message" role="status"></p>
             </div>
             <!-- /player -->

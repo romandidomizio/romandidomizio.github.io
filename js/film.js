@@ -9,22 +9,58 @@
     const cc = find('[data-film-cc]');
     const full = find('[data-film-full]');
     const clock = find('[data-film-clock]');
-    const seek = find('input');
+    const seek = find('.film-seek input');
+    const mute = find('[data-film-mute]');
+    const volume = find('[data-film-volume]');
     const captions = find('.film-captions');
     const message = find('.film-message');
     const movie = find('.film-poster video') || document.createElement('video');
-    const webm = movie.canPlayType('video/webm; codecs="vp9"');
-    const mp4 = movie.canPlayType('video/mp4; codecs="avc1.640029"');
+    const webm = movie.canPlayType('video/webm; codecs="vp9, opus"');
+    const mp4 = movie.canPlayType('video/mp4; codecs="avc1.640029, mp4a.40.2"');
     if (!mp4 && !webm) return;
-    movie.muted = true;
     movie.playsInline = true;
-    movie.setAttribute('aria-label', 'A second look by Roman Di Domizio, silent');
+    movie.setAttribute('aria-label', 'Engineering overview by Roman Di Domizio, narrated');
     movie.width = 1920;
     movie.height = 1080;
     const track = document.createElement('track');
     track.kind = 'captions';
     track.srclang = 'en';
     track.label = 'English';
+
+    function updateSound() {
+        const level = movie.muted ? 0 : Math.round(movie.volume * 100);
+        mute.textContent = level ? 'Mute' : 'Unmute';
+        volume.value = level;
+        volume.setAttribute('aria-valuetext', level + '%');
+    }
+
+    function setupSound() {
+        // Some phones expose a read-only volume. Detect that while paused,
+        // keep the mute control and leave levels to the device buttons.
+        const prior = movie.volume;
+        try {
+            movie.volume = prior > 0.5 ? 0.25 : 0.75;
+            volume.hidden = movie.volume === prior;
+            if (!volume.hidden) movie.volume = prior;
+        } catch { volume.hidden = true; }
+        if (volume.hidden) find('.film-volume span').textContent = 'Use device volume';
+        updateSound();
+        movie.addEventListener('volumechange', updateSound);
+        mute.addEventListener('click', () => {
+            if (!movie.volume && !volume.hidden) {
+                movie.volume = 1;
+                movie.muted = false;
+            } else movie.muted = !movie.muted;
+            updateSound();
+        });
+        volume.addEventListener('input', () => {
+            // At zero, preserve the last audible level for Unmute.
+            const level = Number(volume.value);
+            if (level) movie.volume = level / 100;
+            movie.muted = !level;
+            updateSound();
+        });
+    }
 
     function updatePosition() {
         const time = Math.min(60, Math.floor(movie.currentTime));
@@ -47,7 +83,10 @@
 
     async function start() {
         message.textContent = '';
-        if (movie.error) movie.load();
+        if (movie.error) {
+            if (mp4) movie.src = poster.href;
+            movie.load();
+        }
         else if (atEnd()) movie.currentTime = 0;
         try {
             await movie.play();
@@ -82,6 +121,7 @@
 
     function showError() {
         stopWaiting();
+        seek.disabled = true;
         play.textContent = 'Retry';
         message.textContent = 'The film could not load. Retry or read the transcript.';
     }
@@ -96,22 +136,55 @@
     poster.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        if (poster.hidden) return;
+        if (!poster.hidden) activate();
+    });
+    function activate() {
         poster.hidden = true;
+        setupSound();
+        movie.removeAttribute('aria-hidden');
         poster.after(movie);
         controls.hidden = captions.hidden = false;
-        play.focus({preventScroll: true});
+        play.focus({ preventScroll: true });
+        if (play.getBoundingClientRect().bottom > innerHeight) {
+            player.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
         movie.src = webm && (player.clientWidth < 720 || !mp4)
-            ? '/videos/second-look-mobile.webm' : poster.href;
+            ? '/videos/engineering-overview-mobile.webm' : poster.href;
         movie.preload = 'auto';
-        track.src = '/videos/second-look.vtt';
+        track.src = '/videos/engineering-overview.vtt';
         movie.append(track);
         // Put English captions in their own band so they never hide the data.
         track.track.mode = 'hidden';
         seek.disabled = true;
         start();
+    }
+
+    // Chapters ask for playback explicitly. Browsers can discard a seek issued
+    // before metadata, so hold the most recent choice until the player is ready.
+    let chapter;
+    function seekChapter() {
+        if (chapter === undefined || !movie.readyState) return;
+        movie.currentTime = chapter;
+        chapter = undefined;
+        updatePosition();
+    }
+    movie.addEventListener('loadedmetadata', () => {
+        seek.disabled = false;
+        seekChapter();
     });
-    movie.addEventListener('loadedmetadata', () => { seek.disabled = false; });
+    for (const jump of document.querySelectorAll('[data-film-at]')) {
+        jump.hidden = false;
+        jump.addEventListener('click', () => {
+            chapter = Number(jump.dataset.filmAt);
+            if (!poster.hidden) activate();
+            else {
+                if (!movie.error) seekChapter();
+                if (movie.paused || movie.error || movie.ended) start();
+            }
+            play.focus({ preventScroll: true });
+            player.scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+    }
     movie.addEventListener('click', () => { if (poster.hidden) toggle(); });
     play.addEventListener('click', toggle);
     movie.addEventListener('error', () => { if (poster.hidden) showError(); });
@@ -141,9 +214,13 @@
         });
     }
     movie.addEventListener('timeupdate', updatePosition);
-    movie.addEventListener('seeked', updateAction);
+    movie.addEventListener('seeked', () => {
+        updateAction();
+        updateCaptions();
+    });
     track.addEventListener('cuechange', updateCaptions);
     track.addEventListener('error', () => {
+        if (document.activeElement === cc) play.focus({ preventScroll: true });
         captions.hidden = cc.hidden = true;
         message.textContent = 'Captions unavailable. The descriptive transcript includes every scene.';
     });
@@ -160,7 +237,8 @@
     if (document.fullscreenEnabled && player.requestFullscreen) {
         full.hidden = false;
         document.addEventListener('fullscreenchange', () => {
-            full.textContent = document.fullscreenElement === player ? 'Exit full screen' : 'Full screen';
+            full.querySelector('span').textContent = full.title =
+                document.fullscreenElement === player ? 'Exit full screen' : 'Full screen';
         });
         full.addEventListener('click', async () => {
             try {
@@ -169,6 +247,11 @@
             } catch { message.textContent = 'Full screen unavailable. You can keep watching here.'; }
         });
     }
-    window.addEventListener('pagehide', () => { stopWaiting(); movie.pause(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) movie.pause(); });
+    function suspend() {
+        if (!poster.hidden) return;
+        stopWaiting();
+        movie.pause();
+    }
+    window.addEventListener('pagehide', suspend);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
 })();

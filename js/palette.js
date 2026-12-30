@@ -12,7 +12,7 @@ const pages = [
     ["Story simulation","/simulation.html","branching regression automation testing walkxr the verse"],
     ["Compare a job description","/ask.html?mode=job","fit interview requirements gaps recruiting role"],
     ["Ask about Roman","/ask.html","assistant questions recruiter contact compare job requirements chat"],
-    ["A second look","/film.html","film video transcript profile one minute"],
+    ["Video · Engineering overview","/film.html","film video transcript profile one minute"],
     ["What seven correct rover windows can tell us","/rover-windows.html","engineering notes research p-10 testing data leakage windows overlap generalization"],
     ["When one evidence record goes missing","/evidence-change.html","engineering notes reports citations signoff stale review"],
     ["Engineering notes","/notes.html","writing papers articles decisions design constraints"],

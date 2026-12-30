@@ -2,7 +2,7 @@ const { test, expect, download } = require('./site.cjs');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
-const movie = '/videos/second-look.mp4';
+const movie = '/videos/engineering-overview.mp4';
 
 async function expectTextReady(page) {
     // A fast second navigation can cancel the preceding document’s font
@@ -15,7 +15,7 @@ async function expectTextReady(page) {
 }
 
 async function expectPoster(page) {
-    const group = page.getByRole('group', { name: /A second look.*silent/i });
+    const group = page.getByRole('group', { name: /Engineering overview.*narrated/i });
     const play = group.getByRole('link', { name: /Play.*1:00/i });
     await expect(play).toHaveAttribute('href', movie);
     await play.scrollIntoViewIfNeeded();
@@ -25,14 +25,16 @@ async function expectPoster(page) {
         await expect(embedded).toBeVisible();
         await expect(embedded).toHaveAttribute('src', movie);
         await expect(embedded).toHaveAttribute('preload', 'none');
-        await expect(embedded).toHaveAttribute('poster', '/img/web/second-look-960.webp');
+        await expect(embedded).toHaveAttribute('poster', '/img/web/engineering-overview-960.webp');
         const video = await page.locator('script[type="application/ld+json"]').evaluate(node =>
             JSON.parse(node.textContent)['@graph'].find(entry => entry.mainEntity?.['@type'] === 'VideoObject').mainEntity);
+        expect(video.caption.contentUrl).toBe('https://romandidomizio.com/videos/engineering-overview.vtt');
+        expect(video.transcript).toBe((await page.locator('.film-speech').allTextContents()).join(' '));
         expect(video.thumbnailUrl[0]).toBe('https://romandidomizio.com' + await embedded.getAttribute('poster'));
         expect(video.contentUrl).toBe('https://romandidomizio.com' + movie);
-        expect(await embedded.evaluate(video => video.paused && video.readyState === 0)).toBe(true);
+        expect(await embedded.evaluate(video => !video.muted && video.paused && video.readyState === 0)).toBe(true);
     } else {
-        await expect(play.getByRole('img', { name: /second look/i })).toBeVisible();
+        await expect(play.getByRole('img', { name: /engineering overview/i })).toBeVisible();
     }
     await expect(group.locator('.film-controls')).toBeHidden();
     await expectTextReady(page);
@@ -54,9 +56,9 @@ test('film and home offer a transcript before any media request', async ({ page,
     const after = page.getByRole('navigation', { name: 'After the film' });
     await expect(after.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/#contact');
     await expect(after.getByRole('link', { name: /Résumé/ })).toHaveAttribute('href', /\.pdf$/);
-    await after.getByRole('link', { name: /one-vote change/ }).press('Enter');
-    await expect(page.locator('#lab-window')).toHaveValue('4635');
-    await expect(page.locator('#lab-cutoff')).toHaveValue('116');
+    await after.getByRole('link', { name: /Explore my current work/ }).press('Enter');
+    await expect(page).toHaveURL('/experience.html#assurance');
+    await expect(page.locator('#assurance h2')).toBeInViewport();
     expect(media, 'Use the poster until the visitor requests media').toEqual([]);
 });
 
@@ -75,7 +77,7 @@ test.describe('without JavaScript', () => {
             await page.goto(source);
             await expectTextReady(page);
             await page.locator('main a[href="/film.html"]').click();
-            await expect(page.getByRole('heading', { level: 1, name: 'A second look' })).toBeVisible();
+            await expect(page.getByRole('heading', { level: 1, name: 'Engineering overview' })).toBeVisible();
             await expectPoster(page);
         }
         const link = page.getByRole('link', { name: /Download MP4/ });
@@ -86,11 +88,13 @@ test.describe('without JavaScript', () => {
         expect(bytes.equals(readFileSync(join(process.env.SITE_ROOT, movie)))).toBe(true);
     });
 
-    test('caption cues cover the minute and the text copy matches the scenes', async ({ page }) => {
+    test('cues cover the narration and the text copy describes every chapter', async ({ page }) => {
         await page.goto('/film.html');
         const vtt = await download(page.getByRole('link', { name: 'Captions (VTT)' }));
         const [header, ...cues] = vtt.toString().trim().split(/\r?\n\r?\n/);
         expect(header).toBe('WEBVTT');
+        const narration = [];
+        expect(cues).toHaveLength(18);
         let end = 0;
         for (const block of cues) {
             const [time, ...lines] = block.split(/\r?\n/);
@@ -100,21 +104,134 @@ test.describe('without JavaScript', () => {
                 return minutes * 60000 + seconds * 1000 + ms;
             });
             expect(pair).toHaveLength(2);
-            expect(pair[0]).toBe(end);
+            expect(pair[0]).toBeGreaterThanOrEqual(end);
+            expect(pair[0] - end).toBeLessThan(600);
             expect(pair[1]).toBeGreaterThan(end);
             expect(lines.join(' ').trim()).not.toBe('');
+            narration.push(...lines);
             end = pair[1];
         }
-        expect(end).toBe(60000);
-        const words = vtt.toString().replace(/\s+/g, ' ');
-        expect(words).toMatch(/366.*including human review.*fictional.*116.*117.*One labeled event/i);
+        expect(end).toBeGreaterThan(58000);
+        expect(end).toBeLessThanOrEqual(60000);
+        expect(narration.join(' ')).toMatch(/366.*including human review.*AI agents.*WeOwnNet.*HackCU.*CompTIA.*NASA/);
+        expect((await page.locator('.film-speech').allTextContents()).join(' ')).toBe(narration.join(' '));
         await page.locator('a[href="#transcript"]').click();
         const copy = page.getByRole('region', { name: 'Descriptive transcript' });
         await expect(copy).toBeInViewport();
         const text = await download(copy.getByRole('link', { name: /Download transcript/ }));
         const normalize = str => str.split('Credits')[0].replaceAll(' · ', ' | ').replace(/\s+/g, ' ').trim();
         const scenes = normalize((await copy.locator('h3, p').allTextContents()).join(' '));
-        expect(scenes).toMatch(/0:00.*including human review.*1:00/);
+        expect(scenes).toMatch(/0:00.*including human review.*before peer review.*fictional.*one labeled event.*1:00/);
         expect(normalize(text.toString())).toContain(scenes);
     });
+});
+
+test('the player starts with sound and keeps keyboard playback, captions and volume independent', async ({ page, site }) => {
+    site.mediaRequests.length = 0;
+    await page.goto('/#film');
+    const group = page.locator('.film-player');
+    await group.getByRole('link', { name: /Play/ }).press('Enter');
+    const movie = group.locator('video');
+    const play = group.locator('[data-film-play]');
+    const cc = group.getByRole('button', { name: 'Captions' });
+    const captions = group.locator('.film-captions');
+    await expect(play).toBeFocused();
+    await expect(play).toHaveText('Pause');
+    await expect(movie).toHaveJSProperty('muted', false);
+    await expect.poll(() => movie.evaluate(v => v.currentTime)).toBeGreaterThan(0.1);
+    await play.press('Space');
+    await expect(movie).toHaveJSProperty('paused', true);
+    await expect.poll(() => movie.evaluate(v => v.textTracks[0]?.cues?.length)).toBe(18);
+    expect(site.mediaRequests.some(path => path.endsWith('.vtt'))).toBe(true);
+    const duration = await movie.evaluate(v => v.duration);
+    expect(Math.abs(duration - 60)).toBeLessThan(0.05);
+    const seek = group.getByRole('slider', { name: 'Position in the film' });
+    await seek.press('Home');
+    await seek.press('ArrowRight');
+    await expect(seek).toHaveValue('1');
+    await expect(captions).toHaveText('At Lockheed Martin Space,');
+    const mute = group.locator('[data-film-mute]');
+    await mute.press('Enter');
+    await expect(movie).toHaveJSProperty('muted', true);
+    await expect(mute).toHaveText('Unmute');
+    await cc.press('Enter');
+    await expect(cc).toHaveAttribute('aria-pressed', 'false');
+    await expect(captions).toBeHidden();
+    await mute.press('Space');
+    await expect(movie).toHaveJSProperty('muted', false);
+    const level = group.locator('[data-film-volume]');
+    if (await level.isVisible()) {
+        await level.press('End');
+        await level.press('ArrowLeft');
+        await expect(level).toHaveValue('99');
+        await level.press('Home');
+        await expect(movie).toHaveJSProperty('muted', true);
+        await mute.press('Space');
+        await expect(level).toHaveValue('99');
+    }
+    await cc.press('Enter');
+    await expect(captions).toHaveText('At Lockheed Martin Space,');
+    await seek.press('End');
+    await expect(play).toHaveText('Replay');
+    await play.press('Enter');
+    await expect(play).toHaveText('Pause');
+    await expect.poll(() => movie.evaluate(v => v.currentTime)).toBeLessThan(5);
+    await play.press('Enter');
+});
+
+test('chapter links start at the selected topic with an unobstructed picture', async ({ page, site }) => {
+    site.mediaRequests.length = 0;
+    await page.goto('/film.html#transcript');
+    const chapter = page.getByRole('button', { name: 'Play from 0:24' });
+    await expect(chapter).toBeVisible();
+    expect(site.mediaRequests).toEqual([]);
+    await chapter.press('Enter');
+    const player = page.locator('.film-player');
+    const play = player.locator('[data-film-play]');
+    const video = player.locator('video');
+    await expect(play).toBeFocused();
+    await expect(play).toHaveText('Pause');
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(24.1);
+    await play.press('Space');
+    await expect(player.locator('.film-captions')).toHaveText(/WeOwnNet|Kubernetes/);
+    await page.getByRole('button', { name: 'Play from 0:10' }).press('Enter');
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeLessThan(16);
+    await expect(play).toHaveText('Pause');
+    // The chapter starts just before the narrator. Let the first cue begin.
+    await expect(player.locator('.film-captions')).toHaveText(/366 rules|about 30 hours/);
+    await play.press('Space');
+    await expect(video).toHaveJSProperty('paused', true);
+    for (const width of [320, 390, 520, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 780 });
+        expect(await player.evaluate(group => {
+            const rect = el => el.getBoundingClientRect();
+            const movie = rect(group.querySelector('video'));
+            const cues = rect(group.querySelector('.film-captions'));
+            const controls = [...group.querySelectorAll('.film-controls :is(button, input)')].filter(el => el.offsetWidth);
+            const label = group.querySelector('.film-volume span:has(+ input:not([hidden]))');
+            const volumeFits = !label || rect(label).height <= parseFloat(getComputedStyle(label).lineHeight) + 1;
+            return volumeFits && movie.bottom <= cues.top + 1 &&
+                document.documentElement.scrollWidth <= innerWidth &&
+                controls.every(el => rect(el).left >= rect(group).left && rect(el).right <= rect(group).right &&
+                    rect(el).height >= 43 && rect(el).width >= 24 &&
+                    rect(el).top >= cues.bottom - 1 && el.scrollWidth <= el.clientWidth + 1);
+        }), 'Controls at ' + width + 'px').toBe(true);
+    }
+    await expect(video).toHaveCount(1);
+});
+
+test('a failed caption request leaves the transcript, pause and sound controls available', async ({ page, disconnect }) => {
+    disconnect.add('/videos/engineering-overview.vtt');
+    await page.goto('/film.html');
+    const group = page.locator('.film-player');
+    await group.getByRole('link', { name: /Play/ }).press('Enter');
+    await expect(group.locator('.film-message')).toContainText('Captions unavailable');
+    await expect(group.locator('[data-film-cc]')).toBeHidden();
+    await expect(group.locator('[data-film-play]')).toHaveText('Pause');
+    await group.locator('[data-film-mute]').press('Enter');
+    await expect(group.locator('video')).toHaveJSProperty('muted', true);
+    await group.locator('[data-film-play]').press('Enter');
+    await expect(group.locator('video')).toHaveJSProperty('paused', true);
+    await page.locator('a[href="#transcript"]').press('Enter');
+    await expect(page.locator('#transcript-heading')).toBeInViewport();
 });

@@ -129,15 +129,16 @@ class Claims(unittest.TestCase):
         for message in ['Person JSON-LD', 'proposed estimates']:
             self.assertTrue(any(message in e for e in result.errors), result.errors)
 
-    def test_film_duration_and_cutoffs(self):
+    def test_film_duration_narration_and_scope(self):
         film = deepcopy(self.pages['film'])
         node = next(node['mainEntity'] for doc in film.structured for node in doc['@graph']
                     if node.get('mainEntity', {}).get('@type') == 'VideoObject')
         node['duration'] = 'PT10M'
-        film.parts['transcript'] = [film.text('transcript').replace('117', '130')]
+        node['transcript'] = node['transcript'].replace('including human review', 'unattended')
+        film.parts['transcript'] = [film.text('transcript').replace('before peer review', 'after peer review')]
         result = Audit()
         result.pages({**self.pages, 'film': film})
-        for message in ['VideoObject', 'film transcript']:
+        for message in ['VideoObject', 'film transcript', 'film narration']:
             self.assertTrue(any(message in line for line in result.errors), result.errors)
 
     def test_period_matches_role_and_resume(self):

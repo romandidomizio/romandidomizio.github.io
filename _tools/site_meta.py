@@ -24,7 +24,7 @@ PAGES = {
     "notes": "Roman Di Domizio’s engineering notes on telemetry, evidence and testing.",
     "evidence-change": "One record goes missing in a fictional report. Two paths show what needs review and what stays approved.",
     "rover-windows": "Seven correct test windows from one rover event. Two overlapping windows show how readings recur.",
-    "film": "A second look, Roman Di Domizio’s one-minute film about decisions that need a person.",
+    "film": "Roman Di Domizio’s narrated engineering overview. Software assurance, AI and infrastructure in one minute.",
     "ask": "Ask about Roman Di Domizio, compare a job description or find a cited engineering example",
     "simulation": "Fictional branching story simulator by Roman Di Domizio, comparing two repairs for a missing card",
     "memory": "A fictional brief in Roman Di Domizio’s memory lab. Four simulated roles share three constraints.",
@@ -187,13 +187,16 @@ def structured(slug, title, description, heading, image):
             'teaches': 'How two classifiers route conflicting telemetry alerts for human review'
         }
     if slug == 'film':
+        # The words visitors actually hear, including measurement qualifications.
+        cues = (ROOT / 'videos/engineering-overview.vtt').read_text().strip().split('\n\n')[1:]
+        speech = ' '.join(' '.join(cue.splitlines()[1:]) for cue in cues)
         page['mainEntity'] = {
             '@type': 'VideoObject', '@id': url + '#film', 'name': heading,
             'author': {'@id': PERSON}, 'description': description, 'inLanguage': 'en-US',
-            'thumbnailUrl': [SITE + 'img/web/second-look-960.webp', SITE + 'img/web/second-look.webp'],
-            'duration': 'PT1M',
-            'contentUrl': SITE + 'videos/second-look.mp4', 'dateCreated': '2026-12-29',
-            'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/second-look.vtt',
+            'thumbnailUrl': [SITE + 'img/web/engineering-overview-960.webp', SITE + 'img/web/engineering-overview.webp'],
+            'duration': 'PT1M', 'transcript': speech, 'about': {'@id': PERSON},
+            'contentUrl': SITE + 'videos/engineering-overview.mp4', 'dateCreated': '2026-12-30',
+            'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/engineering-overview.vtt',
                         'encodingFormat': 'text/vtt', 'inLanguage': 'en-US'},
             'isAccessibleForFree': True,
             'encodingFormat': 'video/mp4', 'width': 1920, 'height': 1080
