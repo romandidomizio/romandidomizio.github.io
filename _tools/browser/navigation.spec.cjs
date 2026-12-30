@@ -24,6 +24,31 @@ test('phone menu remains usable while navigation.js is delayed', async ({ page, 
     await expect(page.locator('#open-palette')).toBeVisible();
 });
 
+test('the first experience card opens a fictional evidence review without changing the two main actions', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const main = page.locator('.hm-hero-cta a');
+    await expect(main).toHaveText([/^Work experience/, 'See my projects']);
+    await expect(main.first()).toHaveAttribute('href', '/experience.html');
+    await expect(main.last()).toHaveAttribute('href', '/projects.html');
+    const card = page.locator('.hm-selected article').first();
+    await expect(card.locator('h3')).toHaveText('Lockheed Martin Space');
+    const tryReview = card.getByRole('link', { name: /Demo · Fictional review/ });
+    await expect(tryReview).toHaveAttribute('href', '/operations.html?mission=audit');
+    await expectTextReady(page);
+    await tryReview.press('Enter');
+    await expect(page.locator('#source')).toContainText(/fictional/i);
+    await page.locator('#advance').press('Enter');
+    await expect(page.locator('#progress')).toContainText('Checkpoint');
+    await page.locator('#next-step button').press('Enter');
+    await expect(page.locator('.mission-card').first()).toContainText('Signoff blocked');
+    await expectTextReady(page);
+    await page.goBack();
+    await expect(tryReview).toBeVisible();
+    await expect(card.getByRole('link', { name: /How the tools work/ })).toHaveAttribute('href', '/experience.html#assurance');
+    await expectTextReady(page);
+});
+
 test('report visitors can check the role and return without losing their signoff', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/report.html');

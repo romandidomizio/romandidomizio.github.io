@@ -117,7 +117,7 @@ try {
     const preference = localStorage.getItem('portfolio-theme');
     if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
 } catch { /* The page remains usable with storage blocked. */ }</script>
-    <link rel="stylesheet" href="/css/site.css?v=13a374598427">
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
     <script defer src="/js/navigation.js?v=ee2ae6cb6b1d"></script>
     <script defer src="/js/contact.js?v=4ce3e9407f05"></script>
     <link rel="stylesheet" href="/css/film.css?v=a9efc65e7b40">
@@ -230,7 +230,10 @@ try {
                             <dd>About 2 hours</dd>
                         </div>
                     </dl>
-                    <a class="hm-arrow" href="/experience.html#assurance">How the tools work <span aria-hidden="true">→</span></a>
+                    <div class="hm-review-links">
+                        <a class="hm-arrow" href="/experience.html#assurance">How the tools work <span aria-hidden="true">→</span></a>
+                        <a class="hm-arrow" href="/operations.html?mission=audit">Demo · Fictional review <span aria-hidden="true">→</span></a>
+                    </div>
                 </article>
                 <article class="hm-card hm-feature">
                     <p class="hm-eyebrow">Platforms and leadership</p>
@@ -297,7 +300,6 @@ try {
                 <article class="hm-card hm-skill-card">
                     <h3>AI Automation</h3>
                     <p>I build agents that draft and verify reports at <a href="/experience.html#assurance">Lockheed Martin Space</a>. I connected models to external tools at <a href="/experience.html#weownnet">WeOwnNet</a>. At <a href="/experience.html#walkxr">The Verse</a>, I built a retrieval pipeline and designed how multiple agents would share context.</p>
-                    <a class="hm-arrow" href="/operations.html?mission=audit">Try the fictional review workflow <span aria-hidden="true">→</span></a>
                     <details class="term-help" id="ai-terms">
                         <summary>How do RAG and MCP help an agent?</summary>
                         <p><dfn>Retrieval-augmented generation (RAG)</dfn> gives a model relevant source material before it writes. A reviewer can check whether a claim matches those sources.</p>

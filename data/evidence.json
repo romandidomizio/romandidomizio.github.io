@@ -1,5 +1,5 @@
 {
-  "version": "public-cb067b99eb46094072252eb1",
+  "version": "public-262c00f08a3bfa551ee10564",
   "facts": [
     {
       "id": "current",
@@ -974,7 +974,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "805160620ce49671cb04",
+      "revision": "9dbf0951bc36c21eb7d3",
       "attribution": "Roman’s skills summary",
       "tags": [
         "languages",
@@ -993,7 +993,7 @@
       "url": "/#skills",
       "scope": "Skills · Programming and cloud",
       "date": "2026-12-29",
-      "revision": "71ae6d2da8c78a314b5c",
+      "revision": "bc328e3dd9e20f7c4455",
       "attribution": "Roman’s skills summary",
       "tags": [
         "aws",
@@ -1139,7 +1139,7 @@
       "url": "/#contact",
       "scope": "Direct contact",
       "date": "2026-12-29",
-      "revision": "58afb1f8aa826f4a930f",
+      "revision": "5c9936f4fdfd1f4373a3",
       "attribution": "Roman’s public recruiting address",
       "tags": [
         "recruiting",

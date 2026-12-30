@@ -374,7 +374,11 @@ details[open] summary { margin-bottom: 0.75rem; }
     align-items: flex-start;
     background: linear-gradient(125deg, var(--hm-sheen, rgba(19, 40, 64, 0.69)), var(--hm-panel));
 }
-.hm-feature .hm-arrow { margin-top: auto; padding-top: 1.25rem; }
+.hm-review-links, .hm-feature > .hm-arrow { margin-top: auto; padding-top: 0.65rem; }
+.hm-review-links { display: flex; flex-wrap: wrap; column-gap: 1.6rem; }
+.hm-review-links .hm-arrow { margin-top: 0; }
+.hm-feature .hm-arrow { min-height: 44px; }
+.hm-feature > .hm-arrow { box-sizing: content-box; }
 .hm-benchmarks {
     margin: 1.2rem 0 0;
     width: 100%;
@@ -988,7 +992,6 @@ body:has(.site-menu.enhanced[open]) { overflow: hidden; }
 .hm-early-roles .hm-entry-logo { width: 2.75rem; height: 2.75rem; }
 .hm-early-roles .hm-entry-meta { flex-direction: column; }
 .hm-early-roles .hm-entry-meta span + span::before { content: none; }
-.hm-skill-card .hm-arrow { align-self: flex-start; }
 
 /* Earlier projects share a compact list, with notes and media behind each summary. */
 .hm-archive-list { border-block: 1px solid var(--hm-border); }
