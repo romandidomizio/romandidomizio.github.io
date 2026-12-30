@@ -1,7 +1,9 @@
 import { exact } from './assistant-client.js';
 import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js';
-import { assessmentCredential, assessmentWork, requirements } from './requirements.js';
+import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js';
 
+const deliveryIds = new Set(deliverySkills.map(r => r.id));
+const jira = deliverySkills.find(r => r.id === 'jira');
 const modes = {
     required: /\b(?:must(?:[- ]haves?)?|require(?:d|s|ments?)?|essential|mandatory|minimum|needed|necessary|basic qualifications?)\b/i,
     preferred: /\b(?:prefer(?:red|ences?|ably)?|bonus|ideal|nice[- ]to[- ]haves?|desired|desirable|helpful|optional|a plus|additional qualifications?)\b/i,
@@ -151,12 +153,10 @@ const names = {
     llm: /\bopenrouter\b/gi,
     database: /\b(?:postgres(?:ql)?|sql)\b/gi,
     ml: /\b(?:pandas|numpy|scipy|scikit[ -]?learn|regression|classification)\b/gi,
-    agile: /\b(?:jira|scrum|agile|acceptance criteri(?:on|a)|sprints?|roadmap|user[ -]stor(?:y|ies))\b/gi,
     rag: /\b(?:retrieval|embedding)\w*/gi
 };
 function named(text) {
-    return text.toLowerCase().replace(/user[ -]stor(?:y|ies)/g, 'user stories')
-        .replaceAll('acceptance criterion', 'acceptance criteria').replaceAll('red hat enterprise linux', 'rhel linux')
+    return text.toLowerCase().replaceAll('red hat enterprise linux', 'rhel linux')
         .replaceAll('static application security testing', 'static analysis')
         .replaceAll('classification', 'classifier').replaceAll('postgresql','postgres sql')
         .replaceAll('scikit-learn', 'scikitlearn').replaceAll('scikit learn', 'scikitlearn');
@@ -178,6 +178,12 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
             direct = [];
             boundary = 'The example covers software security reviews. Confirm the requested specialty or standard with Roman.';
         }
+    }
+    if (deliveryIds.has(id) && id !== 'jira' && jira.test.test(text)) {
+        title += ' with Jira';
+        adjacent = direct;
+        direct = [];
+        boundary = 'Roman lists Jira as a skill. The public examples do not identify the tool he used for this work.';
     }
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -322,13 +328,14 @@ export function compareJob(raw, index) {
         const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
         const education = recognized.some(r => r.id === 'degree');
         const specificTitle = /\bdeveloper\b/i.test(clause.text) && recognized.some(rule =>
-            !['software','degree','team','agile','security-plus'].includes(rule.id) &&
+            !['software','degree','team','security-plus'].includes(rule.id) && !deliveryIds.has(rule.id) &&
             (rule.direct.length || rule.adjacent.length));
         const specialized = specificTitle || recognized.some(r => ['flight','other-language'].includes(r.id));
         const matches = recognized.filter(rule => {
             // A subject inside a qualification is not a separate skill
             // requirement. Other clauses still get their own evidence.
             if (rule.id === 'other-cert') return credential;
+            if (rule.id === 'jira' && recognized.some(r => r !== jira && deliveryIds.has(r.id))) return false;
             if ((distinction || education) && (rule.direct.length || rule.adjacent.length)) {
                 return rule.id === 'security-plus' || (rule.id === 'degree' && !distinction);
             }

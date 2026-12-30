@@ -993,7 +993,8 @@ test('The WalkXR roadmap supports user stories and criteria without assigning a 
     for (const subject of ['user stories', 'user story', 'user-stories', 'acceptance criteria', 'acceptance criterion']) {
         const answer = ask('Where did he write the ' + subject + '?');
         assert.deepEqual(answer.eligible, ['verse-team'], subject);
-        const match = find(analyze('Professional experience writing ' + subject), 'agile');
+        const match = find(analyze('Professional experience writing ' + subject),
+            subject.startsWith('user') ? 'stories' : 'acceptance');
         assert.equal(match.kind, 'direct', subject);
         assert.equal(match.fact, 'verse-team');
         assert.equal(index.get(match.fact).url, '/experience.html#walkxr');
@@ -1002,5 +1003,26 @@ test('The WalkXR roadmap supports user stories and criteria without assigning a 
         'User stories at Lockheed', 'Did acceptance criteria reduce test time by 90%?']) {
         assert.equal(ask(text).available, false, text);
     }
-    assert.equal(find(analyze('Write user stories in Jira'), 'agile').kind, 'adjacent');
+    for (const prompt of ['Did Roman write epics at WalkXR?', 'Who wrote the roadmap at The Verse?']) {
+        assert.deepEqual(ask(prompt).eligible, ['verse-team']);
+    }
+    for (const prompt of ['Did Roman build RAG with an intern?', 'Did interns help with retrieval?']) {
+        assert.deepEqual(ask(prompt).eligible, ['verse-design']);
+    }
+    for (const request of ['Write user stories in Jira', 'Write acceptance criteria in Jira']) {
+        const { rows } = analyze(request);
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].kind, 'adjacent');
+        assert.match(rows[0].boundary, /lists Jira/);
+    }
+    const job = analyze('Required: write epics, user stories, and acceptance criteria. Preferred: Jira.');
+    for (const key of ['epics', 'stories', 'acceptance']) {
+        const item = find(job, key);
+        assert.equal(item.group, 'required');
+        assert.equal(item.fact, 'verse-team');
+    }
+    assert.equal(find(job, 'jira').group, 'preferred');
+    assert.equal(find(job, 'jira').fact, 'process');
+    assert.equal(find(analyze('User stories required. User stories preferred.'), 'stories').group, 'clarify');
+    assert.ok(!find(analyze('Epic Systems developer'), 'epics'));
 });

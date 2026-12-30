@@ -314,6 +314,24 @@ test('opening a source keeps the job comparison in memory without retaining the 
     await expect(detail).toBeEmpty();
 });
 
+test('job matching separates planning work from a tool preference and qualifies combined claims', async ({ page }) => {
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    const row = title => rows.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await submit(page, 'Required: write epics, user stories, and acceptance criteria. Preferred: Jira.');
+    await expect(rows).toHaveCount(4);
+    for (const title of ['Writing epics', 'User stories', 'Acceptance criteria']) {
+        await expect(row(title)).toContainText('Required · Direct evidence');
+        await expect(row(title).locator('.citation')).toHaveAttribute('href', '/experience.html#walkxr');
+    }
+    await expect(row('Jira')).toContainText('Preferred · Direct evidence');
+    await page.locator('#again').click();
+    await submit(page, 'Write acceptance criteria in Jira.');
+    await expect(rows).toHaveCount(1);
+    await expect(row('Acceptance criteria with Jira')).toContainText('Adjacent experience');
+    await expect(rows).toContainText('do not identify the tool');
+});
+
 test('sample jobs distinguish verified work, transferable experience and open requirements', async ({ page }) => {
     await page.goto('/ask.html?mode=job');
     const rows = page.locator('#job-detail .job-row');

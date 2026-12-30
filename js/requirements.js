@@ -9,6 +9,21 @@ export const assessmentWork = /\b(?:software[ -]assurance|(?:cyber[ -]?)?securit
 export const assessmentCredential = new RegExp(assessmentWork.source + ' (?:credentials?|certificates?|certifications?)\\b', 'i');
 const securityWork = /\b(?:cyber\s*security|(?:software|systems?|cloud|application|product) security|security engineer(?:ing)?|sast|static analysis|appsec|accreditation|stigs?|security reviews?)\b/i;
 
+// Keep different priorities independent, for example required stories and optional Jira.
+export const deliverySkills = [
+    requirement('agile', 'Agile delivery', /\bagile\b/i, ['process']),
+    requirement('scrum', 'Scrum', /\bscrum\b/i, ['hackcu', 'process']),
+    requirement('sprints', 'Sprint planning', /\bsprints?\b/i, ['verse-team', 'process']),
+    requirement('jira', 'Jira', /\bjira\b/i, ['process']),
+    requirement('requirements-analysis', 'Requirements analysis', /\brequirements analysis\b/i, ['process']),
+    requirement('project-management', 'Project management', /\bproject management\b/i, ['verse-team', 'process']),
+    requirement('product-management', 'Product management', /\bproduct management\b/i, ['verse-team', 'feedback']),
+    requirement('roadmap', 'Product roadmap', /\broadmaps?\b/i, ['verse-team']),
+    requirement('epics', 'Writing epics', /\b(?:epics|epic(?= (?:planning|writing|breakdown|for (?:the )?backlog)))\b/i, ['verse-team']),
+    requirement('stories', 'User stories', /\b(?:user[ -]stor(?:y|ies))\b/i, ['verse-team']),
+    requirement('acceptance', 'Acceptance criteria', /\b(?:acceptance criteri(?:on|a))\b/i, ['verse-team', 'process']),
+];
+
 export const requirements = [
     gap('eligibility', 'Clearance or work eligibility',
         unsupportedCredential,
@@ -98,7 +113,7 @@ export const requirements = [
     requirement('testing', 'Testing and simulation', /\b(?:testing|quality assurance|simulation|tests?|regression testing|test automation)\b/i, ['verse-simulation', 'story-demo']),
     requirement('team', 'Small-team leadership', /\b(?:lead(?:ership|ing)?|mentor(?:ing|ship)?|(?:people|staff|team|engineering) manage(?:ment|r)|manag(?:e|ing) (?:a |an |the )?(?:small )?(?:engineering )?(?:teams?|engineers?|staff)|team lead|coaching)\b/i, ['leadership', 'verse-team', 'hackcu'], [],
         'These examples establish project leadership and onboarding. Direct reports or formal performance management are unverified.'),
-    requirement('agile', 'Project delivery', /\b(?:jira|agile|sprints?|scrum|roadmap|user[ -]stor(?:y|ies)|requirements analysis|acceptance criteri(?:on|a)|product management|project management)\b/i, ['process', 'verse-team', 'hackcu']),
+    ...deliverySkills,
     requirement('space', 'Space systems and defense', /\b(?:space systems?|satellites?|ground software|national security|defen[cs]e|aerospace|space)\b/i,
         ['current', 'assessment'], [], 'The work covers satellite ground software reviews. It does not establish flight experience.'),
     requirement('flight', 'Flight and embedded systems', /\b(?:flight|spacecraft|embedded|firmware|microcontrollers?|avionics|gnc|guidance|(?:free)?rtos|autonomy|human spaceflight|real[ -]?time)\b/i, [], ['current', 'curiosity'],

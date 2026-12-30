@@ -304,11 +304,15 @@ export function search(raw, index) {
     }
     const link = sourceRequest(text);
     if (link) return percentId ? unknown('Ask about the figure and the public code separately so I can check each source.') : link;
-    if (/\b(?:user[ -]stor(?:y|ies)|acceptance criteri(?:on|a))\b/.test(text)) {
+    const roadmap = /\b(?:user[ -]stor(?:y|ies)|acceptance criteri(?:on|a)|epics|roadmaps?)\b/.test(text);
+    const collaborator = /\b(?:interns?|internships?)\b/.test(text) &&
+        /\b(?:retrieval|rag|llamaindex|chromadb|ollama)\b/.test(text);
+    if (roadmap || collaborator) {
         if (percentId || channel || /\b(?:jira|lockheed|weown(?:net)?|we own|sugar|hackcu|mancala|rover|curiosity|github)\b/.test(text)) {
-            return unknown('I can verify the WalkXR roadmap at The Verse. That combination is unconfirmed.');
+            return unknown('That combination is unconfirmed. The public WalkXR account covers planning and retrieval at The Verse.');
         }
-        return { ids: ['verse-team'], eligible: ['verse-team'], note: '', available: true };
+        const ids = [collaborator ? 'verse-design' : 'verse-team'];
+        return { ids, eligible: [...ids], note: '', available: true };
     }
     if (/\bgithub actions?\b/.test(text)) {
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {
