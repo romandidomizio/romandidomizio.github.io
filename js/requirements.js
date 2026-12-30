@@ -9,7 +9,7 @@ export const assessmentWork = /\b(?:software[ -]assurance|(?:cyber[ -]?)?securit
 export const assessmentCredential = new RegExp(assessmentWork.source + ' (?:credentials?|certificates?|certifications?)\\b', 'i');
 // Keep these limits in sync with Ask. Both paths must accept plain workflows.
 const actionsAdministration = /^(?=.*\b(?:github actions?|actions runners?)\b).*\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|settings|governance|allow[ -]?lists?|access controls?|(?:actions? |(?:including|such as) (?:(?:\w+ing|maintenance|management|setup|installation) (?:(?:[\w-]+|[&+]) ){0,4})?(?:(?:the|its) )?)(?:(?:\(?ci(?:\s*(?:[/&+-]|and)?\s*cd)?\)?|build) )?(?:platforms?|infrastructure(?![ -]as[ -]code))|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/i;
-const runnerDuty = /\b(?:(?:ci|self[ -]hosted) (?:[\w-]+ )?runners?|runner (?:administration|maintenance|management))\b/i;
+const runnerDuty = /\b(?:(?:ci|self[ -]hosted|cloud(?:[ -](?:hosted|based))?) (?:[\w-]+ )?runners?|runner (?:administration|maintenance|management))\b/i;
 const repositoryHost = /^(?=.*\b(?:gitlab|bitbucket|github(?! actions?\b))\b).*\b(?:platforms?|dev(?:sec)?ops|enterprise|admin\w*|infrastructure|cloud|site reliability|sre|self[ -]host\w*|servers?|runners?)\b/i;
 const securityWork = /\b(?:cyber\s*security|(?:software|systems?|cloud|application|product) security|security engineer(?:ing)?|sast|static analysis|appsec|accreditation|stigs?|security reviews?)\b/i;
 

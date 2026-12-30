@@ -1339,6 +1339,29 @@ test('CI caveats survive reordered terms and attached platform duties retain the
         assert.equal(job.ramp[0].title, 'GitHub Actions administration');
         assert.deepEqual(ask('Has Roman used ' + text + '?').eligible, []);
     }
+    for (const runners of [
+        'self-hosted runners and cloud runners', 'cloud runners and self-hosted runners',
+        'private runners and cloud-hosted runners', 'cloud-based runners & GitHub-hosted runners'
+    ]) {
+        const input = 'Required: GitHub Actions, including ' + runners;
+        const job = analyze(input);
+        assert.deepEqual(job.rows.map(row => [row.id, row.kind]), [['code-host', 'adjacent']], input);
+        assert.deepEqual(jobInput(job).requirements, [{
+            id: 'code-host', label: 'GitHub Actions administration', direct: [], adjacent: ['workflows']
+        }]);
+        const independent = analyze(input + '\nPreferred: Cloud infrastructure');
+        assert.deepEqual(independent.rows.map(row => row.id), ['code-host', 'cloud']);
+        assert.equal(independent.strongest.fact, 'platform');
+    }
+    assert.equal(analyze('Cloud runners').strongest.kind, 'adjacent');
+    for (const skill of ['Linux', 'Docker', 'DigitalOcean']) {
+        const job = analyze('GitHub Actions and ' + skill + ' runners');
+        assert.equal(job.strongest.kind, 'direct');
+        assert.match(job.strongest.boundary, /Runner administration is unconfirmed/);
+        assert.deepEqual(job.ramp.map(r => r.id), ['code-host']);
+        assert.equal(find(job, 'ci'), undefined);
+        assert.equal(find(job, 'cloud'), undefined);
+    }
     const iac = 'GitHub Actions workflows, including branch checks for infrastructure as code';
     assert.deepEqual(ask('Did he use ' + iac + '?').eligible, ['workflows']);
     assert.deepEqual(analyze(iac).rows.map(row => [row.id, row.kind]),

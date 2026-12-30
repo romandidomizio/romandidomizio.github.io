@@ -1,6 +1,6 @@
 import { exact } from './assistant-client.js';
 import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js?v=89825502628e';
-import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=aedc839f9945';
+import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=7619c4f6333b';
 
 const deliveryIds = new Set(deliverySkills.map(r => r.id));
 const jira = deliverySkills.find(r => r.id === 'jira');
@@ -122,7 +122,8 @@ const linked = /^(?:including|such as) /i;
 const hostDuty = requirements.find(rule => rule.id === 'code-host').test;
 function actionDuty(previous, next) {
     if (!actions.test(previous) || pipelines.test(next) || /\b(?:github(?![ -]hosted\b)|actions?|gitlab|bitbucket)\b/i.test(next)) return false;
-    if (linked.test(next) && /\brunners?\b/i.test(next)) return true;
+    // A runner stays with its CI product, even when described as hosted in a cloud.
+    if (/\brunners?\b/i.test(next)) return true;
     if (provider.test(next) || digitalOcean.test(next) || /\bcloud\b/i.test(next)) return false;
     return linked.test(next) ? hostDuty.test('GitHub Actions ' + next) : duty.test(next);
 }
@@ -699,8 +700,12 @@ export function compareJob(raw, index) {
             matches.push({ id: 'other-' + ++unmatched, title: 'Review this wording', direct: [], adjacent: [],
                 boundary: 'No reliable match for this wording. Check the original requirement directly.' });
         }
+        const runner = /\brunners?\b/i.test(clause.text) && matches.some(r => r.id === 'code-host');
         for (const rule of matches) {
             const v = fields(rule, clause, index);
+            if (runner && v.direct.length && !v.boundary) {
+                v.boundary = 'The source supports the named skill only. Runner administration is unconfirmed.';
+            }
             if (choice === 'bachelor' && rule.id === 'degree') {
                 v.boundary = 'The evidence covers the bachelor’s option only. A graduate degree is not documented.';
             } else if (choice === 'review' && rule.id === 'graduate') {

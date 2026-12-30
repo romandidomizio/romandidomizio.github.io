@@ -488,6 +488,8 @@ test('workflow experience stays separate from runner administration and Bitbucke
         ['Bitbucket CI/CD', 'Bitbucket Pipelines'],
         ['GitHub Actions, including self-hosted runners', 'GitHub Actions administration'],
         ['GitHub Actions, including platform administration', 'GitHub Actions administration'],
+        ['GitHub Actions, including self-hosted runners and cloud runners', 'GitHub Actions administration'],
+        ['GitHub Actions, including cloud runners and self-hosted runners', 'GitHub Actions administration'],
         ['Continuous integration and delivery with Bitbucket', 'Bitbucket Pipelines']
     ]) {
         await submit(page, 'Required: ' + requirement + '\nPreferred: GitHub Actions workflows');
