@@ -1,6 +1,6 @@
 // Only the public articles in the generated library can enter a save.
 // In particular, don't serialize the browser's DOM, URL or session storage.
-import { intro, pages, end } from './portfolio-library.js?v=beb3ab36c2a4';
+import { intro, pages, end } from './portfolio-library.js?v=8c767b6ac1b9';
 
 const controls = document.querySelector('#selection');
 const boxes = [...controls.querySelectorAll('input[type=checkbox]')];

@@ -36,7 +36,7 @@ An illustration of stacked servers accompanies Roman’s role as AI Platform Eng
 
 At The Verse, his simulator cut storyboard testing time by about 90%.
 
-A diagram branches into possible paths. As an AI Project Management Intern at The Verse, Roman built the first WalkXR retrieval pipeline and designed how agents would hand off work.
+A diagram branches into possible paths. As an AI Project Management Intern at The Verse, Roman built WalkXR’s first retrieval pipeline with help from an AI engineering intern. He designed how agents would hand off work.
 
 0:36 to 0:40 | HackCU’s website
 

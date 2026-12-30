@@ -140,6 +140,7 @@ COUNTS = (r'4,?000\+.{0,35}checks and .{0,58}findings',)
 ESTIMATE = (r'vLLM', r'estimat\w*|project\w*|model(?:ed|led)', r'62%.{0,22}short',
             r'95%.{0,22}long')
 WALK = (r'storyboard', APPROX + r'90%')
+RETRIEVAL_CREDIT = r'with help from an AI engineering intern\b'
 ATTENDANCE = (r'attendance (?:rose|grew|increased)(?: by)? 58% (?:that|this) cycle',)
 DEGREE = (r'B\.S\. in Computer Science', COLLEGE, 'May 2025')
 EVENT = r'\b(?:one|single|1) (?:labeled |marked |rover )?(?:event|interval)\b'
@@ -159,7 +160,7 @@ NARRATION = ('Lockheed Martin Space', 'satellite ground software', 'Python tools
              '366 rules', 'about 30 hours to three, including human review', 'AI agents', 'source records',
              'helped run', 'WeOwnNet', 'Kubernetes', 'The Verse', *WALK, 'HackCU', 'surplus food',
              'rover data', 'CU Boulder', r'CompTIA Security\+', 'Open Science training')
-FILM = (*NARRATION, TITLE, *COUNTS, *DESIGNS, 'three projects', SIX, *VERIFY, *SCAN, *REPORT, 'WalkXR',
+FILM = (*NARRATION, TITLE, *COUNTS, *DESIGNS, 'three projects', SIX, *VERIFY, *SCAN, *REPORT, 'WalkXR', RETRIEVAL_CREDIT,
         'five months', *ATTENDANCE, 'fictional', 'Sugar', '6,100 NASA readings', EVENT, 'three seasons',
         *DEGREE, 'July 2029', 'May 2026', 'synthetic narrator')
 
@@ -215,7 +216,7 @@ PAGE_RULES = {
     'experience#internship': (THREE, 'three weeks', r'top 10 (?:out )?of 50\+', '10-week',
                               r'one of four.{0,32}500\+ interns'),
     'experience#weownnet': ('helped', 'DigitalOcean Kubernetes', 'Docker', 'Helm', 'PostgreSQL', 'pgvector', *ESTIMATE),
-    'experience#walkxr': (*WALK, 'six to seven', 'retrieval', r'design\w*.{0,60}LangGraph', 'sprints'),
+    'experience#walkxr': (*WALK, RETRIEVAL_CREDIT, 'six to seven', 'retrieval', r'design\w*.{0,60}LangGraph', 'sprints'),
     'experience#hackcu': (THREE, 'five months', 'React', *ATTENDANCE),
     'about': (TITLE, SIX, 'three AI tools', r'(?:two|both) received prototype funding',
               'three seasons', 'ACHA Division I', 'more than 20 hours', 'applying'),
@@ -248,7 +249,7 @@ PAGE_RULES = {
                               'recorded data', 'test extremes'),
     'portfolio#sheet-platform': ('helped', 'DigitalOcean Kubernetes', *ESTIMATE, 'projections', 'independent demo',
                                  'fictional traffic', r'26 go to the hosted service', r'200 finish for about \$0\.13'),
-    'portfolio#sheet-walkxr': (*WALK, 'retrieval', 'designed', 'LangGraph', '2025 handoff', 'independent demo',
+    'portfolio#sheet-walkxr': (*WALK, RETRIEVAL_CREDIT, 'retrieval', 'designed', 'LangGraph', '2025 handoff', 'independent demo',
                                'fictional', 'six to seven', 'weekly sprints'),
     'portfolio#sheet-sugar': (SUGAR_TEAM, 'React Native', 'tested with users', 'fictional listings'),
     'portfolio#sheet-hackcu': (THREE, 'five months', *ATTENDANCE, 'React', 'event-wide outcome'),
@@ -269,7 +270,7 @@ FACT_RULES = {
     'projection': ESTIMATE,
     'verse-simulation': WALK,
     'verse-team': ('first AI', 'six to seven', 'sprints'),
-    'verse-design': ('retrieval', 'designed', 'LangGraph'),
+    'verse-design': (RETRIEVAL_CREDIT, 'retrieval', 'designed', 'LangGraph'),
     'hackcu': (THREE, 'five months', *ATTENDANCE),
     'degree': (*DEGREE, r'3\.36\b'),
     'ai-course': ('CU Boulder', 'neural networks', 'undergraduate course', 'coursework only'),
@@ -449,7 +450,7 @@ class Audit:
         self.expect(RESUME, len([s for s in pdf.split('\f') if s.strip()]) == 1, 'Expected one page')
         self.expect(RESUME, words(pdf) == words(source), 'Text differs from _tools/resume.html')
         self.check(RESUME, pdf, NAME, re.escape(EMAIL), 'Boulder, CO', *VERIFY, *SCAN, *REPORT,
-                   *DESIGNS, *COUNTS, *DEGREE, *WALK, *ATTENDANCE, r'CompTIA Security\+',
+                   *DESIGNS, *COUNTS, *DEGREE, *WALK, RETRIEVAL_CREDIT, *ATTENDANCE, r'CompTIA Security\+',
                    'July 2029', r'NASA Open Science 101 .May 2026', 'DigitalOcean Kubernetes')
 
     def cards(self):

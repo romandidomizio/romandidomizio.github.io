@@ -75,6 +75,7 @@ class Claims(unittest.TestCase):
             ('walkxr', 'AI Project Management Intern', 'AI Project Manager'),
             ('walkxr', 'Mar to Jul 2025', 'Mar to Jul 2026'),
             ('walkxr', 'about 90%', '90%'),
+            ('walkxr', 'With help from an AI engineering intern, I built', 'I alone built'),
             ('sugar', 'tested with users', 'launched'),
             ('hackcu', '58% that cycle', '58% because of my design'),
             ('rover', 'seven labeled windows from one event', 'seven independent events'),
