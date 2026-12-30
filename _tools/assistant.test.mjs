@@ -1261,3 +1261,53 @@ test('Workflow use stays separate from Bitbucket CI and GitHub Actions administr
     assert.deepEqual(ask('Did he ' + checks + '?').eligible, ['workflows']);
     assert.equal(find(analyze('Deploy infrastructure with GitHub Actions workflows'), 'code-host'), undefined);
 });
+
+test('CI shorthand keeps independent skills, runner duties and delivery limits', () => {
+    for (const joiner of [' + ', ' & ', ' and ', ', ']) {
+        const terms = ['GitHub Actions runner administration', 'Bitbucket CI/CD', 'Python'];
+        const job = analyze('Required: ' + terms.join(joiner));
+        assert.deepEqual(job.rows.map(row => row.id), ['code-host', 'ci-platform', 'python']);
+        assert.deepEqual(job.ramp.map(row => row.title), ['GitHub Actions administration', 'Bitbucket Pipelines']);
+        assert.deepEqual(jobInput(job).requirements.map(r => [r.id, r.direct[0], r.adjacent[0]]), [
+            ['code-host', undefined, 'workflows'], ['ci-platform', undefined, 'workflows'], ['python', 'reports', undefined]
+        ]);
+        const withProduct = analyze('Required: GitHub Actions' + joiner + 'CI & CD on Bitbucket');
+        assert.deepEqual(withProduct.rows.map(r => [r.id, r.kind]), [['ci', 'direct'], ['ci-platform', 'adjacent']]);
+    }
+    for (const duty of ['Manage organization-wide GitHub Actions settings', 'GitHub Actions and self-hosted runners',
+        'GitHub Actions CI & CD infrastructure', 'Manage access controls for GitHub Actions']) {
+        const job = analyze('Required: ' + duty + '\nPreferred: GitHub Actions workflows');
+        assert.deepEqual(job.rows.map(r => [r.id, r.kind]), [['code-host', 'adjacent'], ['ci', 'direct']], duty);
+        assert.deepEqual(ask('Did Roman ' + duty + '?').eligible, [], duty);
+    }
+    for (const phrase of ['CI/CD', 'CI and CD', 'CI & CD', 'CI + CD', 'continuous integration and deployment']) {
+        const job = analyze('Required: GitHub Actions for ' + phrase);
+        assert.equal(job.rows.length, 1);
+        assert.deepEqual(job.rows[0].direct, ['workflows']);
+        assert.match(job.rows[0].boundary, /Continuous delivery/);
+        assert.equal(job.rows[0].parts[0].text, 'GitHub Actions for ' + phrase);
+    }
+    const linux = analyze('Required: GitHub Actions & administer self-hosted Linux runners');
+    assert.deepEqual(linux.ramp.map(r => r.title), ['GitHub Actions administration']);
+    assert.equal(find(linux, 'ci'), undefined);
+    for (const [suffix, group] of [['not required', 'excluded'], ['optional', 'preferred']]) {
+        const job = analyze('Required: GitHub Actions workflows and runner administration is ' + suffix);
+        assert.deepEqual(job.rows.map(r => [r.id, r.group]), [['ci', 'required'], ['code-host', group]]);
+        assert.equal(job.strongest.kind, 'direct');
+        assert.equal(job.ramp.length, group === 'excluded' ? 0 : 1);
+    }
+    const setup = 'setting up GitHub Actions workflows for branch checks';
+    assert.equal(find(analyze(setup), 'ci').kind, 'direct');
+    assert.deepEqual(ask('Does Roman have experience ' + setup + '?').eligible, ['workflows']);
+    const stages = analyze('Required: Continuous integration\nPreferred: Continuous delivery');
+    assert.deepEqual(stages.rows.map(r => [r.title, r.group, r.kind]), [
+        ['Continuous integration', 'required', 'direct'], ['Continuous delivery', 'preferred', 'adjacent']
+    ]);
+    assert.deepEqual(stages.ramp, [stages.rows[1]]);
+    for (const task of ['continuous delivery', 'continuous deployment']) {
+        const job = analyze('Required: ' + task + ' with GitHub Actions');
+        assert.equal(job.rows[0].kind, 'adjacent');
+        assert.deepEqual(jobInput(job).requirements[0].direct, []);
+        assert.deepEqual(ask('Did Roman use GitHub Actions for ' + task + '?').eligible, []);
+    }
+});

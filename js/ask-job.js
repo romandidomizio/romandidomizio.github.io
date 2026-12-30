@@ -1,6 +1,6 @@
 import { el } from './lab-ui.js';
 import { action, link as pageLink, cite as citation, p, evidence as example } from './ask-view.js';
-import { priority, interview, compareJob, jobInput, applyJob } from './job-match.js';
+import { priority, interview, compareJob, jobInput, applyJob } from './job-match.js?v=584debff2977';
 
 export const form = {
     heading: 'Compare a job description', label: 'Public role title or requirements', action: 'Compare locally',

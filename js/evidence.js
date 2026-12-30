@@ -1,4 +1,3 @@
-// Local search accepts reviewed fact IDs only.
 import { release, factIds } from './evidence-version.js';
 import { exact } from './assistant-client.js';
 import { loadJSON } from './lab-ui.js';
@@ -39,7 +38,6 @@ const secret = /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]|\b(?
 export const peopleManagement = /\b(?:direct[ -]reports?|reports? (?:directly )?to (?:him|roman)|reported (?:directly )?to (?:him|roman)|(?:formal|line|people|staff|personnel|engineering|performance) manage(?:ment|rs?)|(?:team|hiring) managers?|performance (?:reviews?|appraisals?)|manag(?:e|ed|ing) (?:employees|engineers|staff))\b/i;
 export const classifiedWork = /\b(?:classified(?:[- ](?:space|satellite|defense|security|government))?[- ](?:environments?|projects?|work|systems?|programs?|missions?|software|documents?|information|data|materials?|contracts?|networks?|access)|work\w* (?:on|with) classified)\b/i;
 export const unsupportedCredential = /\b(?:clearances?|cleared|ts[\s/-]?sci|(?:active|dod|current|interim|top|holds?)\s+(?:secret|ts)|secret (?:access|status|eligible|or (?:higher|above))|public trust|citizenship|citizens?|nationality|eligible|eligibility|work authori[sz]ation|authori[sz]ed to work|sponsorship|polygraph|green[ -]?cards?|visas?|passports?|itar|export[ -]control(?:led|s)?|permanent[ -]residen(?:ts?|cy)|(?:u\.?\s*s\.?a?\.?|united states)[ -]+(?:persons?|nationals?|residents?))\b/i;
-// A publication is a different claim from using a published dataset.
 export const publication = /\b(?:publications?|papers?|preprints?|peer[- ]reviewed (?:research|articles?|journals?|work)|publish(?:ed|ing)? (?:in|at) (?:a |an |the )?(?:journals?|conferences?|iclr|neurips|cvpr|icml|aaai)|(?:first[- ]|co[- ]?)author(?:ed|ship|ing)?)\b/i;
 export const securityPlus = /\b(?:security\s*(?:\+|plus\b)|sec\+)/i;
 export const namedCredential = /\b(?:cissp|ccsp|cisa|cism|pmp|cka|ckad|cks|ccna|cysa|giac|csm|psm|ceh|ocp|aws (?:certified|solutions architect|certification)|certified solutions architect|professional engineer|licensed|professional scrum ?master)\b/i;
@@ -55,7 +53,6 @@ function agencyClaim(text) {
 function flightClaim(text) {
     if (/\b(?:flight[ -](?:heritage|experience|software|hardware|computers?|tests?|testing|qualified|code|certified|proven)|flown|embedded (?:flight|avionics)|flightworthy)\b/.test(text)) return true;
     if (/\b(?:fly|flew|flies)\b/.test(text) && /\b(?:software|code|model|rover|curiosity|p10|space)\b/.test(text)) return true;
-    // Running a model on published telemetry is different from flying it.
     return /\b(?:deploy(?:ed)?|ship(?:ped)?|launch(?:ed)?|operate[ds]?|ran|run)\b.{0,40}\b(?:spacecraft|in orbit|in space|(?:on|to|aboard) (?:a |the )?(?:nasa(?:'s)? )?(?:curiosity(?: rover)?|rover|mars)(?! (?:rover )?(?:data|telemetry|samples?|readings?)))\b/.test(text);
 }
 
@@ -135,7 +132,6 @@ function timingScope(text) {
     return null;
 }
 
-// Prefer the first matching subject to keyword scores.
 const questions = [
     [/\b(?:open science|nasa (?:training|course))\b/, ['open-science']],
     [/\b(?:seven|7)\b.{0,24}\b(?:events?|incidents?|windows?)\b/, ['forest', 'overlap']],
@@ -213,7 +209,6 @@ function rank(text, index) {
     return results.sort((a, b) => b.score - a.score).map(x => x.id);
 }
 
-// Only local search can select a link.
 function sourceRequest(text) {
     const github = /\bgithub\b(?! actions?\b)/.test(text);
     const tests = /\b(?:test suite|_tools\/evaluate\.py|(?:portfolio|site|local|public) tests?)\b/.test(text) ||
@@ -332,11 +327,14 @@ export function search(raw, index) {
         return answer(collaborator ? 'verse-design' : 'verse-team', note);
     }
     if (/\b(?:github actions?|actions runners?)\b/.test(text)) {
-        if (/\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|actions? (?:(?:\(?ci(?:[/ -]?cd)?\)?|build) )?(?:platforms?|infrastructure)|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/.test(text)) {
+        if (/\b(?:admin\w*|runners?|self[ -]host\w*|polic(?:y|ies)|permissions?|settings|governance|allow[ -]?lists?|access controls?|actions? (?:(?:\(?ci(?:\s*(?:[/&+-]|and)?\s*cd)?\)?|build) )?(?:platforms?|infrastructure)|(?:platforms?|infrastructure) (?:for|of) (?:the )?github actions?)\b/.test(text)) {
             return unknown('GitHub Actions administration is unconfirmed.');
         }
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {
             return unknown('The GitHub Actions evidence covers WeOwnNet only.');
+        }
+        if (/\bcontinuous (?:delivery|deployment)\b/.test(text)) {
+            return unknown('Continuous delivery with GitHub Actions is unconfirmed.');
         }
         return answer('workflows');
     }

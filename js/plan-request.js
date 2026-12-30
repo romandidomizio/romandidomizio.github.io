@@ -2,7 +2,7 @@
 // registry, and the Operations Center validates the proposal again on arrival.
 import { missions } from './lab-catalog.js';
 import { preview } from './scenarios.js';
-import { question } from './evidence.js';
+import { question } from './evidence.js?v=a1fde8f4aef1';
 
 const unsupported = /[<>{}\[\]\\`]|\/\/|www\.|(?:[\w-]+\.)+[a-z]{2,}\b|(?:^|[^\w])(?:code|eval|function|script|fetch|exec|execute|publish|upload|download|delete|send|email|message|browse|tools?|loop|cycle|import|export|file|command|https?|shell|url|python|javascript|data:|localhost|system|instructions?|prompt|credential|database|connect to|call|override|run twice|skip review)\b/i;
 const topics = {

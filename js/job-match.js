@@ -1,6 +1,6 @@
 import { exact } from './assistant-client.js';
-import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js';
-import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js';
+import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js?v=a1fde8f4aef1';
+import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=4c0fcbce76f5';
 
 const deliveryIds = new Set(deliverySkills.map(r => r.id));
 const jira = deliverySkills.find(r => r.id === 'jira');
@@ -100,33 +100,45 @@ function targets(parts, mixedProviders) {
     return result;
 }
 
-// Preserve the original excerpt when a CI requirement contains a list separator.
-const ciPhrase = /\b(?:ci (?:and|&) cd|continuous integration (?:and|&) (?:continuous )?(?:delivery|deployment)|branch checks? (?:and|&) security scans?)\b/;
-const runnerClause = /\bgithub actions?\s*,\s*including (?:(?:managing|maintaining|configuring|provisioning|administering) )?(?:self[ -]hosted )?runners?\b/;
+// Compound CI names and runner responsibilities must survive list splitting.
+const ciPhrase = /\b(?:ci (?:and|[&+]) cd|continuous integration (?:and|[&+]) (?:continuous )?(?:delivery|deployment)|branch checks? (?:and|[&+]) security scans?)\b/;
+const runnerClause = /\bgithub actions?(?: workflows?)?\s*,\s*including (?:[\w-]+ ){0,6}runners?\b/;
 const listPattern = separator => new RegExp(ciPhrase.source + '|' + runnerClause.source + '|(' + separator.source + ')', 'gi');
 const listBreaks = listPattern(/,| and /);
-const providerBreaks = listPattern(/,| (?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /);
+const ciBreaks = listPattern(/,| (?:and|[&+]) /);
+const providerBreaks = listPattern(/,| (?:and|[&+]|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /);
 
 const actions = /\b(?:github actions?|actions runners?)\b/i;
 const pipelines = requirements.find(rule => rule.id === 'ci-platform').test;
 
-// Split “GitHub Actions & Bitbucket CI/CD” without splitting “CI & CD”.
-function ciItems(text) {
-    const terms = text.split(/ [&+] /);
-    if (terms.length === 1) return terms;
-    return terms.every(part => actions.test(part) || pipelines.test(part)) ? terms : [text];
+const duty = /\b(?:runners?|settings|permissions?|polic(?:y|ies)|access controls?)\b/i;
+const dutyQualifier = /\b(?:required|requires?|optional|preferred|mandatory|needed|necessary|helpful|bonus|desired|a plus|nice[ -]to[ -]have)\b/i;
+
+// Keep unqualified runner duties with the named platform. A new priority
+// starts a separate requirement and never changes the preceding workflow.
+function sharedDuty(previous, next, hasPriority) {
+    const bareProduct = !hasPriority && /^github actions?$/i.test(previous.trim());
+    return actions.test(previous) && duty.test(next) && (bareProduct || !dutyQualifier.test(next)) &&
+        !actions.test(next) && !pipelines.test(next) && !/\b(?:github|gitlab|bitbucket)\b/i.test(next);
 }
 
-function listItems(text, mixedProviders) {
+function listItems(text, mixedProviders, hasPriority) {
+    const ci = actions.test(text) || pipelines.test(text);
+    const breaks = mixedProviders ? providerBreaks : ci ? ciBreaks : listBreaks;
     const items = [];
     let start = 0;
-    for (const match of text.matchAll(mixedProviders ? providerBreaks : listBreaks)) {
+    for (const match of text.matchAll(breaks)) {
         if (!match[1]) continue;
-        items.push(text.slice(start, match.index));
+        const term = text.slice(start, match.index);
+        if (ci && match[1] !== ',') {
+            const [next] = text.slice(match.index + match[0].length).split(/,| (?:and|[&+]) /i, 1);
+            if (sharedDuty(term, next, hasPriority)) continue;
+        }
+        items.push(term);
         start = match.index + match[0].length;
     }
     items.push(text.slice(start));
-    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean).flatMap(ciItems);
+    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
 }
 
 function parts(text) {
@@ -165,7 +177,7 @@ function parts(text) {
             // “Kubernetes and Helm on AWS”. A separate AWS preference does
             // not constrain otherwise unqualified container experience.
             const mixedProviders = digitalOcean.test(groupText) && provider.test(groupText);
-            const split = listItems(groupText, mixedProviders);
+            const split = listItems(groupText, mixedProviders, section !== 'stated');
             const scopes = targets(split, mixedProviders);
             const jiraWork = jiraTasks(split);
             // A trailing qualifier on a bare pair ("X and Y preferred")
@@ -301,7 +313,7 @@ const subjects = {
     'ci': [
         topic('GitHub Actions'),
         topic('n8n'),
-        topic('CI/CD', /\b(?:ci\s*[\/ -]?\s*cd|continuous integration)\b/i),
+        topic('CI/CD', /\b(?:ci\s*(?:[/&+-]|and)?\s*cd|continuous (?:integration|delivery|deployment))\b/i),
         topic('DevSecOps')
     ],
     'security': [
@@ -355,8 +367,15 @@ const subjects = {
 // A product can include the category in its name or description.
 // “AWS Lambda” means Lambda and “Bash shell” means Bash. Two named
 // alternatives in one clause, such as “EC2 or Lambda”, stay one choice.
+const integration = /\b(?:ci(?:cd)?|continuous integration)\b/i;
+const deliveryOnly = text => /\bcontinuous (?:delivery|deployment)\b/i.test(text) && !integration.test(text);
 const broadTerms = { aws: 'aws', 'infrastructure-code': 'infrastructure-as-code', unix: 'shell', ci: 'ci-cd' };
 function subject(id, text) {
+    if (id === 'ci' && deliveryOnly(text)) return topic('Continuous delivery');
+    if (id === 'code-host' && /\brunners?\b/i.test(text) && !/\b(?:gitlab|bitbucket|github|actions?)\b/i.test(text)) return topic('Runner administration');
+    if (id === 'ci' && /\bcontinuous integration\b/i.test(text) && !/\b(?:github actions|n8n|delivery|deployment)\b/i.test(text)) {
+        return { id: 'ci-cd', label: 'Continuous integration' };
+    }
     let found = subjects[id]?.filter(item => item.pattern.test(text)) ?? [];
     if (found.length > 1) found = found.filter(item => item.id !== broadTerms[id]);
     return found.length === 1 ? found[0] : { id: 'general', label: '' };
@@ -366,7 +385,7 @@ function combine(entries, rows) {
     const distinct = new Set(entries.map(e => e.topic.id)).size > 1;
     const priorities = new Set(entries.map(e => e.clause.group).filter(group => group !== 'stated'));
     const namedProduct = ['ci-platform', 'code-host', 'other-cloud'].includes(entries[0].key);
-    const separate = distinct && (priorities.size > 1 || namedProduct);
+    const separate = distinct && (priorities.size > 1 || namedProduct || entries.some(e => e.topic.id === 'continuous-delivery'));
     for (const { key, value, topic, clause } of entries) {
         const id = separate ? key + '.' + topic.id : key;
         const specific = separate || namedProduct;
@@ -506,10 +525,12 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
             adjacent = ['sugar'];
         }
     }
-    if (id === 'ci' && /\b(?:ci\s*[/ -]?\s*cd|continuous integration|devsecops)\b/i.test(text)) {
-        direct = /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
+    if (id === 'ci' && /\b(?:ci\s*(?:[/&+-]|and)?\s*cd|continuous (?:integration|delivery|deployment)|devsecops)\b/i.test(text)) {
+        const needsDelivery = deliveryOnly(text);
+        if (needsDelivery) title = 'Continuous delivery';
+        direct = needsDelivery || /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
         if (!direct.length) adjacent = ['workflows'];
-        boundary = 'The evidence covers automated GitHub Actions checks and security scans. Continuous delivery or a dedicated DevSecOps role needs confirmation.';
+        boundary = 'The evidence covers GitHub Actions checks and security scans. Continuous delivery, deployment and a dedicated DevSecOps role each need confirmation.';
     }
     if (id === 'code-host' && /\brunners?\b/i.test(text)) {
         boundary = 'Roman used GitHub Actions for branch checks and security scans. Runner administration is unconfirmed.';
