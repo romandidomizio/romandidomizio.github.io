@@ -6,12 +6,12 @@ import { propose, acceptProposal, transfer } from './plan-request.js';
 
 export const form = {
     heading: 'Describe one decision', label: 'Your scenario request', action: 'Preview locally',
-    placeholder: 'What happens if the team has only two workers?', caption: 'Scenario preview',
+    placeholder: 'What if the location record is stale?', caption: 'Scenario preview',
     share: 'Your request will be sent to propose settings for a registered lab. A response cannot start a run.',
     starters: [
-        'Build a lab scenario where one missing record changes the outcome.',
-        'Try the rover alert at sample 4,635 with a cutoff of 117 votes.',
-        'Compare private memory with two workers in a capacity test.'
+        'What changes in the report if one record is missing?',
+        'Try two workers with private memory.',
+        'Try the rover alert at sample 4,635 with a cutoff of 117 votes.'
     ]
 };
 

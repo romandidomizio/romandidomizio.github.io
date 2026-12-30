@@ -121,10 +121,14 @@ def launch_links():
     path = ROOT / 'operations.html'
     body = path.read_text()
     items = []
+    sources = {row['id']: row for row in DATA['directory']}
     for lab in LABS:
-        name, role = lab['roles'][0]
+        group = sources[lab['directory']['group']]
+        name, role = group['name'], group['url']
+        assert role == lab['roles'][0][1], f"Review source for {lab['id']}"
         items.append('                <li>' + link(lab['title'], lab['route']) +
-                     '<span>' + link(name, role) + ' · ' + escape(lab['duration']) + '</span></li>')
+                     '<span>' + escape(lab['origin']) + ' · ' + escape(lab['duration']) + ' ' +
+                     link(name, role) + '</span></li>')
     updated, n = re.subn(r'(<!-- launch -->\n).*?(                <!-- end launch -->)',
                          lambda m: m[1] + '\n'.join(items) + '\n' + m[2], body, flags=re.S)
     assert n == 1

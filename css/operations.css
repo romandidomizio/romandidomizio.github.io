@@ -56,13 +56,20 @@
 #quick-launch { scroll-margin-block-start: 1rem; }
 .quick-list { list-style: none; padding: 0; margin: 1rem 0; }
 .quick-list li {
-    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    display: grid; grid-template-columns: minmax(0, 1fr) 27rem; align-items: baseline;
     gap: 0.2rem 1rem; padding-block: 0.65rem; border-top: 1px solid var(--hm-border);
 }
 .quick-list li:last-child { border-bottom: 1px solid var(--hm-border); }
-.quick-list li > a { font-weight: 600; }
+.quick-list li > a { justify-self: start; font-weight: 600; }
 .quick-list span, .quick-list span a { font-size: 0.95rem; color: var(--hm-muted); }
 .quick-list a { display: inline-block; line-height: 1.65; }
-@media (max-width: 45rem) {
-    .quick-list span { flex-basis: 100%; }
+.quick-list span {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+    column-gap: 0.75rem;
+}
+@media (max-width: 59rem) {
+    .quick-list li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 26rem) {
+    .quick-list span { flex-direction: column; }
 }

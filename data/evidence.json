@@ -1,5 +1,5 @@
 {
-  "version": "public-8da14c120c8027fe0630f498",
+  "version": "public-0b3b45cfd2bd5ec7f15e0cec",
   "facts": [
     {
       "id": "current",
@@ -521,7 +521,7 @@
       "url": "/operations.html#walkthrough",
       "scope": "P-10 · Interactive portfolio extension",
       "date": "2026-12-29",
-      "revision": "4eb4e3ed4f5f752d8c6b",
+      "revision": "a5ccfecf41177fef9a18",
       "attribution": "Roman’s independent review workflow",
       "tags": [
         "vote",
@@ -1117,11 +1117,11 @@
     },
     {
       "id": "missions",
-      "text": "The Operations Center connects an assessment to a report, a rover decision to an incident summary, or a retrieved worker limit to a queue simulation. These are independent portfolio workflows.",
+      "text": "The Operations Center connects an assessment to a report, a retrieved worker limit to a queue simulation, or a rover decision to an incident summary. These are independent portfolio workflows.",
       "url": "/operations.html#walkthrough",
       "scope": "Operations Center · Independent portfolio workflows",
       "date": "2026-12-29",
-      "revision": "cbf468f7302aa3210bc2",
+      "revision": "8873ad230d2774965e9b",
       "attribution": "Roman’s public demonstration",
       "tags": [
         "operations",

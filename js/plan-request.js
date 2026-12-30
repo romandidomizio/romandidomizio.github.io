@@ -15,7 +15,7 @@ const unsupportedCount = /\d[.,/]\d|[−+-]\s*\d|\d\s*%|[a-z_]\d|\d[a-z_]|\b(?:t
 const quantity = new RegExp('\\d+|\\b(?:' + numbers.join('|') + ')\\b', 'g');
 
 function requireValid(valid, message) {
-    if (!valid) throw new Error(message || 'Use a single example and its listed settings. Only evidence, rover and capacity missions are available.');
+    if (!valid) throw new Error(message || 'Use a single example and its listed settings. Only evidence, capacity and rover missions are available.');
 }
 function pick(items) {
     requireValid(new Set(items).size <= 1);

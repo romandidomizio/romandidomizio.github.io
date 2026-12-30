@@ -1,5 +1,42 @@
 const { test, expect, download, upload } = require('./site.cjs');
 
+test('Ask opens the same three missions by keyboard in Operations order', async ({ page }) => {
+    const cases = [
+        ['audit', /record is missing/, 'Location record · missing'],
+        ['capacity', /two workers/, '2 workers · private memory'],
+        ['rover', /rover alert/, 'Start 4,635 · Cutoff of 117 votes']
+    ];
+    await page.goto('/operations.html');
+    await expect(page.locator('[data-mission][aria-current]')).toHaveAttribute('data-mission', 'audit');
+    await expect(page.locator('[data-mission]')).toHaveText(['Evidence', 'Capacity', 'Rover']);
+    const demos = page.locator('#quick-launch li');
+    await expect(demos.first()).toContainText('Fictional observatory');
+    await expect(demos.locator('span a')).toHaveText([
+        'Lockheed Martin Space', 'Lockheed Martin Space', 'WeOwnNet', 'The Verse', 'The Verse',
+        'Sugar', 'Local AI system', 'Mancala agents', 'Curiosity telemetry'
+    ]);
+    await expect(demos.first().locator('a').first()).toHaveAttribute('href', '/verification.html');
+    await expect(demos.last()).toContainText('Recorded NASA data');
+    await expect(demos.last().locator('a').first()).toHaveAttribute('href', '/telemetry.html?start=3550');
+    await expect(page.locator('#walkthrough h3')).toHaveText([/Evidence/, /Allocation/, /Signal/]);
+    expect(await page.locator('#source-select option').evaluateAll(options => options.map(o => o.value)))
+        .toEqual(cases.map(([id]) => id));
+    for (const [id, name, settings] of cases) {
+        await page.goto('/ask.html?mode=scenario');
+        const starters = page.locator('#starters');
+        await expect(starters.locator('button')).toHaveText(cases.map(([, pattern]) => pattern));
+        await starters.getByRole('button', { name }).press('Enter');
+        await expect(page.locator('#answer')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.getByRole('button', { name: 'Open preview' })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL('/operations.html?mission=' + id);
+        await expect(page.locator('#source-select')).toHaveValue(id);
+        await expect(page.locator('#preview p').first()).toContainText(settings);
+        await expect(page.locator('#output')).toBeHidden();
+    }
+});
+
 for (const [mission, schema, first, second] of [
     ['audit', 'archive-assessment/1', 'Signoff blocked', 'Draft ready'],
     ['rover', 'rover-evidence/1', 'Pending human review', 'Differs from the recorded label'],
