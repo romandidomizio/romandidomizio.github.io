@@ -183,6 +183,199 @@ function degreeChoice(text) {
         (parts.length === 2 && /^(?:cs|computer science)$/.test(parts[1]))) ? 'bachelor' : 'review';
 }
 
+// Group aliases, and distinguish tools that have their own priorities.
+// Identifiers and labels come from this fixed vocabulary, never from pasted text.
+const topic = (label, pattern = new RegExp('\\b' + label + '\\b', 'i')) =>
+    ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label, pattern });
+const subjects = {
+    'other-cloud': [
+        topic('Microsoft Azure', /\b(?:azure|aks)\b/i),
+        topic('Google Cloud', /\b(?:gcp|google cloud|gke)\b/i)
+    ],
+    'aws': [
+        topic('AWS', /\b(?:aws|amazon web services)\b/i),
+        topic('Amazon EC2', /\b(?:ec2)\b/i),
+        topic('Amazon S3', /\b(?:s3)\b/i),
+        topic('Amazon EKS', /\b(?:eks)\b/i),
+        topic('AWS Lambda', /\b(?:lambda)\b/i)
+    ],
+    'infrastructure-code': [
+        topic('Infrastructure as code', /\b(?:iac|infrastructure[ -]as[ -]code)\b/i),
+        topic('Terraform'),
+        topic('Pulumi'),
+        topic('CloudFormation'),
+        topic('Ansible'),
+        topic('Configuration management')
+    ],
+    'database-vendor': [
+        topic('SQL Server', /\b(?:ms\s*sql(?:\s+server)?|sql server)\b/i),
+        topic('MySQL'),
+        topic('Oracle Database', /\b(?:oracle)\b/i),
+        topic('MariaDB'),
+        topic('SQLite')
+    ],
+    'monitoring': [
+        topic('Prometheus'),
+        topic('Grafana'),
+        topic('OpenTelemetry'),
+        topic('Datadog'),
+        topic('SLO'),
+        topic('SLI')
+    ],
+    'ci-platform': [
+        topic('GitLab CI', /\b(?:gitlab)\b/i),
+        topic('Jenkins'),
+        topic('CircleCI'),
+        topic('Travis CI'),
+        topic('Bitbucket Pipelines', /\b(?:bitbucket pipelines?)\b/i),
+        topic('Azure Pipelines or DevOps', /\b(?:azure (?:pipelines?|devops))\b/i),
+        topic('AWS CodePipeline', /\b(?:codepipeline)\b/i)
+    ],
+    'audits': [
+        topic('NIST'),
+        topic('RMF'),
+        topic('SOC 2', /\b(?:soc[ -]?2)\b/i),
+        topic('FedRAMP'),
+        topic('ISO 27001', /\b(?:iso(?:\/iec)?[ -]?27001)\b/i),
+        topic('DO-178C', /\b(?:do[ -]?178c)\b/i),
+        topic('FISMA')
+    ],
+    'inference': [
+        topic('vLLM'),
+        topic('Triton')
+    ],
+    'training': [
+        topic('PyTorch'),
+        topic('TensorFlow'),
+        topic('JAX'),
+        topic('Fine-tuning', /\b(?:fine[ -]?tuning)\b/i),
+        topic('Deep learning'),
+        topic('RLHF')
+    ],
+    'accelerators': [
+        topic('CUDA'),
+        topic('NCCL'),
+        topic('ROCm'),
+        topic('NVIDIA'),
+        topic('GPU', /\b(?:gpus?)\b/i)
+    ],
+    'unix': [
+        topic('Bash'),
+        topic('Linux'),
+        topic('RHEL'),
+        topic('Unix'),
+        topic('Shell')
+    ],
+    'ci': [
+        topic('GitHub Actions'),
+        topic('n8n'),
+        topic('CI/CD', /\b(?:ci\s*[\/ -]?\s*cd|continuous integration)\b/i),
+        topic('DevSecOps')
+    ],
+    'security': [
+        topic('STIG', /\b(?:stigs?)\b/i),
+        topic('SAST', /\b(?:sast|static analysis)\b/i),
+        topic('Cloud security'),
+        topic('Software assurance', /\b(?:software[ -]assurance)\b/i),
+        topic('Security assessments', /\b(?:(?:cyber[ -]?)?security[ -]assessments?)\b/i)
+    ],
+    'retrieval-tools': [
+        topic('LlamaIndex'),
+        topic('ChromaDB'),
+        topic('Ollama')
+    ],
+    'ml': [
+        topic('pandas'),
+        topic('NumPy'),
+        topic('SciPy'),
+        topic('scikit-learn', /\b(?:scikit[ -]?learn)\b/i),
+        topic('Classification', /\b(?:classification|classifiers?)\b/i),
+        topic('Regression', /\b(?:regression(?![ -]test))\b/i),
+        topic('Anomaly detection')
+    ],
+    'database': [
+        topic('SQL'),
+        topic('PostgreSQL', /\b(?:postgres(?:ql)?)\b/i)
+    ],
+    'api': [
+        topic('GraphQL'),
+        topic('gRPC'),
+        topic('REST API', /\b(?:rest(?:ful)?)\b/i),
+        topic('SOAP')
+    ],
+    'react': [
+        topic('React', /\b(?:react(?!\s+native))\b/i),
+        topic('Tailwind CSS', /\b(?:tailwind)\b/i),
+        topic('CSS', /\b(?:(?<!tailwind )css)\b/i),
+        topic('Figma')
+    ],
+    'node': [
+        topic('Node.js', /\b(?:node\.?js)\b/i),
+        topic('Express', /\b(?:express(?:\.js)?)\b/i)
+    ],
+    'security-controls': [
+        topic('Infisical'),
+        topic('Credential rotation'),
+        topic('Secrets management', /\b(?:secrets? management)\b/i)
+    ]
+};
+
+function subject(id, text) {
+    const found = subjects[id]?.filter(item => item.pattern.test(text)) ?? [];
+    // “AWS Lambda” is about Lambda. “EC2 or Lambda” stays one choice.
+    if (found.length > 1 && ['aws', 'infrastructure-code'].includes(id) &&
+        found[0] === subjects[id][0]) found.shift();
+    return found.length === 1 ? found[0] : { id: 'general', label: '' };
+}
+
+function combine(entries, rows) {
+    const distinct = new Set(entries.map(e => e.topic.id)).size > 1;
+    const priorities = new Set(entries.map(e => e.clause.group).filter(group => group !== 'stated'));
+    const namedProduct = ['ci-platform', 'other-cloud'].includes(entries[0].key);
+    const separate = distinct && (priorities.size > 1 || namedProduct);
+    for (const { key, value, topic, clause } of entries) {
+        const id = separate ? key + '.' + topic.id : key;
+        const specific = separate || namedProduct;
+        const title = specific && topic.label ? topic.label : value.title;
+        if (!rows.has(id)) {
+            rows.set(id, { ...value, id, title, parts: [clause] });
+            continue;
+        }
+        const old = rows.get(id);
+        // Repetition cannot turn a stronger constraint into a direct match.
+        if (old.direct.length) {
+            const direct = old.direct.filter(key => value.direct.includes(key));
+            if (direct.length) old.direct = direct;
+            else if (!value.direct.length) Object.assign(old, value, { id, title });
+            else {
+                old.adjacent = unique([...old.direct, ...value.direct, ...old.adjacent]);
+                old.direct = [];
+                old.boundary = 'These terms need separate examples. No single cited fact covers the complete combination.';
+            }
+        }
+        old.parts.push(clause);
+    }
+}
+
+// A related field or equivalent experience is the employer's decision.
+// Accept an unrestricted B.S. or an explicit CS option. A different field
+// followed by "or equivalent" cannot borrow the CS qualification.
+function supportsDegree(text) {
+    if (degreeChoice(text) === 'bachelor') return true;
+    const name = text.toLowerCase()
+        .replace(/^(?:(?:we )?(?:requires?|prefer)|(?:you |candidates? )?must (?:have|hold)) /, '')
+        .replace(/^(?:an? |at least a |minimum of a )/, '')
+        .replace(/(?: (?:is |are )?(?:required|preferred|mandatory|optional|needed))?\.?$/, '')
+        .replace(/ or (?:an? )?equivalent(?: (?:work |professional |practical )?experience)?$/, '')
+        .replace(/( (?:cs|computer science)) or (?:a )?related field$/, '$1');
+    const field = /^(?:computer science|cs)$/;
+    const accepted = fields => fields.split(' or ').some(option => field.test(option));
+    const degree = /^(?:(?:bachelor(?:['’]?s)?(?: of science)?|bs|b\.s\.?|bsc)(?: degree)?|undergraduate degree)(?: in (.+))?$/.exec(name);
+    if (degree) return !degree[1] || accepted(degree[1]);
+    const subject = /^(?:degree in (.+)|(.+) degree)$/.exec(name);
+    return Boolean(subject && accepted(subject[1] || subject[2]));
+}
+
 // A broad category can have several useful examples. For an explicitly
 // named tool, only a source that mentions it can be offered as direct evidence.
 const names = {
@@ -236,6 +429,18 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
                 'There is related project or study evidence. Confirm professional use of this skill with Roman.';
         }
         direct = qualified;
+    }
+    if (id === 'unix' && /\bunix\b/i.test(text)) {
+        direct = [];
+        adjacent = ['languages'];
+        boundary = 'Roman uses Bash on Linux. Confirm experience with the requested Unix system.';
+    } else if (id === 'unix' && /\bshell\b/i.test(text)) {
+        if (direct.length) direct = direct.filter(key => key === 'languages');
+        if (!direct.length) adjacent = ['languages'];
+    }
+    if (id === 'ml' && /\banomaly detection\b/i.test(text)) {
+        direct = direct.filter(key => key !== 'property');
+        adjacent = adjacent.filter(key => key !== 'property');
     }
     if (id === 'software') {
         title = 'General software engineering';
@@ -298,8 +503,7 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
         adjacent = ['assessment', 'platform'];
         boundary = 'Roman has reviewed software security and operated cloud infrastructure. Dedicated cloud security responsibilities are unverified.';
     }
-    if (id === 'degree' && /\b(?:in|of|electrical|mechanical|biology|business|aerospace|physics|mathematics|math|civil|chemical|chemistry|management|finance)\b/i.test(text) &&
-        !/\b(?:computer science|cs|equivalent|related field)\b/i.test(text)) {
+    if (id === 'degree' && !supportsDegree(text)) {
         direct = [];
         adjacent = ['degree'];
         boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
@@ -348,7 +552,7 @@ function finish(data, rows) {
 
 export function compareJob(raw, index) {
     const text = question(raw, 'job');
-    const map = new Map();
+    const groups = new Map();
     // Preserve conflicts about one term without collapsing unrelated gaps.
     // Number extra rows so no excerpt is used as an identifier.
     const gaps = new Map();
@@ -384,6 +588,9 @@ export function compareJob(raw, index) {
             // A subject inside a qualification is not a separate skill
             // requirement. Other clauses still get their own evidence.
             if (rule.id === 'other-cert') return credential;
+            if (rule.id === 'ci' && recognized.some(r => r.id === 'ci-platform')) return false;
+            if (rule.id === 'other-cloud' && /\bazure (?:devops|pipelines?)\b/i.test(clause.text) &&
+                !/\bazure\b(?! (?:devops|pipelines?)\b)|\b(?:aks|gcp|gke|google cloud)\b/i.test(clause.text)) return false;
             if (['software', 'team'].includes(rule.id) && recognized.some(r => r.id === 'people')) return false;
             if (rule.id === 'jira' && recognized.some(r => r !== jira && deliveryIds.has(r.id))) return false;
             if ((distinction || education) && (rule.direct.length || rule.adjacent.length)) {
@@ -410,24 +617,13 @@ export function compareJob(raw, index) {
                 v.title = 'Degree options';
                 v.boundary = 'Check whether the B.S. in Computer Science meets the full requirement. A graduate degree is not documented.';
             }
-            const id = rowId(rule, clause.text);
-            if (!map.has(id)) map.set(id, { ...v, id, parts: [] });
-            const old = map.get(id);
-            // If the same skill appears with a stronger constraint, preserve
-            // that limitation instead of upgrading the claim on repetition.
-            if (old.direct.length) {
-                const direct = old.direct.filter(key => v.direct.includes(key));
-                if (direct.length) old.direct = direct;
-                else if (!v.direct.length) Object.assign(old, v);
-                else {
-                    old.adjacent = unique([...old.direct, ...v.direct, ...old.adjacent]);
-                    old.direct = [];
-                    old.boundary = 'These terms need separate examples. No single cited fact covers the complete combination.';
-                }
-            }
-            old.parts.push(clause);
+            const key = rowId(rule, clause.text);
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push({ key, value: v, topic: subject(key, clause.text), clause });
         }
     }
+    const map = new Map();
+    for (const entries of groups.values()) combine(entries, map);
     const rows = [...map.values()].map(row => {
         const group = resolvePriority(row.parts.map(p => p.group));
         const direct = row.direct, adjacent = row.adjacent;

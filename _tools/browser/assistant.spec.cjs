@@ -421,3 +421,33 @@ test('source requests stay local, preserve the right history label and lead to w
     await expect(page.locator('#code')).toContainText('Curiosity coursework');
     expect(answers).toEqual([]);
 });
+
+test('role comparison keeps product priorities and limits an equivalent degree to adjacent evidence', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    const row = title => rows.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await submit(page, 'Required: Azure, Terraform, GitLab CI/CD pipeline development, Bachelor’s degree in physics or equivalent\n' +
+        'Preferred: GCP, Ansible and GitHub Actions');
+    await expect(rows).toHaveCount(7);
+    for (const title of ['Microsoft Azure', 'Terraform', 'GitLab CI', 'Bachelor’s degree']) {
+        await expect(row(title)).toContainText('Required · Adjacent experience');
+    }
+    for (const title of ['Google Cloud', 'Ansible']) {
+        await expect(row(title)).toContainText('Preferred · Adjacent experience');
+    }
+    await expect(row('Bachelor’s degree').locator('a').first()).toHaveAttribute('href', '/education.html');
+    await expect(row('GitLab CI')).toContainText('GitHub Actions');
+    await expect(row('CI/CD and workflow automation')).toContainText('Preferred · Direct evidence');
+    await page.locator('[data-view="ramp"]').click();
+    await expect(rows).toHaveCount(6);
+    await expect(row('Bachelor’s degree')).toContainText('computer science');
+    await page.locator('[data-view="strong"]').click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('GitHub Actions');
+    await page.locator('#again').click();
+    await submit(page, 'Required: Azure\nPreferred: AKS and Google Cloud');
+    await expect(row('Microsoft Azure')).toContainText('Clarify');
+    await expect(row('Google Cloud')).toContainText('Preferred · Adjacent experience');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

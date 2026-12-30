@@ -253,19 +253,23 @@ export function search(raw, index) {
     const text = question(raw).normalize('NFKC').toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
         .replace(/\bp[ ‐‑–−-]?10\b(?![.-]\d)/g, 'p10');
     const unknown = note => ({ ids: [], eligible: [], note, available: false });
+    const answer = (id, note = '') => ({ ids: [id], eligible: [id], note, available: true });
     if (classifiedWork.test(text)) {
-        return unknown('The public record does not establish access to classified material or work on a classified project.');
+        return unknown('Classified access and project work are unconfirmed.');
     }
     // Telemetry terms can resemble personal claims.
     const personal = text.replace(/\b(?:models cleared (?:the |this )?(?:window|alert)|eligible endpoints?|training streams as references)\b/g, ' ');
-    if (unsupportedCredential.test(personal)) return unknown('The public material does not establish clearance, eligibility or work authorization. Roman can discuss role requirements directly.');
+    if (unsupportedCredential.test(personal)) return unknown('Clearance, eligibility and work authorization are unconfirmed. Ask Roman about role requirements.');
     if (peopleManagement.test(text)) {
-        return unknown('Roman has led engineering projects. The public record does not establish direct reports or formal people management.');
+        return unknown('Roman led projects. I can’t verify direct reports or formal people management.');
+    }
+    if (/\b(?:gitlab|jenkins|circleci|travis ci|bitbucket|codepipeline|terraform|ansible|pulumi|cloudformation|azure|aks|gke|gcp|google cloud|prometheus|grafana|opentelemetry|datadog|ms\s*sql|sql server|mysql|mariadb|oracle|sqlite|triton|pytorch|tensorflow|jax|rocm|nccl)\b/.test(text)) {
+        return unknown('I can’t verify that specific tool or platform here. Check the skills list or ask Roman.');
     }
     if (publication.test(text)) {
-        return unknown('The public record covers independent research and coursework. It does not establish authorship of a research publication.');
+        return unknown('I can verify coursework and independent research. Authorship of a publication is unconfirmed.');
     }
-    if (flightClaim(text)) return unknown('Roman reviews satellite ground software. The public record does not establish flight experience, flight heritage or deployment on a spacecraft.');
+    if (flightClaim(text)) return unknown('Roman reviews satellite ground software. Flight experience, flight heritage and spacecraft deployment are unconfirmed.');
     if (agencyClaim(text)) return unknown('Using public data does not establish a mission assignment, agency affiliation or adoption of Roman’s work by NASA.');
     if (/\blockheed\b/.test(text) && /\b(?:kubernetes|k8s|docker|helm|digitalocean|vllm|firmware|savings?|costs?|budgets?|dollars?)\b|\$/.test(text)) {
         return unknown('The evidence does not establish that result or tool at Lockheed Martin.');
@@ -274,25 +278,25 @@ export function search(raw, index) {
         return unknown('That leadership role at WeOwnNet is unconfirmed.');
     }
     if (/\b(?:years? of|how (?:many years|long has)|age|salary|pay|compensation|promis\w*|guarantee\w*|references?|endorse\w*)\b/.test(personal)) {
-        return unknown('The public evidence does not establish that answer. See the role dates or ask Roman directly.');
+        return unknown('I can’t confirm that. See the role dates or ask Roman.');
     }
     const specificCredential = credentialWord.test(text) && !securityPlus.test(text) &&
         /\b(?:certified|licen[cs]es?|aws|google|azure|cloud|scrum|agile|ai|ml|kubernetes|k8s|python|management|engineering|linux)\b/.test(text);
     if (namedCredential.test(text) || specificCredential || /\b(?:ph\.?d|doctorate|doctoral|patents?)\b/.test(text)) {
-        return unknown('That credential or distinction is not established by the public record. Check his education and listed credentials.');
+        return unknown('That distinction is unconfirmed. Check Roman’s education and credentials.');
     }
     if (/\bcyber[ -]?security\b/.test(text) && /\b(?:certificat\w*|credentials?|certs?)\b/.test(text) &&
         /^(?:(?:what|which|list|show|does|has|he|his|roman(?: di domizio)?(?:'s)?|have|hold|earned|any|in|for|cyber[ -]?security|certificat(?:es?|ions?)|credentials?|certs?)\b ?){2,12}[?.!]*$/.test(text)) {
-        return { ids: ['security-plus'], eligible: ['security-plus'], note: '', available: true };
+        return answer('security-plus');
     }
     if (assurance.test(text) && /\b(?:certificat\w*|certified|credentials?|aws|amazon web services|kubernetes|k8s|azure|cloud|nist|rmf|iso|do-178c|physical)\b/.test(text)) {
         return unknown('The assessment work doesn’t establish that qualification or setting.');
     }
     if (/\b(?:pre[- ]?train\w*|fine[- ]?tun\w*|train\w*\b.{0,35}\b(?:llms?|foundation|large language|deep learning|neural)|(?:llms?|foundation|large language|neural)\b.{0,30}\btrain\w*)\b/.test(text)) {
-        return unknown('The public examples cover coursework, regression and classification. They do not establish training or fine-tuning large language models or neural networks.');
+        return unknown('Roman studied AI and built classifiers. Training or fine-tuning large models is unconfirmed.');
     }
     if (/\b(?:lockheed|weown(?:net)?|we own|the verse|walk ?xr|hackcu|at work|professionally|production)\b/.test(text) && /\b(?:train(?:s|ed|ing)? (?:\w+ ){0,2}models?|model training|trained|deep learning|neural networks?)\b/.test(text)) {
-        return unknown('The public coursework examples do not establish model training in that role or setting.');
+        return unknown('I can’t verify model training in that role or setting.');
     }
     const channel = /\bp10\b/.test(text);
     if (/\bp(?:[ ‐‑–−-]\d+|10\d+)\b/.test(text) ||
@@ -312,7 +316,7 @@ export function search(raw, index) {
         return unknown('Leading a Scrum team at HackCU does not establish a Scrum Master role or credential.');
     }
     if (/\b(?:jira|scrum|agile)\b/.test(text) && /^(?:(?:which|list|tell|me|show|about|what|does|do|can|has|have|he|his|is|are|a|an|any|of|the|roman(?: di domizio)?(?:['’]s)?|know|knowledge|use|uses|used|familiar|with|in|and|or|skills?|experience|atlassian|jira|scrum|agile|project management)\b[, ]*){1,18}[?.!]*$/.test(text)) {
-        return { ids: ['process'], eligible: ['process'], note: '', available: true };
+        return answer('process');
     }
     if (/\bjira\b/.test(text)) {
         return unknown('Roman lists Jira as a skill. I can’t verify a particular use, employer or level of access.');
@@ -324,15 +328,14 @@ export function search(raw, index) {
         if (percentId || channel || /\b(?:jira|lockheed|weown(?:net)?|we own|sugar|hackcu|mancala|rover|curiosity|github)\b/.test(text)) {
             return unknown('That combination is unconfirmed. The public WalkXR account covers planning and retrieval at The Verse.');
         }
-        const ids = [collaborator ? 'verse-design' : 'verse-team'];
         const note = /\broadmaps?\b/.test(text) ? 'Roman wrote items for the roadmap. Ownership of the full roadmap is unconfirmed.' : '';
-        return { ids, eligible: [...ids], note, available: true };
+        return answer(collaborator ? 'verse-design' : 'verse-team', note);
     }
     if (/\bgithub actions?\b/.test(text)) {
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {
-            return unknown('The public example of GitHub Actions is at WeOwnNet. Check other results separately.');
+            return unknown('The GitHub Actions example is at WeOwnNet. Ask about other results separately.');
         }
-        return { ids: ['workflows'], eligible: ['workflows'], note: '', available: true };
+        return answer('workflows');
     }
     const ranked = rank(text, index);
     let focus = timing?.ids ?? questions.find(([pattern]) => pattern.test(text))?.[1] ?? [];
@@ -355,7 +358,7 @@ export function search(raw, index) {
         if (hits.length) focus = unique([...hits, ...focus.filter(hasTopic)]).slice(0, 3);
     }
     const ids = supported(focus.length ? focus : ranked.slice(0, 2));
-    if (!ids.length) return unknown('I couldn’t find a supported answer in Roman’s public material. Try a project name, tool or published result.');
+    if (!ids.length) return unknown('Try a specific project, tool or result. I couldn’t verify this answer.');
     const note = ids.includes('projection') ? 'The capacity simulator uses separate fictional prices and traffic.' :
         ['evaluation','holdout'].includes(ids[0]) ? 'An eligible endpoint is the last sample in a 50-reading window. The first 49 readings in each stream supply history.' :
         ids.includes('disagreement') ? 'The human review path was added for this site after the original coursework.' : '';

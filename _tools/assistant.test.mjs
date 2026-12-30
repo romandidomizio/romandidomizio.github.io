@@ -1081,3 +1081,92 @@ test('The WalkXR roadmap supports user stories and criteria without assigning a 
     }
     assert.match(ask('Did Roman own the entire roadmap?').note, /unconfirmed/);
 });
+
+test('Specific tools retain independent priorities, source limits and stable aliases', () => {
+    for (const [must, want, group, direct] of [
+        ['Azure', 'GCP', 'other-cloud', false], ['EC2', 'AWS Lambda', 'aws', false],
+        ['Terraform', 'Ansible', 'infrastructure-code', false], ['SQL Server', 'MySQL', 'database-vendor', false],
+        ['Prometheus', 'Grafana', 'monitoring', false], ['Jenkins', 'GitLab CI/CD', 'ci-platform', false],
+        ['SOC 2', 'ISO 27001', 'audits', false], ['vLLM', 'Triton', 'inference', false],
+        ['TensorFlow', 'PyTorch', 'training', false], ['CUDA', 'ROCm', 'accelerators', false],
+        ['Bash', 'Linux', 'unix', true], ['GitHub Actions', 'n8n', 'ci', true],
+        ['STIG', 'SAST', 'security', true], ['ChromaDB', 'Ollama', 'retrieval-tools', true],
+        ['pandas', 'NumPy', 'ml', true], ['SQL', 'PostgreSQL', 'database', true],
+        ['REST API', 'GraphQL', 'api', false], ['Figma', 'Tailwind CSS', 'react', true],
+        ['Node.js', 'Express', 'node', true], ['Credential rotation', 'Infisical', 'security-controls', true]
+    ]) {
+        for (const [first, last] of [[must, want], [want, must]]) {
+            const text = 'Required: ' + first + '\nPreferred: ' + last;
+            const role = analyze(text);
+            assert.deepEqual(role.rows.map(r => r.group), ['required', 'preferred'], text);
+            assert.ok(role.rows.every(r => r.id.startsWith(group + '.') && r.fact && r.kind ===
+                (direct ? 'direct' : 'adjacent')), text);
+            const choices = jobInput(role).requirements;
+            assert.equal(new Set(choices.map(r => r.id)).size, 2);
+            assert.ok(choices.every(r => Boolean(r.direct.length) === direct));
+            const matches = choices.map(r => ({ id: r.id, fact: r.direct[0] ?? r.adjacent[0] })).reverse();
+            assert.deepEqual(applyJob({ matches }, role).rows, role.rows, text);
+            matches[1].fact = 'degree';
+            assert.throws(() => applyJob({ matches }, role));
+        }
+    }
+    for (const [a, b] of [['GCP', 'Google Cloud'], ['Azure', 'AKS'], ['SQL Server', 'MSSQL'],
+        ['STIGs', 'STIG'], ['DO-178C', 'DO 178C'], ['Bash', 'Bash']]) {
+        const job = analyze('Required: ' + a + '\nPreferred: ' + b);
+        assert.deepEqual(job.rows.map(r => r.group), ['clarify'], a);
+    }
+    const role = analyze('Required: Azure and Terraform\nPreferred: Microsoft Azure, GCP and Ansible');
+    assert.deepEqual(role.rows.map(r => [r.title, r.group]), [
+        ['Terraform', 'required'], ['Microsoft Azure', 'clarify'],
+        ['Google Cloud', 'preferred'], ['Ansible', 'preferred']
+    ]);
+    assert.equal(role.rows[1].fact, null);
+    assert.equal(role.rows[1].parts.length, 2);
+    const split = analyze('Required: classification and NumPy\nPreferred: regression and anomaly detection');
+    assert.deepEqual(split.rows.map(r => r.fact), ['curiosity', 'curiosity', 'property', 'curiosity']);
+    assert.ok(!find(split, 'ml.anomaly-detection').direct.includes('property'));
+    assert.deepEqual(find(analyze('Shell scripting'), 'unix').direct, ['languages']);
+    assert.equal(find(analyze('Unix'), 'unix').kind, 'adjacent');
+});
+
+test('Only a matching degree or named CS alternative can claim the B.S. directly', () => {
+    for (const text of ['BS in physics or equivalent', 'Bachelor of Arts in History or equivalent experience',
+        'Bachelor’s degree in electrical engineering or a related field', 'B.Sc. in astronomy',
+        'Bachelor’s degree in biology or related field', 'Bachelor’s degree in business or equivalent work experience',
+        'Bachelor’s degree in a related field', 'B.S. in engineering or equivalent',
+        'B.S. in CS with a 3.9 GPA']) {
+        const job = analyze('Required: ' + text);
+        assert.equal(job.rows.length, 1, text);
+        assert.deepEqual(jobInput(job).requirements[0].direct, [], text);
+        assert.equal(job.ramp.length, 1, text);
+        if (find(job, 'degree')) {
+            assert.equal(job.strongest.kind, 'adjacent', text);
+            assert.equal(job.strongest.fact, 'degree', text);
+            assert.match(job.strongest.boundary, /Confirm whether this field is accepted/);
+        }
+    }
+    for (const text of ['Bachelor of Science in Computer Science', 'B.S. in CS or equivalent',
+        'Bachelor’s degree in CS or a related field', 'BS in mathematics or computer science',
+        'Bachelor’s degree or equivalent experience', 'BS in computer science or engineering',
+        'Must have a bachelor’s degree', 'a CS degree']) {
+        assert.deepEqual(find(analyze(text), 'degree').direct, ['degree'], text);
+    }
+});
+
+test('GitHub Actions cannot verify another CI system or an unrelated provider', () => {
+    for (const product of ['GitLab CI/CD pipeline development', 'GitLab Runner CI/CD',
+        'CI/CD using GitLab', 'Jenkins', 'CircleCI', 'Travis CI', 'Bitbucket Pipelines',
+        'Azure DevOps', 'AWS CodePipeline']) {
+        const job = analyze('Required: ' + product);
+        assert.ok(job.rows.every(r => r.kind === 'adjacent'), product);
+        assert.deepEqual(find(job, 'ci-platform').adjacent, ['workflows']);
+        assert.ok(!find(job, 'ci'));
+        assert.deepEqual(ask('Did Roman use ' + product + ' at WeOwnNet?').ids, [], product);
+    }
+    const mixed = analyze('Required: GitLab CI/CD\nPreferred: GitHub Actions');
+    assert.deepEqual(mixed.rows.map(r => [r.group, r.kind]), [['required', 'adjacent'], ['preferred', 'direct']]);
+    assert.deepEqual(find(analyze('GitHub Actions'), 'ci').direct, ['workflows']);
+    assert.deepEqual(find(analyze('Continuous integration'), 'ci').direct, ['workflows']);
+    for (const text of ['Has he used Terraform in production?', 'What did he deploy on Azure?',
+        'Where did he use SQL Server at WeOwnNet?']) assert.deepEqual(ask(text).ids, []);
+});

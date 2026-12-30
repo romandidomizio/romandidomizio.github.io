@@ -63,6 +63,8 @@ export const requirements = [
         'Helm-based deployments transfer to configuration management. Direct use of the requested tool is unverified.'),
     requirement('unix', 'Linux and shell workflows', /\b(?:linux|bash|shell|unix|rhel)\b/i, ['languages', 'leadership']),
     requirement('ci', 'CI/CD and workflow automation', /\b(?:ci\s*[/ -]?\s*cd|github actions|continuous integration|workflows?|devsecops|automate|automation|n8n)\b/i, ['workflows', 'reports']),
+    requirement('ci-platform', 'CI platform', /\b(?:gitlab(?=.{0,72}\b(?:ci\b|continuous integration|pipelines?|workflows?|automation))|jenkins|circleci|travis ci|bitbucket pipelines?|azure (?:pipelines?|devops)|codepipeline)\b|\b(?:ci\s*[/ -]?\s*cd|continuous integration|pipelines?|workflows?|automation)\b.{0,72}\bgitlab\b/i, [], ['workflows'],
+        'Roman used GitHub Actions for branch checks and security scans. Confirm experience building pipelines on this platform.'),
     requirement('observability', 'Model monitoring', /\b(?:braintrust|model monitoring|model observability)\b/i, ['retrieval']),
     requirement('monitoring', 'Service observability', /\b(?:slo|sli|prometheus|grafana|opentelemetry|datadog)\b/i, [], ['retrieval'],
         'Model monitoring is related. The named observability stack or reliability target needs verification.'),
