@@ -1170,6 +1170,20 @@ test('GitHub Actions cannot verify another CI system or an unrelated provider', 
         assert.ok(!find(job, 'ci'));
         assert.deepEqual(ask('Did Roman use ' + product + ' at WeOwnNet?').ids, [], product);
     }
+    for (const product of ['GitLab platform administration', 'GitLab DevOps platform experience',
+        'administration of self-hosted GitLab', 'GitHub Enterprise administration', 'Bitbucket Cloud']) {
+        const job = analyze('Required: ' + product + '\nPreferred: GitHub Actions');
+        assert.deepEqual(job.rows.map(r => [r.id, r.group, r.kind]),
+            [['code-host', 'required', 'adjacent'], ['ci', 'preferred', 'direct']], product);
+        assert.equal(job.ramp.length, 1);
+        assert.deepEqual(jobInput(job).requirements[0].direct, []);
+    }
+    assert.deepEqual(analyze('Required: Bitbucket Cloud\nPreferred: GitLab platform').rows.map(r => r.title),
+        ['Bitbucket', 'GitLab']);
+    const sast = analyze('GitLab SAST');
+    assert.deepEqual(sast.rows.map(r => r.kind), ['adjacent']);
+    assert.match(sast.rows[0].boundary, /lists GitLab SAST/);
+    assert.deepEqual(find(analyze('SAST'), 'security').direct, ['assessment']);
     const vendor = analyze('Required: AWS CodePipeline\nPreferred: AWS');
     assert.deepEqual(vendor.rows.map(r => [r.title, r.group]), [['AWS CodePipeline', 'required'], ['AWS', 'preferred']]);
     const mixed = analyze('Required: GitLab CI/CD\nPreferred: GitHub Actions');

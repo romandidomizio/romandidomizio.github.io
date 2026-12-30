@@ -222,6 +222,7 @@ const subjects = {
         topic('SLO'),
         topic('SLI')
     ],
+    'code-host': [topic('GitLab'), topic('Bitbucket'), topic('GitHub')],
     'ci-platform': [
         topic('GitLab CI', /\b(?:gitlab)\b/i),
         topic('Jenkins'),
@@ -333,7 +334,7 @@ function subject(id, text) {
 function combine(entries, rows) {
     const distinct = new Set(entries.map(e => e.topic.id)).size > 1;
     const priorities = new Set(entries.map(e => e.clause.group).filter(group => group !== 'stated'));
-    const namedProduct = ['ci-platform', 'other-cloud'].includes(entries[0].key);
+    const namedProduct = ['ci-platform', 'code-host', 'other-cloud'].includes(entries[0].key);
     const separate = distinct && (priorities.size > 1 || namedProduct);
     for (const { key, value, topic, clause } of entries) {
         const id = separate ? key + '.' + topic.id : key;
@@ -505,6 +506,11 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
         adjacent = ['tools','reports'];
         boundary = 'These examples integrate models. They do not demonstrate training a large model.';
     }
+    if (id === 'security' && /\bgitlab\b/i.test(text)) {
+        direct = [];
+        adjacent = ['assessment'];
+        boundary = 'Roman lists GitLab SAST as a skill. His assessment work covers static analysis findings. Ask him where and how he used GitLab.';
+    }
     if (id === 'security' && /\bcloud security\b/i.test(text)) {
         direct = [];
         adjacent = ['assessment', 'platform'];
@@ -595,7 +601,9 @@ export function compareJob(raw, index) {
             // A subject inside a qualification is not a separate skill
             // requirement. Other clauses still get their own evidence.
             if (rule.id === 'other-cert') return credential;
-            if (rule.id === 'ci' && recognized.some(r => r.id === 'ci-platform')) return false;
+            // Operating a repository host and writing one workflow are different claims.
+            if (rule.id === 'code-host' && recognized.some(r => r.id === 'ci-platform')) return false;
+            if (rule.id === 'ci' && recognized.some(r => ['ci-platform','code-host'].includes(r.id))) return false;
             if (rule.id === 'aws' && !rule.test.test(clause.text.replace(/\b(?:aws|amazon web services) codepipeline\b/gi, ''))) return false;
             if (rule.id === 'other-cloud' && /\bazure (?:devops|pipelines?)\b/i.test(clause.text) &&
                 !/\bazure\b(?! (?:devops|pipelines?)\b)|\b(?:aks|gcp|gke|google cloud)\b/i.test(clause.text)) return false;
@@ -610,7 +618,7 @@ export function compareJob(raw, index) {
             if (rule.id === 'database' && /\b(?:ms\s*sql|sql server)\b/i.test(clause.text) &&
                 !/\bpostgres(?:ql)?\b/i.test(clause.text)) return false;
             if (rule.id === 'cloud' && (/\bcloud security\b/i.test(clause.text) || assessmentWork.test(clause.text) ||
-                recognized.some(r => ['aws','other-cloud','infrastructure-code','ci-platform'].includes(r.id)))) return false;
+                recognized.some(r => ['aws','other-cloud','infrastructure-code','ci-platform','code-host'].includes(r.id)))) return false;
             return true;
         });
         if (!matches.length) {

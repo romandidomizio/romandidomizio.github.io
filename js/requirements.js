@@ -63,6 +63,8 @@ export const requirements = [
         'Helm-based deployments transfer to configuration management. Direct use of the requested tool is unverified.'),
     requirement('unix', 'Linux and shell workflows', /\b(?:linux|bash|shell|unix|rhel)\b/i, ['languages', 'leadership']),
     requirement('ci', 'CI/CD and workflow automation', /\b(?:ci\s*[/ -]?\s*cd|github actions|continuous integration|workflows?|devsecops|automate|automation|n8n)\b/i, ['workflows', 'reports']),
+    requirement('code-host', 'Repository hosting', /^(?=.*\b(?:gitlab|bitbucket|github(?! actions?\b))\b).*\b(?:platforms?|dev(?:sec)?ops|enterprise|admin\w*|infrastructure|cloud|site reliability|sre|self[ -]host\w*|servers?|runners?)\b/i, [], ['workflows'],
+        'Roman built GitHub Actions workflows. Administration of the named platform needs separate confirmation.'),
     requirement('ci-platform', 'CI platform', /\b(?:gitlab(?=.{0,72}\b(?:ci(?:cd)?\b|continuous integration|pipelines?|workflows?|automation))|jenkins|circleci|travis ci|bitbucket pipelines?|azure (?:pipelines?|devops)|codepipeline)\b|\b(?:ci\s*[/ -]?\s*cd|continuous integration|pipelines?|workflows?|automation)\b.{0,72}\bgitlab\b/i, [], ['workflows'],
         'Roman used GitHub Actions for branch checks and security scans. Confirm experience building pipelines on this platform.'),
     requirement('observability', 'Model monitoring', /\b(?:braintrust|model monitoring|model observability)\b/i, ['retrieval']),

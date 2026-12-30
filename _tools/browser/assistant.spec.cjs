@@ -449,5 +449,13 @@ test('role comparison keeps product priorities and limits an equivalent degree t
     await submit(page, 'Required: Azure\nPreferred: AKS and Google Cloud');
     await expect(row('Microsoft Azure')).toContainText('Clarify');
     await expect(row('Google Cloud')).toContainText('Preferred · Adjacent experience');
+    await page.locator('#again').click();
+    await submit(page, 'Required: GitLab platform administration\nPreferred: GitHub Actions');
+    await expect(rows).toHaveCount(2);
+    await expect(row('GitLab')).toContainText('Required · Adjacent experience');
+    await expect(row('CI/CD and workflow automation')).toContainText('Preferred · Direct evidence');
+    await page.locator('[data-view="ramp"]').click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Administration of the named platform needs separate confirmation.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
