@@ -74,6 +74,63 @@ test('Questions lead with qualified claims from the right project or role', () =
     assert.deepEqual(ask('Did he save 95% on inference?').ids, ['projection','platform','inference-demo']);
 });
 
+test('Current work leads with the assessments Roman performs and the tools he builds for them', () => {
+    const role = index.get('current');
+    assert.match(role.text, /assesses the security of satellite ground software.*Python and AI tools.*those same assessments/);
+    assert.match(role.text, /Cyber Systems Security Engineering Associate in Boulder, Colorado/);
+    assert.match(index.get('resume').text, /assessments.*Python and AI tools.*production AI platform/);
+    for (const text of ['What does Roman do?', 'What does Roman review at Lockheed Martin Space?',
+        'What does he assess?', 'What are his responsibilities?', 'Describe his current role',
+        'Show me his strongest evidence', 'How does Roman automate software assurance?',
+        'Does he perform cybersecurity assessments?', 'Does Roman review software security?']) {
+        const result = ask(text);
+        assert.deepEqual(result.ids, ['current', 'assessment', 'reports'], text);
+        assert.deepEqual(result.eligible, ['current'], text);
+        assert.ok(result.ids.every(id => index.get(id).url === '/experience.html#assurance'));
+        assert.throws(() => selectAnswer({ ids: ['leadership'] }, result, index));
+    }
+    for (const text of ['Where is he based?', 'Where does Roman work?', 'What is his job title?']) {
+        assert.deepEqual(ask(text).ids, ['current'], text);
+    }
+    for (const [text, id] of [
+        ['How does he use AI to check assessment reports?', 'reports'],
+        ['What did Roman personally build?', 'reports'],
+        ['What did he operate on Kubernetes?', 'platform'],
+        ['How did he test storyboards at The Verse?', 'verse-simulation'],
+        ['How did the team at The Verse work?', 'verse-team'],
+        ['What did he personally build for WalkXR?', 'verse-design'],
+        ['What did he personally build for Sugar?', 'sugar'],
+        ['What language did he use to code Mancala?', 'mancala'],
+        ['What did his internship team deliver?', 'intern'],
+        ['How many people are on his Lockheed team?', 'leadership'],
+        ['How many AI tools received prototype funding?', 'prototypes'],
+        ['What has Roman done with SAST?', 'assessment'],
+        ['What does the software assurance demo show?', 'verification-demo'],
+        ['How does the report demo work?', 'report-demo']
+    ]) {
+        const result = ask(text);
+        assert.equal(result.ids[0], id, text);
+        assert.deepEqual(result.eligible, [id], text);
+        assert.deepEqual(selectAnswer({ ids: [id] }, result, index).ids, result.ids);
+        const wrong = id === 'leadership' ? 'reports' : 'leadership';
+        assert.throws(() => selectAnswer({ ids: [wrong] }, result, index));
+    }
+    assert.deepEqual(ask('How does Roman use Python?').eligible, ['reports', 'languages']);
+});
+
+test('Assessment questions cannot borrow a credential, percentage or duration from a different activity', () => {
+    for (const text of ['Was report drafting 95% faster?', 'Did cybersecurity work save 90%?',
+        'Did he save 90% of the time for security assessments?', 'How long do software security assessments take?',
+        'How long did the software assurance review take?', 'Does he hold a software assurance credential?',
+        'Did he perform cloud security assessments?', 'Did he work on firmware at Lockheed?',
+        'Did he use NIST for software assurance?', 'Is Roman a certified security assessment engineer?']) {
+        const result = ask(text);
+        assert.equal(result.available, false, text);
+        assert.deepEqual(result.ids, [], text);
+        assert.deepEqual(result.eligible, [], text);
+    }
+});
+
 test('A timing question follows the activity even when the suggested duration is wrong', () => {
     for (const [text, id] of [
         ['How much faster was the Lockheed scan?', 'scan'],

@@ -7,6 +7,36 @@ async function submit(page, text) {
     await expect(page.locator('#answer-source')).toContainText('Local');
 }
 
+test('each question starter opens local evidence for the right work and role', async ({ page }) => {
+    await page.goto('/ask.html');
+    const buttons = page.locator('#starters button');
+    const cases = [
+        ['What does Roman review at Lockheed Martin Space?', 'assurance',
+            /assesses the security of satellite ground software.*Python and AI tools/],
+        ['How does he use AI to check assessment reports?', 'assurance',
+            /Python pipeline.*source records.*two hours before peer review/],
+        ['What did he operate on Kubernetes?', 'weownnet', /helped deploy and operate.*DigitalOcean Kubernetes/],
+        ['How did he test storyboards at The Verse?', 'walkxr', /simulator.*storyboard tests.*about 90%/]
+    ];
+    await expect(buttons).toHaveText(cases.map(([question]) => question));
+    const items = page.locator('#answer-body .answer-item');
+    for (const [question, role, pattern] of cases) {
+        await page.getByRole('button', { name: question, exact: true }).press('Enter');
+        await expect(page.locator('#answer')).toBeFocused();
+        await expect(page.locator('#answer-source')).toHaveText('Local evidence search');
+        await expect(items.first().locator('p')).toHaveText(pattern);
+        await expect(items.first().locator('a.citation')).toHaveAttribute('href', '/experience.html#' + role);
+        if (question === cases[0][0]) {
+            await expect(items.nth(1)).toContainText('4,000+ STIG checks');
+            await expect(items.nth(2)).toContainText('two hours before peer review');
+            await expect(page.locator('#answer-body')).not.toContainText('six-person');
+        }
+        await page.locator('#again').click();
+    }
+    await page.locator('#direct a[href="/experience.html#walkxr"]').click();
+    await expect(page.locator('#walkxr')).toContainText('storyboard');
+});
+
 test('ask about three different timings, follow their evidence and recover from a lost index', async ({ page, disconnect }) => {
     disconnect.add('/data/evidence.json');
     await page.goto('/ask.html');

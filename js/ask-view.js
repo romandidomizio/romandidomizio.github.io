@@ -21,7 +21,7 @@ const tests = ['/engineering.html#evaluation', 'Read the test instructions'];
 const references = {
     profile: { title: 'Roman on GitHub', links: [profile, samples] },
     code: { title: 'Public code', links: [samples, profile],
-        note: 'The engineering page links to the rover notebook, the alert lab, Sugar and Mancala.' },
+        note: 'Each example pairs a specific GitHub revision with a local explanation or exercise.' },
     site: { title: 'Website source', links: [tests, samples],
         note: 'The personal site entry links to the repository. The test instructions include the exact revision used for the published results.' },
     notebook: { title: 'Curiosity notebook and lab code', links: [

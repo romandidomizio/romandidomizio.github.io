@@ -1,13 +1,13 @@
 {
-  "version": "public-0a04e57b1cb36cca53c52882",
+  "version": "public-4c43cf8313adf553c89192cf",
   "facts": [
     {
       "id": "current",
-      "text": "Roman is a Cyber Systems Security Engineering Associate at Lockheed Martin Space in Boulder, Colorado. He reviews satellite ground software for national security space systems.",
+      "text": "At Lockheed Martin Space, Roman assesses the security of satellite ground software for national security space systems. He builds Python and AI tools to automate parts of those same assessments. He is a Cyber Systems Security Engineering Associate in Boulder, Colorado.",
       "url": "/experience.html#assurance",
       "scope": "Lockheed Martin Space · Since August 2026",
-      "date": "2026-12-29",
-      "revision": "42faf71e8a96d1564347",
+      "date": "2026-12-30",
+      "revision": "28f6fbfea2627ba25735",
       "attribution": "Roman’s account of his engineering role",
       "tags": [
         "current",
@@ -21,7 +21,10 @@
         "cybersecurity",
         "software reviews",
         "boulder",
-        "colorado"
+        "colorado",
+        "software assurance",
+        "security assessments",
+        "automation"
       ]
     },
     {
@@ -1130,11 +1133,11 @@
     },
     {
       "id": "resume",
-      "text": "Roman’s engineering résumé covers his work leading a software security team, operating AI infrastructure, and building products with small teams.",
+      "text": "Roman’s résumé covers the software security assessments he performs, the Python and AI tools he builds to automate those reviews, and his work helping run a production AI platform.",
       "url": "/Roman-Di-Domizio-Resume.pdf",
       "scope": "Public engineering résumé",
-      "date": "2026-12-29",
-      "revision": "9101a39b63c4261721d8",
+      "date": "2026-12-30",
+      "revision": "fab94677371ec3cac5c5",
       "attribution": "Roman’s one-page overview",
       "tags": [
         "resume",

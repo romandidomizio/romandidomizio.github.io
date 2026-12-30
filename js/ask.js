@@ -8,13 +8,13 @@ const client = liveClient();
 const discovery = liveClient();
 const questionForm = {
     heading: 'What would you like to know?', label: 'Your question', action: 'Find evidence',
-    placeholder: 'What did Roman personally build?', caption: 'Question',
+    placeholder: 'What does Roman do?', caption: 'Question',
     share: 'Your question and the relevant public facts will be sent for selection. Only reviewed source wording can appear here.',
     starters: [
-        'Give me Roman’s strongest example of engineering ownership.',
-        'What did Roman personally build, and what did his team deliver?',
-        'Show me a time two models agreed and still got it wrong.',
-        'Which parts of the inference savings were measured?'
+        'What does Roman review at Lockheed Martin Space?',
+        'How does he use AI to check assessment reports?',
+        'What did he operate on Kubernetes?',
+        'How did he test storyboards at The Verse?'
     ]
 };
 const message = get('message');
