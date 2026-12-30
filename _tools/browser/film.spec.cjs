@@ -42,6 +42,7 @@ test('film and home offer a transcript before any media request', async ({ page,
     await page.getByRole('link', { name: /Read the transcript/i }).press('Enter');
     await expect(page).toHaveURL('/film.html#transcript');
     await expect(page.locator('#transcript')).toBeInViewport();
+    await expectTextReady(page);
     await page.goto('/film.html');
     await expectPoster(page);
     const after = page.getByRole('navigation', { name: 'After the film' });
@@ -50,6 +51,7 @@ test('film and home offer a transcript before any media request', async ({ page,
     await after.getByRole('link', { name: /Explore my current work/ }).press('Enter');
     await expect(page).toHaveURL('/experience.html#assurance');
     await expect(page.locator('#assurance h2')).toBeInViewport();
+    await expectTextReady(page);
     expect(media, 'Use the poster until the visitor requests media').toEqual([]);
 });
 
