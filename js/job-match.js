@@ -1,6 +1,6 @@
 import { exact } from './assistant-client.js';
-import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js';
-import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js';
+import { hasInstructions, question, namedCredential, securityPlus } from './evidence.js?v=89825502628e';
+import { assessmentCredential, assessmentWork, deliverySkills, requirements } from './requirements.js?v=7619c4f6333b';
 
 const deliveryIds = new Set(deliverySkills.map(r => r.id));
 const jira = deliverySkills.find(r => r.id === 'jira');
@@ -100,6 +100,71 @@ function targets(parts, mixedProviders) {
     return result;
 }
 
+// Keep compound CI names intact before splitting a list.
+const ciPhrase = /\b(?:ci (?:and|[&+]) cd|continuous integration (?:and|[&+]) (?:continuous )?(?:delivery|deployment)|branch checks? (?:and|[&+]) security scans?)\b/;
+const pairedDuty = /\b(?:(?:including|such as) (?:(?!(?:gitlab|bitbucket)\b)(?:[\w-]+|[&+]) ){0,6}?runners?|policies (?:and|[&+]) permissions|(?:including|such as) (?:\w+ing(?: up)?|setup|installation|install|set up) (?:and|[&+]) (?:\w+ing|management|maintenance|maintain|manage|configure|operate))\b/;
+const listPattern = (separator, paired = false) =>
+    new RegExp(ciPhrase.source + (paired ? '|' + pairedDuty.source : '') + '|(' + separator.source + ')', 'gi');
+const listBreaks = listPattern(/,| and /);
+const ciBreaks = listPattern(/,| (?:and|[&+]) /, true);
+const providerSeparator = /,| (?:and|[&+]|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /;
+const providerBreaks = listPattern(providerSeparator);
+const combinedBreaks = listPattern(providerSeparator, true);
+
+const actions = /\b(?:github actions?|actions runners?)\b/i;
+const pipelines = requirements.find(rule => rule.id === 'ci-platform').test;
+
+const duty = /\b(?:runners?|settings|permissions?|polic(?:y|ies)|access controls?|governance|allow[ -]?lists?|(?:platform|infrastructure) admin\w*)\b|^admin\w*(?: (?:the |its )?(?:platform|infrastructure)\b|\.?$)/i;
+const dutyQualifier = /\b(?:required|requires?|optional|preferred|mandatory|needed|necessary|helpful|bonus|desired|a plus|nice[ -]to[ -]have)\b/i;
+
+// A qualified duty can keep the previous product without changing the excerpt.
+const linked = /^(?:including|such as) /i;
+const hostDuty = requirements.find(rule => rule.id === 'code-host').test;
+// Reuse named tool rules. “Jira permissions” is separate, while “team
+// permissions” can still describe the preceding Actions platform.
+const dutyTools = requirements.filter(rule => [
+    'jira', 'monitoring', 'aws', 'other-cloud', 'digitalocean', 'infrastructure-code', 'kubernetes',
+    'helm', 'docker', 'unix', 'database', 'database-vendor', 'mongodb', 'node', 'python', 'java',
+    'javascript', 'flask', 'react', 'react-native', 'langgraph', 'retrieval-tools', 'pgvector'
+].includes(rule.id));
+const accessModifier = /\b(?:teams?|staff|engineers?|developers?|agents?|apis?|tests?)[ -](?=(?:access(?: controls?)?|permissions?|polic(?:y|ies)|settings|governance|allow[ -]?lists?)\b)/gi;
+
+function actionDuty(previous, next) {
+    if (!actions.test(previous) || pipelines.test(next) || /\b(?:github(?![ -]hosted\b)|actions?|gitlab|bitbucket)\b/i.test(next)) return false;
+    // A runner stays with its CI product, even when described as hosted in a cloud.
+    if (/\brunners?\b/i.test(next)) return true;
+    const attached = linked.test(next) ? hostDuty.test('GitHub Actions ' + next) : duty.test(next);
+    return attached && !/\b(?:cloud|n8n)\b/i.test(next) && !dutyTools.some(rule => rule.test.test(next));
+}
+
+function sharedDuty(previous, next, separator, hasPriority) {
+    if (actions.test(previous) && /^(?:including|such as) (?:branch checks?|security scans?)\b/i.test(next)) return true;
+    if (!actionDuty(previous, next)) return false;
+    const example = linked.test(next);
+    const trailing = !hasPriority && !dutyQualifier.test(previous) &&
+        (example || /^github actions?$/i.test(previous.trim()));
+    return (example || separator !== ',') && (trailing || !dutyQualifier.test(next));
+}
+
+function listItems(text, mixedProviders, hasPriority) {
+    const ci = actions.test(text) || pipelines.test(text);
+    const breaks = mixedProviders ? (ci ? combinedBreaks : providerBreaks) : ci ? ciBreaks : listBreaks;
+    const items = [];
+    let start = 0;
+    const splits = [...text.matchAll(breaks)].filter(match => match[1]);
+    for (const [i, match] of splits.entries()) {
+        const term = text.slice(start, match.index);
+        if (ci) {
+            const next = text.slice(match.index + match[0].length, splits[i + 1]?.index).trim();
+            if (sharedDuty(term, next, match[1], hasPriority)) continue;
+        }
+        items.push(term);
+        start = match.index + match[0].length;
+    }
+    items.push(text.slice(start));
+    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+}
+
 function parts(text) {
     // A heading applies to subsequent lines. Prefixes and suffixes inside a
     // line only qualify that clause. Keep every excerpt available for review.
@@ -136,10 +201,7 @@ function parts(text) {
             // “Kubernetes and Helm on AWS”. A separate AWS preference does
             // not constrain otherwise unqualified container experience.
             const mixedProviders = digitalOcean.test(groupText) && provider.test(groupText);
-            const separator = mixedProviders ?
-                /\s*,\s*|\s+(?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while)\s+/i : /\s*,\s*|\s+and\s+/i;
-            const split = groupText.split(separator)
-                .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+            const split = listItems(groupText, mixedProviders, section !== 'stated');
             const scopes = targets(split, mixedProviders);
             const jiraWork = jiraTasks(split);
             // A trailing qualifier on a bare pair ("X and Y preferred")
@@ -152,7 +214,9 @@ function parts(text) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional, jiraWork: jiraWork.has(i), ...scopes[i] });
+                // A qualified duty can have its own priority. Preserve the verbatim excerpt.
+                const inherited = i > 0 && actionDuty(split[i - 1], text);
+                rows.push({ text, inherited, group: group(text, prefix), production, professional, jiraWork: jiraWork.has(i), ...scopes[i] });
             }
         }
     }
@@ -222,13 +286,18 @@ const subjects = {
         topic('SLO'),
         topic('SLI')
     ],
-    'code-host': [topic('GitLab'), topic('Bitbucket'), topic('GitHub')],
+    'code-host': [
+        topic('GitLab'),
+        topic('Bitbucket'),
+        topic('GitHub', /\bgithub\b(?! actions?\b|[ -]hosted\b)/i),
+        topic('GitHub Actions administration', actions)
+    ],
     'ci-platform': [
         topic('GitLab CI', /\b(?:gitlab)\b/i),
         topic('Jenkins'),
         topic('CircleCI'),
         topic('Travis CI'),
-        topic('Bitbucket Pipelines', /\b(?:bitbucket pipelines?)\b/i),
+        topic('Bitbucket Pipelines', /\bbitbucket\b/i),
         topic('Azure Pipelines or DevOps', /\b(?:azure (?:pipelines?|devops))\b/i),
         topic('AWS CodePipeline', /\b(?:codepipeline)\b/i)
     ],
@@ -270,7 +339,7 @@ const subjects = {
     'ci': [
         topic('GitHub Actions'),
         topic('n8n'),
-        topic('CI/CD', /\b(?:ci\s*[\/ -]?\s*cd|continuous integration)\b/i),
+        topic('CI/CD', /\b(?:ci\s*(?:[/&+-]|and)?\s*cd|continuous (?:integration|delivery|deployment))\b/i),
         topic('DevSecOps')
     ],
     'security': [
@@ -324,8 +393,15 @@ const subjects = {
 // A product can include the category in its name or description.
 // “AWS Lambda” means Lambda and “Bash shell” means Bash. Two named
 // alternatives in one clause, such as “EC2 or Lambda”, stay one choice.
+const integration = /\b(?:ci(?:cd)?|continuous integration)\b/i;
+const deliveryOnly = text => /\bcontinuous (?:delivery|deployment)\b/i.test(text) && !integration.test(text);
 const broadTerms = { aws: 'aws', 'infrastructure-code': 'infrastructure-as-code', unix: 'shell', ci: 'ci-cd' };
 function subject(id, text) {
+    if (id === 'ci' && deliveryOnly(text)) return topic('Continuous delivery');
+    if (id === 'code-host' && /\brunners?\b/i.test(text) && !/\b(?:gitlab|bitbucket|github|actions?)\b/i.test(text)) return topic('Runner administration');
+    if (id === 'ci' && /\bcontinuous integration\b/i.test(text) && !/\b(?:github actions|n8n|delivery|deployment)\b/i.test(text)) {
+        return { id: 'ci-cd', label: 'Continuous integration' };
+    }
     let found = subjects[id]?.filter(item => item.pattern.test(text)) ?? [];
     if (found.length > 1) found = found.filter(item => item.id !== broadTerms[id]);
     return found.length === 1 ? found[0] : { id: 'general', label: '' };
@@ -335,7 +411,7 @@ function combine(entries, rows) {
     const distinct = new Set(entries.map(e => e.topic.id)).size > 1;
     const priorities = new Set(entries.map(e => e.clause.group).filter(group => group !== 'stated'));
     const namedProduct = ['ci-platform', 'code-host', 'other-cloud'].includes(entries[0].key);
-    const separate = distinct && (priorities.size > 1 || namedProduct);
+    const separate = distinct && (priorities.size > 1 || namedProduct || entries.some(e => e.topic.id === 'continuous-delivery'));
     for (const { key, value, topic, clause } of entries) {
         const id = separate ? key + '.' + topic.id : key;
         const specific = separate || namedProduct;
@@ -348,8 +424,10 @@ function combine(entries, rows) {
         // Repetition cannot turn a stronger constraint into a direct match.
         if (old.direct.length) {
             const direct = old.direct.filter(key => value.direct.includes(key));
-            if (direct.length) old.direct = direct;
-            else if (!value.direct.length) Object.assign(old, value, { id, title });
+            if (direct.length) {
+                old.direct = direct;
+                old.boundary ||= value.boundary;
+            } else if (!value.direct.length) Object.assign(old, value, { id, title });
             else {
                 old.adjacent = unique([...old.direct, ...value.direct, ...old.adjacent]);
                 old.direct = [];
@@ -475,10 +553,15 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
             adjacent = ['sugar'];
         }
     }
-    if (id === 'ci' && /\b(?:ci\s*[/ -]?\s*cd|continuous integration|devsecops)\b/i.test(text)) {
-        direct = /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
+    if (id === 'ci' && /\b(?:ci\s*(?:[/&+-]|and)?\s*cd|continuous (?:integration|delivery|deployment)|devsecops)\b/i.test(text)) {
+        const needsDelivery = deliveryOnly(text);
+        if (needsDelivery) title = 'Continuous delivery';
+        direct = needsDelivery || /\bdevsecops\b/i.test(text) || production ? [] : ['workflows'];
         if (!direct.length) adjacent = ['workflows'];
-        boundary = 'The evidence covers automated GitHub Actions checks and security scans. Continuous delivery or a dedicated DevSecOps role needs confirmation.';
+        boundary = 'The evidence covers GitHub Actions checks and security scans. Continuous delivery, deployment and a dedicated DevSecOps role each need confirmation.';
+    }
+    if (id === 'code-host' && /\brunners?\b/i.test(text)) {
+        boundary = 'Roman used GitHub Actions for branch checks and security scans. Runner administration is unconfirmed.';
     }
     if (id === 'cloud' && /\b(?:sre|site reliability)\b/i.test(text)) {
         direct = [];
@@ -588,7 +671,10 @@ export function compareJob(raw, index) {
             continue;
         }
         const choice = degreeChoice(clause.text);
-        const recognized = requirements.filter(r => r.test.test(clause.text) && !(choice === 'bachelor' && r.id === 'graduate'));
+        const source = clause.inherited ? 'GitHub Actions ' + clause.text : clause.text;
+        // Keep the original quotation. Managing team permissions is not leading a team.
+        const scoped = hostDuty.test(source) ? source.replace(accessModifier, '') : source;
+        const recognized = requirements.filter(r => r.test.test(scoped) && !(choice === 'bachelor' && r.id === 'graduate'));
         const credential = recognized.some(r => r.id === 'other-cert') &&
             (namedCredential.test(clause.text) || assessmentCredential.test(clause.text) || !securityPlus.test(clause.text));
         const distinction = credential || recognized.some(r => ['graduate','publication','patent'].includes(r.id));
@@ -625,8 +711,12 @@ export function compareJob(raw, index) {
             matches.push({ id: 'other-' + ++unmatched, title: 'Review this wording', direct: [], adjacent: [],
                 boundary: 'No reliable match for this wording. Check the original requirement directly.' });
         }
+        const runner = /\brunners?\b/i.test(clause.text) && matches.some(r => r.id === 'code-host');
         for (const rule of matches) {
             const v = fields(rule, clause, index);
+            if (runner && v.direct.length && !v.boundary) {
+                v.boundary = 'The source supports the named skill only. Runner administration is unconfirmed.';
+            }
             if (choice === 'bachelor' && rule.id === 'degree') {
                 v.boundary = 'The evidence covers the bachelor’s option only. A graduate degree is not documented.';
             } else if (choice === 'review' && rule.id === 'graduate') {
@@ -635,7 +725,7 @@ export function compareJob(raw, index) {
             }
             const key = rowId(rule, clause.text);
             if (!groups.has(key)) groups.set(key, []);
-            groups.get(key).push({ key, value: v, topic: subject(key, clause.text), clause });
+            groups.get(key).push({ key, value: v, topic: subject(key, scoped), clause });
         }
     }
     const map = new Map();

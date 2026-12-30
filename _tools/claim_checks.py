@@ -355,6 +355,8 @@ class Audit:
                           if node.get('mainEntity', {}).get('@type') == 'VideoObject']
                 video = videos[0] if len(videos) == 1 else {}
                 self.check('film narration', video.get('transcript', ''), *NARRATION)
+                self.expect(name, video.get('uploadDate') == '2026-12-30T05:55:07Z',
+                            'Check film publication time against the original Pages deployment')
                 self.expect(name, video.get('duration') in {'PT1M', 'PT60S'} and
                             video.get('author', {}).get('@id') == 'https://romandidomizio.com/#roman' and
                             video.get('caption', {}).get('contentUrl', '').endswith('/videos/engineering-overview.vtt') and

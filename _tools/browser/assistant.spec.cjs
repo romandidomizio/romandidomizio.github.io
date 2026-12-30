@@ -1,4 +1,7 @@
 const { test, expect } = require('./site.cjs');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { createHash } = require('node:crypto');
 
 async function submit(page, text) {
     await page.locator('#message').fill(text);
@@ -175,9 +178,24 @@ for (const [params, needed, unrelated] of [
 ]) {
     test('load just the selected assistant tools for ' + needed, async ({ page }) => {
         const scripts = new Set();
-        page.on('request', request => scripts.add(new URL(request.url()).pathname));
+        const versions = [];
+        page.on('request', request => {
+            const url = new URL(request.url());
+            scripts.add(url.pathname);
+            if (/^\/js\/(?:ask|evidence|requirements|job-match|ask-job|plan-request|ask-scenario)\.js$/.test(url.pathname)) {
+                versions.push([url.pathname, url.search]);
+            }
+        });
         await page.goto('/ask.html' + params);
         await expect(page.locator('#message')).toBeVisible();
+        const dependencies = needed === 'job-match' ? ['requirements', 'job-match', 'ask-job'] :
+            needed === 'plan-request' ? ['plan-request', 'ask-scenario'] : [];
+        const expected = ['ask', 'evidence', ...dependencies].map(name => {
+            const file = '/js/' + name + '.js';
+            const bytes = readFileSync(join(process.env.SITE_ROOT, file));
+            return [file, '?v=' + createHash('sha256').update(bytes).digest('hex').slice(0, 12)];
+        });
+        expect(versions.sort()).toEqual(expected.sort());
         expect(scripts.has('/js/' + needed + '.js')).toBe(true);
         expect(scripts.has('/js/research-integrity.js')).toBe(false);
         expect(scripts.has('/js/assistant-http.js')).toBe(false);
@@ -458,4 +476,63 @@ test('role comparison keeps product priorities and limits an equivalent degree t
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Administration of the named platform needs separate confirmation.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('workflow experience stays separate from runner administration and Bitbucket CI', async ({ page }) => {
+    await page.setViewportSize({ width: 350, height: 780 });
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    for (const [requirement, title] of [
+        ['GitHub Actions runner administration', 'GitHub Actions administration'],
+        ['Manage organization-wide GitHub Actions settings', 'GitHub Actions administration'],
+        ['Bitbucket CI/CD', 'Bitbucket Pipelines'],
+        ['GitHub Actions, including self-hosted runners', 'GitHub Actions administration'],
+        ['GitHub Actions, including platform administration', 'GitHub Actions administration'],
+        ['GitHub Actions, including self-hosted runners and cloud runners', 'GitHub Actions administration'],
+        ['GitHub Actions, including cloud runners and self-hosted runners', 'GitHub Actions administration'],
+        ['Continuous integration and delivery with Bitbucket', 'Bitbucket Pipelines']
+    ]) {
+        await submit(page, 'Required: ' + requirement + '\nPreferred: GitHub Actions workflows');
+        await expect(rows).toHaveCount(2);
+        await expect(rows.filter({ hasText: title })).toContainText('Required · Adjacent experience');
+        await page.locator('[data-view="ramp"]').click();
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText(title);
+        await expect(rows.locator('a').first()).toHaveAttribute('href', '/experience.html#weownnet');
+        await page.locator('[data-view="strong"]').click();
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText('Preferred · Direct evidence');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
+        await page.locator('#again').click();
+    }
+    await submit(page, 'Required: GitHub Actions & Bitbucket CI/CD');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'Direct evidence' })).toContainText('GitHub Actions');
+    await expect(rows.filter({ hasText: 'Adjacent experience' })).toContainText('Bitbucket Pipelines');
+});
+
+test('a CI list keeps all three skills and distinguishes integration from delivery', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 768 });
+    await page.goto('/ask.html?mode=job');
+    const rows = page.locator('#job-detail .job-row');
+    await submit(page, 'Required: GitHub Actions runner administration + Bitbucket CI/CD + Python');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Python' })).toContainText('Required · Direct evidence');
+    await page.locator('[data-view="ramp"]').click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('GitHub Actions administration');
+    await expect(rows.nth(1)).toContainText('Bitbucket Pipelines');
+    await page.locator('#again').click();
+    await submit(page, 'Required: GitHub Actions workflows, Jira permissions preferred');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'GitHub Actions workflows' })).toContainText('Required · Direct evidence');
+    await expect(rows.filter({ hasText: 'Jira permissions' })).toContainText('Preferred · Adjacent experience');
+    await page.locator('#again').click();
+    for (const phrase of ['GitHub Actions for CI and CD', 'GitHub Actions + CI/CD', 'CI/CD & GitHub Actions']) {
+        await submit(page, 'Required: ' + phrase);
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText('Continuous delivery');
+        await page.locator('#again').click();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

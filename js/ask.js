@@ -1,7 +1,7 @@
 import { byId as get, el, fmt, startTask, dataUnavailable } from './lab-ui.js';
 import { withDeadline } from './deadline.js';
 import { disclosure, hasService, liveClient } from './assistant-client.js';
-import { loadEvidence, question, search, selectAnswer } from './evidence.js';
+import { loadEvidence, question, search, selectAnswer } from './evidence.js?v=89825502628e';
 import { present, referenceTitle } from './ask-view.js';
 
 const client = liveClient();
@@ -21,7 +21,6 @@ const message = get('message');
 const submit = get('submit');
 const live = get('live');
 const status = get('notice');
-// Only load the selected path. A question needs neither job rules nor mission code.
 const params = new URLSearchParams(location.search).getAll('mode');
 const task = params.length === 1 && ['job', 'scenario'].includes(params[0]) ? params[0] : 'ask';
 let form = questionForm;
@@ -127,8 +126,7 @@ function archive(entry) {
     present(entry, index, extension?.render);
 }
 
-// Keep past answers in the local history, but retire a runnable proposal
-// as soon as a new request is being composed.
+// New input retires the proposal but keeps local history.
 function retirePreview() {
     if (task !== 'scenario') return;
     get('answer').hidden = true;
@@ -192,8 +190,7 @@ async function run(remote) {
 }
 
 function bind() {
-    // WebKit can restore an old field after Back even with autocomplete off.
-    // Discard any restored text before enabling the controls.
+    // Clear text WebKit may restore on Back even with autocomplete off.
     message.value = '';
     choose();
     submit.addEventListener('click', () => run(false));
@@ -238,8 +235,8 @@ function bind() {
 }
 
 async function loadMode() {
-    if (task === 'job') return import('./ask-job.js');
-    if (task === 'scenario') return import('./ask-scenario.js');
+    if (task === 'job') return import('./ask-job.js?v=bd92f95eed97');
+    if (task === 'scenario') return import('./ask-scenario.js?v=69eafb624d99');
     return null;
 }
 

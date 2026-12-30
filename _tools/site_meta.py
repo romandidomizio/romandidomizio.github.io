@@ -99,6 +99,23 @@ def version_rover_imports():
             save(script, revised)
 
 
+def version_ask_imports():
+    """Update from the shared evidence rules out to Ask's lazy mode imports."""
+    assets = ROOT / 'js'
+    pattern = re.compile(r"((?:from |import\()'\./(evidence|requirements|job-match|ask-job|plan-request|ask-scenario)\.js)(?:\?v=[a-f0-9]+)?'")
+
+    def with_version(match):
+        return f"{match[1]}?v={version(assets / (match[2] + '.js'))}'"
+
+    # Each dependency must be finalized before its importers are fingerprinted.
+    for name in ('requirements', 'job-match', 'ask-job', 'plan-request', 'ask-scenario', 'ask'):
+        path = assets / (name + '.js')
+        source = path.read_text()
+        revised = pattern.sub(with_version, source)
+        if source != revised:
+            save(path, revised)
+
+
 def version_assets(body):
     """Keep styles and page entry scripts in sync with their markup."""
     def with_version(match):
@@ -205,6 +222,8 @@ def structured(slug, title, description, heading, image):
             'thumbnailUrl': [SITE + 'img/web/engineering-overview-960.webp', SITE + 'img/web/engineering-overview.webp'],
             'duration': 'PT1M', 'transcript': speech, 'about': {'@id': PERSON},
             'contentUrl': SITE + 'videos/engineering-overview.mp4', 'dateCreated': '2026-12-30',
+            # First public release on romandidomizio.com, Pages run 52690293363.
+            'uploadDate': '2026-12-30T05:55:07Z',
             'caption': {'@type': 'MediaObject', 'contentUrl': SITE + 'videos/engineering-overview.vtt',
                         'encodingFormat': 'text/vtt', 'inLanguage': 'en-US'},
             'isAccessibleForFree': True,
@@ -275,6 +294,7 @@ def save(path, content):
 
 if __name__ == '__main__':
     version_rover_imports()
+    version_ask_imports()
     for slug in PAGES:
         path = ROOT / (slug + '.html')
         body = version_assets(secure_document(slug, path.read_text()))

@@ -18,6 +18,7 @@ async function expectPoster(page) {
         await expect(embedded).toHaveAttribute('poster', '/img/web/engineering-overview-960.webp');
         const video = await page.locator('script[type="application/ld+json"]').evaluate(node =>
             JSON.parse(node.textContent)['@graph'].find(entry => entry.mainEntity?.['@type'] === 'VideoObject').mainEntity);
+        expect(video.uploadDate).toBe('2026-12-30T05:55:07Z');
         expect(video.caption.contentUrl).toBe('https://romandidomizio.com/videos/engineering-overview.vtt');
         expect(video.transcript).toBe((await page.locator('.film-speech').allTextContents()).join(' '));
         expect(video.thumbnailUrl[0]).toBe('https://romandidomizio.com' + await embedded.getAttribute('poster'));
@@ -41,6 +42,7 @@ test('film and home offer a transcript before any media request', async ({ page,
     await page.getByRole('link', { name: /Read the transcript/i }).press('Enter');
     await expect(page).toHaveURL('/film.html#transcript');
     await expect(page.locator('#transcript')).toBeInViewport();
+    await expectTextReady(page);
     await page.goto('/film.html');
     await expectPoster(page);
     const after = page.getByRole('navigation', { name: 'After the film' });
@@ -49,6 +51,7 @@ test('film and home offer a transcript before any media request', async ({ page,
     await after.getByRole('link', { name: /Explore my current work/ }).press('Enter');
     await expect(page).toHaveURL('/experience.html#assurance');
     await expect(page.locator('#assurance h2')).toBeInViewport();
+    await expectTextReady(page);
     expect(media, 'Use the poster until the visitor requests media').toEqual([]);
 });
 
@@ -166,6 +169,34 @@ test('the player starts with sound and keeps keyboard playback, captions and vol
     await play.press('Enter');
     await expect(play).toHaveText('Pause');
     await expect.poll(() => movie.evaluate(v => v.currentTime)).toBeLessThan(5);
+    // A late end event used to pause WebKit at zero after the label changed.
+    await expect.poll(() => movie.evaluate(v => !v.paused && v.currentTime > 0.1 && v.currentTime < 5)).toBe(true);
+    await play.press('Enter');
+});
+
+test('desktop End holds the final frame and leaves the keyboard free to seek back or replay', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/film.html');
+    const group = page.locator('.film-player');
+    await group.getByRole('link', { name: /Play/ }).press('Enter');
+    const video = group.locator('video');
+    const play = group.locator('[data-film-play]');
+    const seek = group.getByRole('slider', { name: 'Position in the film' });
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0.1);
+    await seek.press('End');
+    await expect(play).toHaveText('Replay');
+    await expect.poll(() => video.evaluate(v => v.paused && !v.seeking &&
+        v.currentTime >= 59.96 && v.currentTime < v.duration)).toBe(true);
+    await expect(seek).toHaveAttribute('aria-valuetext', '60 seconds of 60');
+    await expect(group.locator('[data-film-clock]')).toHaveText('1:00 / 1:00');
+    await seek.press('ArrowLeft');
+    await expect(seek).toHaveValue('59');
+    await expect(play).toHaveText('Play');
+    await play.press('Enter');
+    await expect.poll(() => video.evaluate(v => v.ended)).toBe(true);
+    await expect(play).toHaveText('Replay');
+    await play.press('Enter');
+    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime > 0.1 && v.currentTime < 5)).toBe(true);
     await play.press('Enter');
 });
 
