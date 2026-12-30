@@ -196,6 +196,7 @@ for (const [label, path, controls] of [
         await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
         await page.goto(path);
         for (const selector of controls) await page.locator(selector).click();
+        if (label === 'palette') await expect(page.locator('#palette-search')).toBeFocused();
         await layout(page);
         await audit(page);
     });

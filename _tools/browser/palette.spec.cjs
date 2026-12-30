@@ -8,6 +8,28 @@ test.beforeEach(async ({ page }) => {
     await expect(page.locator('dialog nav a').first()).toBeVisible();
 });
 
+test('palette searches open the relevant work before examples and clear back to every link', async ({ page }) => {
+    const query = page.locator('#palette-search');
+    const links = page.locator('dialog nav a');
+    const all = await links.allTextContents();
+    for (const [term, href] of [
+        ['AI', '/experience.html#assurance'], ['Python automation', '/experience.html#assurance'],
+        ['software assurance', '/experience.html#assurance'], ['Kubernetes', '/experience.html#weownnet'],
+        ['mobile app', '/sugar.html'], ['Sugar free', '/playground.html'],
+        ['rover', '/telemetry.html?start=3550'], ['résumé', '/Roman-Di-Domizio-Resume.pdf'],
+        ['email', '/#contact']
+    ]) {
+        await query.fill(term);
+        await expect(links.first(), term).toHaveAttribute('href', href);
+    }
+    await query.fill('');
+    await expect(links).toHaveText(all);
+    await query.fill('software security assessments');
+    await query.press('Enter');
+    await expect(page.locator('#assurance')).toBeInViewport();
+    await expect(page.locator('#assurance h2')).toHaveText('Cyber Systems Security Engineering Associate');
+});
+
 test('wrapped palette results stay inside their own links', async ({ page }) => {
     for (const [width, height, text] of [[390, 844, 100], [320, 720, 100], [844, 390, 100], [768, 900, 200]]) {
         await test.step(width + 'px at ' + text + '% text', async () => {

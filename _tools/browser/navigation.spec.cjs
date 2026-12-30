@@ -33,7 +33,10 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('#contact-email')).toHaveAttribute('href', /^mailto:/);
         await page.locator('.menu-toggle').tap();
         await page.locator('#site-navigation a[href="/projects.html"]').tap();
-        for (const project of ['curiosity', 'sugar']) {
+        const featured = page.locator('.study-cards article');
+        await expect(featured.first()).toHaveAttribute('id', 'sugar');
+        await expect(featured.first().locator('.hm-btn-primary')).toHaveAttribute('href', '/sugar.html');
+        for (const project of ['sugar', 'curiosity']) {
             await page.locator('#' + project + ' a[href="/' + project + '.html"]').tap();
             await expect(page.locator('h1')).toContainText(new RegExp(project, 'i'));
             await page.locator('main a[href="/projects.html#' + project + '"]').tap();
@@ -200,6 +203,45 @@ test('home sections, role bookmarks and the project archive land on visible cont
     }
     await expect(page.locator('#mancala')).toHaveJSProperty('open', true);
     await expect(page.locator('#mancala-description')).toBeVisible();
+});
+
+test('project cards match the published order and open the right experiments', async ({ page }) => {
+    await page.goto('/projects.html');
+    const published = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const projects = published['@graph'].find(item => item['@type'] === 'CollectionPage').mainEntity.itemListElement;
+    const names = await page.locator('.study-cards h2').allTextContents();
+    expect(projects.map(item => item.name)).toEqual(names);
+    await page.locator('#sugar a[href="/playground.html"]').click();
+    await expect(page.locator('#price')).toHaveValue('0.00');
+    await page.goBack();
+    await page.locator('#curiosity a[href="/telemetry.html?start=3550"]').click();
+    await expect(page.locator('#lab-window')).toHaveValue('3550');
+});
+
+test.describe('phone search', () => {
+    test.use({ hasTouch: true });
+    test('selecting a collapsed project at the current bookmark reopens it and focuses its summary', async ({ page }) => {
+        await page.goto('/projects.html#mancala');
+        const item = page.locator('#mancala');
+        const summary = item.locator('summary');
+        await expect(item).toHaveJSProperty('open', true);
+        await summary.tap();
+        await expect(item).toHaveJSProperty('open', false);
+        await page.locator('.menu-toggle').tap();
+        await page.locator('#open-palette').tap();
+        const query = page.locator('#palette-search');
+        await expect(query).toBeFocused();
+        // Leave a short viewport for the results, as with an on-screen keyboard.
+        await page.setViewportSize({ width: 320, height: 320 });
+        await query.fill('Mancala agents');
+        const result = page.locator('dialog nav a');
+        await expect(result).toBeInViewport({ ratio: 0.9 });
+        await result.tap();
+        await page.setViewportSize({ width: 320, height: 640 });
+        await expect(item).toHaveJSProperty('open', true);
+        await expect(summary).toBeFocused();
+        await expect(summary).toBeInViewport();
+    });
 });
 
 test('project video stays idle until playback and pauses on collapse', async ({ page }) => {

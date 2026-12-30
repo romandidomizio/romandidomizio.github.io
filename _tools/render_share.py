@@ -72,7 +72,7 @@ cards = {
                 'Compare minimax and alpha-beta'),
     'playground': ('Fictional listings · Playground', 'Can food be', 'free?',
                    '<div class="price">$0.00</div><div class="caption">Two bags · One row</div>', 'Follow a listing into the cart'),
-    'projects': ('Selected work', 'Engineering projects', '& interactive AI', code, 'Machine learning and mobile apps'),
+    'projects': ('Selected work', 'Full-stack', '& AI projects', code, 'Mobile apps and machine learning'),
     'curiosity': ('Case study', 'Detecting anomalies', 'on Curiosity', signal(4580), '6,100 rover readings'),
     'sugar': ('Case study', 'Sugar, a local', 'food marketplace',
               '<div class="price">$0.00</div><div class="caption">A free listing</div>', 'React Native, Node.js and MongoDB'),

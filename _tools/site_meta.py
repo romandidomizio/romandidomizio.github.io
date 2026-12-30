@@ -34,7 +34,7 @@ PAGES = {
     "verification": "Security verification lab with fictional observatory evidence, by Roman Di Domizio",
     'index': 'Roman Di Domizio, software engineering, cybersecurity and applied AI',
     'experience': 'Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.',
-    'projects': 'Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps',
+    'projects': 'Full-stack and AI projects by Roman Di Domizio, from mobile apps to machine learning',
     'curiosity': 'Curiosity rover telemetry case study with a chart of channel P-10',
     'telemetry': 'Curiosity alert lab, a review of one recorded rover signal with two classifiers',
     'sugar': 'Sugar, a neighborhood food marketplace and a zero-dollar listing',
@@ -222,8 +222,8 @@ def structured(slug, title, description, heading, image):
             '@type': 'ItemList', 'name': 'Featured projects',
             'itemListElement': [
                 {'@type': 'ListItem', 'position': i, 'url': address(key), 'name': label}
-                for i, (key, label) in enumerate([('curiosity', 'Curiosity rover telemetry'),
-                                                 ('sugar', 'Sugar food marketplace')], start=1)
+                for i, (key, label) in enumerate([('sugar', 'Sugar food marketplace'),
+                                                 ('curiosity', 'Curiosity rover telemetry')], start=1)
             ]
         }
     return json.dumps({'@context': 'https://schema.org', '@graph': graph},

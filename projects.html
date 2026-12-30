@@ -5,8 +5,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='; media-src 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Engineering projects and AI demo | Roman Di Domizio</title>
-    <meta name="description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <title>Full-stack and AI projects | Roman Di Domizio</title>
+    <meta name="description" content="See how my team built Sugar with React Native, Node.js and MongoDB. Try a free listing, explore my AI projects and browse earlier work.">
     <meta name="theme-color" content="#060913">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,19 +15,19 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="Engineering projects and AI demo | Roman Di Domizio">
-    <meta property="og:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta property="og:title" content="Full-stack and AI projects | Roman Di Domizio">
+    <meta property="og:description" content="See how my team built Sugar with React Native, Node.js and MongoDB. Try a free listing, explore my AI projects and browse earlier work.">
     <meta property="og:url" content="https://romandidomizio.com/projects.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/projects.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <meta property="og:image:alt" content="Full-stack and AI projects by Roman Di Domizio, from mobile apps to machine learning">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Engineering projects and AI demo | Roman Di Domizio">
-    <meta name="twitter:description" content="Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.">
+    <meta name="twitter:title" content="Full-stack and AI projects | Roman Di Domizio">
+    <meta name="twitter:description" content="See how my team built Sugar with React Native, Node.js and MongoDB. Try a free listing, explore my AI projects and browse earlier work.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/projects.jpg">
-    <meta name="twitter:image:alt" content="Engineering projects by Roman Di Domizio, from rover telemetry to mobile apps">
+    <meta name="twitter:image:alt" content="Full-stack and AI projects by Roman Di Domizio, from mobile apps to machine learning">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,8 +48,8 @@
       "@type": "CollectionPage",
       "@id": "https://romandidomizio.com/projects.html#page",
       "url": "https://romandidomizio.com/projects.html",
-      "name": "Engineering projects and AI demo | Roman Di Domizio",
-      "description": "Try an interactive AI demo with NASA rover data, read the Sugar mobile marketplace case study and explore my software and data science projects.",
+      "name": "Full-stack and AI projects | Roman Di Domizio",
+      "description": "See how my team built Sugar with React Native, Node.js and MongoDB. Try a free listing, explore my AI projects and browse earlier work.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -87,14 +87,14 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "url": "https://romandidomizio.com/curiosity.html",
-            "name": "Curiosity rover telemetry"
+            "url": "https://romandidomizio.com/sugar.html",
+            "name": "Sugar food marketplace"
           },
           {
             "@type": "ListItem",
             "position": 2,
-            "url": "https://romandidomizio.com/sugar.html",
-            "name": "Sugar food marketplace"
+            "url": "https://romandidomizio.com/curiosity.html",
+            "name": "Curiosity rover telemetry"
           }
         ]
       }
@@ -174,27 +174,10 @@ try {
         <header class="hm-page-header">
             <p class="hm-eyebrow">Projects</p>
             <h1 class="hm-page-title">Selected projects</h1>
-            <p class="hm-page-sub">Review a rover alert with two trained models or see how my team built a food marketplace. You can also explore my <a href="#in-progress">current work</a> and <a href="#more-projects">earlier projects</a>.</p>
+            <p class="hm-page-sub">I co-founded Sugar to help neighbors share surplus food. See my <a href="#in-progress">current projects</a>, <a href="#more-projects">earlier work</a> and <a href="/experience.html#assurance">how I automate security reviews</a>.</p>
         </header>
 
         <div class="hm-grid hm-grid-2 study-cards">
-            <article id="curiosity" class="hm-entry hm-study">
-                <div class="hm-entry-head">
-                    <img class="hm-study-logo" src="/img/web/MSL.webp" width="192" height="140" alt="">
-                    <div>
-                        <h2 class="hm-entry-title">Curiosity rover telemetry</h2>
-                        <p class="hm-entry-org">Machine learning with NASA data</p>
-                        <p class="hm-entry-meta">November to December 2025</p>
-                    </div>
-                </div>
-                <p>I compared four classifiers on <strong>6,100 power readings</strong>. Across 243 test windows, the random forest flagged all seven that overlapped one event and raised one false alert.</p>
-                <p>In the interactive demo, you can change the alert cutoff and review disagreements between the forest and a logistic regression model.</p>
-                <div class="study-links">
-                    <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
-                    <a href="/curiosity.html" aria-label="Read case study on Curiosity rover telemetry">Read case study</a>
-                </div>
-            </article>
-
             <article id="sugar" class="hm-entry hm-study">
                 <div class="hm-entry-head">
                     <img class="hm-study-logo" src="/img/web/sugar.webp" alt="" width="192" height="100">
@@ -204,11 +187,29 @@ try {
                         <p class="hm-entry-meta">September 2024 to May 2025</p>
                     </div>
                 </div>
-                <p>As co-founder and technical lead, I took a <strong>six-person team</strong> from a Figma prototype to a React Native app we tested with users.</p>
-                <p>To let neighbors give food away, we had to handle a price of zero all the way from the listing form to the cart.</p>
+                <p>As technical lead, I designed how our <strong>React Native app</strong>, Node.js API and MongoDB database worked together. Our six-person team tested the app with users.</p>
+                <p>My local simulation uses a fictional listing for tomatoes. Try a blank price, then $0.</p>
                 <div class="study-links">
-                    <a class="hm-btn hm-btn-ghost" href="/sugar.html" aria-label="Read case study on Sugar">Read case study <span aria-hidden="true">→</span></a>
-                    <a href="https://github.com/romandidomizio/Sugar">View Sugar on GitHub</a>
+                    <a class="hm-btn hm-btn-primary" href="/sugar.html" aria-label="Case study on Sugar">Case study <span aria-hidden="true">→</span></a>
+                    <a href="/playground.html">Try a $0 listing</a>
+                    <a href="https://github.com/romandidomizio/Sugar" aria-label="GitHub source for Sugar">GitHub</a>
+                </div>
+            </article>
+
+            <article id="curiosity" class="hm-entry hm-study">
+                <div class="hm-entry-head">
+                    <img class="hm-study-logo" src="/img/web/MSL.webp" width="192" height="140" alt="">
+                    <div>
+                        <h2 class="hm-entry-title">Curiosity rover telemetry</h2>
+                        <p class="hm-entry-org">Coursework · Public NASA data</p>
+                        <p class="hm-entry-meta">November to December 2025</p>
+                    </div>
+                </div>
+                <p>I compared four classifiers on <strong>6,100 power readings</strong>. Across 243 test windows, the random forest flagged all seven that overlapped one event and raised one false alert.</p>
+                <p>I built a lab for this site so you can adjust the alert cutoff and compare the forest with logistic regression on the recorded signal.</p>
+                <div class="study-links">
+                    <a href="/curiosity.html">Curiosity case study</a>
+                    <a href="/telemetry.html?start=3550">Try the alert lab</a>
                 </div>
             </article>
         </div>

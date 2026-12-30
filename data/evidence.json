@@ -1,5 +1,5 @@
 {
-  "version": "public-80ea3c2a3e1acf9ad59a9073",
+  "version": "public-48769e111c6158920c744706",
   "facts": [
     {
       "id": "current",
@@ -630,7 +630,7 @@
       "url": "/projects.html#local-ai",
       "scope": "Personal project · Research and design",
       "date": "2026-12-29",
-      "revision": "9997090ba47021e95eb3",
+      "revision": "b5434d0d64af711230d7",
       "attribution": "Roman’s design goals",
       "tags": [
         "local ai",
@@ -652,7 +652,7 @@
       "url": "/projects.html#rangebook",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "9128d75220321d4e9037",
+      "revision": "12b20dd0c7be0c2d6f15",
       "attribution": "Roman’s project description",
       "tags": [
         "rangebook",
@@ -666,7 +666,7 @@
       "url": "/projects.html#research",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "2048e429be29c425ea35",
+      "revision": "bfb1a809e3a64f9254db",
       "attribution": "Roman’s project description",
       "tags": [
         "security research",
@@ -680,7 +680,7 @@
       "url": "/projects.html#tracker",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "1bce09aa0b1b9734979a",
+      "revision": "19356bdf57788ffa91c6",
       "attribution": "Roman’s project description",
       "tags": [
         "tracker",
@@ -695,7 +695,7 @@
       "url": "/projects.html#mancala",
       "scope": "Earlier projects · Mancala",
       "date": "2026-12-29",
-      "revision": "a08cd584112dbd38dfc4",
+      "revision": "9c3e07866a7124ecf632",
       "attribution": "Roman’s project description",
       "tags": [
         "mancala",
@@ -713,7 +713,7 @@
       "url": "/projects.html#property",
       "scope": "Earlier projects · Property Predictor",
       "date": "2026-12-29",
-      "revision": "d3467d133383c97850e6",
+      "revision": "8b310756c2e879bf012a",
       "attribution": "Roman’s project description",
       "tags": [
         "property",
@@ -731,7 +731,7 @@
       "url": "/projects.html#hike",
       "scope": "Earlier projects · Trail recommendations",
       "date": "2026-12-29",
-      "revision": "081001bcd01cf1bdb853",
+      "revision": "09fb11c0a59ef5496520",
       "attribution": "Roman’s project description",
       "tags": [
         "hike",
@@ -747,7 +747,7 @@
       "url": "/projects.html#love-letter",
       "scope": "Earlier projects · A Love Letter to Love Letter",
       "date": "2026-12-29",
-      "revision": "1b82d01aa90568a2413f",
+      "revision": "3576b41b8dd368d4a0e5",
       "attribution": "Roman’s project description",
       "tags": [
         "love letter",
@@ -764,7 +764,7 @@
       "url": "/projects.html#ufo",
       "scope": "Earlier projects · 3D UFO Adventure",
       "date": "2026-12-29",
-      "revision": "b5d7f887bdc221bf707b",
+      "revision": "fd7ad44bf13ccaa6f681",
       "attribution": "Roman’s project description",
       "tags": [
         "ufo",
@@ -781,7 +781,7 @@
       "url": "/projects.html#dungeon",
       "scope": "Earlier projects · Dungeon Escape",
       "date": "2026-12-29",
-      "revision": "f6618bcc89bface0cabc",
+      "revision": "4f91f71a89d53e1d6cf7",
       "attribution": "Roman’s project description",
       "tags": [
         "dungeon",
@@ -796,7 +796,7 @@
       "url": "/projects.html#website",
       "scope": "Earlier projects · Personal site",
       "date": "2026-12-29",
-      "revision": "654e649825ae6d109764",
+      "revision": "58909f67046285f51976",
       "attribution": "Roman’s project description",
       "tags": [
         "html",
@@ -813,7 +813,7 @@
       "url": "/projects.html#in-progress",
       "scope": "Private work · In progress",
       "date": "2026-12-29",
-      "revision": "b9524386a04418656065",
+      "revision": "40993004ffc90eefd3e8",
       "attribution": "Roman’s prototyping process",
       "tags": [
         "assistants",
@@ -917,7 +917,7 @@
       "url": "/about.html#boulder",
       "scope": "Life in Boulder",
       "date": "2026-12-29",
-      "revision": "1b72129ac9b50823c3fc",
+      "revision": "19e6d7fc16c99bcc1767",
       "attribution": "Roman’s personal account",
       "tags": [
         "hockey",
@@ -937,7 +937,7 @@
       "url": "/about.html#interests",
       "scope": "Career interests",
       "date": "2026-12-29",
-      "revision": "d81cbcc3a7b47d8003b6",
+      "revision": "b168c6a514f995e7ba0f",
       "attribution": "Roman’s stated interests",
       "tags": [
         "interests",
@@ -959,7 +959,7 @@
       "url": "/about.html#products",
       "scope": "Product interests",
       "date": "2026-12-29",
-      "revision": "f44029cfa567f02a6b85",
+      "revision": "fee9bb9fe875af440e54",
       "attribution": "Roman’s personal account",
       "tags": [
         "startup",
