@@ -163,7 +163,7 @@ try {
     <main id="main" class="hm-main lab-page" tabindex="-1">
         <header class="hm-page-header lab-heading">
             <div class="lab-bar">
-                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Applied AI</p>
+                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / <a href="#case" aria-label="My roles at The Verse and WeOwnNet and this retrieval example">My roles</a></p>
                 <button type="button" id="present" class="lab-link" hidden>Focus view</button>
             </div>
             <h1>Memory &amp; retrieval</h1>
@@ -238,7 +238,7 @@ try {
             <p class="lab-muted">The file includes both configurations, retrieved notes and results. Review it before sharing.</p>
         </div>
         <div id="inspector"></div>
-        <article id="case" class="lab-section lab-story">
+        <article id="case" tabindex="-1" class="lab-section lab-story">
             <p class="hm-eyebrow">Design decision · Roman Di Domizio</p>
             <h2>Finding a record and keeping it are separate tests</h2>
             <p>At The Verse I built a retrieval pipeline and designed how agents would share context. At WeOwnNet I moved retrieval storage to PostgreSQL with pgvector. I wrote a new brief for this lab to show where an update can get lost between a search and a decision.</p>

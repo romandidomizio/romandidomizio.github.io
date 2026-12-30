@@ -24,6 +24,23 @@ test('phone menu remains usable while navigation.js is delayed', async ({ page, 
     await expect(page.locator('#open-palette')).toBeVisible();
 });
 
+test('report visitors can check the role and return without losing their signoff', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/report.html');
+    await page.locator('#check-all').click();
+    await page.locator('#sign').click();
+    const work = page.getByRole('link', { name: /^My role at Lockheed Martin Space/ });
+    await work.press('Enter');
+    await expect(page.locator('#case')).toBeInViewport();
+    await expect(page.locator('#case')).toContainText('I designed this example separately');
+    await expect(page.locator('#case a[href="/experience.html#assurance"]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#headline')).toContainText('Signed');
+    await page.goForward();
+    await expect(page.locator('#case')).toBeInViewport();
+    await expect(page.locator('#headline')).toContainText('Signed');
+});
+
 test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false, hasTouch: true });
     test('native navigation, résumé, case studies and contact', async ({ page }) => {
@@ -76,6 +93,29 @@ test.describe('without JavaScript', () => {
         const source = new URL(current.url);
         await page.goto(source.pathname + source.hash);
         await expect(page.locator(source.hash + ' h2')).toHaveText(current.title);
+    });
+
+    test('a direct lab visit has a first-screen path to the underlying role or project', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 568 });
+        for (const [lab, section, evidence] of [
+            ['verification', '#case', 'Lockheed Martin Space'],
+            ['report', '#case', 'Lockheed Martin Space'],
+            ['inference', '#case', 'WeOwnNet'],
+            ['memory', '#case', 'The Verse'],
+            ['simulation', '#case', 'The Verse'],
+            ['capacity', '#case', 'I’m researching'],
+            ['operations', '#walkthrough', 'I created their connection'],
+            ['pruning', '#project', 'Mancala project'],
+            ['playground', '#project', 'independent exercise']
+        ]) {
+            await page.goto('/' + lab + '.html');
+            const connection = page.locator('main header a[href="' + section + '"]');
+            await expect(connection).toBeInViewport({ ratio: 0.99 });
+            await connection.tap();
+            const work = page.locator(section);
+            await expect(work).toBeInViewport();
+            await expect(work).toContainText(evidence);
+        }
     });
 
     test('lab fallbacks explain the decision', async ({ page }) => {

@@ -163,7 +163,7 @@ try {
     <main id="main" class="hm-main lab-page" tabindex="-1">
         <header class="hm-page-header lab-heading">
             <div class="lab-bar">
-                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Infrastructure</p>
+                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / <a href="#case" aria-label="My role at WeOwnNet and this capacity example">My role</a></p>
                 <button type="button" id="present" class="lab-link" hidden>Focus view</button>
             </div>
             <h1>Inference simulator</h1>
@@ -246,7 +246,7 @@ try {
             </section>
         </div>
         <div id="inspector"></div>
-        <article id="case" class="lab-section lab-story">
+        <article id="case" tabindex="-1" class="lab-section lab-story">
             <p class="hm-eyebrow">Design decision · Roman Di Domizio</p>
             <h2>When a faster response still misses the goal</h2>
             <p>At WeOwnNet I helped operate an AI platform on DigitalOcean Kubernetes and modeled potential savings for a proposed vLLM migration. I wanted a way to show why a cost estimate alone can’t settle that choice. I built this separate simulator with fictional traffic, service rates and prices.</p>

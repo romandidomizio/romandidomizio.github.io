@@ -163,7 +163,7 @@ try {
     <main id="main" class="hm-main lab-page pruning-page" tabindex="-1">
         <header class="hm-page-header lab-heading">
             <div class="lab-bar">
-                <p class="hm-eyebrow"><a href="/labs.html#experiments">Labs</a> / Playground</p>
+                <p class="hm-eyebrow"><a href="/labs.html#experiments">Labs</a> / <a href="#project" aria-label="Mancala project and comparison with the browser experiment">Mancala</a></p>
                 <button type="button" id="present" class="lab-link" hidden>Focus view</button>
             </div>
             <h1>How much can a search skip?</h1>
@@ -253,7 +253,7 @@ try {
                 <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/b10972f17a62ea0c3b0a9d40712143ceb1c3c1d4/_tools/pruning.test.mjs">Expected results</a>
             </div>
         </section>
-        <section class="search-evidence" id="project">
+        <section class="search-evidence" id="project" tabindex="-1">
             <h2>What the win counts left open</h2>
             <p>In my earlier <a href="/projects.html#mancala">Mancala project</a>, two separate runs against a random player gave me win counts. They couldn’t tell me how much search work pruning saved. Here I count positions directly.</p>
             <p>This browser experiment uses a simpler score than the <a href="https://github.com/lugo7099/Mancala/blob/10b6a7e13296dbd3cc4fd5733b8e38c8457b397a/NewMancala5.ipynb">Python notebook</a>. It follows the actual player after an extra turn. I’d benchmark more positions and measure time separately before recommending a search order.</p>

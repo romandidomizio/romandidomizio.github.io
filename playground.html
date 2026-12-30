@@ -162,7 +162,7 @@ try {
 
     <main id="main" class="hm-main lab-page study" tabindex="-1">
         <header class="hm-page-header">
-            <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Playground</p>
+            <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / <a href="#project" aria-label="Sugar project and how its original code handles price and quantity">Sugar</a></p>
             <h1>Can a neighbor list food for free?</h1>
             <p class="hm-page-sub">A blank price and a free listing are two different things. I wanted a gardener to be able to give away tomatoes without guessing what to type.</p>
         </header>
@@ -209,7 +209,7 @@ try {
                 <p id="cart-file" class="lab-muted" hidden>The file contains the example cart. No order is placed.</p>
             </section>
         </div>
-        <section class="study-close">
+        <section class="study-close" id="project" tabindex="-1">
             <h2>Where the price changes meaning</h2>
             <p>The <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/screens/PostScreen.tsx#L43-L54">mobile form</a> accepts whole dollar amounts and exactly two decimal places. Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/backend/models/FoodItem.js#L25-L29">database model</a> accepts zero. The <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/backend/routes/listingRoutes.js#L133-L148">route’s numeric conversion</a> also defaults an unreadable price to zero. I’d require an explicit price at both boundaries so a mistake can’t become a giveaway.</p>
             <p>Two bags with the same listing ID share one <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/contexts/CartContext.tsx#L41-L54">cart row</a>. Adding basil tests the opposite case. This independent exercise reproduces those decisions locally and caps each item at 10 units and each price at $999.99. It never calls the original service.</p>
