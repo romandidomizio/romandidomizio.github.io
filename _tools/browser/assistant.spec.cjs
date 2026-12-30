@@ -326,10 +326,10 @@ test('job matching separates planning work from a tool preference and qualifies 
     }
     await expect(row('Jira')).toContainText('Preferred · Direct evidence');
     await page.locator('#again').click();
-    await submit(page, 'Write acceptance criteria in Jira.');
-    await expect(rows).toHaveCount(1);
-    await expect(row('Acceptance criteria with Jira')).toContainText('Adjacent experience');
-    await expect(rows).toContainText('do not identify the tool');
+    await submit(page, 'Write epics, user stories and acceptance criteria in Jira.');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Adjacent experience' })).toHaveCount(3);
+    await expect(row('Acceptance criteria with Jira')).toContainText('do not identify the tool');
 });
 
 test('sample jobs distinguish verified work, transferable experience and open requirements', async ({ page }) => {

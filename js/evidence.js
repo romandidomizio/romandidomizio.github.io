@@ -304,6 +304,15 @@ export function search(raw, index) {
     }
     const link = sourceRequest(text);
     if (link) return percentId ? unknown('Ask about the figure and the public code separately so I can check each source.') : link;
+    if (/\bscrum[ -]?master\b/.test(text)) {
+        return unknown('Leading a Scrum team at HackCU does not establish a Scrum Master role or credential.');
+    }
+    if (/\b(?:jira|scrum|agile)\b/.test(text) && /^(?:(?:which|list|tell|me|show|about|what|does|do|can|has|have|he|his|is|are|a|an|any|of|the|roman(?: di domizio)?(?:['’]s)?|know|knowledge|use|uses|used|familiar|with|in|and|or|skills?|experience|atlassian|jira|scrum|agile|project management)\b[, ]*){1,18}[?.!]*$/.test(text)) {
+        return { ids: ['process'], eligible: ['process'], note: '', available: true };
+    }
+    if (/\bjira\b/.test(text)) {
+        return unknown('Roman lists Jira as a skill. I can’t verify a particular use, employer or level of access.');
+    }
     const roadmap = /\b(?:user[ -]stor(?:y|ies)|acceptance criteri(?:on|a)|epics|roadmaps?)\b/.test(text);
     const collaborator = /\b(?:interns?|internships?)\b/.test(text) &&
         /\b(?:retrieval|rag|llamaindex|chromadb|ollama)\b/.test(text);
@@ -312,7 +321,8 @@ export function search(raw, index) {
             return unknown('That combination is unconfirmed. The public WalkXR account covers planning and retrieval at The Verse.');
         }
         const ids = [collaborator ? 'verse-design' : 'verse-team'];
-        return { ids, eligible: [...ids], note: '', available: true };
+        const note = /\broadmaps?\b/.test(text) ? 'Roman wrote items for the roadmap. Ownership of the full roadmap is unconfirmed.' : '';
+        return { ids, eligible: [...ids], note, available: true };
     }
     if (/\bgithub actions?\b/.test(text)) {
         if (percentId || channel || /\b(?:lockheed|walk ?xr|the verse|hackcu)\b/.test(text)) {

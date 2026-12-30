@@ -39,6 +39,33 @@ const hosted = new RegExp('(?:' + provider.source + ')[ -]hosted\\b', 'i');
 const kernelTarget = /\b(?:for|on|in|within|targeting) (?:the )?(?:linux )?kernel\b/i;
 const qualifier = /\b(?:required|mandatory|preferred|optional|needed|helpful|a plus)\.?$/i;
 
+const basicJira = /^(?:(?:we |you )?(?:must (?:have|know)|require[sd]?|prefer(?:red)?|desired|optional|basic|mandatory|knowledge of|familiar(?:ity)? with|experience (?:in|with)) )*(?:atlassian )?jira(?: skills?)?(?: (?:is )?(?:required|preferred|a plus|mandatory|desired|optional|needed|helpful))?\.?$/i;
+const planning = deliverySkills.filter(item => item !== jira);
+const priorityStart = /^(?:required|preferred|optional|mandatory|must|bonus|nice)\b/i;
+
+// Carry the tool only through a list of related activities. A bare
+// Jira skill or a separate preference does not bind its neighbors.
+function jiraTasks(parts) {
+    const bound = new Set();
+    let group = [];
+    function finish() {
+        if (group.some(i => jira.test.test(parts[i]))) {
+            for (const i of group) bound.add(i);
+        }
+        group = [];
+    }
+    for (const [i, text] of parts.entries()) {
+        const preference = /\b(?:preferred|optional|helpful|a plus)\.?$/i.test(text);
+        const shared = /\b(?:are|both|all) (?:preferred|optional|helpful|a plus)\.?$/i.test(text);
+        if (priorityStart.test(text) || (preference && !shared && !jira.test.test(text))) finish();
+        if (planning.some(item => item.test.test(text))) group.push(i);
+        else finish();
+        if (qualifier.test(text)) finish();
+    }
+    finish();
+    return bound;
+}
+
 // Close a tool list at its target, before any independent preference.
 // In “C and C++ for avionics, Python preferred” only the first two
 // languages require avionics work. “C and avionics” is a plain list.
@@ -103,6 +130,7 @@ function parts(text) {
             const split = groupText.split(separator)
                 .map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
             const scopes = targets(split, mixedProviders);
+            const jiraWork = jiraTasks(split);
             // A trailing qualifier on a bare pair ("X and Y preferred")
             // covers both. Keep explicit headings and comma lists separate.
             const shared = groupText.match(/\b(?:are|both|all) (?:required|preferred|optional|mandatory|needed)\b/i);
@@ -113,7 +141,7 @@ function parts(text) {
                 if (/^(?:(?:we|you|candidates?|applicants?)\s+)?(?:must|prefer(?:red|ably)?|require(?:s|d)?|optional|nice|bonus|essential|minimum)\b/i.test(text)) {
                     prefix = group(text, prefix);
                 }
-                rows.push({ text, group: group(text, prefix), production, professional, ...scopes[i] });
+                rows.push({ text, group: group(text, prefix), production, professional, jiraWork: jiraWork.has(i), ...scopes[i] });
             }
         }
     }
@@ -167,7 +195,7 @@ const productionWork = new Set(['platform', 'retrieval', 'tools']);
 const professionalWork = new Set([...productionWork, 'current', 'assessment', 'leadership',
     'verification', 'reports', 'verse-design', 'verse-simulation', 'verse-team', 'workflows']);
 const delivery = /\b(?:implement\w*|develop\w*|build\w*|built|cod(?:e|ed|ing)|deploy\w*|ship\w*|deliver\w*)\b/i;
-function fields(rule, { text, production, professional, otherCloud, flight, kernel }, index) {
+function fields(rule, { text, production, professional, otherCloud, flight, kernel, jiraWork }, index) {
     let { id, title, direct, adjacent, boundary } = rule;
     // The accreditation packages document the assessments themselves.
     // Leading the team that built a review tool is a separate claim.
@@ -178,12 +206,6 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
             direct = [];
             boundary = 'The example covers software security reviews. Confirm the requested specialty or standard with Roman.';
         }
-    }
-    if (deliveryIds.has(id) && id !== 'jira' && jira.test.test(text)) {
-        title += ' with Jira';
-        adjacent = direct;
-        direct = [];
-        boundary = 'Roman lists Jira as a skill. The public examples do not identify the tool he used for this work.';
     }
     const terms = names[id] ? text.match(names[id]) ?? [] : [];
     if (terms.length && direct.length) {
@@ -270,6 +292,22 @@ function fields(rule, { text, production, professional, otherCloud, flight, kern
         direct = [];
         adjacent = ['degree'];
         boundary = 'His completed degree is in computer science. Confirm whether this field is accepted.';
+    }
+    if (id === 'scrum' && /\bscrum[ -]?master\b/i.test(text)) {
+        title = 'Scrum Master';
+        adjacent = unique([...direct, ...adjacent]);
+        direct = [];
+        boundary = 'Roman led a Scrum team at HackCU. A formal Scrum Master role is unverified.';
+    }
+    if (id === 'jira' && !basicJira.test(text)) {
+        adjacent = unique([...adjacent, ...direct]);
+        direct = [];
+        boundary = 'Roman lists Jira as a skill. Administration, advanced features and specific uses are unconfirmed.';
+    } else if (id !== 'jira' && (jiraWork || jira.test.test(text)) && (direct.length || adjacent.length)) {
+        title += ' with Jira';
+        adjacent = unique([...adjacent, ...direct]);
+        direct = [];
+        boundary = 'Roman lists Jira as a skill. The public examples do not identify the tool he used for this work.';
     }
     if ((kernel || /\bkernels?\b/i.test(text)) && direct.length && !['degree', 'security-plus'].includes(id)) {
         if (id === 'unix') title = 'Kernel development';

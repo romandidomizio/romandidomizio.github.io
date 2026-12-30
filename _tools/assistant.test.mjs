@@ -1025,4 +1025,32 @@ test('The WalkXR roadmap supports user stories and criteria without assigning a 
     assert.equal(find(job, 'jira').fact, 'process');
     assert.equal(find(analyze('User stories required. User stories preferred.'), 'stories').group, 'clarify');
     assert.ok(!find(analyze('Epic Systems developer'), 'epics'));
+    for (const tasks of ['epics and user stories', 'acceptance criteria, epics and user stories']) {
+        for (const shared of ['Use Jira to write ' + tasks, 'Write ' + tasks + ' in Jira',
+            'Use Jira to write ' + tasks + ' required', 'Jira for ' + tasks + ' are preferred']) {
+            const { rows } = analyze(shared);
+            assert.equal(rows.length, tasks.includes('criteria') ? 3 : 2);
+            for (const row of rows) {
+                assert.equal(row.kind, 'adjacent', shared);
+                assert.match(row.title, /with Jira$/);
+                assert.equal(row.fact, 'verse-team');
+            }
+        }
+    }
+    const independent = analyze('Required: Jira. Write user stories in Jira.');
+    assert.equal(find(independent, 'jira').kind, 'direct');
+    assert.equal(find(independent, 'stories').kind, 'adjacent');
+    for (const text of ['Jira administration', 'Jira workflow automation', 'Scrum Master',
+        'Product manager', 'Own the product roadmap end to end']) {
+        const { rows } = analyze(text);
+        assert.ok(rows.length && rows.every(row => row.kind === 'adjacent'), text);
+    }
+    for (const text of ['Does he know Jira?', 'What are his Agile skills?']) {
+        assert.deepEqual(ask(text).eligible, ['process']);
+    }
+    for (const text of ['Did Roman use Jira for sprint planning at The Verse?', 'Who used Jira at WeOwnNet?',
+        'Was Roman the Jira administrator?', 'Did Roman work as a Scrum Master?']) {
+        assert.equal(ask(text).available, false, text);
+    }
+    assert.match(ask('Did Roman own the entire roadmap?').note, /unconfirmed/);
 });

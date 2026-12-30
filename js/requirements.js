@@ -12,13 +12,15 @@ const securityWork = /\b(?:cyber\s*security|(?:software|systems?|cloud|applicati
 // Keep different priorities independent, for example required stories and optional Jira.
 export const deliverySkills = [
     requirement('agile', 'Agile delivery', /\bagile\b/i, ['process']),
-    requirement('scrum', 'Scrum', /\bscrum\b/i, ['hackcu', 'process']),
+    requirement('scrum', 'Scrum', /\bscrum(?:[ -]?master)?\b/i, ['hackcu', 'process']),
     requirement('sprints', 'Sprint planning', /\bsprints?\b/i, ['verse-team', 'process']),
     requirement('jira', 'Jira', /\bjira\b/i, ['process']),
     requirement('requirements-analysis', 'Requirements analysis', /\brequirements analysis\b/i, ['process']),
     requirement('project-management', 'Project management', /\bproject management\b/i, ['verse-team', 'process']),
-    requirement('product-management', 'Product management', /\bproduct management\b/i, ['verse-team', 'feedback']),
-    requirement('roadmap', 'Product roadmap', /\broadmaps?\b/i, ['verse-team']),
+    requirement('product-management', 'Product management', /\bproduct (?:management|manager|owner)\b/i, [], ['verse-team', 'feedback'],
+        'Roman wrote roadmap items and prioritized features. Formal product ownership is unverified.'),
+    requirement('roadmap', 'Product roadmap', /\broadmaps?\b/i, [], ['verse-team'],
+        'Roman contributed epics and user stories. The evidence does not establish ownership of the full roadmap.'),
     requirement('epics', 'Writing epics', /\b(?:epics|epic(?= (?:planning|writing|breakdown|for (?:the )?backlog)))\b/i, ['verse-team']),
     requirement('stories', 'User stories', /\b(?:user[ -]stor(?:y|ies))\b/i, ['verse-team']),
     requirement('acceptance', 'Acceptance criteria', /\b(?:acceptance criteri(?:on|a))\b/i, ['verse-team', 'process']),
