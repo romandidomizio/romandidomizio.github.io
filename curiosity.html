@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Curiosity rover anomaly detection in Python | Roman Di Domizio</title>
-    <meta name="description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta name="description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
@@ -17,7 +16,7 @@
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
-    <meta property="og:description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta property="og:description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta property="og:url" content="https://romandidomizio.com/curiosity.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -26,7 +25,7 @@
     <meta property="og:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Curiosity rover anomaly detection in Python | Roman Di Domizio">
-    <meta name="twitter:description" content="Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.">
+    <meta name="twitter:description" content="My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/curiosity.jpg">
     <meta name="twitter:image:alt" content="Curiosity rover telemetry case study with a chart of channel P-10">
     <script type="application/ld+json">
@@ -50,7 +49,7 @@
       "@id": "https://romandidomizio.com/curiosity.html#page",
       "url": "https://romandidomizio.com/curiosity.html",
       "name": "Curiosity rover anomaly detection in Python | Roman Di Domizio",
-      "description": "Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.",
+      "description": "My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -102,7 +101,7 @@
       "mainEntityOfPage": {
         "@id": "https://romandidomizio.com/curiosity.html#page"
       },
-      "description": "Across 243 test windows of NASA rover data, my random forest flagged all seven that overlapped one event and raised one false alert. Try the demo.",
+      "description": "My random forest flagged all seven test windows from one NASA rover event with one false alert in 243 windows. See why overlap with training matters.",
       "image": "https://romandidomizio.com/img/share/curiosity.jpg",
       "inLanguage": "en-US",
       "articleSection": "Engineering case studies",
@@ -113,9 +112,15 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
-    <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/studies.css?v=d97096f6576b">
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <link rel="stylesheet" href="/css/studies.css?v=bf7445ac2b86">
+    <script type="module" src="/js/page-share.js?v=5eb12ceacfd5"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -136,12 +141,30 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
                     <a href="/projects.html" aria-current="location" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -161,28 +184,30 @@
             <header class="hm-page-header">
                 <p class="hm-eyebrow"><a href="/projects.html#curiosity">Projects</a> / Case study</p>
                 <h1 id="study-title">Detecting power anomalies on Curiosity</h1>
-                <p class="hm-page-sub">I compared four classifiers on 6,100 readings from NASA’s Curiosity rover. Across 243 test windows, my random forest flagged all seven that overlapped one event and raised one false alert.</p>
-                <p class="hm-entry-meta"><span>Machine learning coursework</span> <span>November to December 2025</span></p>
+                <p class="hm-page-sub">My random forest flagged all seven test windows from one rover event and raised one false alert across 243 windows. When I checked the split, I found that <a href="#overlap">every test reading also appeared in training</a>.</p>
+                <p class="hm-entry-meta"><span>By <a href="/about.html" rel="author">Roman Di Domizio</a></span> <span>Coursework · Nov–Dec 2025</span> <span>Extended Dec 2026</span></p>
                 <div class="study-actions">
                     <a class="hm-btn hm-btn-primary" href="/telemetry.html">Try the alert lab <span aria-hidden="true">→</span></a>
                     <a class="hm-arrow" href="https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection">Notebook and data <span aria-hidden="true">→</span></a>
+                    <button type="button" class="copy-page" hidden>Copy link</button>
                 </div>
             </header>
             <div class="study-columns">
                 <section>
                     <h2>Finding a change in the signal</h2>
-                    <p>Only <strong>131 of 6,100 readings</strong> were labeled anomalous. A model could call every reading normal and still be right almost 98% of the time. I wanted to know whether a model could put the unusual parts of the signal first for review.</p>
+                    <p>Only <strong>131 of 6,100 readings</strong> from NASA’s Curiosity rover were labeled anomalous. A model could call every reading normal and still be right almost 98% of the time. I wanted to know whether a model could put the unusual parts of the signal first for review.</p>
                     <p>I used Python, NumPy, pandas and SciPy to move a 50-reading window along the P-10 power channel in steps of five. Each window became 23 features, including the slope, the largest jump between readings and the signal energy in three frequency bands.</p>
                     <h2>Choosing when to raise an alert</h2>
-                    <p>I compared logistic regression, a support vector machine, a random forest and gradient boosting in scikit-learn. I used 60% of the windows for training, 20% for validation and 20% for testing, keeping the proportion of labeled windows similar in each split.</p>
+                    <p>I compared logistic regression, a support vector machine, a random forest and gradient boosting in scikit-learn. I also ran a stratified random baseline. I split the published P-10 test series into 1,211 windows, then assigned 726 to training, 242 to validation and 243 to testing. Each group had a similar share of positive windows.</p>
                     <p>The 200-tree forest ranked highest on validation. To catch at least 80% of the labeled validation windows while keeping false alerts low, I chose the cutoff with the best precision at that level of recall. It took <strong>31 votes out of 200</strong> to raise an alert.</p>
                 </section>
                 <aside class="study-aside" aria-labelledby="result-title">
                     <p class="hm-eyebrow">243 test windows</p>
                     <h2 id="result-title">What crossed the cutoff?</h2>
                     <dl class="result-list">
-                        <div><dt>Labeled windows flagged</dt><dd>7 of 7</dd></div>
+                        <div><dt>Windows flagged from one interval</dt><dd>7 of 7</dd></div>
                         <div><dt>False alerts</dt><dd>1</dd></div>
+                        <div><dt>Correct clears · Misses</dt><dd>235 · 0</dd></div>
                         <div><dt>Precision at 31 votes</dt><dd>87.5%</dd></div>
                         <div><dt>Average precision</dt><dd>1.0</dd></div>
                     </dl>
@@ -190,16 +215,39 @@
                     <a class="hm-arrow" href="/telemetry.html?start=3550">Inspect that false alert <span aria-hidden="true">→</span></a>
                 </aside>
             </div>
-            <section class="study-close">
-                <h2>What I’d test next</h2>
-                <p>The 131 readings all came from <a href="https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv#L61">one recorded event</a>. Adjacent windows shared 45 readings, and even the test windows overlapped the training set. The result tells me how well the forest recognized that event.</p>
-                <p>For a stronger test, I’d gather more events, reserve entire events for testing, and learn all preprocessing limits on the training set. I’d measure how early the system flags a new event and how many false alerts a reviewer has to check.</p>
-                <p>I built the <a href="/telemetry.html">interactive lab</a> as a follow-up. A second agent checks the forest’s decisions and retrieves examples when it disagrees. You can change the cutoff, resolve the disagreements and see how the results change.</p>
+            <section class="study-close" id="overlap">
+                <h2>How much of the test had the forest seen?</h2>
+                <p>Every one of the 5,425 distinct test readings appeared in a training window. That includes all 131 readings in the <a href="https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv#L61">one marked interval</a>. Even the least similar pair by position shared 35 readings when I matched each test window to its closest training window.</p>
+                <figure class="window-pair">
+                    <div aria-hidden="true">
+                        <span>Test · 3,550–3,599</span>
+                        <svg viewBox="0 0 330 48">
+                            <rect x="0" y="1" width="300" height="18" rx="3"/>
+                            <rect x="30" y="29" width="300" height="18" rx="3"/>
+                            <path d="M30 0V48M300 0V48"/>
+                        </svg>
+                        <span>Training · 3,555–3,604</span>
+                    </div>
+                    <figcaption>These two windows share 45 of 50 readings. Only five readings change at either end.</figcaption>
+                </figure>
+                <p>The scaler used training windows, but I used the full series for outlier bounds. That split let me study one event closely. To test transfer, I needed to hold out entire channels.</p>
+                <p><a href="/rover-windows.html">Read why I changed the split</a> and see the shared readings in the window starting at 4,635.</p>
+                <h2 id="extended">When every interval gets a hit</h2>
+                <p>I added a <a href="/telemetry.html?mode=extended">separate evaluation</a> using all 27 annotated Mars Science Laboratory channels. With the published training streams as references, the workflow detected 28 of 36 intervals and raised 406 unmatched alert episodes across 72,406 eligible endpoints.</p>
+                <p>In a second experiment I held out six channels. The workflow detected all nine intervals, but so did a seeded random baseline. The workflow raised <strong>689 unmatched alert episodes</strong> against the baseline’s 2,411. It referred 14,594 of 22,612 endpoints to a person. That leaves nearly two thirds of the eligible readings awaiting review.</p>
+                <p>I’d measure the tradeoff between fewer missed episodes and the number of distinct reviews a person has to do. The published signals use test data in normalization and lack a complete incident map, so I can’t infer performance on a new mission.</p>
+                <div class="study-actions">
+                    <a href="/telemetry.html?start=4635&amp;votes=116">Change one vote</a>
+                    <a href="/telemetry.html?mode=extended&amp;case=published-c-1-550">Remove the evidence check</a>
+                    <a href="/telemetry.html?mode=sandbox">Simulate a fault</a>
+                    <a href="/engineering.html#evaluation">Reproduce the tests</a>
+                </div>
                 <p class="study-source">Data from the NASA/JPL Mars Science Laboratory P-10 series, published by <a href="https://arxiv.org/abs/1802.04431">Hundman et al. (2018)</a>.</p>
             </section>
         </article>
         <nav class="study-next" aria-label="More projects">
             <a href="/projects.html">All projects</a>
+            <a href="/portfolio.html#sheet-rover">Printable case study</a>
             <a class="hm-arrow" href="/sugar.html">Sugar food marketplace <span aria-hidden="true">→</span></a>
         </nav>
     </main>
@@ -210,6 +258,8 @@
             <nav class="site-footer-links" aria-label="Footer">
                 <a href="mailto:didomizio214@gmail.com">Email</a>
                 <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
                 <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>

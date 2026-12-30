@@ -1,0 +1,55 @@
+/* Simulation inputs share the same field labels and constraints as the engines. */
+.lab-settings fieldset { margin-top: 1.3rem; }
+.lab-settings legend { font-size: 1.1rem; }
+.lab-settings .lab-controls { grid-template-columns: repeat(auto-fit, minmax(min(16rem,100%),1fr)); gap: 1.35rem; }
+.setting { display: grid; align-content: start; min-width: 0; gap: 0.5rem; }
+.setting label { display: flex; align-items: center; gap: 0.65rem; font-weight: 560; }
+.setting input[type=checkbox] { width: 1.25rem; flex: none; }
+.lab-settings [role=status]:not(:empty) { color: var(--lab-warn); margin-top: 0.8rem; }
+.lab-page #inference-result, .lab-page #memory-result, .lab-page #queue-info {
+    padding: 1rem 1.15rem; margin: 1rem 0; background: var(--lab-surface); border-left: 3px solid var(--hm-accent);
+}
+:is(#inference-result,#memory-result,#queue-info) p + p { margin-top: 0.4rem; }
+#inference-result p:not(.lab-muted) { font-variant-numeric: tabular-nums; color: var(--hm-text); }
+#inference-result:empty, #memory-result:empty { display: none; }
+.model-chart { margin: 1.5rem 0 1.2rem; max-width: 45rem; }
+.model-chart svg { width: 100%; display: block; color: var(--hm-muted); }
+.model-chart text { fill: currentColor; font: 500 13px var(--hm-font-accent); }
+.model-chart figcaption { font-size: 0.96rem; line-height: 1.5; max-width: 66ch; margin-top: 0.7rem; color: var(--hm-muted); }
+.queue-rule { stroke: var(--hm-control-border); stroke-width: 0.9; }
+.queue-cursor { stroke: var(--hm-text); stroke-dasharray: 2 3; stroke-width: 1.5; }
+.queue-outage { fill: var(--lab-warn); opacity: 0.14; }
+.queue-line { stroke: var(--hm-accent-2); stroke-width: 2; fill: none; }
+.lab-page #seek { max-width: 45rem; }
+.lab-page #events button { font-size: 0.93rem; }
+#job { width: 7rem; }
+#metrics .lab-scroll td, #capacity .lab-scroll td { white-space: nowrap; }
+#metrics .lab-scroll th, #capacity .lab-scroll th { min-width: 6.25rem; }
+#capacity p { margin: 0.9rem 0; }
+@media (max-width: 30rem) {
+    #routes { gap: 0.45rem; }
+    #routes button { font-size: 0.94rem; padding: 0.5rem 0.65rem; }
+    #metrics .lab-scroll :is(th,td), #capacity .lab-scroll :is(th,td) {
+        min-width: 4.25rem; font-size: 0.87rem; padding: 0.56rem 0.4rem;
+    }
+    .model-chart text { font-size: 15px; }
+}
+
+#memory-result .lab-label { text-transform: capitalize; }
+#role-detail h3 { margin-top: 1.1rem; }
+#role-detail h4 { font: 650 1.06rem/1.5 var(--hm-font-body); margin-block: 1.2rem 0.45rem; }
+#role-detail .lab-muted, #claims .lab-muted { margin-block: 0.55rem; overflow-wrap: anywhere; }
+#role-detail :is(ol,ul), #claims ol { list-style: none; padding: 0; margin-block: 0.65rem; }
+#role-detail li, #claims li { padding-block: 0.75rem; border-top: 1px solid var(--hm-border); }
+#role-detail dl { margin: 0; display: grid; gap: 0.7rem 1rem; grid-template-columns: auto 1fr; max-width: 66ch; }
+#role-detail dd { margin: 0; overflow-wrap: anywhere; }
+#role-detail dt { font-weight: 600; }
+#role-detail li p + p, #claims li p { margin-top: 0.4rem; }
+#comparison-table td { min-width: 6rem; }
+#comparison-table th { max-width: 16rem; }
+@media (max-width: 36rem) {
+    #role-detail dl { grid-template-columns: minmax(0, 1fr); }
+    #comparison-table td { min-width: 5rem; }
+    #comparison-table th { min-width: 6.1rem; }
+    #comparison-table :is(td,th) { padding-inline: 0.32rem; font-size: 0.89rem; }
+}

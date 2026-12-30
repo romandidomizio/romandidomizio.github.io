@@ -1,5 +1,5 @@
 #!/bin/sh
-# Generate display copies with ImageMagick 7. Keep the originals at their stable URLs.
+# Generate display copies with ImageMagick 7 and FFmpeg with WebP support. Keep the originals at their stable URLs.
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p img/web
@@ -8,6 +8,12 @@ encode() {
     magick "img/$1" -auto-orient -resize "${3}x>" -strip -quality "$4" \
         -define webp:method=6 "img/web/$2.webp"
 }
+
+# Keep the watch page and home posters in sync with the same original still.
+ffmpeg -hide_banner -nostdin -loglevel error -y -i img/web/engineering-overview.webp \
+    -map_metadata -1 -an -vf scale=960:540:flags=lanczos -frames:v 1 -c:v libwebp \
+    -compression_level 6 -quality 82 -pix_fmt yuv420p img/web/engineering-overview-960.webp
+encode web/engineering-overview.webp engineering-overview-640 640 88
 
 # Photos are shown at up to 260 and 370 CSS pixels, respectively.
 encode headshot.jpg headshot-320 320 88

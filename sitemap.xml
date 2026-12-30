@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://romandidomizio.com/privacy.html</loc></url>
+    <url><loc>https://romandidomizio.com/portfolio.html</loc></url>
+    <url><loc>https://romandidomizio.com/engineering.html</loc></url>
+    <url><loc>https://romandidomizio.com/capacity.html</loc></url>
+    <url><loc>https://romandidomizio.com/notes.html</loc></url>
+    <url><loc>https://romandidomizio.com/evidence-change.html</loc></url>
+    <url><loc>https://romandidomizio.com/rover-windows.html</loc></url>
+    <url><loc>https://romandidomizio.com/film.html</loc></url>
+    <url><loc>https://romandidomizio.com/ask.html</loc></url>
+    <url><loc>https://romandidomizio.com/simulation.html</loc></url>
+    <url><loc>https://romandidomizio.com/memory.html</loc></url>
+    <url><loc>https://romandidomizio.com/inference.html</loc></url>
+    <url><loc>https://romandidomizio.com/operations.html</loc></url>
+    <url><loc>https://romandidomizio.com/report.html</loc></url>
+    <url><loc>https://romandidomizio.com/verification.html</loc></url>
     <url><loc>https://romandidomizio.com/</loc></url>
     <url><loc>https://romandidomizio.com/experience.html</loc></url>
     <url><loc>https://romandidomizio.com/projects.html</loc></url>
@@ -8,5 +23,8 @@
     <url><loc>https://romandidomizio.com/sugar.html</loc></url>
     <url><loc>https://romandidomizio.com/education.html</loc></url>
     <url><loc>https://romandidomizio.com/certifications.html</loc></url>
+    <url><loc>https://romandidomizio.com/labs.html</loc></url>
+    <url><loc>https://romandidomizio.com/pruning.html</loc></url>
+    <url><loc>https://romandidomizio.com/playground.html</loc></url>
     <url><loc>https://romandidomizio.com/about.html</loc></url>
 </urlset>

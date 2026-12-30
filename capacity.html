@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local AI memory calculator for GPU, RAM and disk | Roman Di Domizio</title>
+    <meta name="description" content="Estimate memory for an AI model, its conversation cache and runtime. Compare GPUs, a shared memory pool and CPU RAM, then test a one-token change.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/capacity.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Local AI memory calculator for GPU, RAM and disk | Roman Di Domizio">
+    <meta property="og:description" content="Estimate memory for an AI model, its conversation cache and runtime. Compare GPUs, a shared memory pool and CPU RAM, then test a one-token change.">
+    <meta property="og:url" content="https://romandidomizio.com/capacity.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/capacity.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Estimate the memory a local AI model needs. Compare a full cache with a shorter conversation.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Local AI memory calculator for GPU, RAM and disk | Roman Di Domizio">
+    <meta name="twitter:description" content="Estimate memory for an AI model, its conversation cache and runtime. Compare GPUs, a shared memory pool and CPU RAM, then test a one-token change.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/capacity.jpg">
+    <meta name="twitter:image:alt" content="Estimate the memory a local AI model needs. Compare a full cache with a shorter conversation.">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/capacity.html#page",
+      "url": "https://romandidomizio.com/capacity.html",
+      "name": "Local AI memory calculator for GPU, RAM and disk | Roman Di Domizio",
+      "description": "Estimate memory for an AI model, its conversation cache and runtime. Compare GPUs, a shared memory pool and CPU RAM, then test a one-token change.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/capacity.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Local AI memory calculator",
+            "item": "https://romandidomizio.com/capacity.html"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <link rel="stylesheet" href="/css/labs.css?v=a05b82c37e35">
+    <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
+    <link rel="stylesheet" href="/css/capacity.css?v=647941bc26eb">
+    <script type="module" src="/js/capacity.js?v=0bcd14abe67c"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main lab-page capacity-page" tabindex="-1">
+        <header class="hm-page-header lab-heading">
+            <div class="lab-bar">
+                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / <a href="#case" aria-label="Research on local AI hardware">Research</a></p>
+                <button type="button" id="present" class="lab-link" hidden>Focus view</button>
+            </div>
+            <h1>Local AI memory calculator</h1>
+            <p class="lab-muted">Independent portfolio demo · Hypothetical hardware · Local calculation</p>
+        </header>
+        <section class="lab-panel" aria-labelledby="decision">
+            <h2 id="decision" tabindex="-1">Will this workload fit?</h2>
+            <p id="given">A 70-billion-parameter model, four conversations of 8,192 tokens each and 48 GiB of available GPU memory.</p>
+            <div class="lab-actions" id="quick" role="group" aria-label="Load a complete example" hidden>
+                <span class="lab-muted">Load a preset</span>
+                <button type="button" id="short">Try 4,096 tokens</button>
+                <button type="button" id="split">Try two 28 GiB GPUs</button>
+                <button type="button" id="reset" class="lab-link">Reset</button>
+            </div>
+            <div id="default-budget" data-reserve>
+                <p class="lab-note">The model needs about 36.67 GiB for packed weights, 10 GiB for cached conversation history and 2 GiB for the runtime. That’s 48.67 GiB, about 0.67 GiB too much. Halving the context saves 5 GiB. One copy fits on the 64 GiB disk. Enable JavaScript to edit these assumptions.</p>
+                <a href="#case">Read the case study</a>
+            </div>
+            <div id="outcome" role="status" aria-atomic="true" tabindex="-1"></div>
+            <div id="breakdown" hidden>
+                <figure class="capacity-map">
+                    <figcaption id="capacity-caption"></figcaption>
+                    <svg id="allocation" viewBox="0 0 600 74" aria-hidden="true" preserveAspectRatio="none">
+                        <defs>
+                            <pattern id="stripe" patternUnits="userSpaceOnUse" width="12" height="12">
+                                <path d="M-1 12L12 -1M10 13L14 9" stroke="currentColor" stroke-width="4"/>
+                            </pattern>
+                        </defs>
+                        <rect x="0" y="11" width="600" height="46" rx="3" class="track"/>
+                        <rect y="11" height="46" id="weights"/>
+                        <rect y="11" height="46" id="cache" fill="url(#stripe)"/>
+                        <rect y="11" height="46" id="reserve"/>
+                        <path id="budget-under" d="M0 0V69" stroke-width="8"/>
+                        <path id="budget" d="M0 0V69" stroke-width="3"/>
+                    </svg>
+                    <dl id="parts"></dl>
+                </figure>
+                <a href="#inputs">Change the inputs</a>
+                <details id="boundary">
+                    <summary>Can one extra token make a difference?</summary>
+                    <p id="threshold"></p>
+                    <div class="lab-actions">
+                        <button id="last" type="button">Last fit</button>
+                        <button id="over" type="button">One more token</button>
+                    </div>
+                    <p id="fine" class="lab-note" tabindex="-1"></p>
+                </details>
+                <details>
+                    <summary>Inspect the calculation</summary>
+                    <div id="calculation"></div>
+                </details>
+                <div class="lab-actions">
+                    <button type="button" id="save">Download estimate (JSON)</button>
+                    <span class="lab-muted">Your settings and result only. The file stays on your device.</span>
+                </div>
+            </div>
+        </section>
+        <section class="lab-section lab-settings" id="inputs" aria-labelledby="inputs-heading" hidden>
+            <h2 id="inputs-heading">Size your own setup</h2>
+            <p>GiB means 1,073,741,824 bytes. Use available capacity after other programs. Nothing here reads your hardware.</p>
+            <form novalidate autocomplete="off" id="configure">
+                <div id="workload"></div>
+                <details id="setup">
+                    <summary>Change devices, memory and disk</summary>
+                    <div id="deployment"></div>
+                </details>
+                <details id="architecture">
+                    <summary>Change model size, quantization and cache</summary>
+                    <div id="shape"></div>
+                </details>
+                <div class="lab-actions">
+                    <button id="apply" class="hm-btn hm-btn-primary" type="submit">Calculate fit</button>
+                    <button id="discard" type="button">Discard edits</button>
+                </div>
+                <p id="settings-status" role="status"></p>
+            </form>
+        </section>
+        <article id="case" tabindex="-1" class="lab-section lab-story">
+            <p class="hm-eyebrow">Design decision · Roman Di Domizio</p>
+            <h2>The model is only part of the load</h2>
+            <p>I’m researching a local system where several agents can work at once. I could size it around the model file. But each conversation needs its own history, and every device needs room for the runtime. I built this calculator to compare those costs before choosing hardware.</p>
+            <p>In the two-GPU example, each device needs about 25.34 GiB if the software divides the cache evenly. Keeping a full cache on each needs about 30.34 GiB apiece. Both choices use the same weights. Only the first fits on two devices with 28 GiB each.</p>
+            <p>This is a memory estimate. I haven’t measured speed. A useful comparison would also time the first token and subsequent tokens at the same workload, with the actual software, memory bandwidth and connections between devices.</p>
+            <details>
+                <summary>What the formulas include</summary>
+                <p>To estimate packed weights I multiply the parameter count by bits per weight, divide by eight, then add the storage allowance. The default treats every 32 weights as 16 bytes plus a 2-byte scale, like a <a href="https://github.com/ggml-org/llama.cpp/blob/e7cf044795a45a80a7882f2399a462ab7135e521/ggml/src/ggml-common.h#L214-L219">Q4_0 block</a>. That’s 12.5% extra. Real files can mix formats.</p>
+                <p>A key/value cache saves earlier computations so the model can use the conversation so far. Each token needs two vectors per key/value head per layer. At 80 layers, 8 heads, 128 values per vector and 2 bytes per value, that’s 327,680 bytes per token. I multiply by tokens and conversations. See the <a href="https://huggingface.co/docs/transformers/v4.57.1/en/cache_explanation#cache-storage-implementation">cache dimensions</a>.</p>
+                <p>I assume full attention and no shared prefixes. For multiple GPUs I split one model’s weights evenly. The runtime must support that split and the chosen cache layout. Some runtimes <a href="https://github.com/vllm-project/vllm/blob/01efc7ef781391e744ed08c3292817a773d654e6/vllm/model_executor/models/llama.py#L120-L135">replicate individual heads</a>. I compare an even split with a conservative full copy.</p>
+                <p>Unified memory counts once. CPU mode keeps the whole model in RAM. GPU mode excludes host RAM and offload. Include room for padding, activations, fragmentation and temporary buffers in the reserve. Disk covers one packed copy only. Leave space for conversions and backups.</p>
+                <p>Assumptions checked December 29, 2026. Inspect the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/4df79940a39451a14be18b7e8347d9f1c6a9e32c/js/hardware-engine.js">calculator</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/4df79940a39451a14be18b7e8347d9f1c6a9e32c/_tools/hardware.test.mjs">boundary tests</a>. Check the actual model’s context length, precision and runtime compatibility separately.</p>
+            </details>
+            <div class="lab-actions">
+                <a href="/projects.html#local-ai">My local AI research</a>
+                <a href="/inference.html">Simulate an inference queue</a>
+                <a href="/labs.html#experiments">More experiments</a>
+                <a href="/#contact">Contact me</a>
+                <button type="button" id="share-example" class="lab-link" hidden>Copy example link</button>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

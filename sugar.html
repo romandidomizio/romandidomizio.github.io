@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sugar, a React Native food marketplace | Roman Di Domizio</title>
     <meta name="description" content="How I led a six-person team from Figma to a tested mobile marketplace, including how a zero-dollar listing travels from the form to the cart.">
     <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
@@ -113,9 +112,15 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
-    <script defer src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/studies.css?v=d97096f6576b">
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <link rel="stylesheet" href="/css/studies.css?v=bf7445ac2b86">
+    <script type="module" src="/js/page-share.js?v=5eb12ceacfd5"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -136,12 +141,30 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
                     <a href="/projects.html" aria-current="location" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -162,10 +185,11 @@
                 <p class="hm-eyebrow"><a href="/projects.html#sugar">Projects</a> / Case study</p>
                 <h1 id="study-title">Sugar, a neighborhood food marketplace</h1>
                 <p class="hm-page-sub">I co-founded Sugar to help neighbors sell or give away surplus food. As technical lead, I took a six-person team from a Figma prototype to a working mobile app we tested with users.</p>
-                <p class="hm-entry-meta"><span>CU Boulder capstone</span> <span>September 2024 to May 2025</span></p>
+                <p class="hm-entry-meta"><span>By <a href="/about.html" rel="author">Roman Di Domizio</a></span> <span>CU Boulder capstone</span> <span>September 2024 to May 2025</span></p>
                 <div class="study-actions">
                     <a class="hm-btn hm-btn-primary" href="https://github.com/romandidomizio/Sugar">View Sugar on GitHub <span aria-hidden="true">→</span></a>
                     <a class="hm-arrow" href="#listing">Trace a listing <span aria-hidden="true">↓</span></a>
+                    <button type="button" class="copy-page" hidden>Copy link</button>
                 </div>
             </header>
             <div class="study-columns">
@@ -189,6 +213,8 @@
                 </aside>
             </div>
             <section class="study-close">
+                <h2>Try the price check</h2>
+                <p>In my <a href="/playground.html">local cart exercise</a>, try an empty price, a negative price and zero. Add two bags and a free bunch of basil, then count the rows.</p>
                 <h2>What I’d measure next</h2>
                 <p>We delivered a working capstone app. For my next usability test, I’d ask a first-time visitor to find a free listing and add two units to the cart without help. I’d track completion, time to the first free listing and any point where the visitor hesitated.</p>
                 <p>On the engineering side, I’d add a test that follows a zero-dollar listing from the form through the <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/backend/routes/listingRoutes.js#L133-L176">API</a> and back to the home screen. That would catch a change in any one layer that broke the experience for the gardener.</p>
@@ -196,6 +222,7 @@
         </article>
         <nav class="study-next" aria-label="More projects">
             <a href="/projects.html">All projects</a>
+            <a href="/portfolio.html#sheet-sugar">Printable case study</a>
             <a class="hm-arrow" href="/curiosity.html">Curiosity rover telemetry <span aria-hidden="true">→</span></a>
         </nav>
     </main>
@@ -206,6 +233,8 @@
             <nav class="site-footer-links" aria-label="Footer">
                 <a href="mailto:didomizio214@gmail.com">Email</a>
                 <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
                 <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>

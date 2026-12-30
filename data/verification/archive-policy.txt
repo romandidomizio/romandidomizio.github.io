@@ -1,0 +1,30 @@
+Nightfall Observatory visitor desk
+Fictional exercise · Policy version 1 · December 15, 2026
+
+A public gallery displays images from an invented sky catalog. The West
+desk uses managed Chrome on Windows. The exercise compares three policy
+observations with a pinned public baseline and applies two archive rules.
+
+ARCH-EXPORT · Catalog downloads
+
+A curator reviews files before the desk releases a download. A signed
+inventory showing that downloads are absent documents an exclusion.
+A missing inventory leaves the question open.
+
+ARCH-LOG · Display logs
+
+The desk log may show a sky region or filter name. Review notes and
+observer aliases are internal archive fields. The offline example flags
+direct calls to log.info with either restricted field. A person checks
+the supplied lines. A finding describes a line of code. It cannot prove
+that a visitor saw a particular value.
+
+Evidence handling
+
+Use verified observations at most 30 days old as of the exercise date.
+Resolve conflicting copies before review. A complete policy export can
+show that a required setting is absent. Losing the export leaves the
+setting unknown. A changed observation always reopens its decision.
+
+This invented procedure illustrates evidence review. It is independent
+of any employer, agency, production system or official assessment.

@@ -30,10 +30,9 @@ function forestVotes(trees, features) {
     const x = Float32Array.from(features);
     let votes = 0;
     for (let node of trees) {
-        while (Array.isArray(node)) {
-            const [feature, split, left, right] = node;
-            node = x[feature] <= split ? left : right;
-        }
+        // Each validated branch is [feature, split, left, right]. Avoid
+        // unpacking an array at every node of all 48,600 traversals.
+        while (Array.isArray(node)) node = x[node[0]] <= node[1] ? node[2] : node[3];
         votes += node;
     }
     return votes;
@@ -50,14 +49,22 @@ function findExamples(reference, start, features, length) {
     const candidates = [];
     for (const [index, label, x] of reference) {
         if (Math.abs(index - start) < length) continue;
-        const distance = Math.sqrt(x.reduce((sum, value, i) => sum + (value - features[i]) ** 2, 0));
-        candidates.push({ start: index, label, distance });
+        let squaredDistance = 0;
+        for (let i = 0; i < FEATURES; i++) squaredDistance += (x[i] - features[i]) ** 2;
+        candidates.push({ start: index, label, distance: Math.sqrt(squaredDistance) });
     }
-    candidates.sort((a, b) => a.distance - b.distance || a.start - b.start);
+    // Select only the next eligible neighbor. The exclusion region changes
+    // after each pick. Equal distances still favor the earlier window.
+    const compare = (a, b) => a.distance - b.distance || a.start - b.start;
     const matches = [];
-    for (const item of candidates) {
-        if (matches.every(other => Math.abs(item.start - other.start) >= length)) matches.push(item);
-        if (matches.length === 3) break;
+    while (matches.length < 3) {
+        let best;
+        for (const item of candidates) {
+            if (best && compare(item, best) >= 0) continue;
+            if (matches.every(other => Math.abs(item.start - other.start) >= length)) best = item;
+        }
+        if (!best) break;
+        matches.push(best);
     }
     return matches;
 }

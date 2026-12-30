@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Engineering notes | Roman Di Domizio</title>
+    <meta name="description" content="Read Roman Di Domizio’s engineering notes on reviewing a fictional report, checking AI answers and testing alerts on recorded rover data.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/notes.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Engineering notes | Roman Di Domizio">
+    <meta property="og:description" content="Read Roman Di Domizio’s engineering notes on reviewing a fictional report, checking AI answers and testing alerts on recorded rover data.">
+    <meta property="og:url" content="https://romandidomizio.com/notes.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/notes.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Roman Di Domizio’s engineering notes on reviewing evidence and testing rover alerts.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering notes | Roman Di Domizio">
+    <meta name="twitter:description" content="Read Roman Di Domizio’s engineering notes on reviewing a fictional report, checking AI answers and testing alerts on recorded rover data.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/notes.jpg">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s engineering notes on reviewing evidence and testing rover alerts.">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://romandidomizio.com/notes.html#page",
+      "url": "https://romandidomizio.com/notes.html",
+      "name": "Engineering notes | Roman Di Domizio",
+      "description": "Read Roman Di Domizio’s engineering notes on reviewing a fictional report, checking AI answers and testing alerts on recorded rover data.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/notes.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Engineering notes",
+            "item": "https://romandidomizio.com/notes.html"
+          }
+        ]
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "name": "Engineering notes",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "url": "https://romandidomizio.com/evidence-change.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "url": "https://romandidomizio.com/rover-windows.html"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <link rel="stylesheet" href="/css/notes.css?v=17c2f15a5d7e">
+    <script type="module" src="/js/page-share.js?v=5eb12ceacfd5"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main note-page" tabindex="-1">
+        <header class="hm-page-header">
+            <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Writing</p>
+            <h1>Engineering notes</h1>
+            <p class="hm-page-sub">I use Python and AI to automate parts of my <a href="/experience.html#assurance">software security reviews</a>. Here’s how I test the independent demos I built for this site.</p>
+        </header>
+        <section class="note-list" aria-label="Articles">
+            <article>
+                <p class="hm-eyebrow">Report review · <time datetime="2026-12-29">December 29, 2026</time></p>
+                <h2><a href="/evidence-change.html">What changes when one evidence record goes missing?</a></h2>
+                <p>Remove the location record from my fictional report. The signature disappears, but the password check stays approved.</p>
+            </article>
+            <article>
+                <p class="hm-eyebrow">Recorded telemetry · <time datetime="2026-12-29">December 29, 2026</time></p>
+                <h2><a href="/rover-windows.html">What seven correct windows on one rover event can tell us</a></h2>
+                <p>Follow 45 readings across two windows and see why I held out entire channels in a separate experiment.</p>
+            </article>
+        </section>
+        <section class="note-decisions" id="decisions" aria-labelledby="decision-title">
+            <h2 id="decision-title">Design decisions</h2>
+            <p>Five choices I made while building this portfolio and what would change my mind.</p>
+            <details id="verification">
+                <summary>Why keep one approval when the other expires?</summary>
+                <p>Starting a whole report over is simpler. It also makes a reviewer repeat work. In the fictional report I track each claim’s sources, so changing one record reopens its finding, the totals and the signature. That adds a dependency to maintain for every new claim.</p>
+                <p>If I couldn’t trace every dependency, I’d reopen the whole report. <a href="/evidence-change.html">Follow a missing record</a> or <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/544de09dd23981e1a5327ab7f935cf5fc7309df8/_tools/notes.test.mjs#L59">read the test</a>.</p>
+            </details>
+            <details id="models">
+                <summary>What can a language model decide?</summary>
+                <p>A fluent answer can quietly turn a cost estimate into a claim about money saved. I wrote the public claims once. The optional model can select evidence IDs and propose settings. Code checks them before the page renders anything. This limits the questions it can answer.</p>
+                <p>I’d expand the vocabulary after adding sources and <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/05bfd8b46c72052d302b6e52f6efd38bfdd50aa0/_tools/assistant.test.mjs#L38-L228">tests for misleading questions</a>. Try asking <a href="/ask.html">which savings were measured</a>.</p>
+            </details>
+            <details id="privacy">
+                <summary>Why can’t I share a job comparison by URL?</summary>
+                <p>A link with the job description in it would be easy to pass along. It could also leave a copy in browser history and server logs. I keep the input out of the URL. A scenario handoff passes only validated settings through this tab. That means a copied link won’t recreate private input.</p>
+                <p>I’d add more shareable examples as public presets after reviewing their inputs. See <a href="/operations.html#builder">the scenario builder</a> and the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/05bfd8b46c72052d302b6e52f6efd38bfdd50aa0/_tools/assistant.test.mjs#L417-L481">scenario handoff tests</a>.</p>
+            </details>
+            <details id="delivery">
+                <summary>What still works when a service goes down?</summary>
+                <p>I serve each case study as HTML. The browser loads the calculation when someone opens a lab. A hosted notebook would make large models easier to run, but a sleeping server could take the example offline. The tradeoff is a smaller model and a download on the first visit.</p>
+                <p>Try the <a href="/telemetry.html?start=4635&amp;votes=116">one-vote change</a>. I’d move an experiment to a server if a useful model no longer fit on a phone, and keep a labeled result here for comparison.</p>
+            </details>
+            <details id="split">
+                <summary>What counts as a new example?</summary>
+                <p>Randomly splitting windows let me compare classifiers with positives in every set. But all 5,425 test positions also appeared in training. For a second question, how well the checks transfer, I held out whole groups of channels. That left only nine labeled intervals to test.</p>
+                <p>With incident IDs I’d group related channels by incident and reserve later events. See <a href="/rover-windows.html">the overlapping readings</a> and the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/544de09dd23981e1a5327ab7f935cf5fc7309df8/_tools/research/PROTOCOL.md">split rules</a>.</p>
+            </details>
+        </section>
+        <nav class="note-more note-links" aria-label="Next steps">
+            <a href="/labs.html">Try the labs</a>
+            <a href="/engineering.html">Code and test results</a>
+            <a href="/experience.html">My experience</a>
+            <a href="/#contact">Contact me</a>
+            <button type="button" class="copy-page" hidden>Copy link</button>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

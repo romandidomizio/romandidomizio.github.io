@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='; media-src 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Roman Di Domizio | Software Engineering, Cybersecurity, &amp; Applied AI</title>
-    <meta name="description" content="I review satellite ground software and build AI tools at Lockheed Martin Space. Explore my engineering experience, projects, skills and résumé.">
+    <meta name="description" content="At Lockheed Martin Space, I assess the security of satellite ground software and build Python and AI tools to automate the reviews I perform.">
     <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/">
+    <link rel="alternate" type="application/json" title="Engineering profile" href="https://romandidomizio.com/profile.json">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Roman Di Domizio | Software Engineering, Cybersecurity, &amp; Applied AI">
-    <meta property="og:description" content="I review satellite ground software and build AI tools at Lockheed Martin Space. Explore my engineering experience, projects, skills and résumé.">
+    <meta property="og:description" content="At Lockheed Martin Space, I assess the security of satellite ground software and build Python and AI tools to automate the reviews I perform.">
     <meta property="og:url" content="https://romandidomizio.com/">
     <meta property="og:image" content="https://romandidomizio.com/img/share/index.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -26,7 +26,7 @@
     <meta property="og:image:alt" content="Roman Di Domizio, software engineering, cybersecurity and applied AI">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Roman Di Domizio | Software Engineering, Cybersecurity, &amp; Applied AI">
-    <meta name="twitter:description" content="I review satellite ground software and build AI tools at Lockheed Martin Space. Explore my engineering experience, projects, skills and résumé.">
+    <meta name="twitter:description" content="At Lockheed Martin Space, I assess the security of satellite ground software and build Python and AI tools to automate the reviews I perform.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/index.jpg">
     <meta name="twitter:image:alt" content="Roman Di Domizio, software engineering, cybersecurity and applied AI">
     <script type="application/ld+json">
@@ -58,19 +58,38 @@
         "https://github.com/romandidomizio",
         "https://www.linkedin.com/in/roman-di-domizio"
       ],
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": "Cyber Systems Security Engineering Associate",
+        "skills": [
+          "Software security assessments",
+          "Python",
+          "AI-assisted report verification"
+        ]
+      },
       "knowsAbout": [
         "Software engineering",
+        "Software assurance",
         "Cybersecurity",
         "Applied AI",
-        "Cloud infrastructure"
-      ]
+        "Multi-agent systems",
+        "Python",
+        "Cloud infrastructure",
+        "Kubernetes"
+      ],
+      "subjectOf": {
+        "@type": "DigitalDocument",
+        "name": "Engineering profile",
+        "url": "https://romandidomizio.com/profile.json",
+        "encodingFormat": "application/json"
+      }
     },
     {
       "@type": "WebPage",
       "@id": "https://romandidomizio.com/#page",
       "url": "https://romandidomizio.com/",
       "name": "Roman Di Domizio | Software Engineering, Cybersecurity, & Applied AI",
-      "description": "I review satellite ground software and build AI tools at Lockheed Martin Space. Explore my engineering experience, projects, skills and résumé.",
+      "description": "At Lockheed Martin Space, I assess the security of satellite ground software and build Python and AI tools to automate the reviews I perform.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -93,9 +112,16 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
-    <script defer src="/js/navigation.js"></script>
-    <script defer src="/js/contact.js"></script>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <script defer src="/js/contact.js?v=4ce3e9407f05"></script>
+    <link rel="stylesheet" href="/css/film.css?v=a9efc65e7b40">
+    <script defer src="/js/film.js?v=3caa4bb4482b"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -116,12 +142,30 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
                     <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -153,8 +197,13 @@
                         <a href="/experience.html" class="hm-btn hm-btn-primary">Work experience <span aria-hidden="true">→</span></a>
                         <a href="/projects.html" class="hm-btn hm-btn-ghost">See my projects</a>
                     </div>
+                    <nav class="hm-shortcuts" aria-label="More ways to explore">
+                        <a href="/Roman-Di-Domizio-Resume.pdf" class="hm-resume" download>Download résumé<span class="hm-sr-only"> (PDF)</span></a>
+                        <a href="/labs.html">Labs</a>
+                        <a href="#contact">Contact</a>
+                    </nav>
                 </div>
-                <img src="/img/web/headshot-552.webp" srcset="/img/web/headshot-320.webp 320w, /img/web/headshot-552.webp 552w" sizes="(max-width: 600px) 160px, (max-width: 768px) 190px, 260px" alt="Roman Di Domizio" class="hm-portrait" width="552" height="875" fetchpriority="high">
+                <img src="/img/web/headshot-552.webp" srcset="/img/web/headshot-320.webp 320w, /img/web/headshot-552.webp 552w" sizes="(max-width: 768px) 24vw, 260px" alt="Roman Di Domizio" class="hm-portrait" width="552" height="875" fetchpriority="high">
             </div>
         </section>
 
@@ -166,34 +215,75 @@
                 <article class="hm-card hm-feature">
                     <p class="hm-eyebrow">Software assurance and AI</p>
                     <h3>Lockheed Martin Space</h3>
-                    <p>I’ve delivered accreditation packages covering <strong>4,000+ security checks and static analysis findings</strong> in total. I designed three AI tools and maintain two funded prototypes.</p>
+                    <p>As a Cyber Systems Security Engineering Associate, I’ve delivered accreditation packages covering <strong>4,000+ security checks and static analysis findings</strong> in total. I designed three AI tools and maintain two funded prototypes.</p>
                     <dl class="hm-benchmarks">
                         <div>
                             <dt>Verifying 366 security rules, including human review</dt>
                             <dd>About 30&nbsp;hours <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;hours</dd>
                         </div>
                         <div>
-                            <dt>Comparing two scans</dt>
+                            <dt>Comparing two scans in a separate test</dt>
                             <dd>About 50&nbsp;minutes <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;minutes</dd>
                         </div>
+                        <div>
+                            <dt>Generating a report before peer review</dt>
+                            <dd>About 2 hours</dd>
+                        </div>
                     </dl>
-                    <a class="hm-arrow" href="/experience.html#assurance">How the tools work <span aria-hidden="true">→</span></a>
+                    <div class="hm-review-links">
+                        <a class="hm-arrow" href="/experience.html#assurance">How the tools work <span aria-hidden="true">→</span></a>
+                        <a class="hm-arrow" href="/operations.html?mission=audit">Demo · Fictional review <span aria-hidden="true">→</span></a>
+                    </div>
                 </article>
                 <article class="hm-card hm-feature">
                     <p class="hm-eyebrow">Platforms and leadership</p>
                     <h3>AI systems and product teams</h3>
-                    <p>At <strong>WeOwnNet</strong>, I ran a production AI platform on DigitalOcean Kubernetes and moved retrieval storage to PostgreSQL with pgvector.</p>
+                    <p>At <strong>WeOwnNet</strong>, I helped deploy and operate a production AI platform on DigitalOcean Kubernetes and moved retrieval storage to PostgreSQL with pgvector.</p>
                     <p>At <strong>The Verse</strong>, I helped form the WalkXR AI team and led weekly sprints. My simulator cut storyboard testing time by <strong>about 90%</strong>.</p>
-                    <p>At <strong>HackCU</strong>, I led a three-person team through a five-month React redesign. Hackathon attendance rose <strong>58%</strong> that year.</p>
+                    <p>At <strong>HackCU</strong>, I led a three-person team through a five-month React redesign. Hackathon attendance rose <strong>58%</strong> that cycle.</p>
                     <a class="hm-arrow" href="/experience.html#weownnet">Explore earlier roles <span aria-hidden="true">→</span></a>
                 </article>
             </div>
         </section>
 
+        <section class="hm-section film-home" id="film" aria-labelledby="film-heading">
+            <div>
+                <p class="hm-eyebrow">One minute · Narrated</p>
+                <h2 class="hm-h2" id="film-heading">Engineering overview</h2>
+                <p class="hm-section-sub">I build tools for the security checks I perform. See how that work connects to my background in AI, cloud infrastructure and software development.</p>
+                <a class="hm-arrow" href="/film.html#transcript">Read the transcript <span aria-hidden="true">→</span></a>
+            </div>
+            <!-- player -->
+            <div class="film-player" role="group" aria-label="Engineering overview, narrated one-minute film">
+                <a class="film-poster" href="/videos/engineering-overview.mp4" aria-label="Play · 1:00 · Engineering overview, narrated">
+                    <img src="/img/web/engineering-overview-640.webp" width="640" height="360" loading="lazy" alt="Engineering overview by Roman Di Domizio">
+                    <span><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path fill="currentColor" d="M1 0 15 8 1 16Z"/></svg> Play · 1:00</span>
+                </a>
+                <p class="film-captions" hidden></p>
+                <div class="film-controls" hidden>
+                    <button type="button" data-film-play>Play</button>
+                    <label class="film-seek"><span class="hm-sr-only">Position in the film</span><input type="range" min="0" max="60" step="1" value="0" aria-valuetext="0 seconds of 60"></label>
+                    <span data-film-clock aria-hidden="true">0:00 / 1:00</span>
+                    <button type="button" data-film-mute>Mute</button>
+                    <label class="film-volume"><span>Volume</span><input data-film-volume type="range" min="0" max="100" value="100"></label>
+                    <button type="button" data-film-cc aria-pressed="true" title="Captions">
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="M10 9H6v6h4m8-6h-4v6h4"/></svg>
+                        <span>Captions</span>
+                    </button>
+                    <button type="button" data-film-full title="Full screen" hidden>
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+                        <span>Full screen</span>
+                    </button>
+                </div>
+                <p class="film-message" role="status"></p>
+            </div>
+            <!-- /player -->
+        </section>
+
         <section class="hm-section" id="skills" aria-labelledby="skills-heading">
             <div class="hm-section-head">
                 <h2 id="skills-heading" class="hm-h2">Skills</h2>
-                <p class="hm-section-sub">I build software, connect AI models to the data they need, and run cloud infrastructure. I also lead small teams, turn user feedback into requirements, and plan releases.</p>
+                <p class="hm-section-sub">I use Python, applied AI, and cloud infrastructure at work and in my <a href="/projects.html#in-progress">side projects</a>. I also lead small teams, turn user feedback into requirements, and plan releases.</p>
             </div>
             <div class="hm-grid hm-grid-2 hm-skills">
                 <article class="hm-card hm-skill-card">
@@ -210,7 +300,11 @@
                 <article class="hm-card hm-skill-card">
                     <h3>AI Automation</h3>
                     <p>I build agents that draft and verify reports at <a href="/experience.html#assurance">Lockheed Martin Space</a>. I connected models to external tools at <a href="/experience.html#weownnet">WeOwnNet</a>. At <a href="/experience.html#walkxr">The Verse</a>, I built a retrieval pipeline and designed how multiple agents would share context.</p>
-                    <a class="hm-arrow" href="/telemetry.html">Try my two-agent demo <span aria-hidden="true">→</span></a>
+                    <details class="term-help" id="ai-terms">
+                        <summary>How do RAG and MCP help an agent?</summary>
+                        <p><dfn>Retrieval-augmented generation (RAG)</dfn> gives a model relevant source material before it writes. A reviewer can check whether a claim matches those sources.</p>
+                        <p><dfn>Model Context Protocol (MCP)</dfn> gives an application a standard way to connect to tools and data. The application still decides which actions to allow.</p>
+                    </details>
                     <div class="hm-tags">
                         <span class="hm-tag">Multi-agent workflows</span>
                         <span class="hm-tag">Shared memory</span>
@@ -225,7 +319,7 @@
                 </article>
                 <article class="hm-card hm-skill-card">
                     <h3>Infrastructure</h3>
-                    <p>I deployed and operated <a href="/experience.html#weownnet">WeOwnNet’s platform</a> on DigitalOcean. I’m also studying how to design cloud infrastructure on AWS.</p>
+                    <p>I helped deploy and operate <a href="/experience.html#weownnet">WeOwnNet’s platform</a> on DigitalOcean. I’m also studying how to design cloud infrastructure on AWS.</p>
                     <div class="hm-tags">
                         <span class="hm-tag">Docker</span>
                         <span class="hm-tag">Kubernetes</span>
@@ -241,6 +335,11 @@
                 <article class="hm-card hm-skill-card">
                     <h3>DevSecOps</h3>
                     <p>I automate security scans, rotate credentials, and <a href="/experience.html#assurance">verify findings</a> against configuration requirements and engineering evidence.</p>
+                    <details class="term-help" id="security-terms">
+                        <summary>What do STIG and SAST checks cover?</summary>
+                        <p><dfn>A Security Technical Implementation Guide (STIG)</dfn> describes how to configure a product securely. A reviewer checks a setting against its rule and records the evidence.</p>
+                        <p><dfn>Static application security testing (SAST)</dfn> looks for potential issues in code without running it. Someone still needs to check whether each finding applies.</p>
+                    </details>
                     <div class="hm-tags">
                         <span class="hm-tag">Git</span>
                         <span class="hm-tag">GitHub Actions</span>
@@ -255,7 +354,7 @@
                 </article>
                 <article class="hm-card hm-skill-card">
                     <h3>Project Management</h3>
-                    <p>At <a href="/experience.html#assurance">Lockheed Martin Space</a>, I lead the six-person security verification team and use feedback from engineers to prioritize features. I’ve also led small teams through weekly sprints at <a href="/experience.html#walkxr">WalkXR</a>, user testing on <a href="/sugar.html">Sugar</a>, and the <a href="/experience.html#hackcu">HackCU</a> website launch.</p>
+                    <p>At <a href="/experience.html#assurance">Lockheed Martin Space</a>, I turn feedback from security reviews into priorities for the verification app and lead the team building it. I’ve also led small teams through weekly sprints at <a href="/experience.html#walkxr">WalkXR</a>, user testing on <a href="/sugar.html">Sugar</a>, and the <a href="/experience.html#hackcu">HackCU</a> website launch.</p>
                     <div class="hm-tags">
                         <span class="hm-tag">Jira</span>
                         <span class="hm-tag">Agile</span>
@@ -271,6 +370,7 @@
 
         <section id="contact" class="hm-section hm-contact" aria-labelledby="contact-heading">
             <h2 id="contact-heading" class="hm-h2">Get in touch</h2>
+            <p><a href="/ask.html?mode=job">Compare a role with my experience</a> or reach me directly.</p>
             <div class="hm-email-row">
                 <a id="contact-email" href="mailto:didomizio214@gmail.com">didomizio214@gmail.com</a>
                 <button id="copy-email" type="button" aria-label="Copy email address" hidden>
@@ -295,9 +395,14 @@
             <nav id="explore" class="hm-explore-actions" aria-label="Explore pages">
                 <a href="/experience.html">Experience</a>
                 <a href="/projects.html">Projects</a>
+                <a href="/labs.html">Labs</a>
+                <a href="/portfolio.html">Downloadable portfolio</a>
                 <a href="/certifications.html">Certifications</a>
                 <a href="/education.html">Education</a>
                 <a href="/about.html">About</a>
+                <a href="/profile.json">Profile (JSON)</a>
+                <a href="/llms.txt">Portfolio guide (text)</a>
+                <a href="/privacy.html">Privacy</a>
             </nav>
         </section>
     </main>

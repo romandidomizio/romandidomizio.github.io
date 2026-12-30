@@ -1,0 +1,184 @@
+{
+  "schema": "verification-batches/1",
+  "date": "2026-12-29",
+  "revision": "df32ca5a4ae717060a7bf568b41560cd41a5fb27",
+  "origin": "Independent portfolio demo · Fictional observatory · Default five checks",
+  "mode": "Measured in local headless browsers on shared Linux x86-64 compute",
+  "unit": "ms per batch",
+  "repeats": 3,
+  "measurements": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "launch": 1,
+      "setupMs": 116.9,
+      "sequential": [
+        2.7,
+        3,
+        1.1,
+        3.1,
+        3.4,
+        1.4,
+        4.5,
+        0.8,
+        0.5
+      ],
+      "parallel": [
+        5.3,
+        5.1,
+        7.8,
+        6.5,
+        5.7,
+        2.2,
+        1.8,
+        1.4,
+        1.7
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "launch": 1,
+      "setupMs": 84,
+      "sequential": [
+        4,
+        3,
+        2,
+        2,
+        2,
+        4,
+        3,
+        3,
+        2
+      ],
+      "parallel": [
+        4,
+        6,
+        3,
+        3,
+        5,
+        5,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "launch": 2,
+      "setupMs": 105.4,
+      "sequential": [
+        2.5,
+        2.9,
+        7,
+        2,
+        1.3,
+        1.1,
+        1.6,
+        0.6,
+        1
+      ],
+      "parallel": [
+        7,
+        3.5,
+        1.9,
+        8.6,
+        1.5,
+        3.5,
+        2.1,
+        3.7,
+        1.2
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "launch": 2,
+      "setupMs": 328,
+      "sequential": [
+        22,
+        13,
+        10,
+        5,
+        3,
+        10,
+        12,
+        8,
+        9
+      ],
+      "parallel": [
+        36,
+        29,
+        6,
+        5,
+        12,
+        10,
+        10,
+        9,
+        12
+      ]
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "launch": 3,
+      "setupMs": 247.1,
+      "sequential": [
+        1.3,
+        2.5,
+        2.5,
+        2.9,
+        0.8,
+        2.2,
+        1.3,
+        0.7,
+        1.7
+      ],
+      "parallel": [
+        4.7,
+        2.1,
+        4.1,
+        4.7,
+        2.3,
+        1.3,
+        2.1,
+        1.2,
+        1.1
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "launch": 3,
+      "setupMs": 77,
+      "sequential": [
+        4,
+        2,
+        2,
+        7,
+        3,
+        2,
+        3,
+        2,
+        1
+      ],
+      "parallel": [
+        4,
+        4,
+        2,
+        2,
+        2,
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  ],
+  "workers": 2,
+  "warmup": 2,
+  "runs": 9,
+  "batch": 32,
+  "checks": 5
+}

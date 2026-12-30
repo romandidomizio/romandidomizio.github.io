@@ -24,7 +24,7 @@
 .study h2 + p { margin-top: 0.85rem; }
 .study-columns > section > p + h2 { margin-top: var(--hm-section-gap); }
 .study-aside {
-    background: linear-gradient(125deg, rgba(19, 40, 64, 0.69), var(--hm-panel));
+    background: linear-gradient(125deg, var(--hm-sheen, rgba(19, 40, 64, 0.69)), var(--hm-panel));
     border: 1px solid var(--hm-border);
     border-radius: var(--hm-radius);
     padding: var(--hm-entry-inset);
@@ -47,7 +47,7 @@
 .listing-flow { margin: 1.35rem 0 0; padding-left: 1.5rem; }
 .listing-flow li { padding-left: 0.35rem; }
 .listing-flow li + li { margin-top: 1.15rem; }
-.listing-flow li::marker { color: var(--hm-accent); font-family: var(--hm-font-accent); }
+.listing-flow li::marker { color: var(--hm-accent); font-family: var(--hm-font-accent); font-weight: 500; }
 .listing-flow h3 { font-size: 1.08rem; margin-bottom: 0.25rem; }
 .study-close { margin-top: var(--hm-section-gap); max-width: var(--hm-reading-width); }
 .study-source { font-size: 0.95rem; margin-top: 1.3rem; }
@@ -66,3 +66,13 @@
     .study-actions .hm-btn { padding: 0.75rem 1rem; }
     .study-next { gap: 0.3rem; }
 }
+
+.window-pair { margin: 1.4rem 0; padding: 1.15rem 0; border-block: 1px solid var(--hm-border); }
+.window-pair > div { max-width: 29rem; font: 500 0.875rem/1.5 var(--hm-font-accent); }
+.window-pair span { display: block; }
+.window-pair span:last-child { text-align: right; }
+.window-pair svg { display: block; margin: 0.35rem 0; width: 100%; fill: var(--hm-accent); }
+.window-pair svg rect + rect { fill: var(--hm-accent-2); }
+.window-pair path { stroke: var(--hm-text); stroke-width: 1.8; stroke-dasharray: 2 2; }
+.window-pair figcaption { margin-top: 0.75rem; color: var(--hm-muted); font-size: 0.95rem; }
+.study-close > h2:not(:first-child) { margin-top: var(--hm-section-gap); }

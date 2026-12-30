@@ -5,7 +5,7 @@ import subprocess
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
-from site_meta import PAGES, ROOT, SITE, address
+from site_meta import PAGES, ROOT, SITE, THEME, address
 
 
 class Document(HTMLParser):
@@ -19,7 +19,7 @@ class Document(HTMLParser):
         self.canonicals = []
         self.titles = 0
         self.structured = []
-        self.in_json = False
+        self.in_json = self.in_theme = False
         self.feed(path.read_text())
         self.close()
 
@@ -38,7 +38,8 @@ class Document(HTMLParser):
                      f'Inline handler or style in <{tag}>')
         if tag == 'script':
             self.in_json = attrs.get('type') == 'application/ld+json'
-            self.require('src' in attrs or self.in_json, 'Unexpected inline script')
+            self.in_theme = attrs == {'data-theme-init': None}
+            self.require('src' in attrs or self.in_json or self.in_theme, 'Unexpected inline script')
         if tag == 'h1':
             self.titles += 1
         if tag == 'img':
@@ -58,12 +59,14 @@ class Document(HTMLParser):
             self.link(attrs['content'])
 
     def handle_data(self, data):
+        if self.in_theme:
+            self.require(data == THEME, 'Unexpected theme initializer')
         if self.in_json:
             self.structured.append(json.loads(data))
 
     def handle_endtag(self, tag):
         if tag == 'script':
-            self.in_json = False
+            self.in_theme = self.in_json = False
 
     def link(self, value, outbound=False):
         url = urlsplit(urljoin(self.url, value))
@@ -79,7 +82,9 @@ class Document(HTMLParser):
 
 
 def main():
-    for tool in ['site_meta.py', 'navigation.py']:
+    if not (ROOT / 'favicon.ico').is_file():
+        raise SystemExit('Missing the conventional favicon fallback')
+    for tool in ['site_meta.py', 'navigation.py', 'lab_pages.py']:
         subprocess.run([sys.executable, str(ROOT / '_tools' / tool), '--check'], check=True)
     docs = {p.name: Document(p) for p in sorted(ROOT.glob('*.html'))}
     for doc in docs.values():

@@ -1,0 +1,97 @@
+Engineering overview | Roman Di Domizio
+
+https://romandidomizio.com/film.html
+
+The first paragraph of each chapter gives the narration. The rest describes what appears on screen.
+
+0:00 to 0:10 | Software assurance
+
+At Lockheed Martin Space, Roman reviews the security of satellite ground software. He builds Python tools to automate checks he performs himself.
+
+A portrait identifies Roman Di Domizio of Boulder, Colorado, as Cyber Systems Security Engineering Associate at Lockheed Martin Space. His accreditation work covers 4,000+ STIG checks and static analysis findings combined. He designed three AI tools. Two received prototype funding.
+
+During his internship, his team’s AI prototype placed in the top 10 of 50+ intern projects.
+
+0:10 to 0:18 | Two review benchmarks
+
+Verifying 366 rules went from about 30 hours to three, including human review.
+
+The left chart compares verification time for 366 Red Hat Enterprise Linux 8 STIG rules. The team’s app cut that time from about 30 hours to 3 hours, including human review. Verification is one of Roman’s three projects at Lockheed. He leads its six-person team.
+
+The right chart shows a separate result. Running independent checks in parallel cut scan comparison time from about 50 minutes to 3 minutes. See the results and their scope.
+
+0:18 to 0:24 | AI for assessment reports
+
+His reporting pipeline uses AI agents to check drafts against source records.
+
+A check mark appears as a stack of pages fills in. Roman’s Python pipeline coordinates agents that draft, verify and revise each section. A full report takes about two hours to generate before peer review.
+
+0:24 to 0:30 | Running an AI platform
+
+At WeOwnNet, Roman helped run a production AI platform on Kubernetes.
+
+An illustration of stacked servers accompanies Roman’s role as AI Platform Engineer at WeOwnNet. He helped deploy and operate the platform on DigitalOcean Kubernetes with Docker and Helm. He moved retrieval storage to PostgreSQL with pgvector.
+
+0:30 to 0:36 | Testing WalkXR storyboards
+
+At The Verse, his simulator cut storyboard testing time by about 90%.
+
+A diagram branches into possible paths. As an AI Project Management Intern at The Verse, Roman built WalkXR’s first retrieval pipeline with help from an AI engineering intern. He designed how agents would hand off work.
+
+0:36 to 0:40 | HackCU’s website
+
+He led the team that launched HackCU’s website.
+
+A cursor points to the team’s website link on this portfolio. As volunteer Tech Director, Roman led a three-person team from Figma to a React and Tailwind CSS launch in five months. Hackathon attendance rose 58% that cycle.
+
+0:40 to 0:47 | Capstone and coursework
+
+His projects include a marketplace for surplus food and a machine learning study of rover data.
+
+As co-founder and technical lead of Sugar, Roman designed the React Native app. His team built the API with Node.js and MongoDB. An independent portfolio demo shows a fictional free listing in a cart with a $0.00 total.
+
+For his Curiosity coursework, Roman compared four classifiers on 6,100 NASA readings with one labeled event. A plot shows five-reading averages from channel P-10.
+
+0:47 to 0:52 | CU Boulder
+
+Roman earned his computer science degree at CU Boulder.
+
+Roman graduated from the University of Colorado Boulder in May 2025 with a B.S. in Computer Science. A photograph shows him in his hockey uniform. He played three seasons of ACHA Division I hockey.
+
+0:52 to 1:00 | Credentials and training
+
+He holds CompTIA Security+ and completed NASA’s Open Science training.
+
+Two check marks highlight CompTIA Security+ and NASA Open Science 101. Security+ is valid through July 2029. Roman completed the NASA training in May 2026. The closing frame points to his experience, projects and résumé at romandidomizio.com.
+
+Credits
+
+I made this video with AI assistance, original motion graphics and two captures from this portfolio. The illustrations are independent of employer systems. The voice is a synthetic narrator.
+
+The photographs are from my portfolio. Hockey photo © adknutson135. The typefaces are Orbitron, Space Grotesk and Roboto Mono.
+
+The plot uses the Mars Science Laboratory series released by Hundman and colleagues in 2018. Read the paper.
+
+Sources
+
+https://romandidomizio.com/experience.html#assurance
+
+https://romandidomizio.com/experience.html#internship
+
+https://romandidomizio.com/experience.html#work-results
+
+https://romandidomizio.com/experience.html#weownnet
+
+https://romandidomizio.com/experience.html#walkxr
+
+https://romandidomizio.com/experience.html#hackcu
+
+https://romandidomizio.com/sugar.html
+
+https://romandidomizio.com/curiosity.html
+
+https://romandidomizio.com/education.html
+
+https://romandidomizio.com/certifications.html
+
+https://arxiv.org/abs/1802.04431

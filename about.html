@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>About Roman Di Domizio | AI, aerospace and hockey</title>
-    <meta name="description" content="How I went from college hockey and small AI projects to building multi-agent systems, and why I want to work on mission software and human spaceflight.">
+    <title>About Roman Di Domizio | Cybersecurity, AI and hockey</title>
+    <meta name="description" content="I assess satellite ground software at Lockheed Martin Space and automate parts of those reviews with Python and AI. I played hockey for CU Boulder.">
     <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://romandidomizio.com/about.html">
+    <link rel="alternate" type="application/json" title="Engineering profile" href="https://romandidomizio.com/profile.json">
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="About Roman Di Domizio | AI, aerospace and hockey">
-    <meta property="og:description" content="How I went from college hockey and small AI projects to building multi-agent systems, and why I want to work on mission software and human spaceflight.">
+    <meta property="og:title" content="About Roman Di Domizio | Cybersecurity, AI and hockey">
+    <meta property="og:description" content="I assess satellite ground software at Lockheed Martin Space and automate parts of those reviews with Python and AI. I played hockey for CU Boulder.">
     <meta property="og:url" content="https://romandidomizio.com/about.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/about.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -25,8 +25,8 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Roman Di Domizio on the ice for CU Boulder">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="About Roman Di Domizio | AI, aerospace and hockey">
-    <meta name="twitter:description" content="How I went from college hockey and small AI projects to building multi-agent systems, and why I want to work on mission software and human spaceflight.">
+    <meta name="twitter:title" content="About Roman Di Domizio | Cybersecurity, AI and hockey">
+    <meta name="twitter:description" content="I assess satellite ground software at Lockheed Martin Space and automate parts of those reviews with Python and AI. I played hockey for CU Boulder.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/about.jpg">
     <meta name="twitter:image:alt" content="Roman Di Domizio on the ice for CU Boulder">
     <script type="application/ld+json">
@@ -58,19 +58,38 @@
         "https://github.com/romandidomizio",
         "https://www.linkedin.com/in/roman-di-domizio"
       ],
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": "Cyber Systems Security Engineering Associate",
+        "skills": [
+          "Software security assessments",
+          "Python",
+          "AI-assisted report verification"
+        ]
+      },
       "knowsAbout": [
         "Software engineering",
+        "Software assurance",
         "Cybersecurity",
         "Applied AI",
-        "Cloud infrastructure"
-      ]
+        "Multi-agent systems",
+        "Python",
+        "Cloud infrastructure",
+        "Kubernetes"
+      ],
+      "subjectOf": {
+        "@type": "DigitalDocument",
+        "name": "Engineering profile",
+        "url": "https://romandidomizio.com/profile.json",
+        "encodingFormat": "application/json"
+      }
     },
     {
       "@type": "ProfilePage",
       "@id": "https://romandidomizio.com/about.html#page",
       "url": "https://romandidomizio.com/about.html",
-      "name": "About Roman Di Domizio | AI, aerospace and hockey",
-      "description": "How I went from college hockey and small AI projects to building multi-agent systems, and why I want to work on mission software and human spaceflight.",
+      "name": "About Roman Di Domizio | Cybersecurity, AI and hockey",
+      "description": "I assess satellite ground software at Lockheed Martin Space and automate parts of those reviews with Python and AI. I played hockey for CU Boulder.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -86,6 +105,23 @@
       },
       "mainEntity": {
         "@id": "https://romandidomizio.com/#roman"
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Roman Di Domizio",
+            "item": "https://romandidomizio.com/about.html"
+          }
+        ]
       }
     }
   ]
@@ -93,8 +129,13 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
-    <script defer src="/js/navigation.js"></script>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -115,12 +156,30 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" class="hdr-btn">Experience</a>
                     <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" aria-current="page" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -139,7 +198,7 @@
         <header class="hm-page-header">
             <p class="hm-eyebrow">About</p>
             <h1 class="hm-page-title">Roman Di Domizio</h1>
-            <p class="hm-page-sub">I’m a cybersecurity engineer, a lifelong hockey player, and a computer science graduate of the University of Colorado Boulder.</p>
+            <p class="hm-page-sub">I assess the security of satellite ground software at <a href="/experience.html#assurance">Lockheed Martin Space</a> and build Python and AI tools to automate parts of those assessments. I’m also a lifelong hockey player and a <a href="/education.html#degree">CU Boulder computer science graduate</a>.</p>
         </header>
 
         <section class="hm-media-split hm-about-section" aria-labelledby="boulder">
@@ -148,6 +207,7 @@
                 <p>For three seasons at CU, I spent more than 20 hours a week playing ACHA Division I hockey for the Buffs. The rest of my schedule had to fit around practices, games, and a computer science degree. I learned to plan ahead and to be someone my teammates could count on.</p>
                 <p>I loved the variety in computer science. One class had me figuring out how to keep a camera behind a moving UFO. In another, I watched people try to list food on my capstone team’s app.</p>
                 <p>I still love getting on the ice. Living in Colorado also means I can spend a weekend snowboarding, hiking, or biking in the mountains around Boulder.</p>
+                <a class="hm-arrow" href="/film.html">Watch my narrated engineering overview <span aria-hidden="true">→</span></a>
             </div>
             <img src="/img/web/hockey-840.webp" srcset="/img/web/hockey-420.webp 420w, /img/web/hockey-840.webp 840w" sizes="(max-width: 768px) min(92vw, 370px), min(30vw, 346px)" alt="Roman in his CU Boulder hockey uniform on the ice" class="hm-photo" width="840" height="840">
         </section>
@@ -156,15 +216,16 @@
             <h2 class="hm-h2" id="work">How I learned to build multi-agent systems</h2>
             <p>One of my first AI projects fit on a <a href="/projects.html#mancala">Mancala board</a>. I took classes in artificial intelligence and programming with large language models at CU. For Mancala, I wrote two Python agents. The fun part was getting one to skip entire branches of the search without changing its move.</p>
             <p>At <a href="/experience.html#walkxr">The Verse</a>, the challenge was getting agents to work together. I built WalkXR’s first retrieval pipeline and designed a multi-agent system in LangGraph, deciding what each agent needed to know and what to pass along to the next one.</p>
-            <p>I went on to deploy and run <a href="/experience.html#weownnet">WeOwnNet’s</a> production AI platform on Kubernetes. Connecting models to tools and evaluating the cost of hosting them got me interested in the infrastructure behind each request.</p>
+            <p>I went on to help deploy and run <a href="/experience.html#weownnet">WeOwnNet’s</a> production AI platform on Kubernetes. Connecting models to tools and evaluating the cost of hosting them got me interested in the infrastructure behind each request.</p>
             <p>I use AI coding assistants to build my <a href="/projects.html#in-progress">side projects</a> and keep experimenting with AI features of my own. I’m designing a <a href="/projects.html#local-ai">local AI system</a> with shared memory so my agents can pick up a project after a week away and remember why I made a decision.</p>
         </section>
 
         <section class="hm-about-section" aria-labelledby="reviews">
             <h2 class="hm-h2" id="reviews">Putting AI to work in software reviews</h2>
-            <p>When I joined <a href="/experience.html#assurance">Lockheed Martin Space</a> as an intern, my team encouraged me to use that AI experience to make our work more efficient. Reviewing software myself, I saw how much time it took to find the engineering record behind a single security finding.</p>
-            <p>Today I work on three projects as a Cyber Systems Security Engineering Associate. On one of them, I lead a six-person team building an application that checks security findings against those records.</p>
-            <p>That application is one of two AI tools I designed that received funding. The other is a Python reporting pipeline I built. One agent drafts each section and another checks it against the sources. The agents revise and verify the draft before an engineer reviews the report.</p>
+            <p>During my <a href="/experience.html#internship">internship at Lockheed Martin Space</a>, I saw how long it could take to track down the engineering record behind a single security finding. My team encouraged me to put my AI experience to work on that problem.</p>
+            <p>Today, as a <a href="/experience.html#assurance">Cyber Systems Security Engineering Associate</a>, I perform software security assessments and keep looking for steps I can automate. I designed three AI tools for that work. Two received prototype funding, and I test and maintain both.</p>
+            <p>On one of my three projects, I lead a six-person team building a Python app that checks security findings against engineering records.</p>
+            <p>I also built a Python pipeline for assessment reports. One agent drafts each section and another checks it against the sources. The agents revise and verify the draft before an engineer reviews the report.</p>
         </section>
 
         <section class="hm-about-section" aria-labelledby="products">
@@ -175,10 +236,15 @@
 
         <section class="hm-about-section" id="interests" aria-labelledby="interests-heading">
             <h2 class="hm-h2" id="interests-heading">Where I’d like to take this work</h2>
-            <p>I’d love to take what I’ve learned about retrieval to a big tech company and build developer tools that trace answers back to specific files in an unfamiliar codebase. I’m interested in when a second agent catches a mistake and when both agents miss it. I built the <a href="/telemetry.html">Curiosity alert lab</a> to explore that question, and I’d like to study it further at an AI lab.</p>
+            <p>I’d love to take what I’ve learned about retrieval to a big tech company and build developer tools that trace answers back to specific files in an unfamiliar codebase. At an AI lab, I’d like to study what happens when one agent checks another’s draft against its sources. When does the second agent catch an unsupported claim, and when do both miss it?</p>
             <p>In national defense and aerospace, I want to bring that same focus on evidence to autonomous systems and mission software. My <a href="/curiosity.html">analysis of Curiosity’s power readings</a> raised a question I’d like to explore in human spaceflight. When a spacecraft flags an unusual reading, what information would help the crew and flight controllers decide what to do next?</p>
             <p>I’m <a href="/education.html#plans">applying to master’s programs in aerospace engineering and space systems engineering</a> to better understand the hardware and mission operations behind those decisions.</p>
         </section>
+        <nav class="hm-explore-actions" aria-label="Profile formats">
+            <a href="/Roman-Di-Domizio-Resume.pdf">Résumé (PDF)</a>
+            <a href="/profile.json">Profile (JSON)</a>
+            <a href="/llms.txt">Portfolio guide (text)</a>
+        </nav>
     </main>
 
     <footer class="site-footer">
@@ -187,6 +253,8 @@
             <nav class="site-footer-links" aria-label="Footer">
                 <a href="mailto:didomizio214@gmail.com">Email</a>
                 <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
                 <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>

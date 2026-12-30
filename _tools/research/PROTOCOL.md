@@ -1,0 +1,62 @@
+# What changes when I hold out a channel?
+
+**MSL-1 · 29 December 2026 · recorded research evaluation**
+
+I use two splits to answer two different questions about the Mars Science Laboratory data. Which changes stand out against the earlier readings for that channel? Can a classifier trained on other channels recognize a labeled reading here? This is a portfolio extension. The [original coursework](https://github.com/romandidomizio/space-autonomy/tree/a71ac9d291b7a138276a6e908ca555c3bbad5f00/AegisNav-Anomaly-Detection) used overlapping windows within a single P-10 stream.
+
+I fixed the rules here and in [protocol.json](protocol.json) after inspecting the public documentation, labels and file integrity, before comparing any new predictions with held-out labels. Those labels are public. The splits are a design choice, with no claim of a blinded study or formal preregistration. Calibration writes numeric cutoffs separately. The evaluator checks them before scoring. A new cutoff or policy belongs in a separate exploratory result.
+
+## What the files establish
+
+I follow [Telemanom](https://github.com/khundman/telemanom/tree/2e6c5b6c3558e7835601519b7bdef37c649bdbdc) and its linked [archive, version 1](https://www.kaggle.com/datasets/patrickfleith/nasa-anomaly-detection-dataset-smap-msl/versions/1). The archive's annotation file matches the [pinned CSV](https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/labeled_anomalies.csv) byte for byte. The [input pins](inputs.json) specify member shapes and SHA-256 values. Only the first column of each 55-column array enters the models. I leave the anonymized command features out and never align channels by row number. MSL sampling is irregular. Delay is in samples.
+
+- I keep every channel identified as MSL in the CSV. That gives 27 channels, 58,317 published training rows and 73,729 test rows. There are 36 intervals, 19 point and 17 contextual. Either class counts as positive. A point anomaly can span multiple rows. An unmarked endpoint counts as negative for scoring, with no guarantee of normal operation.
+- [Hundman et al., Table 1](https://arxiv.org/abs/1802.04431v3) reports 19 distinct incident reports and 66,709 telemetry values evaluated. The CSV has no incident identifiers. I cannot recover that grouping, explain the entire difference from the raw row count or count independent physical failures. I compute denominators directly from the arrays and rules below.
+- The [author's notes](https://github.com/khundman/telemanom/issues/8) describe zero-based inclusive bounds, variable spacing and the intentional exclusion of T-10. The archive still contains that short pair of files with no CSV entry. I inventory it and exclude it. SMAP is outside scope.
+- The P-10 and P-14 test files are identical, with different training arrays and different annotation bounds. I preserve both channel records in the main totals, keep them together in the supervised split and repeat each aggregate with P-14 omitted to expose the effect of double counting. The secondary total favors neither label on scientific grounds.
+- The [release notes](https://github.com/khundman/telemanom/blob/2e6c5b6c3558e7835601519b7bdef37c649bdbdc/README.md#raw-experiment-data) describe normalization using test extrema. The [author also reported a scaling problem](https://github.com/khundman/telemanom/issues/23). Some values fall outside the advertised range. I keep the supplied scale and cannot undo dependence on later data. Causality below applies from the supplied arrays onward. These experiments cannot establish operational readiness.
+
+## Two splits fixed before windowing
+
+1. **Published streams.** I fit a separate reference for each channel on the first 75% (rounded down) of the supplied training array. I reserve its last 25% for calibration. I verify lengths, finiteness, range, degeneracy and that the CSV describes the test stream. The training streams are unlabeled. They may contain unusual behavior, including long constant stretches. I treat them as a reference and make no claim that every training sample is normal. No anomaly labels enter fitting, retrieval or calibration. Each test stream stays intact for evaluation.
+2. **Supervised transfer.** I repurpose only the published test arrays. I assign complete channel families F, M and T to fitting, D and S to validation, and C and P to final evaluation. This keeps channels with related names, exactly repeated test data and matching full command traces together. Prefixes are a conservative grouping heuristic. The data lacks a complete incident map, so residual relationships are possible. I keep complete streams including all unmarked spans. This probes held-out channels. A single P-10 interval cannot establish performance on future events.
+
+Each sample key consists of channel, source stream and zero-based position. I split these keys first. Each partition loses its first 49 endpoints for history, even when more context exists on the other side of a boundary. A complete 50-reading trailing window ends at each remaining position. Stride is one. Forecast horizon, lookahead and additional smoothing are zero. No window crosses a boundary. Each prediction refers only to the label at its **last** position. I never expand a positive label to every overlapping window. All methods in a split use the same eligible positions. Overlap within a partition still makes nearby scores dependent.
+
+I sort each interval together with its class and preserve adjacent intervals separately. Missing members, mismatched hashes, incorrect shapes, nonfinite values, incomplete annotation pairs, overlapping bounds and impossible partitions stop the run. There is no imputation. A constant feature remains eligible. I set its scale to one when the fit standard deviation falls below 0.000000001.
+
+## Checks, retrieval and routing
+
+Every window yields the final value, mean, population standard deviation, minimum, maximum, final minus first value, mean of the last five minus mean of the previous 45, mean absolute step, largest absolute step and population standard deviation of the steps. Each column uses the mean and population standard deviation of fitting windows only. I round scores and distances to ten decimals before comparisons. Model settings and the seed (42) are in the protocol.
+
+- **Statistical** uses the absolute standardized final value. **Temporal** uses the absolute standardized five-versus-45 contrast. **Isolation forest** uses the negative of the fitted sample score. These three checks form the published workflow. I also evaluate each separately in both experiments.
+- **Supervised** comparisons use balanced logistic regression, a balanced random forest, a balanced RBF support vector classifier and gradient boosting. The support vector score is a signed margin. The other classifiers use their class-one output. The supervised workflow combines the statistical and temporal checks with the random forest. The other classifiers remain separate comparisons. A deterministic stratified dummy draws against the fit prevalence using a seeded uniform variate per channel and endpoint. It has no ranking. Model outputs are scores, with no calibration to a probability of physical failure.
+- **Calibration.** For each published check I flag scores strictly above the 99th percentile of its reserved calibration scores. For supervised methods I choose the observed validation score giving the highest endpoint F1 with an inclusive cutoff, taking the highest cutoff in a tie. I leave the dummy at its fit prevalence. Percentiles for thresholds use the higher observed order statistic. No test labels enter these operations.
+- **Retrieval.** Within each fit stream I keep disjoint windows starting at positions 0, 50, 100 and so on. I retrieve the three closest by Euclidean distance across the ten standardized coordinates. Ties follow channel ID then position. The published bank belongs to that channel's fitting prefix and has no labels. The supervised bank uses only fitting families and carries their endpoint labels. I calibrate a distance limit at the 95th percentile of third-neighbor distances on the reserved partition. All three neighbors must be inside or at that limit for a location to have sufficient coverage.
+- **Verification and coordination.** With a complete set of valid checks and neighbors, two or more flags issue an alert. A single flag goes to review. With zero flags I allow automatic clearing only with sufficient coverage and no positive training neighbor. A distant example supplies weak support even when it ranks first. The verifier checks support for a clear decision. It cannot cancel an alert backed by two checks. Missing evidence or an invalid check goes to review. A failed batch validation stops publication.
+- **Ablations.** I run the same examples again without the evidence requirement, without the statistical check, without the temporal check and without the learned check, one change at a time. Two flags are still required. I keep the same component scores, cutoffs, retrieval bank and labels. The detector-only comparisons, coordinator and ablations share eligible endpoints within an experiment.
+- **Trace.** I record scores, comparisons, votes, neighbors, coverage, routes and reasons. I attach held-out labels afterward. The incident summary describes observable checks and routing. It is a deterministic template. No language model decides the route or supplies a diagnosis.
+
+## Scoring contract
+
+A positive decision is a direct alert. A negative decision is a direct clear. The confusion counts for these decisions exclude queued endpoints. I count pending positives and all pending endpoints separately. I never assume the reviewer gets them right. Let P be all eligible labeled endpoints, including unresolved positives.
+
+| Quantity | Rule |
+| --- | --- |
+| Precision | TP / (TP + FP) |
+| Automatic alert recall | TP / P |
+| F1 | 2 TP / (P + TP + FP) |
+| Average precision | Sum of precision times recall gain across distinct ranked scores, grouping ties. No interpolation. Undefined for routes, the dummy or a channel without positives. |
+| Workload | Queued endpoints / all eligible endpoints. I also count contiguous review episodes. |
+| False episodes per 1,000 | 1,000 times unmatched alert episodes / all eligible endpoints |
+| Delay | Episode onset minus interval start, in samples. I report the median among matches and keep misses separate. |
+
+An episode is a maximal run of consecutive direct alerts in one channel. A clear, a queued endpoint or a gap ends it. I assign the first episode whose **onset** falls inside each inclusive interval. Each interval and episode can match at most once. An early alert continuing into the interval earns no match. Additional onsets within an already matched interval count as unmatched episodes. A missed interval has null delay. Only the actual alerted endpoints receive sample credit. I keep the channel boundaries when combining episodes.
+
+I pool endpoint counts, intervals and delays within one experiment. Overall average precision is the unweighted mean of defined per-channel values because independently fitted channels have different score scales. I show the spread across channels separately. These are descriptive results on overlapping windows. Undefined rates are null. I do not compare rankings across different splits.
+
+## Replay selection
+
+For every held-out interval I include the first matched onset under the full workflow, or the midpoint of a miss. I also include the first available example of each decision and diagnostic condition per experiment in channel and endpoint order. These conditions cover one flag, unanimous error, distant evidence blocking a clear, a positive neighbor blocking a clear, a false alert and a route changed by each ablation. I include the P-10 window starting at 4,635 for alignment with the original study. Coincident examples share a record. This is a deliberately varied set for inspection. All eligible endpoints determine the scores.
+
+The trace shows ten non-overlapping five-sample averages per window, rounded to five decimals. The models consume full windows. An average can hide an individual spike. The published browser files contain derived summaries, attribution and reproducibility metadata. The external arrays, fitted Python objects and command data stay out of the site.

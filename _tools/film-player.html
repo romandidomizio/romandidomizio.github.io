@@ -1,0 +1,23 @@
+<div class="film-player" role="group" aria-label="Engineering overview, narrated one-minute film">
+    <a class="film-poster" href="/videos/engineering-overview.mp4" aria-label="Play · 1:00 · Engineering overview, narrated">
+        <img src="/img/web/engineering-overview-640.webp" width="640" height="360" loading="lazy" alt="Engineering overview by Roman Di Domizio">
+        <span><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path fill="currentColor" d="M1 0 15 8 1 16Z"/></svg> Play · 1:00</span>
+    </a>
+    <p class="film-captions" hidden></p>
+    <div class="film-controls" hidden>
+        <button type="button" data-film-play>Play</button>
+        <label class="film-seek"><span class="hm-sr-only">Position in the film</span><input type="range" min="0" max="60" step="1" value="0" aria-valuetext="0 seconds of 60"></label>
+        <span data-film-clock aria-hidden="true">0:00 / 1:00</span>
+        <button type="button" data-film-mute>Mute</button>
+        <label class="film-volume"><span>Volume</span><input data-film-volume type="range" min="0" max="100" value="100"></label>
+        <button type="button" data-film-cc aria-pressed="true" title="Captions">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="M10 9H6v6h4m8-6h-4v6h4"/></svg>
+            <span>Captions</span>
+        </button>
+        <button type="button" data-film-full title="Full screen" hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+            <span>Full screen</span>
+        </button>
+    </div>
+    <p class="film-message" role="status"></p>
+</div>

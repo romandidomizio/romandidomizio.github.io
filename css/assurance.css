@@ -1,0 +1,87 @@
+/* A single ledger of controls and their current evidence. */
+.audit-counts, .audit-evidence, .review-text, .audit-outcome {
+    display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.audit-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 40rem; gap: 0.6rem 1rem; }
+.lab-page .audit-counts p { margin: 0; color: var(--hm-muted); font-size: 0.94rem; }
+.audit-counts strong { margin-right: 0.48rem; font: 600 1.1rem var(--hm-font-accent); }
+.audit-verdict {
+    background: var(--lab-surface); border-left: 3px solid var(--hm-accent);
+    padding: 0.9rem 1rem; margin: 1.1rem 0; max-width: 53rem;
+}
+.audit-verdict p + p, .audit-evidence p + p, .audit-evidence select + p { margin-top: 0.55rem; }
+.audit-evidence { gap: 1rem 2rem; padding-block: 0.4rem 1rem; }
+.audit-evidence label { display: block; font-weight: 550; margin: 0.75rem 0 0.3rem; }
+.audit-evidence a, .audit-evidence code { overflow-wrap: anywhere; }
+.audit-finding, .audit-section {
+    margin-top: 0; border-top: 1px solid var(--hm-border); padding-block: 0.55rem;
+}
+.audit-finding summary { font-weight: 600; }
+.audit-finding summary strong { float: right; font-size: 0.94rem; }
+#scans { margin-top: 1rem; }
+#scans :is(td,th):first-child { min-width: 7.25rem; overflow-wrap: anywhere; }
+.lab-page .lab-transfer input { display: block; width: 100%; }
+.lab-transfer label { max-width: 100%; }
+.lab-transfer input::file-selector-button { font: inherit; color: inherit; background: var(--lab-stripe); border: 0; cursor: pointer; }
+.lab-page .lab-transfer { margin-top: 1.5rem; }
+.lab-page .lab-transfer + details { margin-top: 0.5rem; }
+@container page (width <= 42rem) {
+    .audit-evidence, .review-text, .audit-outcome { grid-template-columns: minmax(0, 1fr); }
+    .audit-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .audit-finding summary strong { float: none; display: block; margin-left: 1.3rem; }
+}
+
+.report-refs { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-block: 0.55rem; }
+.report-refs a { font: 500 0.9rem/1.6 var(--hm-font-accent); overflow-wrap: anywhere; }
+.audit-section h3 strong { font-weight: 500; }
+.audit-section + .audit-section, .revision-pair { margin-top: 1.15rem; }
+.audit-section, .revision-pair { padding-top: 1rem; }
+.revision-pair { border-top: 1px solid var(--hm-border); }
+.revision-pair h3 { margin-bottom: 0.75rem; }
+.review-text > div { border-left: 2px solid var(--hm-control-border); padding-left: 0.9rem; }
+.review-text > div:last-child { border-color: var(--hm-accent-2); }
+.review-text > div:first-child p { color: var(--hm-muted); }
+#suggested p + p { margin-top: 0.7rem; }
+.report-check {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.6em;
+    gap: 0 0.45rem;
+    max-width: 35rem;
+}
+.report-review { text-align: right; font-weight: 500; }
+@container page (width < 19rem) {
+    .report-check { grid-template-columns: minmax(0, 1fr); }
+    .report-review { text-align: left; }
+}
+#open-notice:not(:empty) { margin: 1rem 0; color: var(--lab-warn); }
+#headline .lab-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    max-width: 27rem;
+    color: var(--hm-accent-2);
+}
+#headline, .report-check { font-variant-numeric: tabular-nums; }
+#report-demo .lab-actions:has(#check-all:not([hidden])), #report-demo .lab-actions:has(#pending) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7.3rem, 100%), 1fr));
+    align-items: stretch;
+    max-width: 24rem;
+}
+@container page (width >= 20rem) {
+    #report-demo .lab-actions:has(#pending) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+#report-demo :is(#check-all, #sign, #pending, #restore) {
+    width: 100%;
+    padding: 0.5rem 0.32rem;
+    font-weight: 600;
+    border-width: 1px;
+}
+#report-demo :is(#check-all, #sign, #pending, #restore).hm-btn-primary { border: 1px solid transparent; }
+@container page (width < 22.75rem) {
+    #headline .lab-label { flex-direction: column; }
+}
+@container page (width < 11rem) {
+    #report-demo #check-all { padding-inline: 0.1rem; font-size: 0.94rem; }
+}
+#records, #changes, #draft { scroll-margin-top: 1rem; }

@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Software security and AI experience | Roman Di Domizio</title>
-    <meta name="description" content="Explore my work at Lockheed Martin Space, WeOwnNet, The Verse and HackCU, from automating reviews of 366 security rules to running AI on Kubernetes.">
+    <meta name="description" content="I review satellite ground software and automate security assessments at Lockheed Martin Space. Explore my work in cybersecurity, applied AI and cloud infrastructure.">
     <meta name="theme-color" content="#060913">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="robots" content="max-image-preview:large">
@@ -17,18 +16,18 @@
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Software security and AI experience | Roman Di Domizio">
-    <meta property="og:description" content="Explore my work at Lockheed Martin Space, WeOwnNet, The Verse and HackCU, from automating reviews of 366 security rules to running AI on Kubernetes.">
+    <meta property="og:description" content="I review satellite ground software and automate security assessments at Lockheed Martin Space. Explore my work in cybersecurity, applied AI and cloud infrastructure.">
     <meta property="og:url" content="https://romandidomizio.com/experience.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/experience.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Work experience in software assurance and AI platforms, Roman Di Domizio">
+    <meta property="og:image:alt" content="Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Software security and AI experience | Roman Di Domizio">
-    <meta name="twitter:description" content="Explore my work at Lockheed Martin Space, WeOwnNet, The Verse and HackCU, from automating reviews of 366 security rules to running AI on Kubernetes.">
+    <meta name="twitter:description" content="I review satellite ground software and automate security assessments at Lockheed Martin Space. Explore my work in cybersecurity, applied AI and cloud infrastructure.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/experience.jpg">
-    <meta name="twitter:image:alt" content="Work experience in software assurance and AI platforms, Roman Di Domizio">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s experience. Verification of 366 rules went from about 30 to 3 hours, including human review.">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,7 +49,7 @@
       "@id": "https://romandidomizio.com/experience.html#page",
       "url": "https://romandidomizio.com/experience.html",
       "name": "Software security and AI experience | Roman Di Domizio",
-      "description": "Explore my work at Lockheed Martin Space, WeOwnNet, The Verse and HackCU, from automating reviews of 366 security rules to running AI on Kubernetes.",
+      "description": "I review satellite ground software and automate security assessments at Lockheed Martin Space. Explore my work in cybersecurity, applied AI and cloud infrastructure.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -63,6 +62,23 @@
         "url": "https://romandidomizio.com/img/share/experience.jpg",
         "width": 1200,
         "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Work experience",
+            "item": "https://romandidomizio.com/experience.html"
+          }
+        ]
       }
     }
   ]
@@ -70,8 +86,14 @@
     </script>
     <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/site.css?v=89dea6d2d8a5">
-    <script defer src="/js/navigation.js"></script>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <script type="module" src="/js/page-share.js?v=5eb12ceacfd5"></script>
 </head>
 <body>
     <a href="#main" class="hm-skip-link">Skip to main content</a>
@@ -92,12 +114,30 @@
                 <nav class="nav-buttons" aria-label="Main">
                     <a href="/experience.html" aria-current="page" class="hdr-btn">Experience</a>
                     <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" class="hdr-btn">Labs</a>
                     <a href="/#skills" class="hdr-btn">Skills</a>
                     <a href="/education.html" class="hdr-btn">Education</a>
                     <a href="/certifications.html" class="hdr-btn">Certifications</a>
                     <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
                     <a href="/#contact" class="hdr-btn contact-link">Contact</a>
                 </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="social-links">
                     <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
                         <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
@@ -113,20 +153,38 @@
     </header>
 
     <main id="main" class="hm-main" tabindex="-1">
-        <header class="hm-page-header hm-experience-head">
-            <p class="hm-eyebrow">Experience</p>
-            <h1 class="hm-page-title">Work experience</h1>
-            <p class="hm-page-sub">I review software and build AI tools at Lockheed Martin Space. My earlier roles span cloud infrastructure, AI engineering, and product leadership.</p>
-            <a class="hm-btn hm-btn-ghost hm-resume" href="/Roman-Di-Domizio-Resume.pdf" download>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/>
-                </svg>
-                Download résumé (PDF)
-            </a>
+        <header class="hm-page-header role-intro">
+            <div>
+                <p class="hm-eyebrow">Experience</p>
+                <h1 class="hm-page-title">Work experience</h1>
+                <p class="hm-page-sub">At Lockheed Martin Space, I assess the security of satellite ground software. I build Python applications and AI workflows to automate the manual steps in those same assessments.</p>
+                <a class="hm-btn hm-btn-ghost hm-resume" href="/Roman-Di-Domizio-Resume.pdf" download>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/>
+                    </svg>
+                    Download résumé (PDF)
+                </a>
+                <p class="hm-section-sub"><a href="/portfolio.html">Choose case studies to download</a></p>
+            </div>
+            <nav class="role-timeline" aria-label="My roles, most recent first">
+                <ol>
+                    <li><a href="#assurance"><span>Aug 2026 to present</span> Lockheed Martin Space · Cyber&nbsp;&amp;&nbsp;AI</a></li>
+                    <li><a href="#internship"><span>May to Aug 2026</span> Lockheed Martin Space · Internship</a></li>
+                    <li><a href="#weownnet"><span>Jul 2025 to Jun 2026</span> WeOwnNet · Platform engineering</a></li>
+                    <li><a href="#walkxr"><span>Mar to Jul 2025</span> The Verse · WalkXR</a></li>
+                    <li><a href="#hackcu"><span>Aug 2024 to Mar 2025</span> HackCU · Tech Director</a></li>
+                </ol>
+                <p><a href="#valet">Lone Star Valet</a> · <a href="#detailing">Carmel Car Wash</a></p>
+            </nav>
         </header>
 
         <div class="hm-entries hm-work-history">
             <article id="assurance" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/LM2.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -139,26 +197,55 @@
                     <div>
                         <p>I review satellite ground software for national security space systems. I’ve delivered accreditation packages covering <strong>4,000+ checks and findings</strong> across Security Technical Implementation Guides (STIGs) and static application security testing (SAST).</p>
                         <p>Of the three AI tools I designed to automate reviews, <strong>two received prototype funding</strong>. I test and maintain both and review AI-generated code.</p>
+                        <details class="term-help" id="review-terms">
+                            <summary>How do the two kinds of checks differ?</summary>
+                            <p><dfn>A STIG review</dfn> compares a product’s configuration with a security rule. A missing record leaves that question open.</p>
+                            <p><dfn>A SAST finding</dfn> flags a pattern in source code for investigation. The reviewer can compare findings across two scans to see which ones remain.</p>
+                        </details>
                     </div>
-                    <dl class="hm-benchmarks hm-role-results" aria-label="Measured review times">
-                        <div>
-                            <dt>Verifying 366 STIG rules, including human review</dt>
-                            <dd>About 30&nbsp;hours <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;hours</dd>
-                        </div>
-                        <div>
-                            <dt>Comparing two scans in a separate test</dt>
-                            <dd>About 50&nbsp;minutes <span aria-hidden="true">→</span><span class="hm-sr-only">to</span> 3&nbsp;minutes</dd>
-                        </div>
-                        <div>
-                            <dt>Generating a full assessment report before peer review</dt>
-                            <dd>About 2&nbsp;hours</dd>
-                        </div>
-                    </dl>
+                    <aside class="hm-role-results" aria-labelledby="work-results">
+                        <h3 id="work-results">My 2026 review results</h3>
+                        <figure id="verification-time" data-comparison="verification" data-before="30" data-after="3">
+                            <figcaption>Verifying 366 Red Hat Enterprise Linux 8 STIG rules, including human review</figcaption>
+                            <div class="time-mark">
+                                <span>Before</span><strong>About 30 hours</strong>
+                                <svg aria-hidden="true" viewBox="0 0 30 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="30" height="1"/>
+                                </svg>
+                            </div>
+                            <div class="time-mark">
+                                <span>With our app</span><strong>3 hours</strong>
+                                <svg aria-hidden="true" viewBox="0 0 30 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="3" height="1"/>
+                                </svg>
+                            </div>
+                        </figure>
+                        <figure id="scan-time" data-comparison="scan" data-before="50" data-after="3">
+                            <figcaption>Comparing two scans in a separate test</figcaption>
+                            <div class="time-mark">
+                                <span>Before</span><strong>About 50 minutes</strong>
+                                <svg aria-hidden="true" viewBox="0 0 50 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="50" height="1"/>
+                                </svg>
+                            </div>
+                            <div class="time-mark">
+                                <span>In parallel</span><strong>3 minutes</strong>
+                                <svg aria-hidden="true" viewBox="0 0 50 1" width="240" height="6" preserveAspectRatio="none">
+                                    <rect width="3" height="1"/>
+                                </svg>
+                            </div>
+                        </figure>
+                        <p class="role-duration">Generating a full assessment report before peer review<strong>About 2 hours</strong></p>
+                        <a href="/Roman-Di-Domizio-Resume.pdf">Source · My engineering résumé (PDF)</a>
+                    </aside>
                     <div class="hm-role-work">
                         <h3>Security verification</h3>
                         <p>On one of my three projects at Lockheed, I formed and now lead a <strong>six-person team</strong> building a full-stack Python app for Red Hat Enterprise Linux 8 STIG reviews. I sped up scan comparisons by gathering evidence up front and running independent checks in parallel.</p>
+                        <p><a href="/verification.html">Try my independent verification lab</a> with fictional observatory records.</p>
                         <h3>Assessment reports</h3>
                         <p>My Python pipeline coordinates agents on our internal language model platform. The agents draft, verify, and revise each report section against source records before peer review.</p>
+                        <p><a href="/report.html">Review a fictional report</a> and see which sentences change with the evidence. <a href="/operations.html?mission=audit">Run both labs together</a> in a workflow I designed for this site.</p>
+                        <p><a href="/evidence-change.html">Why I reopen only part of the draft</a> in that example.</p>
                         <details class="hm-role-scope">
                             <summary>Budgets, review targets, and team feedback</summary>
                             <p>We secured 200 engineering hours to develop the verification app. Our target is at least 1,000&nbsp;reviews per quarter. Separately, the full assessment has a 200-hour budget. The two-hour figure covers report generation alone.</p>
@@ -166,9 +253,18 @@
                         </details>
                     </div>
                 </div>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-assurance">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="assurance" hidden>Copy role link<span class="hm-sr-only"> for security reviews</span></button>
+                </div>
             </article>
 
             <article id="internship" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/LM2.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -180,24 +276,48 @@
                 <p>I sought out three concurrent projects during my 10-week internship and kept all three when I joined full time. I documented gaps in automated accreditation checks for Red Hat Enterprise Linux 8 and Windows 11.</p>
                 <p>I led a three-person team that built an AI prototype for STIG reviews in <strong>three weeks</strong>. I presented it to a director, and we placed in the <strong>top 10 out of 50+ intern projects</strong>.</p>
                 <p>I was <strong>one of four selected from 500+ interns</strong> to present on the engineering and technology internship program.</p>
+                <p><a href="#assurance">See my current verification work</a> or <a href="/verification.html?evidence=missing">try a missing record</a> in an independent example I built for this site.</p>
+                <div class="role-resources">
+                    <button type="button" class="copy-page" data-copy-section="internship" hidden>Copy role link<span class="hm-sr-only"> for internship</span></button>
+                </div>
             </article>
 
             <article id="weownnet" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/WeOwn.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
                         <h2 class="hm-entry-title">AI Platform Engineer</h2>
-                        <p class="hm-entry-org">WeOwnNet</p>
+                        <p class="hm-entry-org"><a href="https://weown.net/">WeOwnNet</a></p>
                         <p class="hm-entry-meta"><span>Denver, CO · Hybrid</span> <span>July 2025 to June 2026</span></p>
                     </div>
                 </div>
-                <p>I deployed and ran a production AI platform on <strong>DigitalOcean Kubernetes</strong> using Docker and Helm. I integrated model APIs through OpenRouter and connected models to external tools through Model Context Protocol (MCP) servers.</p>
+                <p>I helped deploy and operate a production AI platform on <strong>DigitalOcean Kubernetes</strong> using Docker and Helm. I integrated model APIs through OpenRouter and connected models to external tools through Model Context Protocol (MCP) servers.</p>
                 <p>I moved retrieval-augmented generation (RAG) storage to PostgreSQL with pgvector, monitored models with Braintrust, and automated database and API credential rotation with Infisical.</p>
                 <p>I built n8n workflows and used GitHub Actions to automate pull requests, branch checks, security scans, and alerts for exposed tokens.</p>
-                <p>I proposed moving inference to vLLM. I estimated that the change could cut server costs by <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>.</p>
+                <p>I proposed moving inference to vLLM. I estimated potential server cost reductions of <strong>62% in the short term</strong> and <strong>95% over the longer term</strong>. Both figures were projections.</p>
+                <details class="term-help" id="platform-terms">
+                    <summary>How do retrieval and inference fit together?</summary>
+                    <p><dfn>Retrieval</dfn> looks up material that may help answer a question. A vector index such as the one supported by pgvector can find similar passages.</p>
+                    <p><dfn>Inference</dfn> runs a trained model on an input. Sending more passages can improve context and also make a request slower or more expensive.</p>
+                </details>
+                <p><a href="/inference.html">Try an outage in my inference simulator</a> using a separate fictional workload and prices. <a href="/memory.html?example=ranking">Compare two retrieval methods</a> on a short archive brief.</p>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-platform">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="weownnet" hidden>Copy role link<span class="hm-sr-only"> for WeOwnNet</span></button>
+                </div>
             </article>
 
             <article id="walkxr" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/Verse.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -206,12 +326,24 @@
                         <p class="hm-entry-meta"><span>Berkeley, CA · Remote</span> <span>March to July 2025</span></p>
                     </div>
                 </div>
-                <p>As WalkXR’s first AI team member, I helped recruit, screen, and onboard six to seven software engineering interns. I led weekly sprints and organized the product roadmap into epics.</p>
+                <p>As WalkXR’s first AI team member, I helped recruit, screen, and onboard six to seven software engineering interns. I led weekly sprints and wrote epics, user stories, and acceptance criteria for the product roadmap.</p>
                 <p>My simulator automated storyboard testing, logged results in a spreadsheet, and cut test time by <strong>about 90%</strong>.</p>
-                <p>I built the first retrieval pipeline with LlamaIndex, ChromaDB, and Ollama. I also designed a multi-agent system in LangGraph and planned how agents would share context and hand off tasks.</p>
+                <p>With help from an AI engineering intern, I built the first retrieval pipeline with LlamaIndex, ChromaDB, and Ollama. I also designed a multi-agent system in LangGraph and planned how agents would share context and hand off tasks.</p>
+                <p><a href="/memory.html">Trace an update across four roles</a> in my independent memory demo. <a href="/simulation.html">Test a branching story</a> to see how a fix can break another route.</p>
+                <p>See The Verse’s public work on <a href="https://www.versebuilding.com/games/walkxr">WalkXR</a> and <a href="https://www.versebuilding.com/games/smallmomentwalk">Small Moments Walk</a>. My contribution above covers the 2025 team and design handoff.</p>
+                <div class="role-resources">
+                    <a href="https://www.linkedin.com/pulse/from-walkxr-we-own-what-comes-next-roman-di-domizio-2ticc">My August 2025 article on WalkXR</a>
+                    <a href="/portfolio.html#sheet-walkxr">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="walkxr" hidden>Copy role link<span class="hm-sr-only"> for The Verse</span></button>
+                </div>
             </article>
 
             <article id="hackcu" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/hackculogo.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -220,14 +352,23 @@
                         <p class="hm-entry-meta"><span>Boulder, CO · Volunteer</span> <span>August 2024 to March 2025</span></p>
                     </div>
                 </div>
-                <p>I led a three-person Scrum team that took the <a href="https://hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
-                <p>I coordinated releases with marketing, finance, and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
+                <p>I led a three-person Scrum team that took the <a href="https://www.hackcu.org/hackcu11">HackCU website</a> from Figma to launch in <strong>five months</strong> using React and Tailwind CSS.</p>
+                <p>I coordinated releases with marketing, finance and logistics. Hackathon attendance grew <strong>58%</strong> that cycle.</p>
+                <div class="role-resources">
+                    <a href="/portfolio.html#sheet-hackcu">Printable case study</a>
+                    <button type="button" class="copy-page" data-copy-section="hackcu" hidden>Copy role link<span class="hm-sr-only"> for HackCU</span></button>
+                </div>
             </article>
         </div>
 
         <h2 class="hm-subhead">Earlier experience</h2>
         <div class="hm-grid hm-grid-2 hm-early-roles">
             <article id="valet" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/loneStar.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -240,6 +381,11 @@
             </article>
 
             <article id="detailing" class="hm-entry">
+                <div class="role-context">
+                    <a href="/about.html">Roman Di Domizio</a>
+                    <a href="/Roman-Di-Domizio-Resume.pdf" download aria-label="Download résumé (PDF)">Résumé</a>
+                    <a href="/#contact">Contact</a>
+                </div>
                 <div class="hm-entry-head">
                     <img src="/img/web/carmel.webp" alt="" class="hm-entry-logo" width="64" height="64" loading="lazy">
                     <div>
@@ -259,6 +405,8 @@
             <nav class="site-footer-links" aria-label="Footer">
                 <a href="mailto:didomizio214@gmail.com">Email</a>
                 <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
                 <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>

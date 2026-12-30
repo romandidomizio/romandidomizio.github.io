@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; trusted-types 'none'; require-trusted-types-for 'script'; script-src 'self' 'sha256-00OcEn5DEZSBoZMbNhGpb9leamhESxSAViWvwPVeFFo='; connect-src 'self'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multi-agent memory and retrieval playground | Roman Di Domizio</title>
+    <meta name="description" content="Trace a plan through four simulated roles. Compare shared memory, explicit handoffs, lexical retrieval and vector search against a fictional budget and deadline.">
+    <meta name="theme-color" content="#060913">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://romandidomizio.com/memory.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roman Di Domizio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Multi-agent memory and retrieval playground | Roman Di Domizio">
+    <meta property="og:description" content="Trace a plan through four simulated roles. Compare shared memory, explicit handoffs, lexical retrieval and vector search against a fictional budget and deadline.">
+    <meta property="og:url" content="https://romandidomizio.com/memory.html">
+    <meta property="og:image" content="https://romandidomizio.com/img/share/memory.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A fictional brief in Roman Di Domizio’s memory lab. Four simulated roles share three constraints.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Multi-agent memory and retrieval playground | Roman Di Domizio">
+    <meta name="twitter:description" content="Trace a plan through four simulated roles. Compare shared memory, explicit handoffs, lexical retrieval and vector search against a fictional budget and deadline.">
+    <meta name="twitter:image" content="https://romandidomizio.com/img/share/memory.jpg">
+    <meta name="twitter:image:alt" content="A fictional brief in Roman Di Domizio’s memory lab. Four simulated roles share three constraints.">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://romandidomizio.com/#website",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://romandidomizio.com/#roman",
+      "name": "Roman Di Domizio",
+      "url": "https://romandidomizio.com/about.html"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://romandidomizio.com/memory.html#page",
+      "url": "https://romandidomizio.com/memory.html",
+      "name": "Multi-agent memory and retrieval playground | Roman Di Domizio",
+      "description": "Trace a plan through four simulated roles. Compare shared memory, explicit handoffs, lexical retrieval and vector search against a fictional budget and deadline.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://romandidomizio.com/#website"
+      },
+      "author": {
+        "@id": "https://romandidomizio.com/#roman"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://romandidomizio.com/img/share/memory.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://romandidomizio.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Labs",
+            "item": "https://romandidomizio.com/labs.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Memory & retrieval",
+            "item": "https://romandidomizio.com/memory.html"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script data-theme-init>// Resolve an explicit preference before painting. CSS follows the OS otherwise.
+try {
+    const preference = localStorage.getItem('portfolio-theme');
+    if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+} catch { /* The page remains usable with storage blocked. */ }</script>
+    <link rel="stylesheet" href="/css/site.css?v=4d068509b519">
+    <script defer src="/js/navigation.js?v=a85da2827f8e"></script>
+    <link rel="stylesheet" href="/css/labs.css?v=a05b82c37e35">
+    <link rel="stylesheet" href="/css/models.css?v=0e14f22f04db">
+    <script type="module" src="/js/memory.js?v=025b1786be5b"></script>
+</head>
+<body>
+    <a href="#main" class="hm-skip-link">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="myname">Roman Di Domizio</a>
+            <details class="site-menu">
+                <summary class="menu-toggle" aria-controls="site-navigation">
+                    <span>Menu</span><span>Close</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h18M3 12h18M3 19h18"/>
+                        <path d="M5 5l14 14M19 5L5 19"/>
+                    </svg>
+                </summary>
+            </details>
+            <div id="site-navigation">
+                <nav class="nav-buttons" aria-label="Main">
+                    <a href="/experience.html" class="hdr-btn">Experience</a>
+                    <a href="/projects.html" class="hdr-btn">Projects</a>
+                    <a href="/labs.html" aria-current="location" class="hdr-btn">Labs</a>
+                    <a href="/#skills" class="hdr-btn">Skills</a>
+                    <a href="/education.html" class="hdr-btn">Education</a>
+                    <a href="/certifications.html" class="hdr-btn">Certifications</a>
+                    <a href="/about.html" class="hdr-btn">About</a>
+                    <a href="/ask.html" aria-label="Ask about Roman" class="hdr-btn">Ask</a>
+                    <a href="/#contact" class="hdr-btn contact-link">Contact</a>
+                </nav>
+                <div class="site-tools">
+                    <button id="open-palette" type="button" aria-haspopup="dialog" aria-label="Find a page or project">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="M15.4 15.4 21 21"/>
+                        </svg>
+                        <span>Find</span>
+                    </button>
+                    <label class="site-theme">
+                        <span class="hm-sr-only">Color theme</span>
+                        <select id="theme-select">
+                            <option value="system">System</option>
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/ghlogo.webp" alt="GitHub" width="26" height="26">
+                        <span aria-hidden="true">GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">
+                        <img class="social-icon" src="/img/web/lilogo.webp" alt="LinkedIn" width="26" height="26">
+                        <span aria-hidden="true">LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="hm-main lab-page" tabindex="-1">
+        <header class="hm-page-header lab-heading">
+            <div class="lab-bar">
+                <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / <a href="#case" aria-label="My roles at The Verse and WeOwnNet and this retrieval example">My roles</a></p>
+                <button type="button" id="present" class="lab-link" hidden>Focus view</button>
+            </div>
+            <h1>Memory &amp; retrieval</h1>
+            <p class="lab-muted">Independent portfolio demo · Fictional notes · Local ranking</p>
+        </header>
+        <section class="lab-panel" aria-labelledby="decision">
+            <p class="hm-eyebrow">Harbor archive · Friday, 16:00 UTC</p>
+            <h2 id="decision" tabindex="-1">Can the team still use six workers?</h2>
+            <p>The original plan allowed six workers, $0.30 per run and an 8,000 ms response target. A researcher has an update. Can the coordinator see it?</p>
+            <div id="decision-tools" hidden>
+                <div class="lab-actions" id="memory-actions">
+                    <button type="button" id="visibility">Share notes</button>
+                    <button type="button" id="forward">Pass evidence</button>
+                </div>
+                <div id="memory-result"></div>
+                <span id="model-update" class="hm-sr-only" role="status" aria-atomic="true"></span>
+                <div class="lab-actions">
+                    <a href="#roles">Trace the roles</a>
+                    <a href="#configure" id="tune">Change inputs</a>
+                    <button type="button" id="reset" class="lab-link">Clear and reset</button>
+                </div>
+            </div>
+            <p id="load-status" role="status"></p>
+            <button type="button" id="retry" hidden>Retry loading the records</button>
+            <div id="fallback" data-reserve>
+                <p class="lab-note">With private notes and no handoff, the coordinator sees the old allocation. Sharing the research or forwarding it reveals the new three-worker limit. Enable JavaScript to test alternative paths through the records.</p>
+                <a href="#case">Read the case study</a>
+            </div>
+            <details class="term-help" id="retrieval-terms">
+                <summary>What are embeddings and retrieval?</summary>
+                <p><dfn>An embedding</dfn> represents a note as a list of numbers. Notes with similar patterns can end up close together. Here I use vectors fitted to the fictional archive.</p>
+                <p><dfn>Retrieval</dfn> ranks notes for a question. The closest match can be out of date. Check the version that reached the coordinator.</p>
+            </details>
+        </section>
+        <div id="workbench" hidden>
+            <section class="lab-section" aria-labelledby="comparison">
+                <h2 id="comparison">Change one thing</h2>
+                <p id="difference"></p>
+                <div id="comparison-table"></div>
+                <div class="lab-actions" id="presets">
+                    <button type="button" data-example="handoff">Private handoff</button>
+                    <button type="button" data-example="context">Short context</button>
+                    <button type="button" data-example="correction">Conflicting notes</button>
+                    <button type="button" data-example="ranking">Lexical or vector?</button>
+                </div>
+                <p id="example-note" class="lab-muted"></p>
+            </section>
+            <section class="lab-section" aria-labelledby="roles">
+                <h2 id="roles">Who saw the update?</h2>
+                <p>Choose a role to follow its query, sources, context and next handoff. These roles use deterministic rules. No language model runs here.</p>
+                <div id="role-buttons" class="lab-flow" role="group" aria-label="Inspect a role"></div>
+                <div id="role-detail"></div>
+                <details id="citations">
+                    <summary>Check the coordinator’s sources</summary>
+                    <div id="claims"></div>
+                </details>
+            </section>
+            <details class="lab-section lab-settings" id="configure">
+                <summary>Adjust retrieval, context limits and review</summary>
+                <p id="pending-settings" role="status"></p>
+                <div id="settings"></div>
+                <div class="lab-actions">
+                    <button type="button" id="apply" class="hm-btn hm-btn-primary">Run with these settings</button>
+                    <button type="button" id="discard">Discard edits</button>
+                </div>
+                <p id="settings-status" role="status"></p>
+            </details>
+            <div class="lab-actions">
+                <button type="button" id="save">Download comparison (JSON)</button>
+                <a href="/data/memory/library.json">Inspect the fictional notes and vectors</a>
+            </div>
+            <p class="lab-muted">The file includes both configurations, retrieved notes and results. Review it before sharing.</p>
+        </div>
+        <div id="inspector"></div>
+        <article id="case" tabindex="-1" class="lab-section lab-story">
+            <p class="hm-eyebrow">Design decision · Roman Di Domizio</p>
+            <h2>Finding a record and keeping it are separate tests</h2>
+            <p>At The Verse I built a retrieval pipeline and designed how agents would share context. At WeOwnNet I moved retrieval storage to PostgreSQL with pgvector. I wrote a new brief for this lab to show where an update can get lost between a search and a decision.</p>
+            <p>The researcher can find the new allocation while the coordinator still has the old one. An explicit handoff can carry the update even with private notes. A short context can drop it again. I check each proposed number against its supporting version before allowing a capacity plan.</p>
+            <p>Try the short-context example. Search still finds all three updates. The coordinator can keep only one in the smaller space. I show both counts because a high search score alone can hide that failure.</p>
+            <details>
+                <summary>How I rank and verify the notes</summary>
+                <p>Lexical retrieval ranks weighted word overlap. For vector retrieval I fitted a six-dimensional index to 15 fictional notes with singular value decomposition. The browser compares the stored embeddings by cosine similarity. The four query variants were kept out of fitting.</p>
+                <p>Recall at k counts current sources among the first k ranked results against the labeled updates, including both competing records in a conflict. A handoff can supply a missing result. I count tokens with a simple local rule for this exercise. They are independent of any provider tokenizer or bill.</p>
+                <p>This small example tests specific failure cases. It cannot establish that either method is generally better. All notes are public fixtures. “Private” changes what each simulated role can see within a run.</p>
+                <p>See the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/05bfd8b46c72052d302b6e52f6efd38bfdd50aa0/_tools/capacity/MEMORY.md">method and test cases</a>, <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/05bfd8b46c72052d302b6e52f6efd38bfdd50aa0/js/memory-engine.js">search and verification code</a> and <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/05bfd8b46c72052d302b6e52f6efd38bfdd50aa0/_tools/memory.test.mjs">reproduction tests</a>.</p>
+            </details>
+            <div class="lab-actions">
+                <a href="/experience.html#walkxr">My WalkXR work</a>
+                <a href="/experience.html#weownnet">My platform work</a>
+                <a href="/operations.html?mission=capacity">Try a new capacity mission</a>
+                <a href="/labs.html">All labs</a>
+                <a href="/#contact">Contact me</a>
+                <button type="button" id="share-example" class="lab-link" hidden>Copy example link</button>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <p class="site-footer-copy">&copy; 2026 Roman Di Domizio LLC. All Rights Reserved.</p>
+            <nav class="site-footer-links" aria-label="Footer">
+                <a href="mailto:didomizio214@gmail.com">Email</a>
+                <a href="/Roman-Di-Domizio-Resume.pdf" download>Résumé (PDF)</a>
+                <a href="/portfolio.html">Portfolio</a>
+                <a href="/privacy.html">Privacy</a>
+                <a href="https://github.com/romandidomizio" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/roman-di-domizio" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>
