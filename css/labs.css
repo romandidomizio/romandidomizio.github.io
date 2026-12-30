@@ -128,7 +128,7 @@
 .lab-scroll:focus-visible { outline-offset: -2px; }
 .trace-compact { display: none; }
 @container page (width < 50rem) {
-    .lab-inspector .lab-scroll { display: none; }
+    .lab-inspector .lab-scroll:has(+ .trace-compact) { display: none; }
     .trace-compact { display: block; overflow-wrap: anywhere; }
     .trace-compact > p { font-weight: 600; }
     .trace-compact code { font-size: 0.84rem; color: var(--hm-muted); word-break: break-all; }

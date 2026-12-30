@@ -41,7 +41,18 @@
 .review-text > div { border-left: 2px solid var(--hm-control-border); padding-left: 0.9rem; }
 .review-text > div:last-child { border-color: var(--hm-accent-2); }
 .review-text > div:first-child p { color: var(--hm-muted); }
-#suggested p + p { margin-top: 0.5rem; }
+#suggested p + p { margin-top: 0.7rem; }
+.report-check {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.6em;
+    gap: 0 0.45rem;
+    max-width: 35rem;
+}
+.report-review { text-align: right; font-weight: 500; }
+@container page (width < 19rem) {
+    .report-check { grid-template-columns: minmax(0, 1fr); }
+    .report-review { text-align: left; }
+}
 #open-notice:not(:empty) { margin: 1rem 0; color: var(--lab-warn); }
 #headline .lab-label {
     display: flex;
@@ -50,6 +61,7 @@
     max-width: 27rem;
     color: var(--hm-accent-2);
 }
+#headline, .report-check { font-variant-numeric: tabular-nums; }
 #report-demo .lab-actions:has(#check-all:not([hidden])), #report-demo .lab-actions:has(#pending) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(7.3rem, 100%), 1fr));
@@ -68,5 +80,8 @@
 #report-demo :is(#check-all, #sign, #pending, #restore).hm-btn-primary { border: 1px solid transparent; }
 @container page (width < 22.75rem) {
     #headline .lab-label { flex-direction: column; }
+}
+@container page (width < 11rem) {
+    #report-demo #check-all { padding-inline: 0.1rem; font-size: 0.94rem; }
 }
 #records, #changes, #draft { scroll-margin-top: 1rem; }

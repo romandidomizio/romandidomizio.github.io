@@ -115,11 +115,16 @@ function render(r) {
     byId('origin').textContent = 'Nightfall · ' + (small ? 'Two checks' : 'Five checks');
     byId('task').textContent = !small ? 'This draft uses your verification results. Inspect open findings and reconcile the scan before signing.' :
         blocked ? 'This draft needs more evidence. Inspect the open findings and correct the record before signing.' :
-        incomplete.length === 1 ? 'Confirm the finding for ' + incomplete[0].title.toLowerCase() + ' and check the totals before signing.' : twoCheckTask;
+        twoCheckTask;
     const quick = small && !blocked && !r.canSign && !signed;
+    // The full cited sentence stays in the draft. Use a fixed count format
+    // here so confirming one more finding never adds a line at large type.
+    const totals = small && !blocked && !c.notApplicable ?
+        el('p', {}, c.pass + ' passed, ' + c.fail + ' failed.', el('br'), c.confirmed + ' of ' + c.total + ' findings confirmed.') :
+        el('p', {}, r.summary.claim.text);
     byId('headline').replaceChildren(el('p', { class: 'lab-label' },
-        el('span', {}, status), ' ', el('span', {}, 'Revision ' + r.revision)),
-        el('p', {}, r.summary.claim.text), ...(small && !blocked ? [] : [el('p', { class: 'lab-muted' }, note)]));
+        el('span', {}, small && r.canSign ? 'Ready' : status), ' ', el('span', {}, 'Revision ' + r.revision)),
+        totals, ...(small && !blocked ? [] : [el('p', { class: 'lab-muted' }, note)]));
     // Announce one decision even when several paragraphs change together.
     byId('report-update').textContent = `${status}. Revision ${r.revision}. ${c.unresolved} of ${c.total} unresolved. ${note}`;
     byId('check-all').textContent = !incomplete.length ? 'Confirmed' :
@@ -132,8 +137,12 @@ function render(r) {
     byId('suggested').replaceChildren(...(small ? a.findings.map(s => {
         const rule = a.rules.find(x => x.id === s.id);
         const record = a.records.find(x => x.id === s.refs[0]);
-        return el('p', { class: 'lab-muted' }, el('strong', {}, s.title + ' · '), verdict(s),
-            el('br'), s.unresolved ? s.reason : rule.requirement.split('. ').at(-1) + ' Observed ' + record.normalized + '.');
+        const review = s.action === 'confirm' ? 'Confirmed' : s.unresolved ? 'On hold' : 'To review';
+        return el('p', { class: 'lab-muted' },
+            el('span', { class: 'report-check' },
+                el('span', {}, el('strong', {}, s.title + ' · '), verdict(s)),
+                el('span', { class: 'report-review' }, review)),
+            el('span', {}, s.unresolved ? s.reason : rule.requirement.split('. ').at(-1) + ' Observed ' + record.normalized + '.'));
     }) : []));
     setButton('check-all', quick, quick);
     setButton('sign', r.canSign, r.canSign);

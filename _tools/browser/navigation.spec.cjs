@@ -35,6 +35,8 @@ test('report visitors can check the role and return without losing their signoff
     await expect(page.locator('#case')).toContainText('I designed this example separately');
     await expect(page.locator('#case a[href="/experience.html#assurance"]')).toBeVisible();
     await page.goBack();
+    await expect(work).toBeInViewport();
+    await expect(work).toBeFocused();
     await expect(page.locator('#headline')).toContainText('Signed');
     await page.goForward();
     await expect(page.locator('#case')).toBeInViewport();

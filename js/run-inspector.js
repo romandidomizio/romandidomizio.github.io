@@ -74,8 +74,8 @@ export function inspector(host = byId('inspector')) {
             e.reasonCode.replaceAll('-', ' '), e.status, e.durationMs == null ? '–' : e.durationMs.toFixed(2)]);
         // A phone-sized log needs the reason and outcome together on screen.
         const compact = el('div', { class: 'trace-compact' }, el('p', {}, 'Execution log'), el('code', {}, packet.runId),
-            el('ol', {}, rows.map(([step, transfer, reason, status, duration]) =>
-                el('li', {}, el('strong', {}, step), el('span', { class: status === 'complete' ? 'lab-ok' : 'lab-warn' }, ' · ' + status),
+            el('ol', {}, rows.map(([step, transfer, reason, status, duration], i) =>
+                el('li', { value: packet.events.indexOf(filtered[i]) + 1 }, el('strong', {}, step), el('span', { class: status === 'complete' ? 'lab-ok' : 'lab-warn' }, ' · ' + status),
                     el('p', {}, transfer), el('p', { class: 'lab-muted' }, 'Reason · ' + reason),
                     duration === '–' ? null : el('p', { class: 'lab-muted' }, duration + ' ms')))));
         events.replaceChildren(table(caption, ['Step', 'Input → output', 'Reason', 'Status', 'ms'], rows), compact);

@@ -90,21 +90,37 @@ test('confirming keeps both findings visible and the original signoff tap signs 
     const confirm = page.locator('#check-all');
     const sign = page.locator('#sign');
     const findings = page.locator('#suggested p');
+    const evidenceLines = findings.locator(':scope > span:last-child');
+    const reviews = findings.locator('.report-review');
     await expect(confirm).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 360, 375, 390, 430, 768, 1280]) {
         await page.setViewportSize({ width, height: 844 });
         await sign.scrollIntoViewIfNeeded();
         const box = await sign.boundingBox();
-        const evidence = await findings.allTextContents();
+        const evidence = await evidenceLines.allTextContents();
         expect(evidence).toHaveLength(2);
         await confirm.click();
         await expect(sign).toBeEnabled();
-        await expect(findings).toHaveText(evidence);
+        await expect(evidenceLines).toHaveText(evidence);
+        await expect(reviews).toHaveText(['Confirmed', 'Confirmed']);
         expect(await sign.boundingBox(), width + 'px').toEqual(box);
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         await expect(page.locator('#headline')).toContainText('Signed');
-        await expect(findings).toHaveText(evidence);
+        await expect(evidenceLines).toHaveText(evidence);
+        await expect(reviews).toHaveText(['Confirmed', 'Confirmed']);
+        // When only one claim reopens, the old bottom edge must still sign.
+        await page.locator('#pending').press('Enter');
+        await expect(reviews).toHaveText(['On hold', 'Confirmed']);
+        await page.locator('#restore').press('Enter');
+        await expect(reviews).toHaveText(['To review', 'Confirmed']);
+        await sign.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        const restored = await sign.boundingBox();
+        await confirm.click();
+        await expect(reviews).toHaveText(['Confirmed', 'Confirmed']);
+        expect(await sign.boundingBox(), 'restored at ' + width + 'px').toEqual(restored);
+        await page.mouse.click(restored.x + 9, restored.y + restored.height - 5);
+        await expect(page.locator('#headline')).toContainText('Signed');
         await page.locator('#reset').press('Enter');
     }
 });
@@ -125,6 +141,7 @@ test('the trace keeps readable evidence and status when resizing and filtering',
     await expect(list).toContainText('Signoff · review');
     await page.locator('#pending').click();
     await expect(list).toContainText('Signoff · blocked');
+    await expect(list.getByRole('listitem')).toHaveAttribute('value', '5');
     await layout(page);
     await audit(page);
     await page.setViewportSize({ width: 1024, height: 768 });
