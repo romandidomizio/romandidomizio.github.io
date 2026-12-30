@@ -19,9 +19,9 @@ THEME_HASH = b64encode(sha256(THEME.encode()).digest()).decode()
 PAGES = {
     "privacy": "Privacy and controls on Roman Di Domizio’s portfolio. Browser storage, files, AI requests and contact.",
     "portfolio": "Roman Di Domizio’s downloadable engineering portfolio, with six cases on software, security, AI and infrastructure.",
-    "engineering": "Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.",
+    "engineering": "Roman Di Domizio’s test of a fictional report. One check stays approved and the other needs review.",
     "capacity": "Estimate the memory a local AI model needs. Compare a full cache with a shorter conversation.",
-    "notes": "Roman Di Domizio’s engineering notes on telemetry, evidence and testing.",
+    "notes": "Roman Di Domizio’s engineering notes on reviewing evidence and testing rover alerts.",
     "evidence-change": "One record goes missing in a fictional report. Two paths show what needs review and what stays approved.",
     "rover-windows": "Seven correct test windows from one rover event. Two overlapping windows show how readings recur.",
     "film": "Roman Di Domizio’s narrated engineering overview. Software assurance, AI and infrastructure in one minute.",
@@ -47,8 +47,8 @@ PAGES = {
 }
 STUDIES = {'curiosity', 'sugar'}
 NOTES = {
-    'rover-windows': 'https://arxiv.org/abs/1802.04431',
     'evidence-change': SITE + 'report.html',
+    'rover-windows': 'https://arxiv.org/abs/1802.04431',
 }
 # Browsers can fetch both declared icons. Keep the conventional root
 # favicon.ico fallback on disk and advertise just the scalable mark.

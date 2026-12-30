@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Engineering tests, browser benchmarks and public code | Roman Di Domizio</title>
-    <meta name="description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta name="description" content="See how Roman Di Domizio tests a fictional assessment report when a record goes missing. Inspect the code, browser timings and a missed rover alert.">
     <meta name="theme-color" content="#060913">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,18 +16,18 @@
     <meta property="og:site_name" content="Roman Di Domizio">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Engineering tests, browser benchmarks and public code | Roman Di Domizio">
-    <meta property="og:description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta property="og:description" content="See how Roman Di Domizio tests a fictional assessment report when a record goes missing. Inspect the code, browser timings and a missed rover alert.">
     <meta property="og:url" content="https://romandidomizio.com/engineering.html">
     <meta property="og:image" content="https://romandidomizio.com/img/share/engineering.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.">
+    <meta property="og:image:alt" content="Roman Di Domizio’s test of a fictional report. One check stays approved and the other needs review.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Engineering tests, browser benchmarks and public code | Roman Di Domizio">
-    <meta name="twitter:description" content="Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.">
+    <meta name="twitter:description" content="See how Roman Di Domizio tests a fictional assessment report when a record goes missing. Inspect the code, browser timings and a missed rover alert.">
     <meta name="twitter:image" content="https://romandidomizio.com/img/share/engineering.jpg">
-    <meta name="twitter:image:alt" content="Roman Di Domizio’s test results, including a missed rover alert and timing comparisons from a fictional browser lab.">
+    <meta name="twitter:image:alt" content="Roman Di Domizio’s test of a fictional report. One check stays approved and the other needs review.">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,7 +49,7 @@
       "@id": "https://romandidomizio.com/engineering.html#page",
       "url": "https://romandidomizio.com/engineering.html",
       "name": "Engineering tests, browser benchmarks and public code | Roman Di Domizio",
-      "description": "Reproduce Roman Di Domizio’s rover evaluation, inspect a missed alert, compare browser worker timings and follow pinned source examples on GitHub.",
+      "description": "See how Roman Di Domizio tests a fictional assessment report when a record goes missing. Inspect the code, browser timings and a missed rover alert.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://romandidomizio.com/#website"
@@ -164,7 +164,7 @@ try {
         <header class="hm-page-header">
             <p class="hm-eyebrow"><a href="/labs.html">Labs</a> / Engineering</p>
             <h1>Code and test results</h1>
-            <p class="hm-page-sub">I test what happens when a model makes a mistake. Follow one alert or run the same checks yourself.</p>
+            <p class="hm-page-sub">I assess satellite ground software and use Python and AI to automate <a href="/experience.html#assurance">software assurance checks</a>.</p>
             <div class="note-links">
                 <a href="#evaluation">Reproduce the tests</a>
                 <a href="#timing">Browser timings</a>
@@ -172,15 +172,15 @@ try {
                 <button type="button" class="copy-page" hidden>Copy link</button>
             </div>
         </header>
-        <section class="proof-open" aria-labelledby="miss">
-            <p class="hm-eyebrow">Recorded NASA telemetry · Browser inference</p>
-            <h2 id="miss">The test that expects a miss</h2>
-            <p>At sample 4,635 the forest casts 116 votes to flag the window. A second model would clear it. With a cutoff of 116, the disagreement goes to a person. At 117, both models clear it. The window overlaps the only labeled event on this channel.</p>
-            <p>My test checks that the count of windows awaiting review falls from five to four, and that the system records one miss. The test passes when both counts change.</p>
+        <section class="proof-open" aria-labelledby="approval">
+            <p class="hm-eyebrow">Independent demo · Fictional records · Local checks</p>
+            <h2 id="approval">Which approval still holds?</h2>
+            <p>Confirm both checks and sign the report. Under Records and rules, open Location requests and choose <strong>Remove</strong>.</p>
             <div class="note-links">
-                <a class="hm-btn hm-btn-primary" href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes <span aria-hidden="true">→</span></a>
-                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/rover.test.mjs#L33-L58">Read the test</a>
+                <a class="hm-btn hm-btn-primary" href="/report.html">Try the report <span aria-hidden="true">→</span></a>
+                <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/notes.test.mjs#L59-L85">Read the test</a>
             </div>
+            <p>My test expects <a href="/evidence-change.html">one pass and one unresolved check</a>. The report loses its signature. The password check <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/js/report-engine.js#L78-L95">stays approved</a> because it uses a different record.</p>
         </section>
         <section id="evaluation" class="proof-section">
             <h2>Reproduce the tests</h2>
@@ -205,6 +205,16 @@ try {
                 <p>On the published streams the workflow detected 28 of 36 labeled intervals and queued 9,072 of 72,406 eligible samples. On six held-out channels it detected all nine intervals and queued 14,594 of 22,612 samples. A seeded random baseline also found all nine.</p>
                 <p>Those are different tests with different populations. I compare models within each test. See the <a href="/rover-windows.html">overlap and workload example</a> or inspect the <a href="/telemetry.html?mode=extended">full results</a>.</p>
             </details>
+            <section aria-labelledby="miss">
+                <p class="hm-eyebrow">Recorded NASA telemetry · Browser inference</p>
+                <h3 id="miss">The test that expects a miss</h3>
+                <p>At sample 4,635 the forest casts 116 votes to flag the window. A second model would clear it. With a cutoff of 116, the disagreement goes to a person. At 117, both models clear it. The window overlaps the only labeled event on this channel.</p>
+                <p>My test checks that the count of windows awaiting review falls from five to four, and that the system records one miss. The test passes when both counts change.</p>
+                <div class="note-links">
+                    <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes <span aria-hidden="true">→</span></a>
+                    <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/rover.test.mjs#L33-L58">Read the alert test</a>
+                </div>
+            </section>
         </section>
         <section id="timing" class="proof-section">
             <p class="hm-eyebrow">Independent demo · Fictional records</p>
@@ -225,11 +235,26 @@ try {
                 <p>Per launch I warmed up both methods twice and measured nine batches each, alternating order. Message transfer and reassembly count. I timed worker setup separately. The timer resolution and other activity on the machine can affect short measurements.</p>
                 <p>Check the <a href="/data/benchmarks.json">raw timings and setup times (JSON)</a> against the <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/df32ca5a4ae717060a7bf568b41560cd41a5fb27/js/verification-benchmark.js">timing code</a>. These observations describe the independent browser demo. My <a href="/experience.html#assurance">professional results</a> use different inputs and units.</p>
             </details>
-            <p>With JavaScript enabled, visit <a href="/verification.html#measurements">the verification lab</a>, open “Measure sequential and parallel checks” and run the comparison on your device.</p>
+            <p>With JavaScript enabled, follow the link to <a href="/verification.html#measurements">Measure sequential and parallel checks</a> and choose <strong>Run comparison</strong> on your device.</p>
         </section>
         <section id="code" class="proof-section">
             <h2>Public code</h2>
-            <p>I checked these GitHub snapshots on December 29, 2026. Each example also has a local explanation or exercise if GitHub is unavailable.</p>
+            <p>I’ve linked to snapshots from December 29, 2026 or earlier. Each example also has a local explanation or exercise if GitHub is unavailable.</p>
+            <div class="code-source">
+                <h3>Report review</h3>
+                <p class="lab-muted">Independent demo · Fictional records · December 29, 2026</p>
+                <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/report.test.mjs#L157-L172">change a citation in the test</a> so the location check points to the password record. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/js/report-claims.js#L113-L135">code rejects the claim</a> even though the words and numbers still match. <a href="/report.html">Inspect the draft</a>.</p>
+            </div>
+            <div class="code-source">
+                <h3>Security verification</h3>
+                <p class="lab-muted">Independent demo · Fictional records · December 29, 2026</p>
+                <p>When a record changes, I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/js/verification-engine.js#L74-L94">rerun only the checks that cite it</a>. I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/verification.test.mjs#L66-L85">test four cases</a> that block approval. The evidence can be missing, pending, conflicting or stale. <a href="/verification.html?evidence=missing">Restore a missing record</a>.</p>
+            </div>
+            <div class="code-source">
+                <h3>Sugar</h3>
+                <p class="lab-muted">Snapshot · June 2, 2025</p>
+                <p>Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/screens/PostScreen.tsx#L43-L54">form accepts zero and rejects a blank</a>. Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/contexts/CartContext.tsx#L41-L54">cart counts bags by listing ID</a>. <a href="/playground.html">Try two free listings</a>.</p>
+            </div>
             <div class="code-source">
                 <h3>Curiosity coursework</h3>
                 <p class="lab-muted">Snapshot · December 10, 2025</p>
@@ -239,11 +264,6 @@ try {
                 <h3>Portfolio alert lab</h3>
                 <p class="lab-muted">Snapshot · December 29, 2026</p>
                 <p>I <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/js/telemetry-engine.js#L72-L80">ask for review when the models disagree</a>. My <a href="https://github.com/romandidomizio/romandidomizio.github.io/blob/ef2dc1f4404958663006ad3279c165d1e9b7e464/_tools/telemetry.test.mjs#L32-L53">test covers all 200 cutoffs</a>. <a href="/telemetry.html?start=4635&amp;votes=116">Try 116 votes, then 117</a>.</p>
-            </div>
-            <div class="code-source">
-                <h3>Sugar</h3>
-                <p class="lab-muted">Snapshot · June 2, 2025</p>
-                <p>Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/screens/PostScreen.tsx#L43-L54">form accepts zero and rejects a blank</a>. Our <a href="https://github.com/romandidomizio/Sugar/blob/d51f32903d8415a2ccfa59fd2a632b42dcdac88a/src/contexts/CartContext.tsx#L41-L54">cart counts bags by listing ID</a>. <a href="/playground.html">Try two free listings</a>.</p>
             </div>
             <div class="code-source">
                 <h3>Mancala</h3>

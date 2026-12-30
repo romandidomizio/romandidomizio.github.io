@@ -39,8 +39,8 @@ The study uses seed 42. Original tree votes, sample positions and labels must ag
 
 ### Inspect an expected failure
 
+- In the [report test](_tools/notes.test.mjs), removing the location record clears the signature but leaves the password check approved. A [second test](_tools/report.test.mjs) rejects a claim that cites the wrong record. I created the [fictional observatory records](data/verification) for this site. [Catalog Lint](_tools/verification/catalog_lint.py) parses three fixed text files without executing them.
 - In the [vote test](_tools/rover.test.mjs), a cutoff of 116 sends the window at 4,635 to review. At 117 both classifiers clear a positive window. The test passes when that miss is visible.
-- The [observatory fixtures](data/verification) are original fictional inputs for this site. [Catalog Lint](_tools/verification/catalog_lint.py) parses three fixed text files without executing them. [Report tests](_tools/report.test.mjs) remove one record and check that the unrelated approval survives.
 - The [memory example](_tools/hardware.test.mjs) crosses a byte boundary between 7,642 and 7,643 tokens per conversation. Both rounded totals display 48.00 GiB. The calculator compares unrounded byte counts.
 
 The cases above use site-authored test inputs or derived results. See [data credit, license and limits](_tools/research/README.md#data-credit-and-limits) for the published research data. The public material includes no employer fixtures. Browser behavior, performance, CI, external providers and production availability require separate checks.

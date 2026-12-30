@@ -102,6 +102,42 @@ test('Sugar shows each tap beside its listing and preserves the limit on a phone
     for (const button of [bags, basil]) await expect(button).toHaveAccessibleName(/ 0 in cart$/);
 });
 
+test('the engineering example reopens the location check and preserves the password approval', async ({ page }) => {
+    await page.goto('/engineering.html');
+    const example = page.locator('.proof-open');
+    await expect(example).toContainText('Fictional records');
+    await expect(example.locator('a[href*="/_tools/notes.test.mjs"]')).toBeVisible();
+    await expect(page.locator('#code .code-source h3').first()).toHaveText('Report review');
+    const label = await example.locator('strong').textContent();
+    await example.locator('.hm-btn-primary').press('Enter');
+    await expect(page).toHaveURL('/report.html');
+    await expect(page.locator('#headline')).toContainText('Draft');
+    await page.locator('#check-all').press('Enter');
+    await page.locator('#sign').press('Enter');
+    await expect(page.locator('#headline')).toContainText('Signed');
+    await page.locator('#record-location summary').press('Enter');
+    await page.locator('#slot-DTBC-0002').selectOption({ label });
+    await expect(page.locator('#claim-DTBC-0002')).toContainText('record was removed');
+    await expect(page.locator('#headline')).toContainText('Signoff blocked');
+    await expect(page.locator('#diff')).toContainText('Saved passwords (still approved)');
+    await page.locator('#restore').press('Enter');
+    await expect(page.locator('#headline')).toContainText('Draft');
+    await expect(page.locator('#sign')).toBeDisabled();
+});
+
+test('the article list and its structured data lead with the same report example', async ({ page }) => {
+    await page.goto('/notes.html');
+    const links = await page.locator('.note-list h2 a').evaluateAll(nodes => nodes.map(a => a.pathname));
+    expect(links).toEqual(['/evidence-change.html', '/rover-windows.html']);
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const list = data['@graph'].find(row => row['@type'] === 'CollectionPage').mainEntity.itemListElement;
+    expect(list.map(row => [row.position, new URL(row.url).pathname])).toEqual(links.map((url, i) => [i + 1, url]));
+    await page.locator('#decisions summary').first().press('Enter');
+    await page.locator('#verification a[href="/evidence-change.html"]').press('Enter');
+    await expect(page.locator('.note-body h2 + p strong')).toHaveText(['Confirm both', 'Sign report', 'Remove']);
+    await expect(page.locator('.note-body .hm-btn-primary')).toHaveAttribute('href', '/report.html');
+});
+
 test('verification rechecks the affected record and passes the result once to reporting', async ({ page }) => {
     await page.goto('/experience.html#assurance');
     await page.locator('#assurance a[href="/verification.html"]').click();
@@ -156,8 +192,9 @@ test('verification rechecks the affected record and passes the result once to re
 });
 
 test('the two verification workers agree with sequential checks under the page CSP', async ({ page }) => {
-    await page.goto('/verification.html');
-    await page.locator('summary').filter({ hasText: 'Measure sequential' }).click();
+    await page.goto('/engineering.html#timing');
+    await page.locator('#timing a[href="/verification.html#measurements"]').press('Enter');
+    await expect(page.locator('#measurements')).toHaveJSProperty('open', true);
     await page.locator('#measure').click();
     await expect(page.locator('#measure-status')).toContainText('All outputs matched', { timeout: 15_000 });
     const report = JSON.parse(await download(page.locator('#timings button')));
