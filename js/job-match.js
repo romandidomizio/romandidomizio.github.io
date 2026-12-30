@@ -101,11 +101,21 @@ function targets(parts, mixedProviders) {
 }
 
 // Preserve the original excerpt when a CI requirement contains a list separator.
-const ciPhrase = /\b(?:ci (?:and|&) cd|continuous integration (?:and|&) (?:continuous )?(?:delivery|deployment))\b/;
+const ciPhrase = /\b(?:ci (?:and|&) cd|continuous integration (?:and|&) (?:continuous )?(?:delivery|deployment)|branch checks? (?:and|&) security scans?)\b/;
 const runnerClause = /\bgithub actions?\s*,\s*including (?:(?:managing|maintaining|configuring|provisioning|administering) )?(?:self[ -]hosted )?runners?\b/;
 const listPattern = separator => new RegExp(ciPhrase.source + '|' + runnerClause.source + '|(' + separator.source + ')', 'gi');
 const listBreaks = listPattern(/,| and /);
 const providerBreaks = listPattern(/,| (?:and|&|(?<!\bsecurity )(?<!\ba )plus|along with|as well as|while) /);
+
+const actions = /\b(?:github actions?|actions runners?)\b/i;
+const pipelines = requirements.find(rule => rule.id === 'ci-platform').test;
+
+// Split “GitHub Actions & Bitbucket CI/CD” without splitting “CI & CD”.
+function ciItems(text) {
+    const terms = text.split(/ [&+] /);
+    if (terms.length === 1) return terms;
+    return terms.every(part => actions.test(part) || pipelines.test(part)) ? terms : [text];
+}
 
 function listItems(text, mixedProviders) {
     const items = [];
@@ -116,7 +126,7 @@ function listItems(text, mixedProviders) {
         start = match.index + match[0].length;
     }
     items.push(text.slice(start));
-    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean);
+    return items.map(t => t.trim().replace(/^and\s+/i, '')).filter(Boolean).flatMap(ciItems);
 }
 
 function parts(text) {
@@ -242,7 +252,7 @@ const subjects = {
         topic('GitLab'),
         topic('Bitbucket'),
         topic('GitHub', /\bgithub\b(?! actions?\b)/i),
-        topic('GitHub Actions administration', /\b(?:github actions?|actions runners?)\b/i)
+        topic('GitHub Actions administration', actions)
     ],
     'ci-platform': [
         topic('GitLab CI', /\b(?:gitlab)\b/i),

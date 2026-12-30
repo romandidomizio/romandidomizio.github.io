@@ -1235,6 +1235,14 @@ test('Workflow use stays separate from Bitbucket CI and GitHub Actions administr
             assert.deepEqual(applyJob({ matches }, job).ramp, job.ramp);
         }
     }
+    for (const separator of [' & ', ' + ', ' and ', ', ']) {
+        const pair = analyze('Required: GitHub Actions' + separator + 'Bitbucket CI/CD');
+        assert.deepEqual(pair.rows.map(r => [r.id, r.kind]), [['ci', 'direct'], ['ci-platform', 'adjacent']]);
+        assert.deepEqual(pair.ramp.map(r => r.title), ['Bitbucket Pipelines']);
+    }
+    assert.equal(analyze('GitHub Actions for branch checks and security scans').ramp.length, 0);
+    assert.equal(analyze('CI & CD on Bitbucket').rows[0].kind, 'adjacent');
+    assert.equal(analyze('GitHub Actions & self-hosted runners').rows[0].kind, 'adjacent');
     const products = analyze('Required: GitHub Actions runner administration, Bitbucket CI/CD\nPreferred: GitHub Enterprise administration, GitLab CI');
     assert.deepEqual(products.rows.map(r => [r.id, r.group]), [
         ['code-host.github-actions-administration', 'required'], ['ci-platform.bitbucket-pipelines', 'required'],

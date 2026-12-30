@@ -483,4 +483,8 @@ test('workflow experience stays separate from runner administration and Bitbucke
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
         await page.locator('#again').click();
     }
+    await submit(page, 'Required: GitHub Actions & Bitbucket CI/CD');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'Direct evidence' })).toContainText('GitHub Actions');
+    await expect(rows.filter({ hasText: 'Adjacent experience' })).toContainText('Bitbucket Pipelines');
 });
